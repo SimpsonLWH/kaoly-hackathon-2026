@@ -237,7 +237,7 @@
     next.tom = tq.length ? { s: "needs", text: `${plural(tq.length, "quote", "quotes")} to OK · ${eur(sum(tq))}` } : tr ? { s: "working", text: "On a call with a customer" } : { s: "idle", text: "" };
     const bq = mine("emp_billing_01"), br = recent("emp_billing_01");
     next.billing = bq.length ? { s: "needs", text: `${plural(bq.length, "unbilled visit", "unbilled visits")} · ${eur(sum(bq))}` } : br ? { s: "working", text: "Checking invoices" } : { s: "idle", text: "" };
-    const handoffs = disp?.handoffs?.length ?? 0, clashes = disp?.double_bookings?.groups ?? 0;
+    const handoffs = (disp?.handoffs ?? []).filter((h) => h.to === "emp_dispatch_01" && h.kind === "accepted_job" && !h.consumed_at).length, clashes = disp?.double_bookings?.groups ?? 0;
     next.dispatch = handoffs ? { s: "working", text: `Booking ${plural(handoffs, "accepted job", "accepted jobs")}` } : clashes ? { s: "needs", text: `${clashes} double-bookings to fix` } : { s: "idle", text: "" };
     const pEmp = (emps?.employees ?? []).find((e) => e.id === "emp_parts_01");
     const hired = pEmp ? pEmp.status === "active" : true;
