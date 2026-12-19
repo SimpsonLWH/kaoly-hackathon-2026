@@ -109,7 +109,7 @@ export async function askCompany(question: string, lang: Lang): Promise<TeamResu
     .split(/\n|\s-\s/)
     .map((x) => x.trim())
     .find(Boolean) ?? full;
-  const first = firstSentences(lead, 1).replace(/:\s*$/, ".");
+  const first = firstSentences(lead, 1).replace(/\s*:\s*$/, ".");
   const say = `${first} ${fr ? "Les détails sont à l'écran." : "The details are on your screen."}`;
   return teamResult(who, say, lang, true, card);
 }
