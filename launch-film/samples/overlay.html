@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edina overlay sample — AI employees spinning up</title>
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; color: #fff; }
+
+  /* stand-in plate — only when ?plate=1 (the real film uses footage) */
+  body.plate {
+    background:
+      radial-gradient(860px 620px at 72% 38%, rgba(150, 96, 46, .85) 0%, rgba(60, 38, 22, 0) 62%),
+      radial-gradient(1100px 800px at 18% 82%, rgba(46, 32, 22, .9) 0%, rgba(9, 8, 7, 0) 70%),
+      linear-gradient(150deg, #1a130e 0%, #0b0908 55%, #12100d 100%);
+  }
+  #plateTag { display: none; position: absolute; left: 48px; bottom: 42px; font: 500 15px/1 ui-monospace, "SF Mono", Menlo, monospace;
+    letter-spacing: .14em; color: rgba(255,255,255,.42); text-transform: uppercase; }
+  body.plate #plateTag { display: block; }
+
+  /* ---- overlay ---- */
+  #overlay { position: absolute; inset: 0; }
+
+  #heading {
+    position: absolute; top: 206px; left: 1152px; width: 672px;
+    display: flex; align-items: baseline; justify-content: space-between;
+    font-size: 16px; letter-spacing: .22em; text-transform: uppercase; color: rgba(255,255,255,.62);
+  }
+  #heading .count { letter-spacing: .08em; color: rgba(255,255,255,.42); }
+
+  #stack { position: absolute; left: 1128px; top: 246px; width: 696px; }
+  .card {
+    position: absolute; left: 0; width: 696px; height: 124px; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 20px;
+    padding: 0 24px 0 22px;
+    border-radius: 20px;
+    background: rgba(14, 14, 16, .78);
+    border: 1px solid rgba(255, 255, 255, .16);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255,255,255,.06);
+    -webkit-backdrop-filter: blur(16px) saturate(1.15);
+    backdrop-filter: blur(16px) saturate(1.15);
+    will-change: transform, opacity;
+  }
+
+  .avatar { position: relative; width: 76px; height: 76px; flex: 0 0 76px; }
+  .avatar img { position: absolute; inset: 4px; width: 68px; height: 68px; border-radius: 50%; display: block; }
+  .ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,.05) 120deg, #ffffff 330deg, rgba(255,255,255,.9) 360deg);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px));
+    opacity: 0;
+  }
+  .avatar.done .ring {
+    background: none !important;
+    opacity: 1;
+    border: 2px solid rgba(255,255,255,.30);
+    -webkit-mask: none; mask: none;
+    transform: none !important;
+  }
+
+  .meta { flex: 1 1 auto; min-width: 0; }
+  .line1 { display: flex; align-items: baseline; gap: 12px; }
+  .name { font-size: 27px; font-weight: 640; letter-spacing: -.01em; }
+  .role { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.52); white-space: nowrap; }
+  .desc { margin-top: 6px; font-size: 16px; line-height: 1.2; color: rgba(255,255,255,.66); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .status { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; font-size: 14px; color: rgba(255,255,255,.58); white-space: nowrap; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #48d597; box-shadow: 0 0 0 4px rgba(72,213,151,.16); opacity: 0; }
+  .status .stext { min-width: 98px; text-align: right; }
+  .avatar.done ~ .status .dot { opacity: 1; }
+</style>
+</head>
+<body>
+  <div id="plateTag">stand-in plate &nbsp;·&nbsp; footage goes here</div>
+  <div id="overlay">
+    <div id="heading"><span>AI employees</span><span class="count" id="count"></span></div>
+    <div id="stack"></div>
+  </div>
+
+<script>
+  const EMPLOYEES = [
+    { img: "assets/tom.png",     name: "Tom",              role: "Repair quotes", desc: "Writes repair quotes from the price list",  final: "online" },
+    { img: "assets/billing.png", name: "Billing chaser",   role: "Billing",       desc: "Finds finished work nobody invoiced",       final: "online" },
+    { img: "assets/dispatch.png",name: "Dispatch",         role: "Scheduling",    desc: "Books technicians for accepted jobs",       final: "online" },
+    { img: "assets/parts.png",   name: "Parts coordinator",role: "Next hire",     desc: "Finds parts for jobs that are stuck",       final: "next hire" },
+  ];
+  const CARD_H = 124, GAP = 16;
+  const ENTER_0 = 0.55, STAGGER = 0.55, ENTER_DUR = 0.45, SPIN = 0.95;
+  const OUT_START = 5.0, OUT_DUR = 0.6, TOTAL = 6.0;
+
+  const stack = document.getElementById("stack");
+  const count = document.getElementById("count");
+  const heading = document.getElementById("heading");
+  const els = EMPLOYEES.map((e, i) => {
+    const d = document.createElement("div");
+    d.className = "card";
+    d.style.top = (i * (CARD_H + GAP)) + "px";
+    d.innerHTML = `
+      <div class="avatar"><div class="ring"></div><img src="${e.img}" alt=""></div>
+      <div class="meta">
+        <div class="line1"><span class="name">${e.name}</span><span class="role">${e.role}</span></div>
+        <div class="desc">${e.desc}</div>
+      </div>
+      <div class="status"><span class="dot"></span><span class="stext"></span></div>`;
+    stack.appendChild(d);
+    return { root: d, avatar: d.querySelector(".avatar"), ring: d.querySelector(".ring"), stext: d.querySelector(".stext") };
+  });
+
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+
+  window.setT = function (t) {
+    // heading in
+    const h = clamp((t - 0.15) / 0.35);
+    heading.style.opacity = h;
+    heading.style.transform = `translateY(${(1 - easeOutCubic(h)) * 8}px)`;
+
+    let online = 0;
+    els.forEach((el, i) => {
+      const st = ENTER_0 + i * STAGGER;
+      const a = t - st;
+      const e = clamp(a / ENTER_DUR);
+      const x = (1 - easeOutCubic(e)) * 64;
+      el.root.style.opacity = clamp(a / 0.22);
+      el.root.style.transform = `translateX(${x}px)`;
+
+      const spinning = a >= 0 && a < SPIN;
+      const done = a >= SPIN;
+      el.avatar.classList.toggle("done", done);
+      if (spinning) {
+        el.ring.style.opacity = 1;
+        el.ring.style.transform = `rotate(${(a * 620) % 360}deg)`;
+        el.stext.textContent = "spinning up…";
+      } else if (done) {
+        el.stext.textContent = EMPLOYEES[i].final;
+        if (EMPLOYEES[i].final === "online") online++;
+      } else {
+        el.stext.textContent = "";
+      }
+    });
+    count.textContent = online ? `${online} online` : "";
+
+    // fade the whole stack out
+    const out = 1 - clamp((t - OUT_START) / OUT_DUR);
+    stack.style.opacity = out;
+  };
+
+  // default poster state if no ?t= given
+  const q = new URLSearchParams(location.search);
+  if (q.get("plate") === "1") document.body.classList.add("plate");
+  const t0 = q.get("t") !== null ? parseFloat(q.get("t")) : 3.6;
+  window.setT(t0);
+  window.TOTAL = TOTAL;
+</script>
+</body>
+</html>
