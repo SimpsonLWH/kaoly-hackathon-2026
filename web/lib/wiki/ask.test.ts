@@ -34,7 +34,7 @@ describe("wiki ask: small talk and no-match questions", () => {
     expect(a.suggestions).toHaveLength(3);
     process.env.ANTHROPIC_API_KEY = "test";
     let sent = "";
-    const spy = (async (_u: unknown, init?: RequestInit) => { sent = String(init?.body); return reply("The wiki does not cover that. I can tell you about unpaid invoices.")(); }) as typeof fetch;
+    const spy = (async (_u: unknown, init?: RequestInit) => { sent = String(init?.body); return reply("The wiki does not cover that. I can tell you about unpaid invoices.")(""); }) as typeof fetch;
     const b = await askWiki("zzqx flurble", { fetchImpl: spy });
     delete process.env.ANTHROPIC_API_KEY;
     expect(sent).toContain('slug=\\"company\\"');
