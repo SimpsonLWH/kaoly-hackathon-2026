@@ -105,13 +105,76 @@ class FaceBoundary extends Component<{ fallback: ReactNode; children: ReactNode 
   }
 }
 
+// The role badge: a small circle in the employee's colour with a white line icon, bottom right of the face, so each face
+// says who it is. Tom quotes repairs (wrench), Billing chaser chases invoices (euro coin), Dispatch books visits (calendar),
+// Parts coordinator finds parts (gear). The icon moves every few seconds, faster while working (agent-face.css).
+const ROLE: Record<FaceKey, { name: string; icon: ReactNode }> = {
+  tom: {
+    name: "wrench",
+    icon: (
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+    ),
+  },
+  billing: {
+    name: "coin",
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M15 8.6a4 4 0 1 0 0 6.8M7.5 10.6h5M7.5 13.4h5" />
+      </>
+    ),
+  },
+  dispatch: { name: "calendar", icon: <path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5v5M15.5 3.5v5" /> },
+  parts: {
+    name: "gear",
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="3" />
+        <circle cx="12" cy="12" r="6.5" />
+        <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" />
+      </>
+    ),
+  },
+};
+
+function RoleBadge({ face, size, working }: { face: FaceKey; size: number; working: boolean }) {
+  const d = Math.max(14, Math.round(size * 0.34));
+  const role = ROLE[face];
+  return (
+    <span
+      className="agent-badge"
+      data-role={role.name}
+      data-working={working ? "" : undefined}
+      aria-hidden="true"
+      style={{ width: d, height: d, background: LOOKS[face].stops[2] }}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width={Math.round(d * 0.62)}
+        height={Math.round(d * 0.62)}
+        fill="none"
+        stroke="#fff"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {role.icon}
+      </svg>
+    </span>
+  );
+}
+
 function LiveFace({ face, size, label }: { face: FaceKey; size: number; label: string }) {
   const [v] = useState(() => makeVisi(face));
   const mood = useMood(face);
   useEffect(() => apply(v, mood), [v, mood]);
   return (
-    <span className="agent-face" style={{ display: "block", width: size, height: size, flex: "none" }}>
+    <span
+      className="agent-face"
+      style={{ display: "block", position: "relative", width: size, height: size, flex: "none" }}
+    >
       <Visi visi={v} framing="face" label={label} />
+      <RoleBadge face={face} size={size} working={mood === "working"} />
     </span>
   );
 }

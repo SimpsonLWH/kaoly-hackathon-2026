@@ -5,3 +5,18 @@
 .team-person-face:has(.agent-face) { right: 4px; bottom: 4px; width: 120px; height: 120px; }
 /* The sidebar header grows from 44px to 60px so the 56px face is not clipped. */
 .t-side .agent-card:has(.agent-face) { height: 60px; }
+
+/* The role badge on a live face (agent-face.tsx RoleBadge): bottom right, scaled with the face. Each role's icon moves once
+   every 4 s, every 1.2 s while the employee works, and not at all under reduced motion. */
+.agent-badge { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; border-radius: 999px; box-shadow: 0 0 0 1.5px #fff, 0 1px 3px rgb(0 0 0 / 0.2); pointer-events: none; perspective: 60px; }
+.agent-badge svg { display: block; animation: 4s ease-in-out infinite; }
+.agent-badge[data-working] svg { animation-duration: 1.2s; }
+.agent-badge[data-role="wrench"] svg { animation-name: badge-wiggle; }
+.agent-badge[data-role="coin"] svg { animation-name: badge-flip; }
+.agent-badge[data-role="calendar"] svg { animation-name: badge-page; transform-origin: 50% 20%; }
+.agent-badge[data-role="gear"] svg { animation-name: badge-turn; }
+@keyframes badge-wiggle { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-22deg); } 82% { transform: rotate(18deg); } 88% { transform: rotate(-10deg); } 94% { transform: rotate(0); } }
+@keyframes badge-flip { 0%, 70% { transform: rotateY(0); } 100% { transform: rotateY(360deg); } }
+@keyframes badge-page { 0%, 72%, 100% { transform: rotateX(0); } 84% { transform: rotateX(80deg); } }
+@keyframes badge-turn { 0%, 60% { transform: rotate(0); } 100% { transform: rotate(180deg); } }
+@media (prefers-reduced-motion: reduce) { .agent-badge svg { animation: none; } }
