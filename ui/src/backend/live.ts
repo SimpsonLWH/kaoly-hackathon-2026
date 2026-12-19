@@ -59,6 +59,7 @@ import {
   caseWords,
   guideMessages,
   pingThread,
+  revealBegin,
   revealStart,
   timelineOpen,
   isLocalThread,
@@ -334,7 +335,9 @@ const caseView = async (id: string): Promise<Any | null> => {
     noteQuote(id, view?.quote?.state);
     return view;
   } catch (e) {
-    if (/: 404$/.test((e as Error).message)) forgetCase(id);
+    // A case this tab just opened can answer 404 for a moment while the store catches up: ask again, do not forget it.
+    const fresh = revealStart(id);
+    if (/: 404$/.test((e as Error).message) && !(fresh !== null && Date.now() - fresh < 60_000)) forgetCase(id);
     return null;
   }
 };
@@ -513,6 +516,7 @@ async function caseMessages(id: string): Promise<Any[]> {
     m.createdAt = base + i * 10;
     m._creationTime = m.createdAt;
   });
+  revealBegin(id);
   const started = revealStart(id);
   const shown = started === null ? steps.length : Math.min(steps.length, Math.floor((Date.now() - started) / STEP_MS) + 1);
   const revealing = shown < steps.length;
@@ -597,7 +601,13 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
   "messages:list": (args) => {
     const id = String(args.threadId ?? "");
     const alias = aliasCase(id);
-    if (alias) return caseMessages(alias);
+    if (alias)
+      return caseMessages(alias).then((list) => {
+        if (list.length) return list;
+        // The case is not readable yet: keep the call and Tom thinking on screen, and look again in a second.
+        setTimeout(() => pingThread(id), 1000);
+        return [...localMessages(id)].sort((a, b) => b.createdAt - a.createdAt);
+      });
     if (FIXTURE_THREADS.some((t) => t._id === id)) markVisited(id);
     if (isCase(args) && !rememberedCases().includes(id)) void caseView(id).then((v) => v && rememberCase(id));
     if (isCase(args)) return caseMessages(id);
