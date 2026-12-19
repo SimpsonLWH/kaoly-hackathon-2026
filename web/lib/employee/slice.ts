@@ -6,6 +6,7 @@ import { NEVER, dataRule } from "../guard";
 import { plainText } from "../text/plain";
 import type { WikiFact, WikiPage } from "../wiki/types";
 import { getBillingAnalysis } from "../billing/load";
+import { getFact } from "../evidence/manifest";
 import { findDoubleBookings, buildCalendar } from "../dispatch/availability";
 import { summarize } from "../parts/match";
 import { loadTables } from "../parts/runtime";
@@ -66,10 +67,14 @@ function tomPages(): WikiPage[] {
 
 function billingPages(): WikiPage[] {
   const a = getBillingAnalysis();
+  const unbilled = getFact("unbilled_63k") as { value: number; details?: { candidates: number; difference_cents: number } } | undefined;
   const top = [...a.overdue].sort((x, y) => y.ttc_cents - x.ttc_cents).slice(0, 8);
   const facts = [
     { text: `Overdue invoices that are already billed total about €1.94M including VAT (${a.counts.overdue.toLocaleString("en-US")} invoices). This is a separate category from unbilled work.`, sources: [{ file: "finance/factures", key: "overdue" }] },
-    { text: "Billing chaser checks finished visits against invoices, contracts and the rate card to find visits with no invoice. Each one is a candidate for a person to check, not a confirmed amount.", sources: [{ file: "interventions/interventions_idf.csv", key: "statut=terminee" }] },
+    ...(unbilled && unbilled.details?.difference_cents === 0
+      ? [{ text: `${unbilled.details.candidates} finished Paris visits older than the closing cutoff were never invoiced: ${eur(unbilled.value)} excluding VAT, at rate-card prices. Each is a candidate for a person to check, not a confirmed amount. This is separate from overdue invoices.`, sources: [{ file: "interventions/interventions_idf.csv", key: "unbilled_63k" }] }]
+      : []),
+    { text: "Billing chaser checks finished visits against invoices, contracts and the rate card to find visits with no invoice.", sources: [{ file: "interventions/interventions_idf.csv", key: "statut=terminee" }] },
     ...top.map((o) => ({
       text: `Overdue invoice (${o.branch === "lyon" ? "Lyon" : "Paris"} branch): ${eur(o.ttc_cents)} including VAT, ${o.days_overdue} days late, ${o.reminders} reminder${o.reminders === 1 ? "" : "s"} sent so far.`,
       sources: o.evidence.length ? o.evidence : [{ file: "finance/factures", key: o.invoice_id }],
