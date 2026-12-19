@@ -211,6 +211,7 @@ export async function startRouted(text: string, rememberCase: (id: string) => vo
     const id = openLocalThread("tom", `Tom: ${short(text)}`);
     say(id, "user", text);
     say(id, "assistant", turn.reply || "Tom needs a few more words about the repair.", "Tom");
+    say(id, "assistant", `Quotes drafted and never sent are on [one list](${appLink("/quotes/waiting")}). Pick one and I will work it.`, "Tom");
     return { threadId: id };
   }
   // The thread opens at once; the answer streams into it.

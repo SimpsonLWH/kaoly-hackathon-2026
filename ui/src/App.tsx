@@ -18,6 +18,7 @@ import { FeedbackHost } from "./feedback-dialog";
 import { InviteOnlyGate } from "./invite-only";
 import { SlowLoad } from "./load-trouble";
 import { NotFound } from "./not-found";
+import { QuotesWaiting } from "./quotes-waiting";
 import { PageBoundary } from "./page-boundary";
 import { SignIn } from "./pages";
 import { RailBadgesProvider } from "./rail-badges";
@@ -213,6 +214,7 @@ function Page({ route }: { route: Route }) {
             ))}
           {route.name === "wiki" && <Wiki slug={route.slug} />}
           {route.name === "content" && <ContentPage route={route} />}
+          {route.name === "quotes-waiting" && <QuotesWaiting />}
           {route.name === "notfound" && <NotFound />}
         </Suspense>
       </PageBoundary>

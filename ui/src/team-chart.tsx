@@ -593,7 +593,13 @@ function PersonFacts(props: { person: Person; people: Person[]; feed: FeedEvent[
             >
               Open thread
             </Button>
-          ) : (
+          ) : null}
+          {on && p.id === "emp_tom_01" && (
+            <Button kind="secondary" className="team-small" onClick={() => go({ name: "quotes-waiting" })}>
+              Quotes never sent
+            </Button>
+          )}
+          {on ? null : (
             p.id === PARTS_ID && (
               <Button kind="primary" className="team-small" disabled={props.ctx.hiring} onClick={props.ctx.doHire}>
                 {props.ctx.hiring ? "Hiring…" : "Hire Parts coordinator"}
