@@ -553,6 +553,7 @@
     min-height: 100dvh;
   }
   .clerk { max-width: none; margin: 0; padding: 18px 22px; }
-  .clerk-preview { display: block; }
-  .clerk-preview iframe { display: block; width: 100%; height: 100dvh; border: 0; position: sticky; top: 0; }
+  .clerk-preview { display: block; height: 100dvh; position: sticky; top: 0; }
+  .clerk-preview-box { overflow: hidden; position: relative; width: 100%; height: 100%; background: #1f1008; }
+  .clerk-preview iframe { position: absolute; top: 0; left: 0; }
 }

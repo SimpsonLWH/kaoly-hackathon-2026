@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import {
   type MyOrg,
   matchesSearch,
@@ -181,7 +181,7 @@ function OrgSettings(props: { org: Extract<MyOrg, { state: "member" }> }) {
   );
 }
 
-export function OrgMembers(props: { team: MyTeam }) {
+export function OrgMembers(props: { team: MyTeam; headerAction?: ReactNode }) {
   const { team } = props;
   const org = useMyOrg();
   const admin = org?.state === "member" && (org.role === "owner" || org.role === "admin");
@@ -223,6 +223,7 @@ export function OrgMembers(props: { team: MyTeam }) {
             {details ? ` ${details.memberCount} of ${details.maxMembers}.` : ""}
           </p>
         </div>
+        {props.headerAction}
       </div>
       {org?.state === "member" && admin && <OrgSettings key={org.name} org={org} />}
       {org?.state === "member" && admin && <WorkspaceSetupCard />}

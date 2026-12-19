@@ -247,9 +247,9 @@ function LiveBrowser({ stage: { url, op, opAt, text }, code }: { stage: Stage; c
 
   return <>
     <iframe className="court-live" key={url} ref={frame} src={url || "/"} title="Kaoly, live" />
-    <div className="court-status" role="status">
+    {!PREVIEW && <div className="court-status" role="status">
       <strong>LIVE · {url || "/"}</strong>{status && <span> · {status}</span>}
-    </div>
+    </div>}
   </>;
 }
 
@@ -305,7 +305,7 @@ function LiveDemo({ stage: { demo, step, at, mode } }: { stage: Stage }) {
   return (
     <>
       <iframe key={demo} ref={frame} hidden={mode !== "live"} className="court-live" src={flow.page} title="Kaoly, live" />
-      {mode === "live" && <div className="court-status" role="status">
+      {!PREVIEW && mode === "live" && <div className="court-status" role="status">
         <strong>CASE {demo} · {flow.name.toUpperCase()}</strong> — step {step + 1} of {flow.steps.length} · {action.label}
         {status && <span> · {status}</span>}
       </div>}

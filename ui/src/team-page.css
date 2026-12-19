@@ -65,6 +65,8 @@
 .team-switch-create { justify-content: flex-start; border-top: 1px solid var(--line-hairline); border-radius: 0 0 8px 8px; margin-top: 4px; }
 /* Members */
 .team-members-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.team-members-head > :first-child { min-width: 0; flex: 1; }
+.team-members-actions { display: flex; align-items: center; gap: 12px; flex: none; }
 .team-lede { margin: -16px 0 24px; font: var(--detail); color: var(--text-secondary); }
 .team-table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--line-hairline); border-radius: 14px; overflow: hidden; font: var(--detail); }
 .team-table th { text-align: left; font: var(--detail); color: var(--text-tertiary); padding: 12px 16px; border-bottom: 1px solid var(--line-hairline); }
@@ -82,7 +84,6 @@
 .team-invite-field small { font: var(--caption); color: var(--text-tertiary); font-weight: 400; }
 .team-invite-actions { display: flex; justify-content: flex-end; gap: 8px; }
 @media (max-width: 640px) {
-  .team-members-head { flex-direction: column; }
   /* One row per person: avatar and name, the email under the name, the role chip and the menu at the right. */
   .team-table, .team-table tbody { display: block; }
   .team-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
