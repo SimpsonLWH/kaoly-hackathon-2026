@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brévane office · your AI employees, live</title>
+<link rel="icon" href="/favicon.png">
+<style>
+  :root {
+    --ink: #2b2622; --muted: #8a8079; --paper: #f6f1ea; --card: #fffdf9; --line: #e6ddd2;
+    --needs: #e09a00; --needs-bg: #fff4d6; --work: #1f9d55; --work-bg: #e3f6ea; --done: #1f9d55; --idle: #9a918a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 32px 20px 40px; }
+  header { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+  .sub { margin: 4px 0 0; color: var(--muted); }
+  .total { text-align: right; }
+  .total b { display: block; font-size: 28px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .total span { color: var(--muted); font-size: 13px; }
+  .stage { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 1px 0 var(--line), 0 12px 32px -18px rgba(60, 40, 20, .35); }
+  canvas { display: block; width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .bubble { --tx: -50%; position: absolute; transform: translate(var(--tx), -100%); max-width: 21%; width: max-content; text-align: center; text-wrap: balance; font: 600 13px/1.2 ui-monospace, "SF Mono", Menlo, monospace;
+    padding: 7px 10px; border: 2px solid var(--ink); background: #fff; border-radius: 4px; box-shadow: 3px 3px 0 rgba(43, 38, 34, .18); pointer-events: none; }
+  .bubble::after { content: ""; position: absolute; left: calc(-1 * var(--tx)); bottom: -8px; width: 10px; height: 10px; background: inherit; border: inherit; border-top: 0; border-left: 0; transform: translateX(-50%) rotate(45deg); }
+  .bubble.needs { border-color: var(--needs); background: var(--needs-bg); animation: bob 1s ease-in-out infinite; }
+  .bubble.needs::before { content: "!"; display: inline-block; width: 16px; height: 16px; margin-right: 6px; border-radius: 3px; background: var(--needs); color: #fff; text-align: center; line-height: 16px; }
+  .bubble.working { border-color: var(--work); background: var(--work-bg); border-radius: 14px; }
+  .bubble.working::after { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--work); bottom: -12px; transform: none; }
+  .dots i { display: inline-block; width: 3px; height: 3px; margin-left: 3px; background: currentColor; border-radius: 50%; animation: dot 1.2s infinite; vertical-align: middle; }
+  .dots i:nth-child(2) { animation-delay: .2s; } .dots i:nth-child(3) { animation-delay: .4s; }
+  .bubble.done { border-color: var(--done); color: var(--done); }
+  .bubble.idle, .bubble.off { border: 0; background: none; box-shadow: none; color: var(--idle); }
+  .bubble.idle::after, .bubble.off::after { display: none; }
+  .z { display: inline-block; font-size: 16px; animation: z 2.4s ease-in infinite; opacity: 0; }
+  .z:nth-child(2) { font-size: 20px; animation-delay: .8s; } .z:nth-child(3) { font-size: 24px; animation-delay: 1.6s; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+  .card { display: block; text-decoration: none; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; transition: transform .15s, box-shadow .15s; }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -12px rgba(60, 40, 20, .4); }
+  .card .name { display: flex; align-items: center; gap: 8px; font-weight: 650; }
+  .swatch { width: 10px; height: 10px; border-radius: 3px; }
+  .card .job { color: var(--muted); font-size: 13px; margin: 2px 0 8px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: #efe9e2; color: var(--idle); }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pill.needs { background: var(--needs-bg); color: #b37a00; } .pill.working, .pill.done { background: var(--work-bg); color: var(--work); }
+  .pill.working::before { animation: pulse 1.2s infinite; }
+  footer { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; color: var(--muted); font-size: 13px; }
+  button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  @keyframes bob { 50% { transform: translate(var(--tx), calc(-100% - 4px)); } }
+  .bubble.edge-right { --tx: -60%; }
+  .bubble.working::after { left: calc(-1 * var(--tx) - 8%); }
+  @keyframes dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+  @keyframes z { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -18px); } }
+  @keyframes pulse { 50% { opacity: .3; } }
+  @media (max-width: 720px) { .cards { grid-template-columns: repeat(2, 1fr); } .bubble { font-size: 10px; padding: 4px 6px; } header { flex-direction: column; align-items: start; } .total { text-align: left; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } .z { opacity: 1; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Brévane office</h1>
+      <p class="sub">Your four AI employees, live. Each shows what it is doing and when it needs you.</p>
+    </div>
+    <div class="total"><b id="total">…</b><span>in your approval queue</span></div>
+  </header>
+  <div class="stage" id="stage"><canvas id="c" width="320" height="150" aria-label="Pixel office with four AI employees at their desks"></canvas></div>
+  <div class="cards" id="cards"></div>
+  <footer>
+    <span id="source">Loading live state…</span>
+    <button type="button" id="preview" aria-pressed="false">Preview every state</button>
+  </footer>
+</main>
+<script>
+(() => {
+  const W = 320, H = 150, FLOOR = 104;
+  const params = new URLSearchParams(location.search);
+  const API = params.get("api") || "";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Same colours as the app's faces: Tom coral, Billing gold, Dispatch teal, Parts green.
+  const AGENTS = [
+    { id: "emp_tom_01", key: "tom", name: "Tom", job: "Prices repair quotes", cx: 44, shirt: "#f2603a", shirt2: "#c4462a", hair: "#5a3a26", skin: "#f1c7a5", href: "/", verb: "On a call with a customer" },
+    { id: "emp_billing_01", key: "billing", name: "Billing chaser", job: "Finds visits never invoiced", cx: 124, shirt: "#f2a900", shirt2: "#c98a00", hair: "#1f1b18", skin: "#c99572", href: "/", verb: "Checking invoices" },
+    { id: "emp_dispatch_01", key: "dispatch", name: "Dispatch", job: "Books the technicians", cx: 204, shirt: "#1fb8c9", shirt2: "#0b6e86", hair: "#b5532b", skin: "#f3d2b8", href: "/", verb: "Booking a technician" },
+    { id: "emp_parts_01", key: "parts", name: "Parts coordinator", job: "Chases parts for stuck jobs", cx: 284, shirt: "#5cc94a", shirt2: "#2a7f2e", hair: "#e3b955", skin: "#e8b48f", href: "/team", verb: "Matching stuck jobs to stock" },
+  ];
+  const state = Object.fromEntries(AGENTS.map((a) => [a.key, { s: "idle", text: "" }]));
+  let preview = false;
+
+  const c = document.getElementById("c"), x = c.getContext("2d");
+  const r = (col, px, py, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(Math.round(px), Math.round(py), w, h); };
+
+  function room(t) {
+    r("#f3e9dc", 0, 0, W, FLOOR); r("#eadccb", 0, FLOOR - 26, W, 26);
+    for (let i = 0; i < W; i += 16) r("#e4d4c1", i, FLOOR - 26, 1, 26);
+    r("#cdb79e", 0, FLOOR - 2, W, 2);
+    for (let yy = FLOOR; yy < H; yy += 6) { r(((yy / 6) | 0) % 2 ? "#c99b6d" : "#c2925f", 0, yy, W, 6); for (let i = ((yy / 6) % 2) * 20; i < W; i += 40) r("#b5865a", i, yy, 1, 6); }
+    // window, clock and plants
+    r("#b9a48c", 6, 10, 26, 24); r("#bfe3f2", 8, 12, 22, 20); r("#d8f0f8", 8, 12, 22, 6); r("#b9a48c", 18, 12, 2, 20); r("#b9a48c", 8, 21, 22, 2);
+    r("#2b2622", 302, 12, 10, 10); r("#fffdf9", 303, 13, 8, 8); r("#2b2622", 306, 14, 1, 4); const h = ((t / 1000) | 0) % 4; r("#e0402a", [307, 307, 306, 305][h], [16, 17, 17, 16][h], 1, 1);
+    plant(162, FLOOR); plant(84, FLOOR);
+  }
+  function plant(px, py) { r("#a0603a", px - 3, py - 7, 7, 7); r("#3fae3a", px - 4, py - 14, 9, 7); r("#5cc94a", px - 2, py - 18, 5, 5); r("#2a7f2e", px - 4, py - 10, 2, 2); }
+
+  function agent(a, t) {
+    const { s } = state[a.key];
+    const cx = a.cx, desk = FLOOR - 4;
+    const hop = s === "done" ? (Math.sin(t / 120) > 0 ? -2 : 0) : 0;
+    const breathe = s === "idle" ? (Math.sin(t / 700) > 0 ? 1 : 0) : 0;
+    const bob = s === "working" && Math.sin(t / 180) > 0.6 ? -1 : 0;
+    const dy = hop + bob + (s === "idle" ? 3 : 0) + (s === "off" ? 3 : 0);
+    const hy = desk - 30 + dy; // head top
+
+    // wall prop behind the desk
+    if (a.key === "dispatch") {
+      r("#8a7560", cx - 16, 28, 32, 22); r("#dcefe0", cx - 15, 29, 30, 20); r("#f3f7ee", cx - 15, 37, 30, 2); r("#f3f7ee", cx - 2, 29, 2, 20);
+      r("#e0402a", cx - 10, 33, 2, 2); r("#e0402a", cx + 6, 43, 2, 2); r("#1fb8c9", cx + 9, 31, 2, 2);
+      const vx = s === "working" ? cx - 15 + ((t / 60) % 30) : cx - 8;
+      r("#0b6e86", vx, 36, 5, 3); r("#fffdf9", vx + 3, 36, 2, 1); r("#2b2622", vx, 39, 1, 1); r("#2b2622", vx + 4, 39, 1, 1);
+    }
+    if (a.key === "parts") {
+      r("#8a6a4a", cx - 18, 30, 36, 2); r("#8a6a4a", cx - 18, 44, 36, 2);
+      [[-16, 24, "#d9a35b"], [-9, 24, "#c48e48"], [4, 23, "#d9a35b"], [-14, 38, "#c48e48"], [2, 38, "#d9a35b"], [10, 37, "#c48e48"]].forEach(([ox, oy, col]) => { r(col, cx + ox, oy, 6, 6); r("#a8743a", cx + ox, oy + 2, 6, 1); });
+    }
+    if (a.key === "billing") { r("#8a7560", cx - 8, 30, 16, 20); r("#fffdf9", cx - 7, 31, 14, 18); r("#2b2622", cx - 5, 33, 10, 2); for (let i = 0; i < 4; i++) r("#cdb79e", cx - 5, 37 + i * 3, i % 2 ? 6 : 9, 1); }
+    if (a.key === "tom") { r("#8a7560", cx - 9, 32, 18, 14); r("#fff4d6", cx - 8, 33, 16, 12); r("#e0402a", cx - 6, 35, 5, 1); r("#cdb79e", cx - 6, 38, 10, 1); r("#cdb79e", cx - 6, 41, 8, 1); }
+
+    // chair back
+    r("#3b3a42", cx - 9, desk - 26, 18, 26); r("#4a4952", cx - 8, desk - 25, 16, 2);
+
+    // body
+    r(a.shirt, cx - 7, hy + 11, 14, desk - (hy + 11)); r(a.shirt2, cx - 7, hy + 11, 14, 1); r(a.shirt2, cx - 1, hy + 12, 2, 3);
+    // head
+    r(a.skin, cx - 5, hy + breathe, 10, 10); r(a.skin, cx - 2, hy + 10 + breathe, 4, 1);
+    r(a.hair, cx - 5, hy - 1 + breathe, 10, 3); r(a.hair, cx - 6, hy + breathe, 1, 5); r(a.hair, cx + 5, hy + breathe, 1, 5);
+    const ey = hy + 5 + breathe;
+    if (s === "idle" || s === "off") { r("#2b2622", cx - 4, ey + 1, 3, 1); r("#2b2622", cx + 1, ey + 1, 3, 1); }
+    else if (s === "done") { r("#2b2622", cx - 4, ey, 1, 1); r("#2b2622", cx - 3, ey - 1, 1, 1); r("#2b2622", cx - 2, ey, 1, 1); r("#2b2622", cx + 1, ey, 1, 1); r("#2b2622", cx + 2, ey - 1, 1, 1); r("#2b2622", cx + 3, ey, 1, 1); }
+    else { const blink = Math.sin(t / 900 + a.cx) > 0.97; r("#2b2622", cx - 3, ey + (blink ? 1 : 0), 1, blink ? 1 : 2); r("#2b2622", cx + 2, ey + (blink ? 1 : 0), 1, blink ? 1 : 2); }
+    const talking = a.key === "tom" && s === "working" && Math.sin(t / 90) > 0;
+    if (s === "done" || s === "needs") { r("#2b2622", cx - 2, hy + 8 + breathe, 4, 1); r("#2b2622", cx - 3, hy + 7 + breathe, 1, 1); r("#2b2622", cx + 2, hy + 7 + breathe, 1, 1); }
+    else if (talking) r("#7a2e1e", cx - 1, hy + 8, 2, 2);
+    else if (s !== "idle" && s !== "off") r("#2b2622", cx - 1, hy + 8 + breathe, 2, 1);
+
+    // Tom's headset, always on: it is how he works
+    if (a.key === "tom") {
+      r("#2b2622", cx - 5, hy - 2 + breathe, 10, 1); r("#2b2622", cx - 6, hy - 1 + breathe, 1, 2); r("#2b2622", cx + 5, hy - 1 + breathe, 1, 2);
+      r("#2b2622", cx - 7, hy + 3 + breathe, 2, 4); r("#2b2622", cx + 5, hy + 3 + breathe, 2, 4);
+      r("#2b2622", cx - 6, hy + 7 + breathe, 1, 1); r("#2b2622", cx - 5, hy + 8 + breathe, 2, 1); r("#e0402a", cx - 3, hy + 8 + breathe, 1, 1);
+      if (s === "working") { const k = ((t / 250) | 0) % 3; for (let i = 0; i <= k; i++) { r("#f2603a", cx + 9 + i * 3, hy + 3 - i, 1, 1); r("#f2603a", cx + 10 + i * 3, hy + 4 - i, 1, 3 + i * 2); r("#f2603a", cx + 9 + i * 3, hy + 7 + i, 1, 1); } }
+    }
+
+    // arms
+    if (s === "needs") {
+      const wave = Math.sin(t / 160) > 0 ? 1 : 0;
+      r(a.shirt, cx + 6, hy + 4, 3, 9); r(a.skin, cx + 6 + wave, hy + 1, 3, 3); r(a.skin, cx - 7, desk - 3, 3, 2);
+    } else if (s === "done") { r(a.shirt, cx - 9, hy + 3, 3, 9); r(a.shirt, cx + 6, hy + 3, 3, 9); r(a.skin, cx - 9, hy, 3, 3); r(a.skin, cx + 6, hy, 3, 3); }
+    else if (s === "working") { const k = Math.sin(t / 80) > 0; r(a.skin, cx - 6, desk - (k ? 3 : 2), 3, 2); r(a.skin, cx + 3, desk - (k ? 2 : 3), 3, 2); }
+    else { r(a.skin, cx - 6, desk - 2, 3, 2); r(a.skin, cx + 3, desk - 2, 3, 2); }
+
+    // desk and monitor
+    r("#8f6a48", cx - 26, desk, 52, 3); r("#a47a54", cx - 26, desk, 52, 1); r("#7a5a3c", cx - 24, desk + 3, 48, 15); r("#6c4f35", cx - 24, desk + 3, 48, 1);
+    r("#2b2622", cx - 23, desk - 13, 13, 10); r("#2b2622", cx - 17, desk - 3, 2, 3);
+    const scr = s === "working" ? "#1d3b2c" : s === "needs" ? (Math.sin(t / 250) > 0 ? "#e09a00" : "#b37a00") : s === "done" ? "#1f9d55" : "#3a3f4b";
+    r(scr, cx - 22, desk - 12, 11, 8);
+    if (s === "working") for (let i = 0; i < 3; i++) { const w = 3 + ((t / 150 + i * 3) % 6); r("#5cc94a", cx - 21, desk - 11 + i * 2, w, 1); }
+    if (s === "done") { r("#fffdf9", cx - 19, desk - 8, 1, 1); r("#fffdf9", cx - 18, desk - 7, 1, 1); r("#fffdf9", cx - 17, desk - 8, 1, 1); r("#fffdf9", cx - 16, desk - 9, 1, 1); r("#fffdf9", cx - 15, desk - 10, 1, 1); }
+
+    // desk props per job
+    if (a.key === "billing") {
+      r("#9a918a", cx + 12, desk - 6, 10, 6); r("#6f6862", cx + 12, desk - 6, 10, 1);
+      const len = s === "working" ? 2 + ((t / 90) % 12) : 3; r("#fffdf9", cx + 14, desk - 6 - len, 6, len); for (let i = 2; i < len; i += 2) r("#cdb79e", cx + 15, desk - 6 - len + i, 4, 1);
+      if (s === "working" && ((t / 90) % 12) > 9) { r("#f2a900", cx + 23, desk - 16, 4, 4); r("#c98a00", cx + 24, desk - 15, 2, 2); }
+    }
+    if (a.key === "parts") {
+      r("#c0392b", cx + 12, desk - 5, 11, 5); r("#922b21", cx + 12, desk - 5, 11, 1); r("#9a918a", cx + 16, desk - 7, 3, 2);
+      if (s === "working") { const f = ((t / 200) | 0) % 2; r("#9aa3ad", cx + 6, desk - 9 - f, 2, 6); r("#9aa3ad", cx + 5 - f, desk - 11 - f, 4, 2); }
+    }
+    if (a.key === "dispatch") { r("#2b2622", cx + 12, desk - 4, 9, 4); r("#4a4952", cx + 13, desk - 3, 7, 2); }
+    if (a.key === "tom") { r("#fffdf9", cx + 12, desk - 2, 10, 2); r("#cdb79e", cx + 13, desk - 2, 6, 1); }
+  }
+
+  function frame(t) {
+    room(t);
+    if (preview) previewStates(t);
+    for (const a of AGENTS) agent(a, reduce ? 0 : t);
+    requestAnimationFrame(frame);
+  }
+
+  // Bubbles and cards are HTML so the text stays crisp.
+  const stage = document.getElementById("stage"), cards = document.getElementById("cards");
+  const bubbles = {};
+  for (const a of AGENTS) {
+    const b = document.createElement("div"); b.className = "bubble"; b.style.left = `${(a.cx / W) * 100}%`; b.style.top = `${((FLOOR - 4 - 38) / H) * 100}%`;
+    stage.appendChild(b); bubbles[a.key] = b;
+    const card = document.createElement("a"); card.className = "card"; card.href = a.href; card.id = `card-${a.key}`;
+    card.innerHTML = `<span class="name"><span class="swatch" style="background:${a.shirt}"></span>${a.name}</span><div class="job">${a.job}</div><span class="pill"></span>`;
+    cards.appendChild(card);
+  }
+  const LABEL = { needs: "Needs you", working: "Working", done: "Done", idle: "Asleep", off: "Not hired" };
+  let painted = "";
+  function paint() {
+    const key = JSON.stringify(state);
+    if (key === painted) return; painted = key;
+    for (const a of AGENTS) {
+      const { s, text } = state[a.key], b = bubbles[a.key];
+      b.className = `bubble ${s}${a.key === "parts" ? " edge-right" : ""}`;
+      if (s === "idle") b.innerHTML = '<span class="z">z</span><span class="z">Z</span><span class="z">z</span>';
+      else if (s === "working") b.innerHTML = `${esc(text)}<span class="dots"><i></i><i></i><i></i></span>`;
+      else if (s === "done") b.textContent = `✓ ${text}`;
+      else b.textContent = text;
+      const p = document.querySelector(`#card-${a.key} .pill`); p.className = `pill ${s}`; p.textContent = LABEL[s];
+    }
+  }
+  const esc = (v) => String(v).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+  setInterval(paint, 150);
+
+  const eur = (cents) => new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(cents / 100);
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const get = (p) => fetch(`${API}${p}`).then((res) => (res.ok ? res.json() : null)).catch(() => null);
+
+  // Live state from the same API the app uses: pending approvals, the event feed, the parts and dispatch reports.
+  async function load() {
+    const [appr, feed, parts, disp, emps] = await Promise.all([get("/api/approvals?state=pending"), get("/api/feed"), get("/api/parts"), get("/api/dispatch"), get("/api/employees")]);
+    if (!appr && !feed) { document.getElementById("source").textContent = "Could not reach the live API."; return; }
+    const pending = (appr?.items ?? []).filter((i) => i.state === "pending");
+    const mine = (id) => pending.filter((i) => i.owner === id);
+    const recent = (id) => (feed?.events ?? []).find((e) => e.actor === id && Date.now() - Date.parse(e.ts) < 120000);
+    const sum = (xs) => xs.reduce((n, i) => n + (i.amount_cents || 0), 0);
+    const next = {};
+
+    const tq = mine("emp_tom_01"), tr = recent("emp_tom_01");
+    next.tom = tq.length ? { s: "needs", text: `${plural(tq.length, "quote", "quotes")} to OK · ${eur(sum(tq))}` } : tr ? { s: "working", text: "On a call with a customer" } : { s: "idle", text: "" };
+    const bq = mine("emp_billing_01"), br = recent("emp_billing_01");
+    const drafts = bq.filter((i) => i.kind === "invoice_draft").length, reminders = bq.length - drafts;
+    next.billing = bq.length ? { s: "needs", text: [drafts && plural(drafts, "invoice", "invoices"), reminders && plural(reminders, "reminder", "reminders")].filter(Boolean).join(" + ") + " to OK" } : br ? { s: "working", text: "Checking invoices" } : { s: "idle", text: "" };
+    const handoffs = (disp?.handoffs ?? []).filter((h) => h.to === "emp_dispatch_01" && h.kind === "accepted_job" && !h.consumed_at).length, clashes = disp?.double_bookings?.groups ?? 0;
+    next.dispatch = handoffs ? { s: "working", text: `Booking ${plural(handoffs, "accepted job", "accepted jobs")}` } : clashes ? { s: "needs", text: `${clashes} double-bookings to fix` } : { s: "idle", text: "" };
+    const pEmp = (emps?.employees ?? []).find((e) => e.id === "emp_parts_01");
+    const hired = pEmp ? pEmp.status === "active" : true;
+    next.parts = !hired ? { s: "off", text: "Not hired yet" } : parts?.awaiting_count ? { s: "working", text: `Found stock for ${parts.in_branch_stock_count} of ${parts.awaiting_count} stuck jobs` } : { s: "idle", text: "" };
+
+    live = next;
+    if (!preview) Object.assign(state, structuredClone(next));
+    document.getElementById("total").textContent = eur(sum(pending));
+    document.getElementById("source").textContent = `Live from the Brévane API · ${plural(pending.length, "approval", "approvals")} pending · refreshed every 15 s`;
+  }
+  let live = null;
+
+  // Preview: walks each employee through every state so the animations can be seen without waiting for real work.
+  const ORDER = ["working", "needs", "done", "idle"];
+  const PREVIEW_TEXT = { needs: "Needs your OK", done: "Sent" };
+  function previewStates(t) {
+    AGENTS.forEach((a, i) => { const s = ORDER[(((t / 3000) | 0) + i) % 4]; state[a.key] = { s, text: s === "working" ? a.verb : PREVIEW_TEXT[s] ?? "" }; });
+  }
+  document.getElementById("preview").addEventListener("click", (e) => {
+    preview = !preview; e.currentTarget.setAttribute("aria-pressed", String(preview));
+    if (!preview && live) Object.assign(state, structuredClone(live));
+  });
+  if (params.has("preview")) document.getElementById("preview").click();
+
+  load(); setInterval(load, 15000);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
