@@ -471,7 +471,7 @@ function PersonCard(props: { person: Person; ctx: Ctx; wide?: boolean; children?
 
 function Face(props: { id: string; size: number }) {
   const face: FaceKey | null = faceKeyOf(props.id);
-  const img = <img src={mascotUrl(castFor({ character: "bean" }).slug)} alt="" width={props.size} height={props.size} />;
+  const img = <img src={face ? `/faces/${face}.png` : mascotUrl(castFor({ character: "bean" }).slug)} alt="" width={props.size} height={props.size} />;
   return (
     <span className="chart-face" style={{ width: props.size, height: props.size }} aria-hidden="true">
       {face ? <AgentFace face={face} size={props.size} fallback={img} /> : img}

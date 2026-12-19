@@ -1178,7 +1178,7 @@ function openEmployee(id: string, wikiSlug: string, onOpen: (slug: string) => vo
 
 function Face({ id, size }: { id: string; size: number }) {
   const face = faceKeyOf(id);
-  const img = <img src={mascotUrl("robot")} alt="" width={size} height={size} />;
+  const img = <img src={face ? `/faces/${face}.png` : mascotUrl("robot")} alt="" width={size} height={size} />;
   return face ? <AgentFace face={face} size={size} fallback={img} label={EMPLOYEE_LABEL[id] ?? "AI employee"} /> : img;
 }
 

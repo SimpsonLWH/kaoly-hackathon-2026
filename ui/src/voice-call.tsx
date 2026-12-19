@@ -112,7 +112,7 @@ function TurnCard({ card, face, onOpen }: { card: Card; face: FaceKey; onOpen: (
   return (
     <div className="voice-call-card">
       <div className="voice-call-card-head">
-        <AgentFace face={face} size={28} label={MEMBER[face].name} fallback={<img src={`/faces/${face}.svg`} alt="" width={28} height={28} style={{ display: "block" }} />} />
+        <AgentFace face={face} size={28} label={MEMBER[face].name} fallback={<img src={`/faces/${face}.png`} alt="" width={28} height={28} style={{ display: "block" }} />} />
         <span className="voice-call-card-who">{MEMBER[face].name}</span>
       </div>
       <h3 className="voice-call-card-title">{card.title}</h3>
@@ -440,7 +440,7 @@ function CallDialog({ onClose }: { onClose: () => void }) {
             face={face}
             size={180}
             label={speaker ? MEMBER[speaker].name : "AI team"}
-            fallback={<img src={`/faces/${face}.svg`} alt="" width={140} height={140} style={{ display: "block", margin: "0 auto", objectFit: "contain" }} />}
+            fallback={<img src={`/faces/${face}.png`} alt="" width={140} height={140} style={{ display: "block", margin: "0 auto", objectFit: "contain" }} />}
           />
         </div>
         <div className="voice-call-head">
