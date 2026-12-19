@@ -14,6 +14,7 @@ import { loadTables, store } from "../parts/runtime";
 import { sanitize } from "../guard";
 import type { CalendarRecord, Handoff } from "../contract";
 import type { Lang } from "./reply";
+import { dateShown, eurosShown, eurosSpoken, firstSentences, roundCount, type Card } from "./card";
 
 export type Who = "tom" | "billing" | "dispatch" | "parts" | "ask";
 export type Member = Exclude<Who, "ask">;
@@ -62,16 +63,18 @@ export interface TeamResult {
   employee_name: string;
   employee_role: string;
   demo_notice: string;
+  /** Details for the screen. The voice never reads them. */
+  card: Card | null;
 }
 
 const DEMO = "Nothing is sent to a technician and nothing is charged.";
 
-export function teamResult(employee: Member, say: string, lang: Lang, ok = true): TeamResult {
-  return { ok, say, employee, employee_name: TEAM[employee].name, employee_role: TEAM[employee].role[lang], demo_notice: DEMO };
+export function teamResult(employee: Member, say: string, lang: Lang, ok = true, card: Card | null = null): TeamResult {
+  return { ok, say, employee, employee_name: TEAM[employee].name, employee_role: TEAM[employee].role[lang], demo_notice: DEMO, card };
 }
 
-const euros = (cents: number, lang: Lang) =>
-  `${Math.round(cents / 100).toLocaleString(lang === "fr" ? "fr-FR" : "en-GB")} euros`;
+const BRANCH: Record<string, Record<Lang, string>> = { paris: { en: "Paris", fr: "Paris" }, lyon: { en: "Lyon", fr: "Lyon" } };
+const branchName = (b: string | undefined, lang: Lang) => (b && BRANCH[b]?.[lang]) || (lang === "fr" ? "Agence" : "Branch");
 
 /** A company-brain answer, cleaned for speech: citation markers and markdown removed. */
 export async function askCompany(question: string, lang: Lang): Promise<TeamResult> {
@@ -79,31 +82,54 @@ export async function askCompany(question: string, lang: Lang): Promise<TeamResu
   const who = answererFor(q);
   if (!q) return teamResult(who, lang === "fr" ? "Quelle est votre question ?" : "What is your question?", lang, false);
   const r = await askWiki(q, who === "tom" ? {} : { employee: TEAM[who].id });
-  const say = String(r.answer ?? "")
+  const full = String(r.answer ?? "")
     .replace(/\s?\[[a-z0-9-]+#[^\]]*\]/g, "")
     .replace(/[*_`#>]/g, "")
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 900);
-  return teamResult(who, say || (lang === "fr" ? "Je n'ai pas trouvé de réponse." : "I found no answer."), lang, Boolean(say));
+  if (!full) return teamResult(who, lang === "fr" ? "Je n'ai pas trouvé de réponse." : "I found no answer.", lang, false);
+  const fr = lang === "fr";
+  const seen = new Set<string>();
+  const rows = (r.citations ?? [])
+    .filter((c) => !seen.has(c.slug) && seen.add(c.slug))
+    .slice(0, 3)
+    .map((c) => ({ label: c.title, target: "wiki" as const }));
+  const card: Card = {
+    title: fr ? "Réponse de la mémoire de l'entreprise" : "From the company brain",
+    rows,
+    note: full,
+    action: { label: fr ? "Ouvrir le wiki" : "Open the wiki", target: "wiki" },
+  };
+  // Speech: the first sentence of the answer, then a pointer to the screen.
+  const say = `${firstSentences(full, 1)} ${fr ? "Les détails sont à l'écran." : "The details are on your screen."}`;
+  return teamResult(who, say, lang, true, card);
 }
 
 export async function unbilledVisits(sessionId: string | null, lang: Lang): Promise<TeamResult> {
   const a = getBillingAnalysis();
   const page = await listItems(getBillingStore(), a, { limit: 3, session_id: sessionId });
   const fr = lang === "fr";
-  const top = page.items.map(({ row }) => {
-    const r = row as { client?: string; visit_date?: string; amount_cents?: number };
-    return fr
-      ? `${r.client ?? "client"}, visite du ${r.visit_date ?? "?"}, environ ${euros(r.amount_cents ?? 0, lang)}`
-      : `${r.client ?? "client"}, visit on ${r.visit_date ?? "?"}, about ${euros(r.amount_cents ?? 0, lang)}`;
+  const rows = page.items.map(({ row }) => {
+    const r = row as { branch?: string; visit_date?: string; amount_cents?: number };
+    return {
+      label: fr ? `Client ${branchName(r.branch, lang)}` : `${branchName(r.branch, lang)} customer`,
+      date: dateShown(r.visit_date, lang),
+      amount: eurosShown(r.amount_cents ?? 0, lang),
+    };
   });
   const n = a.counts?.candidates ?? page.total;
-  const total = euros(a.totals?.candidate_cents ?? 0, lang);
+  const cents = a.totals?.candidate_cents ?? 0;
   const say = fr
-    ? `${n} visites terminées n'ont pas de facture, environ ${total} hors taxes. Les trois premières : ${top.join(" ; ")}. Vous approuvez chaque brouillon de facture sur l'écran d'accueil.`
-    : `${n} finished visits have no invoice, about ${total} excluding VAT. Top three: ${top.join("; ")}. You approve each draft invoice on the home screen.`;
-  return teamResult("billing", say, lang);
+    ? `Environ ${roundCount(n, lang)} visites n'ont jamais été facturées, pour environ ${eurosSpoken(cents, lang)}. Les trois plus grosses sont à l'écran, je les ouvre ?`
+    : `About ${roundCount(n, lang)} visits were never invoiced, worth roughly ${eurosSpoken(cents, lang)}. The top three are on your screen, want me to open them?`;
+  const card: Card = {
+    title: fr ? `${n.toLocaleString("fr-FR")} visites non facturées · ${eurosShown(cents, lang)} HT` : `${n.toLocaleString("en-GB")} unbilled visits · ${eurosShown(cents, lang)} excl. VAT`,
+    rows,
+    note: fr ? "Vous approuvez chaque brouillon de facture." : "You approve each draft invoice.",
+    action: { label: fr ? "Ouvrir les approbations" : "Open approvals", target: "approvals" },
+  };
+  return teamResult("billing", say, lang, true, card);
 }
 
 export async function dispatchStatus(sessionId: string | null, lang: Lang): Promise<TeamResult> {
@@ -115,12 +141,25 @@ export async function dispatchStatus(sessionId: string | null, lang: Lang): Prom
   const t = loadTables();
   const doubles = findDoubleBookings(buildCalendar(t.planned, t.roster));
   const jobs = doubles.reduce((n, d) => n + d.planif_ids.length, 0);
-  const first = doubles[0];
   const fr = lang === "fr";
-  const say = fr
-    ? `${booked} visite${booked === 1 ? "" : "s"} dans le calendrier. Le planning exporté a ${doubles.length} doubles réservations, ${jobs} interventions en tout.${first ? ` Par exemple ${first.technician_id} le ${first.date}, créneau ${first.slot}.` : ""}`
-    : `${booked} booking${booked === 1 ? "" : "s"} in the calendar. The planning export has ${doubles.length} double bookings covering ${jobs} jobs.${first ? ` For example ${first.technician_id} on ${first.date}, ${first.slot} slot.` : ""}`;
-  return teamResult("dispatch", say, lang);
+  const say = doubles.length
+    ? fr
+      ? `Le planning a ${roundCount(doubles.length, lang)} doubles réservations, ${roundCount(jobs, lang)} interventions concernées. Les premières sont à l'écran, j'ouvre le planning ?`
+      : `The schedule has ${roundCount(doubles.length, lang)} double bookings, affecting ${roundCount(jobs, lang)} jobs. The first ones are on your screen, want me to open the schedule?`
+    : fr
+      ? `Aucune double réservation, ${booked} visite${booked === 1 ? "" : "s"} au calendrier. Autre chose ?`
+      : `No double bookings, and ${booked} booking${booked === 1 ? "" : "s"} in the calendar. Anything else?`;
+  const card: Card = {
+    title: fr ? `${doubles.length} doubles réservations · ${jobs} interventions` : `${doubles.length} double bookings · ${jobs} jobs`,
+    rows: doubles.slice(0, 3).map((d) => ({
+      label: fr ? `Technicien ${d.technician_id} · ${d.slot}` : `Technician ${d.technician_id} · ${d.slot}`,
+      date: dateShown(d.date, lang),
+      amount: fr ? `${d.planif_ids.length} interventions` : `${d.planif_ids.length} jobs`,
+    })),
+    note: fr ? `${booked} visite${booked === 1 ? "" : "s"} réservée${booked === 1 ? "" : "s"} au calendrier.` : `${booked} booking${booked === 1 ? "" : "s"} in the calendar.`,
+    action: { label: fr ? "Ouvrir le planning" : "Open Dispatch", target: "dispatch" },
+  };
+  return teamResult("dispatch", say, lang, true, card);
 }
 
 export async function blockedParts(lang: Lang): Promise<TeamResult> {
@@ -128,9 +167,19 @@ export async function blockedParts(lang: Lang): Promise<TeamResult> {
   const s = summarize(t.planned, t);
   const fr = lang === "fr";
   const say = fr
-    ? `${s.awaiting_count} interventions attendent une pièce. ${s.in_branch_stock_count} ont la pièce en stock dans l'agence, ${s.candidate_count} sont à vérifier, ${s.no_stock_count} sans stock trouvé. Le coordinateur pièces peut les traiter si vous l'embauchez.`
-    : `${s.awaiting_count} jobs are waiting for a part. ${s.in_branch_stock_count} have the part in branch stock, ${s.candidate_count} need a check, ${s.no_stock_count} have no stock found. The Parts coordinator can work them if you hire it.`;
-  return teamResult("parts", say, lang);
+    ? `${roundCount(s.awaiting_count, lang)} interventions attendent une pièce, ${roundCount(s.in_branch_stock_count, lang)} l'ont déjà en stock. Le détail est à l'écran, j'embauche le coordinateur pièces ?`
+    : `${roundCount(s.awaiting_count, lang)} jobs are waiting for a part, and ${roundCount(s.in_branch_stock_count, lang)} already have it in branch stock. The breakdown is on your screen, want me to hire the Parts coordinator?`;
+  const jobsWord = (n: number) => (fr ? `${n} intervention${n === 1 ? "" : "s"}` : `${n} job${n === 1 ? "" : "s"}`);
+  const card: Card = {
+    title: fr ? `${s.awaiting_count} interventions en attente de pièce` : `${s.awaiting_count} jobs waiting for a part`,
+    rows: [
+      { label: fr ? "Pièce en stock dans l'agence" : "Part in branch stock", amount: jobsWord(s.in_branch_stock_count) },
+      { label: fr ? "Stock à vérifier" : "Stock needs a check", amount: jobsWord(s.candidate_count) },
+      { label: fr ? "Aucun stock trouvé" : "No stock found", amount: jobsWord(s.no_stock_count) },
+    ],
+    action: { label: fr ? "Ouvrir Pièces" : "Open Parts", target: "parts" },
+  };
+  return teamResult("parts", say, lang, true, card);
 }
 
 /** Hires the Parts coordinator for this session. Without an explicit yes it only asks. */
@@ -148,7 +197,12 @@ export async function hirePartsCoordinator(sessionId: string | null, confirmed: 
   const r = await hireParts(s, { tables: t, now, session_id: sessionId });
   await consumePending(s, t, now).catch(() => []);
   const say = r.created
-    ? fr ? "C'est fait : le coordinateur pièces est embauché et passe les pièces bloquées à Dispatch." : "Done: the Parts coordinator is hired and hands the blocked parts to Dispatch."
-    : fr ? "Le coordinateur pièces est déjà embauché." : "The Parts coordinator is already hired.";
-  return { ...teamResult("parts", say, lang), hired: true };
+    ? fr ? "C'est fait, le coordinateur pièces est embauché et passe les pièces bloquées à Dispatch. Je vous montre son fil ?" : "Done, the Parts coordinator is hired and hands the blocked parts to Dispatch. Want to see its thread?"
+    : fr ? "Le coordinateur pièces est déjà embauché. Je vous montre son fil ?" : "The Parts coordinator is already hired. Want to see its thread?";
+  const card: Card = {
+    title: fr ? "Coordinateur pièces embauché" : "Parts coordinator hired",
+    rows: [],
+    action: { label: fr ? "Ouvrir son fil" : "Open its thread", target: "parts" },
+  };
+  return { ...teamResult("parts", say, lang, true, card), hired: true };
 }

@@ -17,9 +17,10 @@ describe("spoken turn", () => {
     const r = await runTurn(d, "sess_speech_fr", "Bonjour, le congélateur de ma boulangerie est en panne", "fr");
     expect(r.action).toBe("opened");
     expect(r.view?.quote.state).toBe("ready_for_review");
-    const total = (r.view!.quote.value_cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: r.view!.quote.value_cents % 100 ? 2 : 0 });
+    const total = Math.round(r.view!.quote.value_cents / 100).toLocaleString("fr-FR");
     expect(r.reply).toContain(`${total} euros hors taxes`);
-    expect(r.reply).toMatch(/Ici Tom/);
+    expect(r.card?.action?.target).toBe("quote");
+    expect(r.card?.rows.length).toBeGreaterThan(0);
     expect(r.employee_name).toBe("Tom");
     // Second turn returns the same case, no new one.
     const again = await runTurn(d, "sess_speech_fr", "et alors ?", "fr");
@@ -39,7 +40,10 @@ describe("spoken turn", () => {
     const d = deps();
     const b = await runTurn(d, "sess_team", "any unbilled invoices?", "en");
     expect(b.employee_name).toBe("Billing chaser");
-    expect(b.reply).toMatch(/finished visits have no invoice/);
+    expect(b.reply).toMatch(/never invoiced/);
+    expect(b.card?.rows.length).toBe(3);
+    expect(b.card?.action?.target).toBe("approvals");
+    expect(JSON.stringify(b.card)).not.toMatch(/411[A-Z]{2}\d/);
     const h = await runTurn(d, "sess_team", "hire the parts coordinator", "en");
     expect(h.action).toBe("hire_confirm");
     expect(h.reply).toMatch(/Say yes to confirm/);
@@ -100,5 +104,24 @@ describe("realtime agent tools", () => {
     expect(ask.say).toMatch(/Say yes to confirm/);
     const parts = await runTool(d, "sess_tool", "blocked_parts", "en");
     expect(parts.say).toMatch(/waiting for a part/);
+  });
+});
+
+describe("short spoken replies", () => {
+  const sentences = (t: string) => t.trim().split(/(?<=[.!?])\s+/).filter(Boolean).length;
+  it("billing, dispatch, parts and quote say at most two sentences, no codes or ISO dates, and carry a card", async () => {
+    const d = deps();
+    for (const [text, sid] of [
+      ["any unbilled invoices?", "s1"],
+      ["show me double bookings in the schedule", "s2"],
+      ["which jobs are blocked on parts?", "s3"],
+      ["my bakery freezer died", "s4"],
+    ]) {
+      const r = await runTurn(d, sid, text, "en");
+      expect(sentences(r.reply), r.reply).toBeLessThanOrEqual(2);
+      expect(r.reply).not.toMatch(/\d{4}-\d{2}-\d{2}|[A-Z]{3}-[A-Z0-9]{4,}|411[A-Z]{2}/);
+      expect(r.card, text).not.toBeNull();
+      expect(r.card!.rows.length).toBeLessThanOrEqual(3);
+    }
   });
 });

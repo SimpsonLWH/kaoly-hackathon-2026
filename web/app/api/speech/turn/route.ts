@@ -15,7 +15,7 @@ export const maxDuration = 60;
 //   lang (optional): "fr" | "en" hint for typed text.
 //   speak (optional): "0" to skip text to speech.
 //   route (optional): the home composer's routing pick (tom | billing | dispatch | parts | ask).
-// Returns { ok, transcript, language, reply, ai_label, action, case_id, view, audio_base64, audio_mime, audio_error }.
+// Returns { ok, transcript, language, reply, say, card, ai_label, action, case_id, view, audio_base64, audio_mime, audio_error }.
 export async function POST(req: Request) {
   const existing = readSession(req);
   const sid = existing ?? newSessionId();
@@ -89,6 +89,8 @@ export async function POST(req: Request) {
     employee_name: turn.employee_name,
     employee_role: turn.employee_role,
     view: turn.view,
+    say: turn.reply,
+    card: turn.card,
     audio_base64,
     audio_mime: audio_base64 ? "audio/mpeg" : null,
     audio_error,
