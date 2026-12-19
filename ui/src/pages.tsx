@@ -251,11 +251,15 @@ function HomeTeamInvites() {
 
 type Totals = { pipeline: number; billable_candidate: number; overdue_cash: number; scenario: number };
 
-/** The ledger counters from /api/counter, this visitor's session, in one line. Null until they arrive. */
+/** The money this visitor moved today (/api/counter, session), in plain words. Null until it arrives. */
 function counterLine(counter: { session?: Totals } | null | undefined): string | null {
   const t = counter?.session;
   if (!t) return null;
-  return `This session, excl. VAT: pipeline ${eur(t.pipeline)}, billable ${eur(t.billable_candidate)}, overdue cash ${eur(t.overdue_cash)}, scenario ${eur(t.scenario)}.`;
+  const parts = [
+    t.pipeline > 0 ? `${eur(t.pipeline)} in quotes approved` : null,
+    t.billable_candidate > 0 ? `${eur(t.billable_candidate)} in missed invoices found` : null,
+  ].filter(Boolean);
+  return parts.length ? `Today: ${parts.join(" · ")}` : "Approve a card to see the money move.";
 }
 
 export function Home() {

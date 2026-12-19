@@ -245,13 +245,13 @@ async function billingMessages(threadId: string): Promise<Msg[]> {
   const text = [
     `**Finished visits with no invoice** (export of ${r.snapshot_date})`,
     "",
-    `${c.candidates ?? r.total} candidate visits, ${eur(t.candidate_cents)} excl. VAT estimated. ${c.overdue ?? "?"} invoices overdue, ${eur(t.overdue_ttc_cents)} incl. VAT.`,
+    `${c.candidates ?? r.total} finished visits were never invoiced: about ${eur(t.candidate_cents)}. ${c.overdue ?? "?"} sent invoices are unpaid and late: ${eur(t.overdue_ttc_cents)}.`,
     "",
     "| Visit | Branch | Date | Amount | Decision |",
     "| --- | --- | --- | --- | --- |",
     ...rows,
     "",
-    "Approve records a sandbox invoice draft only: no invoice is issued and no email is sent. Estimates are candidate work for review, not collectible cash.",
+    "Approve saves a draft invoice in test mode: no real invoice or email is sent. Amounts are estimates to check, not cash in the bank.",
   ].join("\n");
   return [liveMessage(threadId, "live_billing", "assistant", text, Date.now() - 1000, "Billing chaser")];
 }
@@ -265,20 +265,20 @@ async function dispatchMessages(threadId: string): Promise<Msg[]> {
         .map((h) => {
           const p = h.payload ?? {};
           const slot = calendar.find((c) => c.created_from_handoff === h.id);
-          const where = slot ? `sandbox slot ${slot.date} ${slot.slot}, technician ${slot.technician_id}` : h.consumed_at ? "handled" : "waiting for a slot";
+          const where = slot ? `test booking ${slot.date} ${slot.slot}, technician ${slot.technician_id}` : h.consumed_at ? "handled" : "waiting for a slot";
           return `- ${tableCell(p.quote_id ?? p.case_id ?? h.correlation_id)}: ${where}`;
         })
         .join("\n")
-    : "No accepted job yet in this session. When a customer accepts a quote (in a Tom case thread), the job lands here with a sandbox calendar slot.";
+    : "No accepted job yet in this session. When a customer accepts a quote (in a Tom case thread), the job lands here with a test booking.";
   const d = r.double_bookings ?? {};
   const text = [
-    "**Accepted jobs and sandbox calendar records**",
+    "**Accepted jobs and their test bookings**",
     "",
     jobs,
     "",
-    `Planning export check: ${d.groups ?? 0} double bookings covering ${d.jobs ?? 0} planned jobs.`,
+    `In the current planning, ${d.jobs ?? 0} jobs are double-booked (${d.groups ?? 0} clashes).`,
     "",
-    "Calendar records are sandbox only: no technician is booked and no message is sent.",
+    "Test mode: no technician is really booked and no message is sent.",
   ].join("\n");
   return [liveMessage(threadId, "live_dispatch", "assistant", text, Date.now() - 1000, "Dispatch")];
 }
@@ -335,7 +335,7 @@ export async function runAction(action: string): Promise<string> {
   switch (verb) {
     case "approve":
       await postJson(`/api/approvals/${id}/approve`, {});
-      return "Approved. A sandbox draft is recorded; nothing was sent.";
+      return "Approved. Saved in test mode; nothing was sent.";
     case "reject":
       await postJson(`/api/approvals/${id}/reject`, { reason: "Rejected in thread" });
       return "Rejected.";
@@ -347,7 +347,7 @@ export async function runAction(action: string): Promise<string> {
       return "Quote rejected.";
     case "case-accept":
       await postJson(`/api/cases/${id}/accept`, {});
-      return "Customer acceptance recorded. Dispatch got the job.";
+      return "Customer's yes recorded. Dispatch got the job.";
     case "hire":
       await postJson("/api/hire", { employee_id: decodeURIComponent(id) });
       return "Parts coordinator hired. The hire and its handoff are in the team activity.";

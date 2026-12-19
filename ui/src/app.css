@@ -356,8 +356,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
 .table-scroll th, .table-scroll td { padding: 6px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-hairline); }
 .table-scroll th { font: var(--detail-strong); background: var(--fill-subtle); }
 .table-scroll tr:last-child td { border-bottom: 0; }
-/* In a reply, a table fits the column and its cells wrap; a cell that cannot wrap still scrolls. */
-.host .table-scroll table { width: 100%; }
+/* On a wide screen a table in a reply fits the column and its cells wrap; on a phone it scrolls sideways. */
+@media (min-width: 700px) { .host .table-scroll table { width: 100%; } }
 /* A table wider than the column shows a soft edge on the side that still has more, so it reads as scrollable (Verou's scroll shadows). */
 .host .table-scroll {
   background:

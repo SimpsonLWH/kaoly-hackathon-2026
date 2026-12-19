@@ -147,12 +147,44 @@ async function approvalCards(): Promise<Any[]> {
     email: null,
     requestedAt: Date.now(),
     teamName: "Brévane",
-    approval: {
-      title: i.title,
-      detail: `${KIND_OWNER[i.owner] ?? i.owner} asks for your approval: ${eur(i.amount_cents)} excl. VAT, ${i.evidence?.length ?? 0} sources cited.`,
-      note: i.on_approve,
-    },
+    approval: plainCard(i),
   }));
+}
+
+// Plain words for the home cards: a judge reads who asks, for how much, and that nothing real is sent.
+const MACHINE: Record<string, string> = {
+  "chambre froide négative": "freezer room repair",
+  "chambre froide positive": "cold room repair",
+  "congélateur": "freezer repair",
+  "vitrine réfrigérée": "display fridge repair",
+  "four": "oven repair",
+};
+const dayMonth = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+
+function plainCard(i: Any): { title: string; detail: string; note: string } {
+  const who = KIND_OWNER[i.owner]?.replace(/,.*$/, "") ?? i.owner;
+  const sources = i.evidence?.length ?? 0;
+  const detail = `${who} needs your OK · ${eur(i.amount_cents)} · ${sources} source${sources === 1 ? "" : "s"}`;
+  if (i.kind === "quote") {
+    const machine = String(i.title).split(": ").slice(1).join(": ").trim();
+    const what = MACHINE[machine.toLowerCase()] ?? (machine ? `${machine} repair` : "repair");
+    return { title: `Quote for a bakery: ${what}`, detail, note: "Test mode: nothing is sent to a real customer." };
+  }
+  if (i.kind === "invoice_draft") {
+    const m = /\((\w+), (\d{4}-\d{2}-\d{2})\)/.exec(String(i.title));
+    const title = m ? `Invoice never sent: ${cap(m[1] ?? "")} visit, ${dayMonth(m[2] ?? "")}` : "Invoice never sent";
+    return { title, detail, note: "Test mode: no real invoice is sent." };
+  }
+  if (i.kind === "reminder") {
+    const days = /\((\d+) days overdue\)/.exec(String(i.title))?.[1];
+    return {
+      title: days ? `Unpaid invoice, ${days} days late: send a reminder` : "Unpaid invoice: send a reminder",
+      detail,
+      note: "Test mode: no real reminder is sent.",
+    };
+  }
+  return { title: String(i.title), detail, note: "Test mode: nothing real is sent." };
 }
 
 // ---- Feed ----
@@ -171,15 +203,15 @@ type FeedEvent = {
 const feed = async (): Promise<FeedEvent[]> => (await once("/api/feed")).events ?? [];
 
 const MODE: Record<string, string> = {
-  sandbox: "Sandbox: nothing left the system",
-  live_on_synthetic_data: "Live on synthetic data",
-  live_email: "Live email",
-  historical_replay: "Historical replay",
+  sandbox: "Test mode: nothing left the system",
+  live_on_synthetic_data: "Live on test data",
+  live_email: "Real email",
+  historical_replay: "Replay of past data",
 };
 
 function modeLine(e: { simulated?: boolean; mode?: string }): string {
   const mode = MODE[e.mode ?? ""] ?? e.mode ?? "";
-  return e.simulated ? `Simulated. ${mode}` : mode;
+  return e.simulated && !mode.startsWith("Test mode") ? `Test mode. ${mode}` : mode;
 }
 
 const ACTOR_THREAD: Record<string, string> = {
@@ -288,9 +320,9 @@ async function caseMessages(id: string): Promise<Any[]> {
       state === "pending" || q.state === "ready_for_review"
         ? `[Approve the quote](${actionLink(`case-approve:${id}`)}) · [Reject it](${actionLink(`case-reject:${id}`)})`
         : q.state === "approved" || q.state === "sent"
-          ? `Sent to the customer. When the customer says yes: [record the customer's acceptance](${actionLink(`case-accept:${id}`)})`
+          ? `Sent to the customer (test mode). When the customer says yes: [record the customer's yes](${actionLink(`case-accept:${id}`)})`
           : q.state === "accepted" || q.state === "booked"
-            ? `Accepted by the customer. Dispatch has the job: [see Dispatch](${appLink("/job/thread_dispatch")})`
+            ? `The customer said yes. Dispatch has the job: [see Dispatch](${appLink("/job/thread_dispatch")})`
             : "";
     const text = [
       `**Quote ${q.id}** · ${String(q.state).replace(/_/g, " ")} · ${eur(q.value_cents)} excl. VAT`,

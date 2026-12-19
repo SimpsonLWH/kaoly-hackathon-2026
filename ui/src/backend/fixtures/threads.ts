@@ -32,7 +32,7 @@ const SEEDS: Seed[] = [
       ["user", "Which finished visits have no invoice yet?"],
       [
         "assistant",
-        "I compare finished visits with issued invoices in the synthetic Brévane data. The current list is below. Approve or reject each draft here or on Home. Approving records a sandbox draft only: no invoice is issued and no email is sent. Ask me a question in the box below.",
+        "I compare finished visits with issued invoices in the synthetic Brévane data. The current list is below. Approve or reject each draft here or on Home. Approving saves a draft in test mode: no real invoice or email is sent. Ask me a question in the box below.",
       ],
     ],
   },
@@ -44,7 +44,7 @@ const SEEDS: Seed[] = [
       ["user", "What happens when a customer accepts a quote?"],
       [
         "assistant",
-        "When a customer accepts a quote, I propose a sandbox calendar slot for the right technician. No technician is booked and no message is sent. The accepted jobs and calendar records are below.",
+        "When a customer accepts a quote, I book a test slot for the right technician. No technician is really booked and no message is sent. The accepted jobs are below.",
       ],
     ],
   },
