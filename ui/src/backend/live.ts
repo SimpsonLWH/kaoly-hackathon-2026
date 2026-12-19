@@ -437,6 +437,8 @@ async function caseMessages(id: string): Promise<Any[]> {
   const words = caseWords(id);
   if (words) out.push(message(id, `words_${id}`, "user", `**Call logged by you**\n\n${words}`, at(view.case?.created_at ?? view.quote?.requested_at) - 1));
   for (const m of view.meta?.thread ?? []) {
+    // The logged call already opens the thread; do not repeat the same words as a customer message.
+    if (words && m.from === "customer" && view.case?.origin !== "email") continue;
     const from = nameOf(list, m.from);
     const to = (m.to ?? []).map((t: string) => nameOf(list, t)).join(", ");
     const tag = plainText(m.label ?? "");
