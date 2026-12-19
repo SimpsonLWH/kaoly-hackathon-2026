@@ -253,8 +253,15 @@ function CallDialog({ onClose }: { onClose: () => void }) {
       setLines((l) => [...l, { role: "agent", text: String(j.reply ?? ""), id: nextId++ }]);
       if (j.case_id) {
         rememberCase(j.case_id);
-        if (j.action && j.action !== "none")
-          setActs((a) => [...a, { id: nextId++, text: activityText("start_repair_case", j), caseId: j.case_id }]);
+        const v = j.view as { meta?: { case_code?: string }; quote?: { state?: string; value_cents?: number; lines?: unknown[] } } | null;
+        const r: ToolResult = {
+          ok: true,
+          case_id: j.case_id,
+          case_code: v?.meta?.case_code ?? null,
+          quote_state: v?.quote?.state ?? null,
+          total_eur_excl_vat: v?.quote?.lines?.length ? (v.quote.value_cents ?? 0) / 100 : null,
+        };
+        setActs((a) => [...a, { id: nextId++, text: activityText("start_repair_case", r), caseId: j.case_id }]);
       }
     } catch {
       setLines((l) => [...l, { role: "agent", text: "Sorry, I did not get that. Please try again.", id: nextId++ }]);
