@@ -1,0 +1,51 @@
+/* App tokens straight from the product, plus the minimal component styles the video needs (copied from ui/src). */
+@import "../../ui/src/tokens.css";
+
+
+.stage {
+  --font: "Neue Regrade", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family: var(--font);
+  color: var(--text-primary);
+  background: var(--surface-page);
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+}
+.stage * { box-sizing: border-box; }
+
+/* Card surface (app .glass / chart card). */
+.card {
+  background: var(--surface-card);
+  border: 1px solid var(--line-hairline);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 10px 30px rgb(10 20 36 / 0.12);
+}
+
+/* Role badge (agent-face.css). */
+.agent-badge { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; border-radius: 999px; box-shadow: 0 0 0 2px #fff, 0 1px 3px rgb(0 0 0 / 0.2); }
+
+/* Chart cards (team-chart.css). */
+.chart-card { position: relative; display: flex; flex-direction: column; border-radius: 16px; border: 1px solid var(--line-hairline); background: var(--fill-subtle, #f6f6f4); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
+.chart-card-main { flex: 1; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 15px 15px 12px 12px; background: var(--surface-card); }
+.chart-card-agent { border-color: color-mix(in srgb, var(--accent) 30%, var(--line-hairline)); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 18px color-mix(in srgb, var(--accent) 18%, transparent); }
+.chart-card-agent .chart-card-main { background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 10%, var(--surface-card)), var(--surface-card) 60%); }
+.chart-mark-tile { display: grid; place-items: center; flex: none; border-radius: 12px; background: color-mix(in srgb, var(--accent) 12%, #fff); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+
+/* Court pieces (court.css). */
+.court-piece {
+  position: relative; border-radius: 3px; padding: 26px 24px 22px; display: flex; flex-direction: column; gap: 14px; color: #2a2117;
+  background:
+    radial-gradient(circle at 20% 15%, rgb(255 255 255 / 0.5), transparent 40%),
+    repeating-linear-gradient(0deg, rgb(120 90 50 / 0.05) 0 1px, transparent 1px 4px),
+    linear-gradient(160deg, #f6eedc, #e7d9bb);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.28);
+}
+.court-piece h2 { margin: 0; font-size: 20px; letter-spacing: 0.18em; color: #7a2a34; font-family: var(--font-serif, Georgia, serif); }
+.court-piece h3 { margin: 0; font-size: 30px; line-height: 1.15; font-family: Georgia, serif; }
+.court-piece blockquote { margin: 0; font-style: italic; font-size: 24px; line-height: 1.35; font-family: Georgia, serif; }
+.court-piece cite { display: block; margin-top: 6px; font-style: normal; font-size: 16px; opacity: 0.65; }
+.court-answer { margin: auto 0 0; font-size: 21px; line-height: 1.35; font-family: var(--font); }
+
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--surface-raised); color: var(--text-secondary); font-weight: 500; }
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: 14px 28px; border-radius: 14px; font-weight: 600; }
+.btn-primary { background: var(--text-primary); color: var(--text-on-primary); }
+.btn-ghost { border: 1px solid var(--line-hover); color: var(--text-primary); }

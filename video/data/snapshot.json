@@ -1,0 +1,6237 @@
+{
+ "fetched_at": "2026-12-19T14:34:37.965Z",
+ "base": "https://kaoly-brevane.vercel.app",
+ "api": {
+  "employees": {
+   "employees": [
+    {
+     "id": "emp_tom_01",
+     "kind": "ai",
+     "name": "Tom",
+     "role": "Repair quotes",
+     "status": "active",
+     "origin_story": "Reads incoming quote requests, collects missing details, and prepares quotes for human approval."
+    },
+    {
+     "id": "emp_billing_01",
+     "kind": "ai",
+     "name": "Billing chaser",
+     "role": "Billing chaser",
+     "status": "active",
+     "origin_story": "Finds completed work that is not invoiced and overdue invoices, and drafts invoices and reminders for approval."
+    },
+    {
+     "id": "emp_dispatch_01",
+     "kind": "ai",
+     "name": "Dispatch",
+     "role": "Dispatch",
+     "status": "active",
+     "origin_story": "Turns accepted jobs into calendar slots for the right technician."
+    },
+    {
+     "id": "emp_parts_01",
+     "kind": "ai",
+     "name": "Parts coordinator",
+     "role": "Parts coordinator",
+     "status": "active",
+     "origin_story": "43 planned jobs (2026-12-01..2026-12-05) wait for a part; for 15 of them the branch warehouse stock record lists that part.",
+     "hired_at": "2026-12-19T14:30:55.276Z"
+    },
+    {
+     "id": "human:paris:E001",
+     "kind": "human",
+     "name": "Marion Kone",
+     "role": "Présidente-directrice générale",
+     "branch": "paris",
+     "source_id": "E001",
+     "service": "Direction",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2009-09-01"
+    },
+    {
+     "id": "human:paris:E002",
+     "kind": "human",
+     "name": "Lina Poirier",
+     "role": "Directeur administratif et financier",
+     "branch": "paris",
+     "source_id": "E002",
+     "manager_id": "E001",
+     "service": "Direction",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2017-03-01"
+    },
+    {
+     "id": "human:paris:E003",
+     "kind": "human",
+     "name": "Julie Laine",
+     "role": "Directeur des opérations",
+     "branch": "paris",
+     "source_id": "E003",
+     "manager_id": "E001",
+     "service": "Direction",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2012-01-09"
+    },
+    {
+     "id": "human:paris:E004",
+     "kind": "human",
+     "name": "Rachid Masson",
+     "role": "Directrice commerciale",
+     "branch": "paris",
+     "source_id": "E004",
+     "manager_id": "E001",
+     "service": "Commerce",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2021-05-03"
+    },
+    {
+     "id": "human:lyon:E005",
+     "kind": "human",
+     "name": "Laurent Olivier",
+     "role": "Directeur d'agence Lyon",
+     "branch": "lyon",
+     "source_id": "E005",
+     "manager_id": "E001",
+     "service": "Direction",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2023-04-01"
+    },
+    {
+     "id": "human:paris:E006",
+     "kind": "human",
+     "name": "Anaïs Dumont",
+     "role": "Responsable RH",
+     "branch": "paris",
+     "source_id": "E006",
+     "manager_id": "E002",
+     "service": "RH",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2010-08-18"
+    },
+    {
+     "id": "human:paris:E007",
+     "kind": "human",
+     "name": "Sébastien Leclerc",
+     "role": "Chargée RH et paie",
+     "branch": "paris",
+     "source_id": "E007",
+     "manager_id": "E006",
+     "service": "RH",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2012-03-26"
+    },
+    {
+     "id": "human:paris:E008",
+     "kind": "human",
+     "name": "Amandine Dumas",
+     "role": "Assistante RH (alternance)",
+     "branch": "paris",
+     "source_id": "E008",
+     "manager_id": "E006",
+     "service": "RH",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2025-09-01"
+    },
+    {
+     "id": "human:paris:E009",
+     "kind": "human",
+     "name": "Stéphane Julien",
+     "role": "Commercial terrain",
+     "branch": "paris",
+     "source_id": "E009",
+     "manager_id": "E004",
+     "service": "Commerce",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2022-12-10"
+    },
+    {
+     "id": "human:paris:E010",
+     "kind": "human",
+     "name": "Sophie Diallo",
+     "role": "Commercial terrain",
+     "branch": "paris",
+     "source_id": "E010",
+     "manager_id": "E004",
+     "service": "Commerce",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1999-04-16"
+    },
+    {
+     "id": "human:paris:E011",
+     "kind": "human",
+     "name": "Franck Maillard",
+     "role": "Commercial terrain",
+     "branch": "paris",
+     "source_id": "E011",
+     "manager_id": "E004",
+     "service": "Commerce",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1999-12-01"
+    },
+    {
+     "id": "human:paris:E012",
+     "kind": "human",
+     "name": "Julien Rey",
+     "role": "Commercial terrain",
+     "branch": "paris",
+     "source_id": "E012",
+     "manager_id": "E004",
+     "service": "Commerce",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2014-12-04"
+    },
+    {
+     "id": "human:paris:E013",
+     "kind": "human",
+     "name": "Bruno Guillot",
+     "role": "Commercial terrain",
+     "branch": "paris",
+     "source_id": "E013",
+     "manager_id": "E004",
+     "service": "Commerce",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2010-06-18"
+    },
+    {
+     "id": "human:paris:E014",
+     "kind": "human",
+     "name": "Lucas Benoit",
+     "role": "Commercial terrain",
+     "branch": "paris",
+     "source_id": "E014",
+     "manager_id": "E004",
+     "service": "Commerce",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1998-05-20"
+    },
+    {
+     "id": "human:lyon:E015",
+     "kind": "human",
+     "name": "Yasmine Aubert",
+     "role": "Commercial terrain",
+     "branch": "lyon",
+     "source_id": "E015",
+     "manager_id": "E005",
+     "service": "Commerce",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2024-10-21"
+    },
+    {
+     "id": "human:lyon:E016",
+     "kind": "human",
+     "name": "Mathilde Mendy",
+     "role": "Commercial terrain",
+     "branch": "lyon",
+     "source_id": "E016",
+     "manager_id": "E005",
+     "service": "Commerce",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2017-06-15"
+    },
+    {
+     "id": "human:lyon:E017",
+     "kind": "human",
+     "name": "Thomas Dumont",
+     "role": "Commercial terrain",
+     "branch": "lyon",
+     "source_id": "E017",
+     "manager_id": "E005",
+     "service": "Commerce",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2013-02-03"
+    },
+    {
+     "id": "human:paris:E018",
+     "kind": "human",
+     "name": "Antoine Simon",
+     "role": "Responsable grands comptes",
+     "branch": "paris",
+     "source_id": "E018",
+     "manager_id": "E004",
+     "service": "Commerce",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2016-10-03"
+    },
+    {
+     "id": "human:paris:E019",
+     "kind": "human",
+     "name": "Romain Guillaume",
+     "role": "Responsable grands comptes",
+     "branch": "paris",
+     "source_id": "E019",
+     "manager_id": "E004",
+     "service": "Commerce",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2002-01-16"
+    },
+    {
+     "id": "human:paris:E020",
+     "kind": "human",
+     "name": "Loïc Riviere",
+     "role": "Assistante administration des ventes (devis)",
+     "branch": "paris",
+     "source_id": "E020",
+     "manager_id": "E004",
+     "service": "Commerce",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1996-07-20"
+    },
+    {
+     "id": "human:paris:E021",
+     "kind": "human",
+     "name": "Jérémy Dumas",
+     "role": "Assistante administration des ventes (devis)",
+     "branch": "paris",
+     "source_id": "E021",
+     "manager_id": "E004",
+     "service": "Commerce",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2024-05-01"
+    },
+    {
+     "id": "human:paris:E022",
+     "kind": "human",
+     "name": "Karine Laine",
+     "role": "Assistante administration des ventes (devis)",
+     "branch": "paris",
+     "source_id": "E022",
+     "manager_id": "E004",
+     "service": "Commerce",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2003-11-14"
+    },
+    {
+     "id": "human:paris:E023",
+     "kind": "human",
+     "name": "Bastien François",
+     "role": "Chargée marketing",
+     "branch": "paris",
+     "source_id": "E023",
+     "manager_id": "E004",
+     "service": "Commerce",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1997-03-26"
+    },
+    {
+     "id": "human:paris:E024",
+     "kind": "human",
+     "name": "Nadia Pierre",
+     "role": "Responsable service client",
+     "branch": "paris",
+     "source_id": "E024",
+     "manager_id": "E003",
+     "service": "Service client",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2012-07-07"
+    },
+    {
+     "id": "human:paris:E025",
+     "kind": "human",
+     "name": "Nadia Poirier",
+     "role": "Chargé(e) de clientèle SAV",
+     "branch": "paris",
+     "source_id": "E025",
+     "manager_id": "E024",
+     "service": "Service client",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2001-04-21"
+    },
+    {
+     "id": "human:paris:E026",
+     "kind": "human",
+     "name": "Chloé Renaud",
+     "role": "Chargé(e) de clientèle SAV",
+     "branch": "paris",
+     "source_id": "E026",
+     "manager_id": "E024",
+     "service": "Service client",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2015-05-05"
+    },
+    {
+     "id": "human:paris:E027",
+     "kind": "human",
+     "name": "Fatou Laurent",
+     "role": "Chargé(e) de clientèle SAV",
+     "branch": "paris",
+     "source_id": "E027",
+     "manager_id": "E024",
+     "service": "Service client",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2020-03-21"
+    },
+    {
+     "id": "human:paris:E028",
+     "kind": "human",
+     "name": "Nadia Bensaid",
+     "role": "Chargé(e) de clientèle SAV",
+     "branch": "paris",
+     "source_id": "E028",
+     "manager_id": "E024",
+     "service": "Service client",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2024-02-16"
+    },
+    {
+     "id": "human:paris:E029",
+     "kind": "human",
+     "name": "Leïla André",
+     "role": "Chargé(e) de clientèle SAV",
+     "branch": "paris",
+     "source_id": "E029",
+     "manager_id": "E024",
+     "service": "Service client",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2010-08-18"
+    },
+    {
+     "id": "human:paris:E030",
+     "kind": "human",
+     "name": "Nadia Lemaire",
+     "role": "Chargé(e) de clientèle SAV",
+     "branch": "paris",
+     "source_id": "E030",
+     "manager_id": "E024",
+     "service": "Service client",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2020-06-08"
+    },
+    {
+     "id": "human:paris:E031",
+     "kind": "human",
+     "name": "Émilie Robin",
+     "role": "Chargé(e) de clientèle SAV",
+     "branch": "paris",
+     "source_id": "E031",
+     "manager_id": "E024",
+     "service": "Service client",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2019-01-23"
+    },
+    {
+     "id": "human:paris:E032",
+     "kind": "human",
+     "name": "Adrien Denis",
+     "role": "Chargé(e) de clientèle SAV",
+     "branch": "paris",
+     "source_id": "E032",
+     "manager_id": "E024",
+     "service": "Service client",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2013-09-25"
+    },
+    {
+     "id": "human:paris:E033",
+     "kind": "human",
+     "name": "Émilie Menard",
+     "role": "Chargé(e) de clientèle SAV",
+     "branch": "paris",
+     "source_id": "E033",
+     "manager_id": "E024",
+     "service": "Service client",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2021-01-27"
+    },
+    {
+     "id": "human:lyon:E034",
+     "kind": "human",
+     "name": "Hélène Mercier",
+     "role": "Chargée de clientèle SAV",
+     "branch": "lyon",
+     "source_id": "E034",
+     "manager_id": "E005",
+     "service": "Service client",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2004-07-16"
+    },
+    {
+     "id": "human:paris:E035",
+     "kind": "human",
+     "name": "Rachid Nguyen",
+     "role": "Chargé de clientèle SAV (intérim)",
+     "branch": "paris",
+     "source_id": "E035",
+     "manager_id": "E024",
+     "service": "Service client",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2026-06-01"
+    },
+    {
+     "id": "human:paris:E036",
+     "kind": "human",
+     "name": "Sébastien Poirier",
+     "role": "Responsable planification",
+     "branch": "paris",
+     "source_id": "E036",
+     "manager_id": "E003",
+     "service": "Planification",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2016-10-07"
+    },
+    {
+     "id": "human:paris:E037",
+     "kind": "human",
+     "name": "Isabelle Renault",
+     "role": "Planificateur / dispatch",
+     "branch": "paris",
+     "source_id": "E037",
+     "manager_id": "E036",
+     "service": "Planification",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2014-02-20"
+    },
+    {
+     "id": "human:paris:E038",
+     "kind": "human",
+     "name": "Valérie Dumont",
+     "role": "Planificateur / dispatch",
+     "branch": "paris",
+     "source_id": "E038",
+     "manager_id": "E036",
+     "service": "Planification",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2012-09-07"
+    },
+    {
+     "id": "human:paris:E039",
+     "kind": "human",
+     "name": "Stéphane Rolland",
+     "role": "Planificateur / dispatch",
+     "branch": "paris",
+     "source_id": "E039",
+     "manager_id": "E036",
+     "service": "Planification",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2023-09-25"
+    },
+    {
+     "id": "human:lyon:E040",
+     "kind": "human",
+     "name": "Mélanie François",
+     "role": "Planificatrice / dispatch",
+     "branch": "lyon",
+     "source_id": "E040",
+     "manager_id": "E005",
+     "service": "Planification",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2020-11-21"
+    },
+    {
+     "id": "human:lyon:E041",
+     "kind": "human",
+     "name": "Leïla Martinez",
+     "role": "Assistante d'exploitation (saisie des rapports)",
+     "branch": "lyon",
+     "source_id": "E041",
+     "manager_id": "E005",
+     "service": "Planification",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "1996-04-19"
+    },
+    {
+     "id": "human:paris:E042",
+     "kind": "human",
+     "name": "Laurent Marty",
+     "role": "Chef d'équipe technique",
+     "branch": "paris",
+     "source_id": "E042",
+     "manager_id": "E003",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2022-10-07"
+    },
+    {
+     "id": "human:paris:E043",
+     "kind": "human",
+     "name": "Isabelle Collet",
+     "role": "Chef d'équipe technique",
+     "branch": "paris",
+     "source_id": "E043",
+     "manager_id": "E003",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2017-08-10"
+    },
+    {
+     "id": "human:paris:E044",
+     "kind": "human",
+     "name": "Cédric Paris",
+     "role": "Chef d'équipe technique",
+     "branch": "paris",
+     "source_id": "E044",
+     "manager_id": "E003",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1999-08-27"
+    },
+    {
+     "id": "human:paris:E045",
+     "kind": "human",
+     "name": "Leïla Lopez",
+     "role": "Chef d'équipe technique",
+     "branch": "paris",
+     "source_id": "E045",
+     "manager_id": "E003",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2003-06-06"
+    },
+    {
+     "id": "human:lyon:E046",
+     "kind": "human",
+     "name": "Océane Fernandez",
+     "role": "Chef d'équipe technique",
+     "branch": "lyon",
+     "source_id": "E046",
+     "manager_id": "E005",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2024-04-15"
+    },
+    {
+     "id": "human:lyon:E047",
+     "kind": "human",
+     "name": "Nathan Morin",
+     "role": "Chef d'équipe technique",
+     "branch": "lyon",
+     "source_id": "E047",
+     "manager_id": "E005",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2005-01-20"
+    },
+    {
+     "id": "human:paris:E048",
+     "kind": "human",
+     "name": "Maxime Dupuis",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E048",
+     "manager_id": "E043",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2006-07-23"
+    },
+    {
+     "id": "human:paris:E049",
+     "kind": "human",
+     "name": "Antoine Lemaire",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E049",
+     "manager_id": "E045",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2021-11-05"
+    },
+    {
+     "id": "human:paris:E050",
+     "kind": "human",
+     "name": "Chloé Arnaud",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E050",
+     "manager_id": "E044",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2000-10-21"
+    },
+    {
+     "id": "human:paris:E051",
+     "kind": "human",
+     "name": "Yasmine Julien",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E051",
+     "manager_id": "E044",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2002-01-18"
+    },
+    {
+     "id": "human:paris:E052",
+     "kind": "human",
+     "name": "Maxime Carre",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E052",
+     "manager_id": "E044",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1996-10-09"
+    },
+    {
+     "id": "human:paris:E053",
+     "kind": "human",
+     "name": "Claire Brunet",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E053",
+     "manager_id": "E043",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2025-11-20"
+    },
+    {
+     "id": "human:paris:E054",
+     "kind": "human",
+     "name": "Alexis Rodriguez",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E054",
+     "manager_id": "E044",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2014-03-17"
+    },
+    {
+     "id": "human:paris:E055",
+     "kind": "human",
+     "name": "Amandine Gaillard",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E055",
+     "manager_id": "E045",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2005-11-10"
+    },
+    {
+     "id": "human:paris:E056",
+     "kind": "human",
+     "name": "Enzo Moreau",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "paris",
+     "source_id": "E056",
+     "manager_id": "E043",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2025-04-16"
+    },
+    {
+     "id": "human:paris:E057",
+     "kind": "human",
+     "name": "Aurélie Dupont",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E057",
+     "manager_id": "E042",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2001-06-12"
+    },
+    {
+     "id": "human:paris:E058",
+     "kind": "human",
+     "name": "Sandrine Henry",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E058",
+     "manager_id": "E042",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2018-07-11"
+    },
+    {
+     "id": "human:paris:E059",
+     "kind": "human",
+     "name": "Stéphane Paris",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E059",
+     "manager_id": "E043",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2023-10-09"
+    },
+    {
+     "id": "human:paris:E060",
+     "kind": "human",
+     "name": "Anthony Henry",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E060",
+     "manager_id": "E043",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1997-05-16"
+    },
+    {
+     "id": "human:paris:E061",
+     "kind": "human",
+     "name": "Thomas Huet",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E061",
+     "manager_id": "E045",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2020-08-07"
+    },
+    {
+     "id": "human:paris:E062",
+     "kind": "human",
+     "name": "Maxime Bourgeois",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "paris",
+     "source_id": "E062",
+     "manager_id": "E045",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2021-01-23"
+    },
+    {
+     "id": "human:paris:E063",
+     "kind": "human",
+     "name": "Bruno Dupuis",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E063",
+     "manager_id": "E043",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2008-08-19"
+    },
+    {
+     "id": "human:paris:E064",
+     "kind": "human",
+     "name": "Émilie Breton",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "paris",
+     "source_id": "E064",
+     "manager_id": "E043",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2002-07-05"
+    },
+    {
+     "id": "human:paris:E065",
+     "kind": "human",
+     "name": "Mélanie Dufour",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E065",
+     "manager_id": "E043",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1999-02-22"
+    },
+    {
+     "id": "human:paris:E066",
+     "kind": "human",
+     "name": "Samir Michel",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "paris",
+     "source_id": "E066",
+     "manager_id": "E045",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2021-10-14"
+    },
+    {
+     "id": "human:paris:E067",
+     "kind": "human",
+     "name": "Émilie Leroy",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E067",
+     "manager_id": "E042",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2019-06-04"
+    },
+    {
+     "id": "human:paris:E068",
+     "kind": "human",
+     "name": "Charlotte Garnier",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E068",
+     "manager_id": "E042",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2011-07-23"
+    },
+    {
+     "id": "human:paris:E069",
+     "kind": "human",
+     "name": "Anthony Schneider",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "paris",
+     "source_id": "E069",
+     "manager_id": "E045",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2018-09-26"
+    },
+    {
+     "id": "human:paris:E070",
+     "kind": "human",
+     "name": "Océane Perrot",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E070",
+     "manager_id": "E042",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1996-02-28"
+    },
+    {
+     "id": "human:paris:E071",
+     "kind": "human",
+     "name": "Inès Rey",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E071",
+     "manager_id": "E043",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2018-02-04"
+    },
+    {
+     "id": "human:paris:E072",
+     "kind": "human",
+     "name": "Julien Dufour",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "paris",
+     "source_id": "E072",
+     "manager_id": "E044",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2000-05-01"
+    },
+    {
+     "id": "human:paris:E073",
+     "kind": "human",
+     "name": "Charlotte Laine",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "paris",
+     "source_id": "E073",
+     "manager_id": "E044",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2025-04-15"
+    },
+    {
+     "id": "human:paris:E074",
+     "kind": "human",
+     "name": "Cédric Robin",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E074",
+     "manager_id": "E042",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2009-12-04"
+    },
+    {
+     "id": "human:paris:E075",
+     "kind": "human",
+     "name": "Bruno Dumas",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "paris",
+     "source_id": "E075",
+     "manager_id": "E045",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2026-05-18"
+    },
+    {
+     "id": "human:paris:E076",
+     "kind": "human",
+     "name": "Romain Leroy",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E076",
+     "manager_id": "E045",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2004-02-25"
+    },
+    {
+     "id": "human:paris:E077",
+     "kind": "human",
+     "name": "Benoît Ferreira",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E077",
+     "manager_id": "E043",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2007-04-25"
+    },
+    {
+     "id": "human:paris:E078",
+     "kind": "human",
+     "name": "Rachid Lecomte",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E078",
+     "manager_id": "E043",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2015-04-13"
+    },
+    {
+     "id": "human:paris:E079",
+     "kind": "human",
+     "name": "Valérie Nicolas",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E079",
+     "manager_id": "E043",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2022-07-24"
+    },
+    {
+     "id": "human:paris:E080",
+     "kind": "human",
+     "name": "Pascal Denis",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E080",
+     "manager_id": "E044",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2022-07-17"
+    },
+    {
+     "id": "human:paris:E081",
+     "kind": "human",
+     "name": "Franck Blanchard",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E081",
+     "manager_id": "E043",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2020-07-08"
+    },
+    {
+     "id": "human:paris:E082",
+     "kind": "human",
+     "name": "Karim Vincent",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "paris",
+     "source_id": "E082",
+     "manager_id": "E045",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2004-10-19"
+    },
+    {
+     "id": "human:paris:E083",
+     "kind": "human",
+     "name": "Pascal Deschamps",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "paris",
+     "source_id": "E083",
+     "manager_id": "E043",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2011-05-22"
+    },
+    {
+     "id": "human:paris:E084",
+     "kind": "human",
+     "name": "Lucas Muller",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E084",
+     "manager_id": "E042",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2004-12-12"
+    },
+    {
+     "id": "human:paris:E085",
+     "kind": "human",
+     "name": "Mathieu Chevalier",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E085",
+     "manager_id": "E045",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2005-12-15"
+    },
+    {
+     "id": "human:paris:E086",
+     "kind": "human",
+     "name": "Julien Moreau",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "paris",
+     "source_id": "E086",
+     "manager_id": "E044",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1996-10-20"
+    },
+    {
+     "id": "human:paris:E087",
+     "kind": "human",
+     "name": "Océane Bernard",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E087",
+     "manager_id": "E044",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1997-06-03"
+    },
+    {
+     "id": "human:paris:E088",
+     "kind": "human",
+     "name": "Alexis Blanc",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E088",
+     "manager_id": "E045",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2025-08-10"
+    },
+    {
+     "id": "human:paris:E089",
+     "kind": "human",
+     "name": "Mathieu Fernandez",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "paris",
+     "source_id": "E089",
+     "manager_id": "E044",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2016-07-11"
+    },
+    {
+     "id": "human:paris:E090",
+     "kind": "human",
+     "name": "Nadia Dumas",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E090",
+     "manager_id": "E044",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2026-07-23"
+    },
+    {
+     "id": "human:paris:E091",
+     "kind": "human",
+     "name": "Sarah Carre",
+     "role": "Technicien frigoriste",
+     "branch": "paris",
+     "source_id": "E091",
+     "manager_id": "E045",
+     "service": "Technique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2019-01-25"
+    },
+    {
+     "id": "human:lyon:E092",
+     "kind": "human",
+     "name": "Lucas Maillard",
+     "role": "Technicien frigoriste",
+     "branch": "lyon",
+     "source_id": "E092",
+     "manager_id": "E046",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2005-09-15"
+    },
+    {
+     "id": "human:lyon:E093",
+     "kind": "human",
+     "name": "Hélène Dumas",
+     "role": "Technicien frigoriste",
+     "branch": "lyon",
+     "source_id": "E093",
+     "manager_id": "E047",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2015-06-20"
+    },
+    {
+     "id": "human:lyon:E094",
+     "kind": "human",
+     "name": "David Deschamps",
+     "role": "Technicien frigoriste",
+     "branch": "lyon",
+     "source_id": "E094",
+     "manager_id": "E047",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2024-11-13"
+    },
+    {
+     "id": "human:lyon:E095",
+     "kind": "human",
+     "name": "Leïla Dufour",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "lyon",
+     "source_id": "E095",
+     "manager_id": "E046",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2021-03-28"
+    },
+    {
+     "id": "human:lyon:E096",
+     "kind": "human",
+     "name": "Charlotte Nicolas",
+     "role": "Technicien frigoriste",
+     "branch": "lyon",
+     "source_id": "E096",
+     "manager_id": "E046",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2020-12-25"
+    },
+    {
+     "id": "human:lyon:E097",
+     "kind": "human",
+     "name": "Laurent Maillard",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "lyon",
+     "source_id": "E097",
+     "manager_id": "E046",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2016-11-02"
+    },
+    {
+     "id": "human:lyon:E098",
+     "kind": "human",
+     "name": "Inès Caron",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "lyon",
+     "source_id": "E098",
+     "manager_id": "E046",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2022-01-28"
+    },
+    {
+     "id": "human:lyon:E099",
+     "kind": "human",
+     "name": "Sébastien Fournier",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "lyon",
+     "source_id": "E099",
+     "manager_id": "E047",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2017-05-13"
+    },
+    {
+     "id": "human:lyon:E100",
+     "kind": "human",
+     "name": "Laura Menard",
+     "role": "Technicien frigoriste",
+     "branch": "lyon",
+     "source_id": "E100",
+     "manager_id": "E046",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2026-05-17"
+    },
+    {
+     "id": "human:lyon:E101",
+     "kind": "human",
+     "name": "Dylan Deschamps",
+     "role": "Technicien frigoriste",
+     "branch": "lyon",
+     "source_id": "E101",
+     "manager_id": "E047",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2013-06-28"
+    },
+    {
+     "id": "human:lyon:E102",
+     "kind": "human",
+     "name": "Élodie François",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "lyon",
+     "source_id": "E102",
+     "manager_id": "E046",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "1996-01-06"
+    },
+    {
+     "id": "human:lyon:E103",
+     "kind": "human",
+     "name": "Sarah Fleury",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "lyon",
+     "source_id": "E103",
+     "manager_id": "E047",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2003-08-20"
+    },
+    {
+     "id": "human:lyon:E104",
+     "kind": "human",
+     "name": "Romain Maillard",
+     "role": "Technicien frigoriste",
+     "branch": "lyon",
+     "source_id": "E104",
+     "manager_id": "E046",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2007-12-05"
+    },
+    {
+     "id": "human:lyon:E105",
+     "kind": "human",
+     "name": "Sandrine Boyer",
+     "role": "Technicien frigoriste",
+     "branch": "lyon",
+     "source_id": "E105",
+     "manager_id": "E046",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2016-02-26"
+    },
+    {
+     "id": "human:lyon:E106",
+     "kind": "human",
+     "name": "Manon François",
+     "role": "Technicien frigoriste",
+     "branch": "lyon",
+     "source_id": "E106",
+     "manager_id": "E047",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2010-06-27"
+    },
+    {
+     "id": "human:lyon:E107",
+     "kind": "human",
+     "name": "Thomas Gaillard",
+     "role": "Technicien cuisine professionnelle",
+     "branch": "lyon",
+     "source_id": "E107",
+     "manager_id": "E047",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2025-04-01"
+    },
+    {
+     "id": "human:lyon:E108",
+     "kind": "human",
+     "name": "Thomas Marie",
+     "role": "Technicien frigoriste",
+     "branch": "lyon",
+     "source_id": "E108",
+     "manager_id": "E046",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2026-01-13"
+    },
+    {
+     "id": "human:lyon:E109",
+     "kind": "human",
+     "name": "Sophie Leclercq",
+     "role": "Technicien frigoriste",
+     "branch": "lyon",
+     "source_id": "E109",
+     "manager_id": "E046",
+     "service": "Technique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2012-10-12"
+    },
+    {
+     "id": "human:paris:E120",
+     "kind": "human",
+     "name": "Alexis Traoré",
+     "role": "Responsable atelier et installations",
+     "branch": "paris",
+     "source_id": "E120",
+     "manager_id": "E003",
+     "service": "Installation",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2009-01-15"
+    },
+    {
+     "id": "human:paris:E121",
+     "kind": "human",
+     "name": "Nadia Muller",
+     "role": "Monteur frigoriste installation",
+     "branch": "paris",
+     "source_id": "E121",
+     "manager_id": "E120",
+     "service": "Installation",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1998-10-27"
+    },
+    {
+     "id": "human:paris:E122",
+     "kind": "human",
+     "name": "Océane Diallo",
+     "role": "Monteur frigoriste installation",
+     "branch": "paris",
+     "source_id": "E122",
+     "manager_id": "E120",
+     "service": "Installation",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2001-03-17"
+    },
+    {
+     "id": "human:paris:E123",
+     "kind": "human",
+     "name": "Romain Mercier",
+     "role": "Monteur frigoriste installation",
+     "branch": "paris",
+     "source_id": "E123",
+     "manager_id": "E120",
+     "service": "Installation",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1999-05-04"
+    },
+    {
+     "id": "human:paris:E124",
+     "kind": "human",
+     "name": "Valérie Brunet",
+     "role": "Monteur frigoriste installation",
+     "branch": "paris",
+     "source_id": "E124",
+     "manager_id": "E120",
+     "service": "Installation",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2007-06-16"
+    },
+    {
+     "id": "human:paris:E125",
+     "kind": "human",
+     "name": "Rachid Guillot",
+     "role": "Monteur frigoriste installation",
+     "branch": "paris",
+     "source_id": "E125",
+     "manager_id": "E120",
+     "service": "Installation",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2024-02-02"
+    },
+    {
+     "id": "human:paris:E126",
+     "kind": "human",
+     "name": "Benoît Marie",
+     "role": "Monteur frigoriste installation",
+     "branch": "paris",
+     "source_id": "E126",
+     "manager_id": "E120",
+     "service": "Installation",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2021-06-21"
+    },
+    {
+     "id": "human:paris:E127",
+     "kind": "human",
+     "name": "Alexis Rousseau",
+     "role": "Monteur frigoriste installation",
+     "branch": "paris",
+     "source_id": "E127",
+     "manager_id": "E120",
+     "service": "Installation",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2021-07-09"
+    },
+    {
+     "id": "human:paris:E128",
+     "kind": "human",
+     "name": "Mélanie Renard",
+     "role": "Monteur frigoriste installation",
+     "branch": "paris",
+     "source_id": "E128",
+     "manager_id": "E120",
+     "service": "Installation",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2019-07-14"
+    },
+    {
+     "id": "human:paris:E129",
+     "kind": "human",
+     "name": "Amandine Caron",
+     "role": "Monteur frigoriste installation",
+     "branch": "paris",
+     "source_id": "E129",
+     "manager_id": "E120",
+     "service": "Installation",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2024-08-08"
+    },
+    {
+     "id": "human:paris:E130",
+     "kind": "human",
+     "name": "Anthony Faure",
+     "role": "Monteur frigoriste installation",
+     "branch": "paris",
+     "source_id": "E130",
+     "manager_id": "E120",
+     "service": "Installation",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1999-02-03"
+    },
+    {
+     "id": "human:lyon:E131",
+     "kind": "human",
+     "name": "Dylan Leroy",
+     "role": "Monteur frigoriste installation",
+     "branch": "lyon",
+     "source_id": "E131",
+     "manager_id": "E005",
+     "service": "Installation",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2014-10-07"
+    },
+    {
+     "id": "human:lyon:E132",
+     "kind": "human",
+     "name": "Antoine Leroux",
+     "role": "Monteur frigoriste installation",
+     "branch": "lyon",
+     "source_id": "E132",
+     "manager_id": "E005",
+     "service": "Installation",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2016-12-08"
+    },
+    {
+     "id": "human:lyon:E133",
+     "kind": "human",
+     "name": "Florian Roux",
+     "role": "Monteur frigoriste installation",
+     "branch": "lyon",
+     "source_id": "E133",
+     "manager_id": "E005",
+     "service": "Installation",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2006-12-04"
+    },
+    {
+     "id": "human:paris:E134",
+     "kind": "human",
+     "name": "Élodie Roux",
+     "role": "Responsable bureau d'études",
+     "branch": "paris",
+     "source_id": "E134",
+     "manager_id": "E003",
+     "service": "Bureau d'études",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2006-06-04"
+    },
+    {
+     "id": "human:paris:E135",
+     "kind": "human",
+     "name": "Karine Vincent",
+     "role": "Dessinateur-projeteur",
+     "branch": "paris",
+     "source_id": "E135",
+     "manager_id": "E003",
+     "service": "Bureau d'études",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2018-02-20"
+    },
+    {
+     "id": "human:paris:E136",
+     "kind": "human",
+     "name": "Lucie Roy",
+     "role": "Chargé d'affaires installation",
+     "branch": "paris",
+     "source_id": "E136",
+     "manager_id": "E003",
+     "service": "Bureau d'études",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2005-05-19"
+    },
+    {
+     "id": "human:paris:E137",
+     "kind": "human",
+     "name": "Hélène Dupuis",
+     "role": "Chargé d'affaires installation",
+     "branch": "paris",
+     "source_id": "E137",
+     "manager_id": "E003",
+     "service": "Bureau d'études",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2004-11-23"
+    },
+    {
+     "id": "human:paris:E138",
+     "kind": "human",
+     "name": "Jérémy Mercier",
+     "role": "Responsable logistique et achats",
+     "branch": "paris",
+     "source_id": "E138",
+     "manager_id": "E003",
+     "service": "Logistique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2006-07-23"
+    },
+    {
+     "id": "human:paris:E139",
+     "kind": "human",
+     "name": "Bruno Schneider",
+     "role": "Acheteur pièces détachées",
+     "branch": "paris",
+     "source_id": "E139",
+     "manager_id": "E138",
+     "service": "Logistique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2023-12-27"
+    },
+    {
+     "id": "human:paris:E140",
+     "kind": "human",
+     "name": "Valérie Barre",
+     "role": "Acheteuse pièces et garanties",
+     "branch": "paris",
+     "source_id": "E140",
+     "manager_id": "E138",
+     "service": "Logistique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2006-01-20"
+    },
+    {
+     "id": "human:paris:E141",
+     "kind": "human",
+     "name": "Laura Guillaume",
+     "role": "Magasinier",
+     "branch": "paris",
+     "source_id": "E141",
+     "manager_id": "E138",
+     "service": "Logistique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2009-07-21"
+    },
+    {
+     "id": "human:paris:E142",
+     "kind": "human",
+     "name": "Nathalie Diallo",
+     "role": "Magasinier",
+     "branch": "paris",
+     "source_id": "E142",
+     "manager_id": "E138",
+     "service": "Logistique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1997-07-21"
+    },
+    {
+     "id": "human:paris:E143",
+     "kind": "human",
+     "name": "Yasmine Renaud",
+     "role": "Magasinier",
+     "branch": "paris",
+     "source_id": "E143",
+     "manager_id": "E138",
+     "service": "Logistique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2013-05-20"
+    },
+    {
+     "id": "human:paris:E144",
+     "kind": "human",
+     "name": "Romain Lucas",
+     "role": "Magasinier",
+     "branch": "paris",
+     "source_id": "E144",
+     "manager_id": "E138",
+     "service": "Logistique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2024-01-26"
+    },
+    {
+     "id": "human:lyon:E145",
+     "kind": "human",
+     "name": "Laurent Dupuis",
+     "role": "Magasinier",
+     "branch": "lyon",
+     "source_id": "E145",
+     "manager_id": "E005",
+     "service": "Logistique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2009-11-14"
+    },
+    {
+     "id": "human:lyon:E146",
+     "kind": "human",
+     "name": "Yasmine Moulin",
+     "role": "Magasinier",
+     "branch": "lyon",
+     "source_id": "E146",
+     "manager_id": "E005",
+     "service": "Logistique",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2005-11-06"
+    },
+    {
+     "id": "human:paris:E147",
+     "kind": "human",
+     "name": "Camille Faure",
+     "role": "Gestionnaire de flotte et outillage",
+     "branch": "paris",
+     "source_id": "E147",
+     "manager_id": "E138",
+     "service": "Logistique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2010-12-25"
+    },
+    {
+     "id": "human:paris:E148",
+     "kind": "human",
+     "name": "Julien Nguyen",
+     "role": "Responsable comptable",
+     "branch": "paris",
+     "source_id": "E148",
+     "manager_id": "E002",
+     "service": "Finance",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2014-09-15"
+    },
+    {
+     "id": "human:paris:E149",
+     "kind": "human",
+     "name": "Adrien Faure",
+     "role": "Comptable",
+     "branch": "paris",
+     "source_id": "E149",
+     "manager_id": "E148",
+     "service": "Finance",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2015-01-12"
+    },
+    {
+     "id": "human:paris:E150",
+     "kind": "human",
+     "name": "Bastien Girard",
+     "role": "Comptable",
+     "branch": "paris",
+     "source_id": "E150",
+     "manager_id": "E148",
+     "service": "Finance",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2013-01-08"
+    },
+    {
+     "id": "human:paris:E151",
+     "kind": "human",
+     "name": "Anthony Traoré",
+     "role": "Chargée de recouvrement",
+     "branch": "paris",
+     "source_id": "E151",
+     "manager_id": "E148",
+     "service": "Finance",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2003-04-05"
+    },
+    {
+     "id": "human:lyon:E152",
+     "kind": "human",
+     "name": "Maxime Rodriguez",
+     "role": "Comptable (agence Lyon)",
+     "branch": "lyon",
+     "source_id": "E152",
+     "manager_id": "E005",
+     "service": "Finance",
+     "site": "Vénissieux",
+     "status": "active",
+     "hired_at": "2007-08-24"
+    },
+    {
+     "id": "human:paris:E153",
+     "kind": "human",
+     "name": "Océane Benali",
+     "role": "Contrôleur de gestion",
+     "branch": "paris",
+     "source_id": "E153",
+     "manager_id": "E002",
+     "service": "Finance",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1998-05-24"
+    },
+    {
+     "id": "human:paris:E154",
+     "kind": "human",
+     "name": "Laura Lefebvre",
+     "role": "Assistante facturation",
+     "branch": "paris",
+     "source_id": "E154",
+     "manager_id": "E148",
+     "service": "Finance",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2020-02-28"
+    },
+    {
+     "id": "human:paris:E155",
+     "kind": "human",
+     "name": "Lucas Vidal",
+     "role": "Responsable informatique",
+     "branch": "paris",
+     "source_id": "E155",
+     "manager_id": "E002",
+     "service": "Informatique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2018-04-23"
+    },
+    {
+     "id": "human:paris:E156",
+     "kind": "human",
+     "name": "Bruno Roche",
+     "role": "Alternant informatique",
+     "branch": "paris",
+     "source_id": "E156",
+     "manager_id": "E002",
+     "service": "Informatique",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2025-09-01"
+    },
+    {
+     "id": "human:paris:E157",
+     "kind": "human",
+     "name": "Céline Vincent",
+     "role": "Responsable QHSE et fluides frigorigènes",
+     "branch": "paris",
+     "source_id": "E157",
+     "manager_id": "E003",
+     "service": "Qualité",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2004-06-19"
+    },
+    {
+     "id": "human:paris:E158",
+     "kind": "human",
+     "name": "Stéphane Remy",
+     "role": "Assistante de direction",
+     "branch": "paris",
+     "source_id": "E158",
+     "manager_id": "E001",
+     "service": "Direction",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1998-06-08"
+    },
+    {
+     "id": "human:paris:E159",
+     "kind": "human",
+     "name": "Julie Fabre",
+     "role": "Office manager et accueil",
+     "branch": "paris",
+     "source_id": "E159",
+     "manager_id": "E002",
+     "service": "Direction",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "2007-09-01"
+    },
+    {
+     "id": "human:paris:E160",
+     "kind": "human",
+     "name": "Bastien Caron",
+     "role": "Gestionnaire contrats de maintenance",
+     "branch": "paris",
+     "source_id": "E160",
+     "manager_id": "E004",
+     "service": "Commerce",
+     "site": "Gennevilliers",
+     "status": "active",
+     "hired_at": "1998-04-27"
+    }
+   ]
+  },
+  "feed": {
+   "events": [
+    {
+     "id": "evt_57601bed-f90c-4d35-aa91-993a90017bce",
+     "ts": "2026-12-19T14:06:33.161Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "ref": {
+      "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+      "quote_id": "Q-2026-L0065"
+     },
+     "correlation_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+     "session_id": null,
+     "kind": "sent",
+     "label": "Tom emailed quote Q-2026-L0065 to the requester",
+     "simulated": false,
+     "mode": "live_email"
+    },
+    {
+     "id": "evt_email_bbc2b86f-0b50-46b6-b746-efc1812de551",
+     "ts": "2026-12-19T14:06:32.902Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "kind": "sent",
+     "label": "Tom emailed the approved quote with the PDF on the thread",
+     "ref": {},
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "corr_case_email_jtpvbx",
+     "session_id": null
+    },
+    {
+     "id": "evt_526de8e9-dcf4-4acc-be7b-9b86ed7c2f21",
+     "ts": "2026-12-19T14:06:32.821Z",
+     "actor": "visitor",
+     "to": [
+      "emp_tom_01"
+     ],
+     "kind": "approved",
+     "label": "Quote Q-2026-L0065 approved for sending",
+     "ref": {
+      "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+      "quote_id": "Q-2026-L0065",
+      "item_id": "appr_Q-2026-L0065"
+     },
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+     "session_id": null
+    },
+    {
+     "id": "evt_ca4a4673-547f-48b0-b268-b00389ba158f",
+     "ts": "2026-12-19T12:58:11.442Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "ref": {
+      "case_id": "case_582921ca-c0dc-487e-bcb7-0b78ec19da5d",
+      "quote_id": "Q-2026-L0074"
+     },
+     "correlation_id": "case_582921ca-c0dc-487e-bcb7-0b78ec19da5d",
+     "session_id": null,
+     "kind": "sent",
+     "label": "Tom emailed quote Q-2026-L0074 to the requester",
+     "simulated": false,
+     "mode": "live_email"
+    },
+    {
+     "id": "evt_email_c121cd4c-42ca-4c1c-9e6f-851861bc2e3d",
+     "ts": "2026-12-19T12:58:11.204Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "kind": "sent",
+     "label": "Tom emailed the approved quote with the PDF on the thread",
+     "ref": {},
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "corr_case_email_vtvqts",
+     "session_id": null
+    },
+    {
+     "id": "evt_8abd3bf6-312c-484b-962c-014b8503422f",
+     "ts": "2026-12-19T12:58:11.146Z",
+     "actor": "visitor",
+     "to": [
+      "emp_tom_01"
+     ],
+     "kind": "approved",
+     "label": "Quote Q-2026-L0074 approved for sending",
+     "ref": {
+      "case_id": "case_582921ca-c0dc-487e-bcb7-0b78ec19da5d",
+      "quote_id": "Q-2026-L0074",
+      "item_id": "appr_Q-2026-L0074"
+     },
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_582921ca-c0dc-487e-bcb7-0b78ec19da5d",
+     "session_id": null
+    },
+    {
+     "id": "evt_email_85b9ded8-df2b-45ef-b4e5-c573680421b9",
+     "ts": "2026-12-19T12:57:40.407Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "kind": "sent",
+     "label": "Tom replied on the email thread (ack in review)",
+     "ref": {},
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "corr_case_email_vtvqts",
+     "session_id": null
+    },
+    {
+     "id": "evt_5405f32a-6f21-4259-9fdb-1c2f26a18d72",
+     "ts": "2026-12-19T12:57:38.939Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "kind": "draft_ready",
+     "label": "Tom drafted quote Q-2026-L0074: €250.42 excl. VAT, ready for review",
+     "ref": {
+      "case_id": "case_582921ca-c0dc-487e-bcb7-0b78ec19da5d",
+      "quote_id": "Q-2026-L0074",
+      "item_id": "appr_Q-2026-L0074"
+     },
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_582921ca-c0dc-487e-bcb7-0b78ec19da5d",
+     "session_id": null,
+     "sources": [
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Déplacement (forfait) | Île-de-France",
+       "note": "79 € HT"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Main-d'œuvre, par heure | Île-de-France",
+       "note": "92 € HT"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "JOINT-UNI-100",
+       "note": "prix_vente_ht"
+      }
+     ]
+    },
+    {
+     "id": "evt_e2bc46fc-6ae5-460b-bdcd-45a1b00d8585",
+     "ts": "2026-12-19T12:57:37.560Z",
+     "actor": "human:paris:E058",
+     "to": [
+      "emp_tom_01"
+     ],
+     "kind": "reply_attached",
+     "label": "Simulated reply from Sandrine: JOINT-UNI-100",
+     "ref": {
+      "case_id": "case_582921ca-c0dc-487e-bcb7-0b78ec19da5d",
+      "quote_id": "Q-2026-L0074"
+     },
+     "simulated": true,
+     "mode": "sandbox",
+     "correlation_id": "case_582921ca-c0dc-487e-bcb7-0b78ec19da5d",
+     "session_id": null,
+     "sources": [
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "ref_piece=JOINT-UNI-100",
+       "note": "63 of 187 part rows; top ref JOINT-UNI-100 (58 rows)"
+      }
+     ]
+    },
+    {
+     "id": "evt_ad04040e-fbcb-4efe-8699-01f4c1fc56b0",
+     "ts": "2026-12-19T12:57:37.541Z",
+     "actor": "emp_tom_01",
+     "simulated": true,
+     "mode": "sandbox",
+     "correlation_id": "case_582921ca-c0dc-487e-bcb7-0b78ec19da5d",
+     "session_id": null,
+     "ref": {
+      "case_id": "case_582921ca-c0dc-487e-bcb7-0b78ec19da5d",
+      "quote_id": "Q-2026-L0074"
+     },
+     "to": [
+      "human:paris:E058"
+     ],
+     "kind": "chase_sent",
+     "label": "Tom asked Sandrine which door seal fits (sandbox, not delivered)"
+    },
+    {
+     "id": "evt_c10e82a1-c062-4a3a-bd88-1f296381d0fc",
+     "ts": "2026-12-19T12:57:36.150Z",
+     "actor": "emp_tom_01",
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_582921ca-c0dc-487e-bcb7-0b78ec19da5d",
+     "session_id": null,
+     "ref": {
+      "case_id": "case_582921ca-c0dc-487e-bcb7-0b78ec19da5d",
+      "quote_id": "Q-2026-L0074"
+     },
+     "to": [],
+     "kind": "missing_info",
+     "label": "Missing: exact door seal reference (most used part family on 187 past part rows)",
+     "sources": [
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "visits above, famille=JOINT",
+       "note": "63 of 187 part rows; top ref JOINT-UNI-100 (58 rows)"
+      }
+     ]
+    },
+    {
+     "id": "evt_68b14082-6e32-4b06-b241-4a0301a4432f",
+     "ts": "2026-12-19T12:57:36.140Z",
+     "actor": "emp_tom_01",
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_582921ca-c0dc-487e-bcb7-0b78ec19da5d",
+     "session_id": null,
+     "ref": {
+      "case_id": "case_582921ca-c0dc-487e-bcb7-0b78ec19da5d",
+      "quote_id": "Q-2026-L0074"
+     },
+     "to": [],
+     "kind": "data_consulted",
+     "label": "Tom checked the 2026 rate card and 1893 past breakdown visits on this machine type",
+     "sources": [
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Déplacement (forfait) | Île-de-France",
+       "note": "79 € HT"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Main-d'œuvre, par heure | Île-de-France",
+       "note": "92 € HT"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "type=depannage,statut=terminee,machine=Chambre froide négative",
+       "note": "1893 visits joined to parc/parc_equipements.csv on equipement_id; median duree_sur_site_min=72"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "visits above, famille=JOINT",
+       "note": "63 of 187 part rows; top ref JOINT-UNI-100 (58 rows)"
+      }
+     ]
+    },
+    {
+     "id": "evt_75984b22-5b49-4318-930c-6b646d10534e",
+     "ts": "2026-12-19T12:57:36.120Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_582921ca-c0dc-487e-bcb7-0b78ec19da5d",
+     "session_id": null,
+     "kind": "record_created",
+     "label": "Tom opened case TOM-QDE7HF and quote Q-2026-L0074",
+     "ref": {
+      "case_id": "case_582921ca-c0dc-487e-bcb7-0b78ec19da5d",
+      "quote_id": "Q-2026-L0074"
+     }
+    },
+    {
+     "id": "evt_2f9d7e3b-856e-44f3-a8ec-04458ccf3eb7",
+     "ts": "2026-12-19T12:57:36.113Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_582921ca-c0dc-487e-bcb7-0b78ec19da5d",
+     "session_id": null,
+     "kind": "request_received",
+     "label": "Tom received a repair request by email",
+     "ref": {
+      "case_id": "case_582921ca-c0dc-487e-bcb7-0b78ec19da5d",
+      "quote_id": "Q-2026-L0074"
+     }
+    },
+    {
+     "id": "evt_email_d379bb50-3e15-40c1-a4bf-3a83bac222dd",
+     "ts": "2026-12-19T12:57:33.114Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "kind": "request_received",
+     "label": "Tom was copied on a quote request and picked it up",
+     "ref": {},
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "corr_case_email_vtvqts",
+     "session_id": null
+    },
+    {
+     "id": "evt_email_c9588f34-e336-469f-ade0-4d2cb2d3ca5e",
+     "ts": "2026-12-19T12:51:20.210Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "kind": "note",
+     "label": "Tom's email reply did not go out (failed_final)",
+     "ref": {},
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "corr_case_email_jtpvbx",
+     "session_id": null
+    },
+    {
+     "id": "evt_e61cdc93-e9e9-4eec-b624-5e0b71d2eff2",
+     "ts": "2026-12-19T12:51:18.660Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "kind": "draft_ready",
+     "label": "Tom drafted quote Q-2026-L0065: €250.42 excl. VAT, ready for review",
+     "ref": {
+      "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+      "quote_id": "Q-2026-L0065",
+      "item_id": "appr_Q-2026-L0065"
+     },
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+     "session_id": null,
+     "sources": [
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Déplacement (forfait) | Île-de-France",
+       "note": "79 € HT"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Main-d'œuvre, par heure | Île-de-France",
+       "note": "92 € HT"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "JOINT-UNI-100",
+       "note": "prix_vente_ht"
+      }
+     ]
+    },
+    {
+     "id": "evt_ec49465c-d1e3-4912-83cb-33e87c2f6537",
+     "ts": "2026-12-19T12:51:17.092Z",
+     "actor": "human:paris:E058",
+     "to": [
+      "emp_tom_01"
+     ],
+     "kind": "reply_attached",
+     "label": "Simulated reply from Sandrine: JOINT-UNI-100",
+     "ref": {
+      "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+      "quote_id": "Q-2026-L0065"
+     },
+     "simulated": true,
+     "mode": "sandbox",
+     "correlation_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+     "session_id": null,
+     "sources": [
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "ref_piece=JOINT-UNI-100",
+       "note": "63 of 187 part rows; top ref JOINT-UNI-100 (58 rows)"
+      }
+     ]
+    },
+    {
+     "id": "evt_676c4c55-9bce-4780-94ec-694c9e4af537",
+     "ts": "2026-12-19T12:51:17.063Z",
+     "actor": "emp_tom_01",
+     "simulated": true,
+     "mode": "sandbox",
+     "correlation_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+     "session_id": null,
+     "ref": {
+      "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+      "quote_id": "Q-2026-L0065"
+     },
+     "to": [
+      "human:paris:E058"
+     ],
+     "kind": "chase_sent",
+     "label": "Tom asked Sandrine which door seal fits (sandbox, not delivered)"
+    },
+    {
+     "id": "evt_3c565724-b326-48b6-ae35-5fdd61f891dc",
+     "ts": "2026-12-19T12:51:15.590Z",
+     "actor": "emp_tom_01",
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+     "session_id": null,
+     "ref": {
+      "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+      "quote_id": "Q-2026-L0065"
+     },
+     "to": [],
+     "kind": "missing_info",
+     "label": "Missing: exact door seal reference (most used part family on 187 past part rows)",
+     "sources": [
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "visits above, famille=JOINT",
+       "note": "63 of 187 part rows; top ref JOINT-UNI-100 (58 rows)"
+      }
+     ]
+    },
+    {
+     "id": "evt_a9d9f5e0-972b-443a-a378-ceb1380f46aa",
+     "ts": "2026-12-19T12:51:15.577Z",
+     "actor": "emp_tom_01",
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+     "session_id": null,
+     "ref": {
+      "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+      "quote_id": "Q-2026-L0065"
+     },
+     "to": [],
+     "kind": "data_consulted",
+     "label": "Tom checked the 2026 rate card and 1893 past breakdown visits on this machine type",
+     "sources": [
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Déplacement (forfait) | Île-de-France",
+       "note": "79 € HT"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Main-d'œuvre, par heure | Île-de-France",
+       "note": "92 € HT"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "type=depannage,statut=terminee,machine=Chambre froide négative",
+       "note": "1893 visits joined to parc/parc_equipements.csv on equipement_id; median duree_sur_site_min=72"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "visits above, famille=JOINT",
+       "note": "63 of 187 part rows; top ref JOINT-UNI-100 (58 rows)"
+      }
+     ]
+    },
+    {
+     "id": "evt_39a82763-8548-4a3b-880c-6fcc96731f74",
+     "ts": "2026-12-19T12:51:15.551Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+     "session_id": null,
+     "kind": "record_created",
+     "label": "Tom opened case TOM-B7YK53 and quote Q-2026-L0065",
+     "ref": {
+      "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+      "quote_id": "Q-2026-L0065"
+     }
+    },
+    {
+     "id": "evt_780b1773-6607-4c68-9521-0070c4ed38c4",
+     "ts": "2026-12-19T12:51:15.541Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+     "session_id": null,
+     "kind": "request_received",
+     "label": "Tom received a repair request by email",
+     "ref": {
+      "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+      "quote_id": "Q-2026-L0065"
+     }
+    },
+    {
+     "id": "evt_email_228db5f7-d6f8-4074-93b9-6523321cbc2f",
+     "ts": "2026-12-19T12:51:12.258Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "kind": "request_received",
+     "label": "Tom received a quote request by email",
+     "ref": {},
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "corr_case_email_jtpvbx",
+     "session_id": null
+    }
+   ]
+  },
+  "approvals": {
+   "items": [
+    {
+     "id": "appr_Q-2026-L0065",
+     "kind": "quote",
+     "title": "Quote Q-2026-L0065 for Email requester B7YK53: Chambre froide négative",
+     "owner": "emp_tom_01",
+     "amount_cents": 25042,
+     "evidence": [
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Déplacement (forfait) | Île-de-France",
+       "note": "79 € HT"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Main-d'œuvre, par heure | Île-de-France",
+       "note": "92 € HT"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "JOINT-UNI-100",
+       "note": "prix_vente_ht"
+      }
+     ],
+     "on_approve": "Tom emails the PDF quote to the original requester on the same thread. Nothing else is sent.",
+     "state": "approved",
+     "session_id": null,
+     "ref": {
+      "quote_id": "Q-2026-L0065"
+     }
+    },
+    {
+     "id": "appr_Q-2026-L0074",
+     "kind": "quote",
+     "title": "Quote Q-2026-L0074 for Email requester QDE7HF: Chambre froide négative",
+     "owner": "emp_tom_01",
+     "amount_cents": 25042,
+     "evidence": [
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Déplacement (forfait) | Île-de-France",
+       "note": "79 € HT"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Main-d'œuvre, par heure | Île-de-France",
+       "note": "92 € HT"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "JOINT-UNI-100",
+       "note": "prix_vente_ht"
+      }
+     ],
+     "on_approve": "Tom emails the PDF quote to the original requester on the same thread. Nothing else is sent.",
+     "state": "approved",
+     "session_id": null,
+     "ref": {
+      "quote_id": "Q-2026-L0074"
+     }
+    },
+    {
+     "id": "appr_bc_INT-IDF-2025-05883",
+     "kind": "invoice_draft",
+     "title": "Draft invoice for visit INT-IDF-2025-05883 (paris, 2025-05-19)",
+     "owner": "emp_billing_01",
+     "amount_cents": 129652,
+     "evidence": [
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2025-05883"
+      },
+      {
+       "file": "parc/parc_equipements.csv",
+       "key": "EQ-201493"
+      },
+      {
+       "file": "documents/conditions_contrats_2026.md",
+       "key": "Les trois formules / Retours / Client absent"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Grille tarifaire 2026"
+      }
+     ],
+     "on_approve": "Saves an internal invoice draft for finance and one billable_candidate ledger event. No invoice is issued, no email is sent, nothing counts as cash collected.",
+     "state": "pending",
+     "session_id": null,
+     "ref": {
+      "candidate_id": "bc_INT-IDF-2025-05883"
+     }
+    },
+    {
+     "id": "appr_bc_INT-IDF-2025-02923",
+     "kind": "invoice_draft",
+     "title": "Draft invoice for visit INT-IDF-2025-02923 (paris, 2025-03-19)",
+     "owner": "emp_billing_01",
+     "amount_cents": 123538,
+     "evidence": [
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2025-02923"
+      },
+      {
+       "file": "parc/parc_equipements.csv",
+       "key": "EQ-181143"
+      },
+      {
+       "file": "documents/conditions_contrats_2026.md",
+       "key": "Les trois formules / Retours / Client absent"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Grille tarifaire 2026"
+      }
+     ],
+     "on_approve": "Saves an internal invoice draft for finance and one billable_candidate ledger event. No invoice is issued, no email is sent, nothing counts as cash collected.",
+     "state": "pending",
+     "session_id": null,
+     "ref": {
+      "candidate_id": "bc_INT-IDF-2025-02923"
+     }
+    },
+    {
+     "id": "appr_bc_INT-IDF-2025-01231",
+     "kind": "invoice_draft",
+     "title": "Draft invoice for visit INT-IDF-2025-01231 (paris, 2025-02-07)",
+     "owner": "emp_billing_01",
+     "amount_cents": 111148,
+     "evidence": [
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2025-01231"
+      },
+      {
+       "file": "documents/conditions_contrats_2026.md",
+       "key": "Les trois formules / Retours / Client absent"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Grille tarifaire 2026"
+      }
+     ],
+     "on_approve": "Saves an internal invoice draft for finance and one billable_candidate ledger event. No invoice is issued, no email is sent, nothing counts as cash collected.",
+     "state": "pending",
+     "session_id": null,
+     "ref": {
+      "candidate_id": "bc_INT-IDF-2025-01231"
+     }
+    },
+    {
+     "id": "appr_bc_INT-IDF-2025-02852",
+     "kind": "invoice_draft",
+     "title": "Draft invoice for visit INT-IDF-2025-02852 (paris, 2025-03-11)",
+     "owner": "emp_billing_01",
+     "amount_cents": 111148,
+     "evidence": [
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2025-02852"
+      },
+      {
+       "file": "parc/parc_equipements.csv",
+       "key": "EQ-114326"
+      },
+      {
+       "file": "documents/conditions_contrats_2026.md",
+       "key": "Les trois formules / Retours / Client absent"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Grille tarifaire 2026"
+      }
+     ],
+     "on_approve": "Saves an internal invoice draft for finance and one billable_candidate ledger event. No invoice is issued, no email is sent, nothing counts as cash collected.",
+     "state": "pending",
+     "session_id": null,
+     "ref": {
+      "candidate_id": "bc_INT-IDF-2025-02852"
+     }
+    },
+    {
+     "id": "appr_bc_INT-IDF-2025-02104",
+     "kind": "invoice_draft",
+     "title": "Draft invoice for visit INT-IDF-2025-02104 (paris, 2025-02-27)",
+     "owner": "emp_billing_01",
+     "amount_cents": 109738,
+     "evidence": [
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2025-02104"
+      },
+      {
+       "file": "parc/parc_equipements.csv",
+       "key": "EQ-162745"
+      },
+      {
+       "file": "documents/conditions_contrats_2026.md",
+       "key": "Les trois formules / Retours / Client absent"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Grille tarifaire 2026"
+      }
+     ],
+     "on_approve": "Saves an internal invoice draft for finance and one billable_candidate ledger event. No invoice is issued, no email is sent, nothing counts as cash collected.",
+     "state": "pending",
+     "session_id": null,
+     "ref": {
+      "candidate_id": "bc_INT-IDF-2025-02104"
+     }
+    },
+    {
+     "id": "appr_bc_INT-IDF-2025-05263",
+     "kind": "invoice_draft",
+     "title": "Draft invoice for visit INT-IDF-2025-05263 (paris, 2025-05-05)",
+     "owner": "emp_billing_01",
+     "amount_cents": 109738,
+     "evidence": [
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2025-05263"
+      },
+      {
+       "file": "parc/parc_equipements.csv",
+       "key": "EQ-131345"
+      },
+      {
+       "file": "documents/conditions_contrats_2026.md",
+       "key": "Les trois formules / Retours / Client absent"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Grille tarifaire 2026"
+      }
+     ],
+     "on_approve": "Saves an internal invoice draft for finance and one billable_candidate ledger event. No invoice is issued, no email is sent, nothing counts as cash collected.",
+     "state": "pending",
+     "session_id": null,
+     "ref": {
+      "candidate_id": "bc_INT-IDF-2025-05263"
+     }
+    },
+    {
+     "id": "appr_bc_INT-IDF-2025-00778",
+     "kind": "invoice_draft",
+     "title": "Draft invoice for visit INT-IDF-2025-00778 (paris, 2025-01-28)",
+     "owner": "emp_billing_01",
+     "amount_cents": 90890,
+     "evidence": [
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2025-00778"
+      },
+      {
+       "file": "parc/parc_equipements.csv",
+       "key": "EQ-221160"
+      },
+      {
+       "file": "documents/conditions_contrats_2026.md",
+       "key": "Les trois formules / Retours / Client absent"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Grille tarifaire 2026"
+      }
+     ],
+     "on_approve": "Saves an internal invoice draft for finance and one billable_candidate ledger event. No invoice is issued, no email is sent, nothing counts as cash collected.",
+     "state": "pending",
+     "session_id": null,
+     "ref": {
+      "candidate_id": "bc_INT-IDF-2025-00778"
+     }
+    },
+    {
+     "id": "appr_bc_INT-IDF-2025-01894",
+     "kind": "invoice_draft",
+     "title": "Draft invoice for visit INT-IDF-2025-01894 (paris, 2025-02-19)",
+     "owner": "emp_billing_01",
+     "amount_cents": 73514,
+     "evidence": [
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2025-01894"
+      },
+      {
+       "file": "parc/parc_equipements.csv",
+       "key": "EQ-126250"
+      },
+      {
+       "file": "documents/conditions_contrats_2026.md",
+       "key": "Les trois formules / Retours / Client absent"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Grille tarifaire 2026"
+      }
+     ],
+     "on_approve": "Saves an internal invoice draft for finance and one billable_candidate ledger event. No invoice is issued, no email is sent, nothing counts as cash collected.",
+     "state": "pending",
+     "session_id": null,
+     "ref": {
+      "candidate_id": "bc_INT-IDF-2025-01894"
+     }
+    },
+    {
+     "id": "appr_bc_INT-IDF-2025-05202",
+     "kind": "invoice_draft",
+     "title": "Draft invoice for visit INT-IDF-2025-05202 (paris, 2025-04-28)",
+     "owner": "emp_billing_01",
+     "amount_cents": 58136,
+     "evidence": [
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2025-05202"
+      },
+      {
+       "file": "parc/parc_equipements.csv",
+       "key": "EQ-144705"
+      },
+      {
+       "file": "documents/conditions_contrats_2026.md",
+       "key": "Les trois formules / Retours / Client absent"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Grille tarifaire 2026"
+      }
+     ],
+     "on_approve": "Saves an internal invoice draft for finance and one billable_candidate ledger event. No invoice is issued, no email is sent, nothing counts as cash collected.",
+     "state": "pending",
+     "session_id": null,
+     "ref": {
+      "candidate_id": "bc_INT-IDF-2025-05202"
+     }
+    },
+    {
+     "id": "appr_bc_INT-IDF-2026-07641",
+     "kind": "invoice_draft",
+     "title": "Draft invoice for visit INT-IDF-2026-07641 (paris, 2026-06-04)",
+     "owner": "emp_billing_01",
+     "amount_cents": 56531,
+     "evidence": [
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2026-07641"
+      },
+      {
+       "file": "parc/parc_equipements.csv",
+       "key": "EQ-202830"
+      },
+      {
+       "file": "documents/conditions_contrats_2026.md",
+       "key": "Les trois formules / Retours / Client absent"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Grille tarifaire 2026"
+      }
+     ],
+     "on_approve": "Saves an internal invoice draft for finance and one billable_candidate ledger event. No invoice is issued, no email is sent, nothing counts as cash collected.",
+     "state": "pending",
+     "session_id": null,
+     "ref": {
+      "candidate_id": "bc_INT-IDF-2026-07641"
+     }
+    },
+    {
+     "id": "appr_od_FA2025-015289",
+     "kind": "reminder",
+     "title": "Payment reminder draft for invoice FA2025-015289 (522 days overdue)",
+     "owner": "emp_billing_01",
+     "amount_cents": 5926693,
+     "evidence": [
+      {
+       "file": "finance/factures_idf_sage.csv",
+       "key": "FA2025-015289"
+      }
+     ],
+     "on_approve": "Records an internal reminder draft for the collections team and one overdue_cash ledger event. No email is sent to any customer, nothing counts as cash collected.",
+     "state": "pending",
+     "session_id": null,
+     "ref": {
+      "candidate_id": "od_FA2025-015289"
+     }
+    },
+    {
+     "id": "appr_od_FA2026-015281",
+     "kind": "reminder",
+     "title": "Payment reminder draft for invoice FA2026-015281 (32 days overdue)",
+     "owner": "emp_billing_01",
+     "amount_cents": 5843777,
+     "evidence": [
+      {
+       "file": "finance/factures_idf_sage.csv",
+       "key": "FA2026-015281"
+      }
+     ],
+     "on_approve": "Records an internal reminder draft for the collections team and one overdue_cash ledger event. No email is sent to any customer, nothing counts as cash collected.",
+     "state": "pending",
+     "session_id": null,
+     "ref": {
+      "candidate_id": "od_FA2026-015281"
+     }
+    },
+    {
+     "id": "appr_od_FA2026-015345",
+     "kind": "reminder",
+     "title": "Payment reminder draft for invoice FA2026-015345 (3 days overdue)",
+     "owner": "emp_billing_01",
+     "amount_cents": 4186037,
+     "evidence": [
+      {
+       "file": "finance/factures_idf_sage.csv",
+       "key": "FA2026-015345"
+      }
+     ],
+     "on_approve": "Records an internal reminder draft for the collections team and one overdue_cash ledger event. No email is sent to any customer, nothing counts as cash collected.",
+     "state": "pending",
+     "session_id": null,
+     "ref": {
+      "candidate_id": "od_FA2026-015345"
+     }
+    },
+    {
+     "id": "appr_od_LY-F2025-04763",
+     "kind": "reminder",
+     "title": "Payment reminder draft for invoice LY-F2025-04763 (486 days overdue)",
+     "owner": "emp_billing_01",
+     "amount_cents": 3678418,
+     "evidence": [
+      {
+       "file": "finance/factures_lyon_ebp.csv",
+       "key": "LY-F2025-04763"
+      }
+     ],
+     "on_approve": "Records an internal reminder draft for the collections team and one overdue_cash ledger event. No email is sent to any customer, nothing counts as cash collected.",
+     "state": "pending",
+     "session_id": null,
+     "ref": {
+      "candidate_id": "od_LY-F2025-04763"
+     }
+    },
+    {
+     "id": "appr_od_FA2026-015443",
+     "kind": "reminder",
+     "title": "Payment reminder draft for invoice FA2026-015443 (11 days overdue)",
+     "owner": "emp_billing_01",
+     "amount_cents": 3047621,
+     "evidence": [
+      {
+       "file": "finance/factures_idf_sage.csv",
+       "key": "FA2026-015443"
+      }
+     ],
+     "on_approve": "Records an internal reminder draft for the collections team and one overdue_cash ledger event. No email is sent to any customer, nothing counts as cash collected.",
+     "state": "pending",
+     "session_id": null,
+     "ref": {
+      "candidate_id": "od_FA2026-015443"
+     }
+    }
+   ]
+  },
+  "counter": {
+   "unit": "cents",
+   "vat_basis": "HT",
+   "all": {
+    "pipeline": 500840,
+    "billable_candidate": 651546,
+    "overdue_cash": 0,
+    "scenario": 0
+   },
+   "session": {
+    "pipeline": 0,
+    "billable_candidate": 0,
+    "overdue_cash": 0,
+    "scenario": 0
+   }
+  },
+  "quotes/waiting": {
+   "ok": true,
+   "quotes": [
+    {
+     "id": "DV26-01439",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Remplacement armoire réfrigérée",
+     "work_type_label": "Replace a refrigerated cabinet",
+     "requested": "2026-10-02",
+     "age_days": 78,
+     "value_cents": 824209,
+     "customer_id": "CLI-21562",
+     "intervention_id": "INT-IDF-2026-15304",
+     "showcase": true,
+     "field_note": "Appareil en fin de vie (fuite d'eau), réparation non rentable. Devis remplacement à faire."
+    },
+    {
+     "id": "DV26-01721",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Installation chambre froide / cuisine complète",
+     "work_type_label": "New cold room or full kitchen",
+     "requested": "2026-11-25",
+     "age_days": 24,
+     "value_cents": 9825975,
+     "customer_id": "CLI-16623",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01720",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Installation chambre froide / cuisine complète",
+     "work_type_label": "New cold room or full kitchen",
+     "requested": "2026-11-25",
+     "age_days": 24,
+     "value_cents": 5109108,
+     "customer_id": "CLI-12801",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01742",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Installation chambre froide / cuisine complète",
+     "work_type_label": "New cold room or full kitchen",
+     "requested": "2026-11-30",
+     "age_days": 19,
+     "value_cents": 4276849,
+     "customer_id": "CLI-15815",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01719",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Installation chambre froide / cuisine complète",
+     "work_type_label": "New cold room or full kitchen",
+     "requested": "2026-11-25",
+     "age_days": 24,
+     "value_cents": 4010264,
+     "customer_id": "CLI-21654",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01686",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Installation chambre froide / cuisine complète",
+     "work_type_label": "New cold room or full kitchen",
+     "requested": "2026-11-17",
+     "age_days": 32,
+     "value_cents": 3949038,
+     "customer_id": "CLI-18507",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01733",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Installation chambre froide / cuisine complète",
+     "work_type_label": "New cold room or full kitchen",
+     "requested": "2026-11-27",
+     "age_days": 22,
+     "value_cents": 3640642,
+     "customer_id": "CLI-15485",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01741",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Installation chambre froide / cuisine complète",
+     "work_type_label": "New cold room or full kitchen",
+     "requested": "2026-11-30",
+     "age_days": 19,
+     "value_cents": 3556214,
+     "customer_id": "CLI-21360",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01740",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Extension / ajout matériel",
+     "work_type_label": "Add equipment",
+     "requested": "2026-11-30",
+     "age_days": 19,
+     "value_cents": 1958631,
+     "customer_id": "CLI-15155",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01701",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Extension / ajout matériel",
+     "work_type_label": "Add equipment",
+     "requested": "2026-11-23",
+     "age_days": 26,
+     "value_cents": 1557553,
+     "customer_id": "CLI-13480",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01727",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Installation chambre froide / cuisine complète",
+     "work_type_label": "New cold room or full kitchen",
+     "requested": "2026-11-26",
+     "age_days": 23,
+     "value_cents": 1377447,
+     "customer_id": "CLI-12371",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01726",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Remplacement équipement",
+     "work_type_label": "Replace a machine",
+     "requested": "2026-11-26",
+     "age_days": 23,
+     "value_cents": 1330720,
+     "customer_id": "CLI-11526",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01732",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Remplacement équipement",
+     "work_type_label": "Replace a machine",
+     "requested": "2026-11-27",
+     "age_days": 22,
+     "value_cents": 1254841,
+     "customer_id": "CLI-16182",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01738",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Remplacement équipement",
+     "work_type_label": "Replace a machine",
+     "requested": "2026-11-30",
+     "age_days": 19,
+     "value_cents": 1233309,
+     "customer_id": "CLI-21110",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01718",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Remplacement équipement",
+     "work_type_label": "Replace a machine",
+     "requested": "2026-11-25",
+     "age_days": 24,
+     "value_cents": 896375,
+     "customer_id": "CLI-16772",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DLY-260499",
+     "branch": "lyon",
+     "branch_label": "Lyon",
+     "work_type": "Remplacement vitrine réfrigérée",
+     "work_type_label": "Replace a refrigerated display",
+     "requested": "2026-12-01",
+     "age_days": 18,
+     "value_cents": 799212,
+     "customer_id": "411LY0506",
+     "intervention_id": "LY26-5656",
+     "showcase": false,
+     "field_note": "Appareil en fin de vie (fuite d'eau), reparation non rentable. Devis remplacement à faire."
+    },
+    {
+     "id": "DV26-01717",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Extension / ajout matériel",
+     "work_type_label": "Add equipment",
+     "requested": "2026-11-25",
+     "age_days": 24,
+     "value_cents": 796081,
+     "customer_id": "CLI-18684",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DLY-260498",
+     "branch": "lyon",
+     "branch_label": "Lyon",
+     "work_type": "Remplacement équipement",
+     "work_type_label": "Replace a machine",
+     "requested": "2026-11-30",
+     "age_days": 19,
+     "value_cents": 760335,
+     "customer_id": "411LY0902",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01690",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Remplacement équipement",
+     "work_type_label": "Replace a machine",
+     "requested": "2026-11-18",
+     "age_days": 31,
+     "value_cents": 723173,
+     "customer_id": "CLI-21662",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01729",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Remplacement saladette / table réfrigérée",
+     "work_type_label": "Replace a refrigerated prep table",
+     "requested": "2026-11-26",
+     "age_days": 23,
+     "value_cents": 657804,
+     "customer_id": "CLI-10954",
+     "intervention_id": "INT-IDF-2026-18147",
+     "showcase": false,
+     "field_note": "bruit anormal — trop vieux, pièces plus fabriquées. Devis."
+    },
+    {
+     "id": "DV26-01714",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Remplacement équipement",
+     "work_type_label": "Replace a machine",
+     "requested": "2026-11-25",
+     "age_days": 24,
+     "value_cents": 547484,
+     "customer_id": "CLI-18762",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DLY-260497",
+     "branch": "lyon",
+     "branch_label": "Lyon",
+     "work_type": "Remplacement vitrine réfrigérée",
+     "work_type_label": "Replace a refrigerated display",
+     "requested": "2026-11-26",
+     "age_days": 23,
+     "value_cents": 487544,
+     "customer_id": "411LY1152",
+     "intervention_id": "LY26-5616",
+     "showcase": false,
+     "field_note": "porte / joint — trop vieux, pieces"
+    },
+    {
+     "id": "DV26-01722",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Remplacement cellule de refroidissement",
+     "work_type_label": "Replace a blast chiller",
+     "requested": "2026-11-25",
+     "age_days": 24,
+     "value_cents": 448052,
+     "customer_id": "CLI-10356",
+     "intervention_id": "INT-IDF-2026-18075",
+     "showcase": false,
+     "field_note": "Compresseur HS sur appareil ancien, proposer remplacement complet."
+    },
+    {
+     "id": "DV26-01736",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Contrat de maintenance",
+     "work_type_label": "Maintenance contract",
+     "requested": "2026-11-30",
+     "age_days": 19,
+     "value_cents": 391360,
+     "customer_id": "CLI-13136",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01734",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Remplacement vitrine réfrigérée",
+     "work_type_label": "Replace a refrigerated display",
+     "requested": "2026-11-27",
+     "age_days": 22,
+     "value_cents": 338290,
+     "customer_id": "CLI-12943",
+     "intervention_id": "INT-IDF-2026-17956",
+     "showcase": false,
+     "field_note": "fuite d'eau — trop vieux, pièces plus fabriquées. Devis."
+    },
+    {
+     "id": "DV26-01706",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Réparation lourde",
+     "work_type_label": "Major repair",
+     "requested": "2026-11-24",
+     "age_days": 25,
+     "value_cents": 315541,
+     "customer_id": "CLI-16784",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01731",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Contrat de maintenance",
+     "work_type_label": "Maintenance contract",
+     "requested": "2026-11-27",
+     "age_days": 22,
+     "value_cents": 279235,
+     "customer_id": "CLI-19719",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01724",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Réparation lourde",
+     "work_type_label": "Major repair",
+     "requested": "2026-11-26",
+     "age_days": 23,
+     "value_cents": 275749,
+     "customer_id": "CLI-19324",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01735",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Remplacement vitrine réfrigérée",
+     "work_type_label": "Replace a refrigerated display",
+     "requested": "2026-11-29",
+     "age_days": 20,
+     "value_cents": 264160,
+     "customer_id": "CLI-16901",
+     "intervention_id": "INT-IDF-2026-18235",
+     "showcase": false,
+     "field_note": "Compresseur HS sur appareil ancien, proposer remplacement complet."
+    },
+    {
+     "id": "DV26-01723",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Remplacement équipement",
+     "work_type_label": "Replace a machine",
+     "requested": "2026-11-26",
+     "age_days": 23,
+     "value_cents": 262229,
+     "customer_id": "CLI-21271",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01631",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Réparation lourde",
+     "work_type_label": "Major repair",
+     "requested": "2026-11-05",
+     "age_days": 44,
+     "value_cents": 251930,
+     "customer_id": "CLI-12607",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01673",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Réparation lourde",
+     "work_type_label": "Major repair",
+     "requested": "2026-11-16",
+     "age_days": 33,
+     "value_cents": 148496,
+     "customer_id": "CLI-15790",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01600",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Réparation lourde",
+     "work_type_label": "Major repair",
+     "requested": "2026-10-29",
+     "age_days": 51,
+     "value_cents": 126100,
+     "customer_id": "CLI-21838",
+     "showcase": false,
+     "field_note": null
+    },
+    {
+     "id": "DV26-01619",
+     "branch": "paris",
+     "branch_label": "Paris area",
+     "work_type": "Réparation lourde",
+     "work_type_label": "Major repair",
+     "requested": "2026-11-03",
+     "age_days": 46,
+     "value_cents": 90521,
+     "customer_id": "CLI-14836",
+     "showcase": false,
+     "field_note": null
+    }
+   ],
+   "count": 34,
+   "total_cents": 52764471,
+   "as_of": "2026-12-19"
+  },
+  "evidence": {
+   "version": 1,
+   "data_snapshot": "2026-12-01",
+   "as_of": "2026-12-19",
+   "generator": "web/scripts/evidence/build.ts (facts from web/lib/evidence/facts.ts)",
+   "facts": [
+    {
+     "id": "six_days",
+     "title": "Median request-to-send time for sent quotes",
+     "value": 6,
+     "unit": "days",
+     "details": {
+      "sent_quotes": 4830,
+      "all_quotes": 4864,
+      "p25_days": 3,
+      "p75_days": 10,
+      "median_gennevilliers_days": 6,
+      "median_venissieux_days": 6
+     },
+     "sources": [
+      {
+       "file": "commerce/devis.csv",
+       "columns": [
+        "devis_id",
+        "date_demande",
+        "date_envoi",
+        "agence"
+       ]
+      }
+     ],
+     "method": "Rows with non-empty date_envoi. Delay = date_envoi - date_demande in whole calendar days. Median over all sent rows.",
+     "snapshot_date": "2026-12-01",
+     "sample_size": 4830,
+     "caveat": "Time from request to quote sent. Not time to customer acceptance and not a draft-ready SLA. Calendar days, not business days.",
+     "claimed": {
+      "value": 6,
+      "unit": "days",
+      "text": "6 days median request-to-send over 4,830 sent quotes"
+     },
+     "status": "reproduced",
+     "status_note": "Median 6 days over 4830 sent quotes.",
+     "citations": [
+      {
+       "file": "commerce/devis.csv",
+       "key": "date_envoi IS NOT NULL"
+      }
+     ]
+    },
+    {
+     "id": "within_2_days",
+     "title": "Sent quotes that went out within 2 days of the request",
+     "value": 834,
+     "unit": "count",
+     "details": {
+      "sent_quotes": 4830,
+      "share_pct_1dp": 17.3
+     },
+     "sources": [
+      {
+       "file": "commerce/devis.csv",
+       "columns": [
+        "devis_id",
+        "date_demande",
+        "date_envoi"
+       ]
+      }
+     ],
+     "method": "Rows with non-empty date_envoi. Delay = date_envoi - date_demande in whole calendar days. Count rows with delay <= 2. Share = count / sent rows, one decimal.",
+     "snapshot_date": "2026-12-01",
+     "sample_size": 4830,
+     "caveat": "Whole data period, all sent quotes. Calendar days. The older 19.4% figure covered early requests only; do not use it.",
+     "claimed": {
+      "value": 834,
+      "unit": "count",
+      "text": "17.3% (834 of 4,830) sent within 2 days"
+     },
+     "status": "reproduced",
+     "status_note": "834 of 4830 = 17.3%.",
+     "citations": [
+      {
+       "file": "commerce/devis.csv",
+       "key": "date_envoi - date_demande <= 2"
+      }
+     ]
+    },
+    {
+     "id": "a_envoyer_34",
+     "title": "Drafted quotes never sent (statut a_envoyer), face value",
+     "value": 52764471,
+     "unit": "eur_cents",
+     "vat_basis": "HT",
+     "details": {
+      "quotes": 34,
+      "unsent_with_empty_date_envoi": 34
+     },
+     "sources": [
+      {
+       "file": "commerce/devis.csv",
+       "columns": [
+        "devis_id",
+        "statut",
+        "montant_ht",
+        "date_envoi"
+       ]
+      }
+     ],
+     "method": "Rows with statut = a_envoyer. Value = sum of montant_ht (HT).",
+     "snapshot_date": "2026-12-01",
+     "sample_size": 34,
+     "caveat": "Face value of drafted quotes that were never sent. Not cash and not lost revenue.",
+     "claimed": {
+      "value": 52764471,
+      "unit": "eur_cents",
+      "text": "34 never-sent drafts, €527,644.71 HT face value"
+     },
+     "status": "reproduced",
+     "status_note": "34 quotes, €527644.71 HT.",
+     "citations": [
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01439"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01600"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01619"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01631"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01673"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01686"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01690"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01701"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01706"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01714"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01717"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01718"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01719"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01720"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01721"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01722"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DLY-260497"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01723"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01724"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01726"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01727"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01729"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01731"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01732"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01733"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01734"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01735"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DLY-260498"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01736"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01738"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01740"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01741"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01742"
+      },
+      {
+       "file": "commerce/devis.csv",
+       "key": "DLY-260499"
+      }
+     ]
+    },
+    {
+     "id": "unbilled_63k",
+     "title": "Older candidate unbilled work after conservative offsets (IDF)",
+     "value": 11971015,
+     "unit": "eur_cents",
+     "vat_basis": "HT",
+     "details": {
+      "completed_billable_type": 35504,
+      "no_invoice_link": 7778,
+      "out_of_contract": 593,
+      "no_blank_invoice_offset": 593,
+      "resolved_or_parts": 561,
+      "older_than_cutoff": 490,
+      "duplicate_id_dropped": 6,
+      "candidates": 484,
+      "cutoff_date": "2026-10-20",
+      "depannage_cents": 7990580,
+      "revisite_cents": 3661435,
+      "leak_check_cents": 319000,
+      "claimed_cents": 11971015,
+      "difference_cents": 0
+     },
+     "sources": [
+      {
+       "file": "interventions/interventions_idf.csv",
+       "columns": [
+        "intervention_id",
+        "type",
+        "statut",
+        "resultat",
+        "debut_intervention",
+        "duree_sur_site_min",
+        "client_ref",
+        "equipement_id",
+        "contrat_id"
+       ]
+      },
+      {
+       "file": "finance/factures_idf_sage.csv",
+       "columns": [
+        "intervention_id",
+        "client_ref",
+        "nature",
+        "date_facture"
+       ]
+      },
+      {
+       "file": "parc/parc_equipements.csv",
+       "columns": [
+        "equipement_id",
+        "contrat_id"
+       ]
+      },
+      {
+       "file": "contrats/contrats_maintenance.csv",
+       "columns": [
+        "client_ref",
+        "date_debut",
+        "date_fin"
+       ]
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "columns": [
+        "intervention_id",
+        "ref_piece",
+        "quantite"
+       ]
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "columns": [
+        "ref",
+        "prix_vente_ht"
+       ]
+      }
+     ],
+     "method": "IDF visits, statut terminee, type depannage/revisite/controle_etancheite, no invoice with that intervention_id. Offsets: drop if visit contrat_id, parc contrat_id, or any client contract active at visit date; drop if the client has a blank-link intervention invoice 0-60 days after; drop non_resolu; drop duplicated visit ids. Older = visit before 2026-10-20 (six-week cut-off). Value = 2026 IDF rate card: travel €79 (not on revisite), labour €92/h per started half-hour with 1 h minimum, leak check €145, parts at catalogue sell price.",
+     "snapshot_date": "2026-12-01",
+     "sample_size": 484,
+     "caveat": "Candidate work only, priced at the 2026 rate card (older visits may have had other prices). Not verified collectible cash and not a guaranteed recovery. Lyon excluded: many Lyon invoices have a blank job link (Réf. bon), so exact matching overstates the gap. Never add to overdue invoices.",
+     "claimed": {
+      "value": 11971015,
+      "unit": "eur_cents",
+      "text": "€119,710.15 excl. VAT across 484 older out-of-contract visits with no invoice after conservative offsets"
+     },
+     "status": "reproduced",
+     "status_note": "Exact match: €119710.15 HT over 484 visits with the method above.",
+     "citations": [
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00053"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00056"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00098"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00110"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00209"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00213"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00250"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00289"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00257"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00314"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00335"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00387"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00391"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00410"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00460"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00446"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00560"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00546"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00629"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "INT-IDF-2024-00634"
+      }
+     ]
+    },
+    {
+     "id": "scenario_1_32m",
+     "title": "Scenario: +5 pp conversion on Jan-Nov 2026 sent quote value",
+     "value": 132012017,
+     "unit": "eur_cents",
+     "vat_basis": "HT",
+     "exact": "1320120.1675 EUR",
+     "details": {
+      "base_sent_value_cents": 2640240335,
+      "quotes_in_base": 2258,
+      "uplift_pp": 5,
+      "accepted_value_rate_in_base": 0.2901590199363423
+     },
+     "sources": [
+      {
+       "file": "commerce/devis.csv",
+       "columns": [
+        "devis_id",
+        "date_envoi",
+        "montant_ht",
+        "statut"
+       ]
+      }
+     ],
+     "method": "Rows with date_envoi from 2026-01-01 to 2026-11-30 inclusive. Base = sum of montant_ht (HT). Scenario = base x 5%.",
+     "snapshot_date": "2026-12-01",
+     "sample_size": 2258,
+     "caveat": "Scenario math only. Additional accepted order value if conversion by value rose 5 points. Not profit, not cash, not causation, not a forecast. Do not add to other categories.",
+     "claimed": {
+      "value": 132000000,
+      "unit": "eur_cents",
+      "text": "~€1.32M on ~€26.44M Jan-Nov sent value"
+     },
+     "status": "reproduced_with_difference",
+     "status_note": "Headline €1.32M reproduces (exact 1320120.1675 EUR). Base is €26402403.35, which rounds to €26.40M, not the claimed ~€26.44M (difference 37596.65 EUR vs the rounded claim).",
+     "citations": [
+      {
+       "file": "commerce/devis.csv",
+       "key": "date_envoi BETWEEN 2026-01-01 AND 2026-11-30"
+      }
+     ]
+    },
+    {
+     "id": "dv26_01439",
+     "title": "DV26-01439: drafted quote never sent",
+     "value": 824209,
+     "unit": "eur_cents",
+     "vat_basis": "HT",
+     "details": {
+      "agence": "Gennevilliers",
+      "client_ref": "CLI-21562",
+      "date_demande": "2026-10-02",
+      "date_envoi": null,
+      "statut": "a_envoyer",
+      "objet": "Remplacement armoire réfrigérée",
+      "intervention_liee": "INT-IDF-2026-15304",
+      "days_unsent_as_of": 78,
+      "a_envoyer_count": 34,
+      "a_envoyer_total_cents": 52764471,
+      "check_agence_gennevilliers": true,
+      "check_client_cli_21562": true,
+      "check_requested_2026_10_02": true,
+      "check_intervention_int_idf_2026_15304": true,
+      "check_amount_824209_cents": true,
+      "check_statut_a_envoyer": true,
+      "check_date_envoi_empty": true,
+      "check_age_78_days": true,
+      "check_a_envoyer_count_34": true
+     },
+     "sources": [
+      {
+       "file": "commerce/devis.csv",
+       "columns": [
+        "devis_id",
+        "agence",
+        "client_ref",
+        "date_demande",
+        "date_envoi",
+        "objet",
+        "montant_ht",
+        "statut",
+        "intervention_liee"
+       ],
+       "keys": [
+        "DV26-01439"
+       ]
+      }
+     ],
+     "method": "Single row devis_id = DV26-01439. Age = 2026-12-19 - date_demande. Count of rows with statut = a_envoyer.",
+     "snapshot_date": "2026-12-01",
+     "as_of": "2026-12-19",
+     "sample_size": 1,
+     "caveat": "A drafted quote that was never sent. Not proven lost revenue. Age counts from request date to 19 December 2026, past the export date.",
+     "claimed": {
+      "value": 824209,
+      "unit": "eur_cents",
+      "text": "€8,242.09 HT, a_envoyer, 78 days as of 19 Dec, 34 a_envoyer quotes"
+     },
+     "status": "reproduced",
+     "status_note": "All row facts match.",
+     "citations": [
+      {
+       "file": "commerce/devis.csv",
+       "key": "DV26-01439"
+      }
+     ]
+    },
+    {
+     "id": "parts_43_15",
+     "title": "Jobs awaiting parts, Dec 1-5, with the part in the branch warehouse",
+     "value": 43,
+     "unit": "count",
+     "details": {
+      "awaiting_parts": 43,
+      "in_branch_warehouse_qty_aware": 15,
+      "in_any_warehouse": 22,
+      "in_assigned_tech_van": 0,
+      "part_ref_not_in_stock_table": 0,
+      "matched_planif_ids": "PLAN-2026-0002,PLAN-2026-0005,PLAN-2026-0007,PLAN-2026-0014,PLAN-2026-0017,PLAN-2026-0037,PLAN-2026-0038,PLAN-2026-0042,PLAN-2026-0051,PLAN-2026-0053,PLAN-2026-0058,PLAN-2026-0065,PLAN-2026-0071,PLAN-2026-0076,PLAN-2026-0078"
+     },
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "columns": [
+        "planif_id",
+        "agence",
+        "statut",
+        "piece_attendue",
+        "technicien"
+       ]
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "columns": [
+        "ref",
+        "stock_gennevilliers",
+        "stock_venissieux"
+       ]
+      },
+      {
+       "file": "stock/stock_vehicules.csv",
+       "columns": [
+        "technicien",
+        "ref",
+        "quantite"
+       ]
+      }
+     ],
+     "method": "Jobs with statut = en_attente_piece. Exact join piece_attendue = stock_magasins.ref (no alias table exists in the data room; all 43 refs match exactly). Match = quantity at the job's branch warehouse (Gennevilliers or Vénissieux) covers this job after earlier jobs in planif_id order take their unit.",
+     "snapshot_date": "2026-12-01",
+     "sample_size": 43,
+     "caveat": "Warehouse quantities are a single export snapshot with no reservations or in-transit data. A match means the part is listed in stock at the branch, not that it is free to use.",
+     "claimed": {
+      "value": 43,
+      "unit": "count",
+      "text": "43 awaiting parts; 15 with the part in the building"
+     },
+     "status": "reproduced",
+     "status_note": "43 awaiting parts; 15 have the part in the branch warehouse (quantity-aware, exact ref).",
+     "citations": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0002"
+      },
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0005"
+      },
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0007"
+      },
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0014"
+      },
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0017"
+      },
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0037"
+      },
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0038"
+      },
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0042"
+      },
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0051"
+      },
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0053"
+      },
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0058"
+      },
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0065"
+      },
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0071"
+      },
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0076"
+      },
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0078"
+      }
+     ]
+    },
+    {
+     "id": "visits_547",
+     "title": "Quotes linked to a technician visit",
+     "value": 547,
+     "unit": "count",
+     "details": {
+      "denominator_all_quotes": 4864,
+      "share": 0.11245888157894736,
+      "linked_ids_found_in_visit_files": 545,
+      "linked_by_origine_intervention": 547
+     },
+     "sources": [
+      {
+       "file": "commerce/devis.csv",
+       "columns": [
+        "devis_id",
+        "intervention_liee",
+        "origine"
+       ]
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "columns": [
+        "intervention_id"
+       ]
+      },
+      {
+       "file": "interventions/interventions_lyon.csv",
+       "columns": [
+        "N° bon"
+       ]
+      }
+     ],
+     "method": "Count devis rows with non-empty intervention_liee. Denominator = all devis rows. Join check: linked id exists in IDF intervention_id or Lyon N° bon.",
+     "snapshot_date": "2026-12-01",
+     "sample_size": 4864,
+     "caveat": "Quote records linked to technician visits, not all inbound quote requests. Keep the denominator explicit.",
+     "claimed": {
+      "value": 547,
+      "unit": "count",
+      "text": "547 of 4,864 quotes linked to visits"
+     },
+     "status": "reproduced",
+     "status_note": "547 of 4864; 545 linked ids resolve to a visit row.",
+     "citations": [
+      {
+       "file": "commerce/devis.csv",
+       "key": "intervention_liee IS NOT NULL"
+      }
+     ]
+    },
+    {
+     "id": "overdue_1_94m",
+     "title": "Overdue invoices at export date (incl. VAT)",
+     "value": 193592189,
+     "unit": "eur_cents",
+     "vat_basis": "TTC",
+     "details": {
+      "idf_cents": 151522234,
+      "lyon_cents": 42069955,
+      "idf_invoices": 1793,
+      "lyon_invoices": 546,
+      "overdue_with_zero_reminders": 978
+     },
+     "sources": [
+      {
+       "file": "finance/factures_idf_sage.csv",
+       "columns": [
+        "numero",
+        "montant_ttc",
+        "date_echeance",
+        "date_reglement",
+        "nb_relances"
+       ]
+      },
+      {
+       "file": "finance/factures_lyon_ebp.csv",
+       "columns": [
+        "N° pièce",
+        "Total TTC",
+        "Echéance",
+        "Réglée le",
+        "Relances"
+       ]
+      }
+     ],
+     "method": "Unpaid (blank paid date) and due date before 2026-12-01. Lyon due dates parsed from dd/mm/yy or dd/mm/yyyy; Lyon amounts from French decimals. Sum of TTC.",
+     "snapshot_date": "2026-12-01",
+     "sample_size": 2339,
+     "caveat": "Already billed and overdue at export date. Distinct from candidate unbilled work: never add the two. Not verified collectible.",
+     "claimed": {
+      "value": 193592189,
+      "unit": "eur_cents",
+      "text": "~€1.94M (€1,935,921.89) incl. VAT"
+     },
+     "status": "reproduced",
+     "status_note": "€1935921.89 TTC over 2339 invoices.",
+     "citations": [
+      {
+       "file": "finance/factures_idf_sage.csv",
+       "key": "date_reglement IS NULL AND date_echeance < 2026-12-01"
+      },
+      {
+       "file": "finance/factures_lyon_ebp.csv",
+       "key": "Réglée le IS NULL AND Echéance < 2026-12-01"
+      }
+     ]
+    }
+   ]
+  },
+  "parts": {
+   "awaiting_count": 43,
+   "in_branch_stock_count": 15,
+   "candidate_count": 7,
+   "no_stock_count": 21,
+   "window": {
+    "from": "2026-12-01",
+    "to": "2026-12-05"
+   },
+   "method": "Filter interventions/interventions_planifiees.csv on statut=en_attente_piece; join piece_attendue (normalised ref) to stock/stock_magasins.csv on the job's site column (Gennevilliers->stock_gennevilliers, Vénissieux->stock_venissieux); allocate quantity to jobs in date/slot order.",
+   "caveat": "Warehouse and van files have no snapshot timestamp aligned with the 1-5 Dec planning export. A stock record is not a physical check. No inventory movement or supplier order is made.",
+   "sources": [
+    {
+     "file": "interventions/interventions_planifiees.csv",
+     "key": "*",
+     "note": "statut=en_attente_piece"
+    },
+    {
+     "file": "stock/stock_magasins.csv",
+     "key": "*"
+    }
+   ],
+   "matches": [
+    {
+     "planif_id": "PLAN-2026-0080",
+     "date": "2026-12-03",
+     "slot": "08:00-10:00",
+     "agence": "Vénissieux",
+     "technician_id": "E098",
+     "priority": "P1",
+     "part_ref": "POMPE-INO-135",
+     "part_label": "Pompe de vidange Inoxa 135",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for POMPE-INO-135.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0080",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "POMPE-INO-135"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "POMPE-INO-135",
+       "note": "stock_venissieux=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0018",
+     "date": "2026-12-03",
+     "slot": "10:00-12:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E051",
+     "priority": "P1",
+     "part_ref": "GENVA-THE-114",
+     "part_label": "Générateur de vapeur / résistance four Thermaline 114",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for GENVA-THE-114.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0018",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "GENVA-THE-114"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "GENVA-THE-114",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0037",
+     "date": "2026-12-03",
+     "slot": "10:00-12:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E067",
+     "priority": "P2",
+     "part_ref": "VEVAP-POL-100",
+     "part_label": "Ventilateur évaporateur EC Polarys 100",
+     "status": "in_branch_stock",
+     "label": "Stock record shows 5 x VEVAP-POL-100 at Gennevilliers warehouse. Check the shelf before pickup.",
+     "warehouse_qty": 5,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0037",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "VEVAP-POL-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "VEVAP-POL-100",
+       "note": "stock_gennevilliers=5"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0047",
+     "date": "2026-12-03",
+     "slot": "10:00-12:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E091",
+     "priority": "P1",
+     "part_ref": "GENVA-VUL-100",
+     "part_label": "Générateur de vapeur / résistance four Vulcane 100",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for GENVA-VUL-100.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0047",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "GENVA-VUL-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "GENVA-VUL-100",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0085",
+     "date": "2026-12-03",
+     "slot": "10:00-12:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E081",
+     "priority": "P1",
+     "part_ref": "REGUL-INO-100",
+     "part_label": "Régulateur électronique / carte de commande Inoxa 100",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for REGUL-INO-100.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0085",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "REGUL-INO-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "REGUL-INO-100",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0025",
+     "date": "2026-12-03",
+     "slot": "13:30-15:30",
+     "agence": "Gennevilliers",
+     "technician_id": "E082",
+     "priority": "P1",
+     "part_ref": "REGUL-INO-100",
+     "part_label": "Régulateur électronique / carte de commande Inoxa 100",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for REGUL-INO-100.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0025",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "REGUL-INO-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "REGUL-INO-100",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0043",
+     "date": "2026-12-03",
+     "slot": "13:30-15:30",
+     "agence": "Gennevilliers",
+     "technician_id": "E068",
+     "priority": "P2",
+     "part_ref": "ELECV-KAL-100",
+     "part_label": "Électrovanne d'arrivée d'eau Kalda 100",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for ELECV-KAL-100.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0043",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "ELECV-KAL-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "ELECV-KAL-100",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0054",
+     "date": "2026-12-03",
+     "slot": "13:30-15:30",
+     "agence": "Vénissieux",
+     "technician_id": "E093",
+     "priority": "P2",
+     "part_ref": "COMP-INO-100",
+     "part_label": "Compresseur hermétique Inoxa 100",
+     "status": "candidate_needs_verification",
+     "label": "Other branch warehouse lists 14 x COMP-INO-100. Transfer candidate, needs verification.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 14,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0054",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "COMP-INO-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "COMP-INO-100",
+       "note": "stock_venissieux=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0072",
+     "date": "2026-12-03",
+     "slot": "13:30-15:30",
+     "agence": "Gennevilliers",
+     "technician_id": "E087",
+     "priority": "P2",
+     "part_ref": "VCOND-FRI-100",
+     "part_label": "Ventilateur condenseur Frigonord 100",
+     "status": "candidate_needs_verification",
+     "label": "Other branch warehouse lists 1 x VCOND-FRI-100. Transfer candidate, needs verification.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 1,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0072",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "VCOND-FRI-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "VCOND-FRI-100",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0077",
+     "date": "2026-12-03",
+     "slot": "13:30-15:30",
+     "agence": "Gennevilliers",
+     "technician_id": "E084",
+     "priority": "P2",
+     "part_ref": "ELECV-GLA-114",
+     "part_label": "Électrovanne d'arrivée d'eau Glacéo 114",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for ELECV-GLA-114.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0077",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "ELECV-GLA-114"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "ELECV-GLA-114",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0004",
+     "date": "2026-12-04",
+     "slot": "08:00-10:00",
+     "agence": "Vénissieux",
+     "technician_id": "E092",
+     "priority": "P3",
+     "part_ref": "MOTEX-KAL-114",
+     "part_label": "Moteur d'extraction Kalda 114",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for MOTEX-KAL-114.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0004",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "MOTEX-KAL-114"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "MOTEX-KAL-114",
+       "note": "stock_venissieux=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0007",
+     "date": "2026-12-04",
+     "slot": "08:00-10:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E052",
+     "priority": "P1",
+     "part_ref": "VEVAP-KAL-100",
+     "part_label": "Ventilateur évaporateur EC Kalda 100",
+     "status": "in_branch_stock",
+     "label": "Stock record shows 13 x VEVAP-KAL-100 at Gennevilliers warehouse. Check the shelf before pickup.",
+     "warehouse_qty": 13,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0007",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "VEVAP-KAL-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "VEVAP-KAL-100",
+       "note": "stock_gennevilliers=13"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0036",
+     "date": "2026-12-04",
+     "slot": "08:00-10:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E049",
+     "priority": "P3",
+     "part_ref": "ELECV-VUL-100",
+     "part_label": "Électrovanne d'arrivée d'eau Vulcane 100",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for ELECV-VUL-100.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0036",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "ELECV-VUL-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "ELECV-VUL-100",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0039",
+     "date": "2026-12-04",
+     "slot": "08:00-10:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E059",
+     "priority": "P2",
+     "part_ref": "POMPE-INO-135",
+     "part_label": "Pompe de vidange Inoxa 135",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for POMPE-INO-135.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0039",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "POMPE-INO-135"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "POMPE-INO-135",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0058",
+     "date": "2026-12-04",
+     "slot": "08:00-10:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E052",
+     "priority": "P2",
+     "part_ref": "POMPE-GLA-100",
+     "part_label": "Pompe de vidange Glacéo 100",
+     "status": "in_branch_stock",
+     "label": "Stock record shows 12 x POMPE-GLA-100 at Gennevilliers warehouse. Check the shelf before pickup.",
+     "warehouse_qty": 12,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0058",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "POMPE-GLA-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "POMPE-GLA-100",
+       "note": "stock_gennevilliers=12"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0002",
+     "date": "2026-12-04",
+     "slot": "10:00-12:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E070",
+     "priority": "P1",
+     "part_ref": "REGUL-KAL-100",
+     "part_label": "Régulateur électronique / carte de commande Kalda 100",
+     "status": "in_branch_stock",
+     "label": "Stock record shows 3 x REGUL-KAL-100 at Gennevilliers warehouse. Check the shelf before pickup.",
+     "warehouse_qty": 3,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0002",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "REGUL-KAL-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "REGUL-KAL-100",
+       "note": "stock_gennevilliers=3"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0071",
+     "date": "2026-12-04",
+     "slot": "10:00-12:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E065",
+     "priority": "P2",
+     "part_ref": "POMPE-INO-100",
+     "part_label": "Pompe de vidange Inoxa 100",
+     "status": "in_branch_stock",
+     "label": "Stock record shows 5 x POMPE-INO-100 at Gennevilliers warehouse. Check the shelf before pickup.",
+     "warehouse_qty": 5,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0071",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "POMPE-INO-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "POMPE-INO-100",
+       "note": "stock_gennevilliers=5"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0076",
+     "date": "2026-12-04",
+     "slot": "10:00-12:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E048",
+     "priority": "P3",
+     "part_ref": "REGUL-KAL-100",
+     "part_label": "Régulateur électronique / carte de commande Kalda 100",
+     "status": "in_branch_stock",
+     "label": "Stock record shows 3 x REGUL-KAL-100 at Gennevilliers warehouse (1 already allocated to earlier jobs). Check the shelf before pickup.",
+     "warehouse_qty": 3,
+     "demand_before": 1,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0076",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "REGUL-KAL-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "REGUL-KAL-100",
+       "note": "stock_gennevilliers=3"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0078",
+     "date": "2026-12-04",
+     "slot": "10:00-12:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E048",
+     "priority": "P1",
+     "part_ref": "VEVAP-INO-121",
+     "part_label": "Ventilateur évaporateur EC Inoxa 121",
+     "status": "in_branch_stock",
+     "label": "Stock record shows 1 x VEVAP-INO-121 at Gennevilliers warehouse. Check the shelf before pickup.",
+     "warehouse_qty": 1,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0078",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "VEVAP-INO-121"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "VEVAP-INO-121",
+       "note": "stock_gennevilliers=1"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0079",
+     "date": "2026-12-04",
+     "slot": "10:00-12:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E073",
+     "priority": "P1",
+     "part_ref": "REGUL-INO-100",
+     "part_label": "Régulateur électronique / carte de commande Inoxa 100",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for REGUL-INO-100.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0079",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "REGUL-INO-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "REGUL-INO-100",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0024",
+     "date": "2026-12-04",
+     "slot": "13:30-15:30",
+     "agence": "Gennevilliers",
+     "technician_id": "E072",
+     "priority": "P1",
+     "part_ref": "REGUL-GLA-100",
+     "part_label": "Régulateur électronique / carte de commande Glacéo 100",
+     "status": "candidate_needs_verification",
+     "label": "Other branch warehouse lists 2 x REGUL-GLA-100. Transfer candidate, needs verification.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 2,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0024",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "REGUL-GLA-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "REGUL-GLA-100",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0065",
+     "date": "2026-12-04",
+     "slot": "13:30-15:30",
+     "agence": "Gennevilliers",
+     "technician_id": "E062",
+     "priority": "P1",
+     "part_ref": "VEVAP-KAL-100",
+     "part_label": "Ventilateur évaporateur EC Kalda 100",
+     "status": "in_branch_stock",
+     "label": "Stock record shows 13 x VEVAP-KAL-100 at Gennevilliers warehouse (1 already allocated to earlier jobs). Check the shelf before pickup.",
+     "warehouse_qty": 13,
+     "demand_before": 1,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0065",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "VEVAP-KAL-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "VEVAP-KAL-100",
+       "note": "stock_gennevilliers=13"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0089",
+     "date": "2026-12-04",
+     "slot": "13:30-15:30",
+     "agence": "Gennevilliers",
+     "technician_id": "E052",
+     "priority": "P1",
+     "part_ref": "REGUL-GLA-100",
+     "part_label": "Régulateur électronique / carte de commande Glacéo 100",
+     "status": "candidate_needs_verification",
+     "label": "Other branch warehouse lists 2 x REGUL-GLA-100. Transfer candidate, needs verification.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 2,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0089",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "REGUL-GLA-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "REGUL-GLA-100",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0092",
+     "date": "2026-12-04",
+     "slot": "13:30-15:30",
+     "agence": "Gennevilliers",
+     "technician_id": "E070",
+     "priority": "P2",
+     "part_ref": "VCOND-FRI-149",
+     "part_label": "Ventilateur condenseur Frigonord 149",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for VCOND-FRI-149.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0092",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "VCOND-FRI-149"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "VCOND-FRI-149",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0001",
+     "date": "2026-12-04",
+     "slot": "15:30-17:30",
+     "agence": "Vénissieux",
+     "technician_id": "E101",
+     "priority": "P2",
+     "part_ref": "REGUL-KAL-100",
+     "part_label": "Régulateur électronique / carte de commande Kalda 100",
+     "status": "candidate_needs_verification",
+     "label": "Other branch warehouse lists 3 x REGUL-KAL-100. Transfer candidate, needs verification.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 3,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0001",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "REGUL-KAL-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "REGUL-KAL-100",
+       "note": "stock_venissieux=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0022",
+     "date": "2026-12-04",
+     "slot": "15:30-17:30",
+     "agence": "Gennevilliers",
+     "technician_id": "E049",
+     "priority": "P1",
+     "part_ref": "VCOND-KAL-128",
+     "part_label": "Ventilateur condenseur Kalda 128",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for VCOND-KAL-128.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0022",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "VCOND-KAL-128"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "VCOND-KAL-128",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0040",
+     "date": "2026-12-04",
+     "slot": "15:30-17:30",
+     "agence": "Gennevilliers",
+     "technician_id": "E087",
+     "priority": "P2",
+     "part_ref": "REGUL-GLA-100",
+     "part_label": "Régulateur électronique / carte de commande Glacéo 100",
+     "status": "candidate_needs_verification",
+     "label": "Other branch warehouse lists 2 x REGUL-GLA-100. Transfer candidate, needs verification.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 2,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0040",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "REGUL-GLA-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "REGUL-GLA-100",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0053",
+     "date": "2026-12-04",
+     "slot": "15:30-17:30",
+     "agence": "Gennevilliers",
+     "technician_id": "E091",
+     "priority": "P2",
+     "part_ref": "REGUL-POL-100",
+     "part_label": "Régulateur électronique / carte de commande Polarys 100",
+     "status": "in_branch_stock",
+     "label": "Stock record shows 3 x REGUL-POL-100 at Gennevilliers warehouse. Check the shelf before pickup.",
+     "warehouse_qty": 3,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0053",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "REGUL-POL-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "REGUL-POL-100",
+       "note": "stock_gennevilliers=3"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0095",
+     "date": "2026-12-04",
+     "slot": "15:30-17:30",
+     "agence": "Gennevilliers",
+     "technician_id": "E080",
+     "priority": "P2",
+     "part_ref": "FILTR-UNI-142",
+     "part_label": "Filtre déshydrateur",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for FILTR-UNI-142.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0095",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "FILTR-UNI-142"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "FILTR-UNI-142",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0009",
+     "date": "2026-12-05",
+     "slot": "08:00-10:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E054",
+     "priority": "P2",
+     "part_ref": "REGUL-GLA-100",
+     "part_label": "Régulateur électronique / carte de commande Glacéo 100",
+     "status": "candidate_needs_verification",
+     "label": "Other branch warehouse lists 2 x REGUL-GLA-100. Transfer candidate, needs verification.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 2,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0009",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "REGUL-GLA-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "REGUL-GLA-100",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0051",
+     "date": "2026-12-05",
+     "slot": "08:00-10:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E065",
+     "priority": "P3",
+     "part_ref": "JOINT-UNI-142",
+     "part_label": "Joint de porte magnétique",
+     "status": "in_branch_stock",
+     "label": "Stock record shows 3 x JOINT-UNI-142 at Gennevilliers warehouse. Check the shelf before pickup.",
+     "warehouse_qty": 3,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0051",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "JOINT-UNI-142"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "JOINT-UNI-142",
+       "note": "stock_gennevilliers=3"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0011",
+     "date": "2026-12-05",
+     "slot": "10:00-12:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E061",
+     "priority": "P2",
+     "part_ref": "CONTA-UNI-100",
+     "part_label": "Contacteur / relais",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for CONTA-UNI-100.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": 0,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0011",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "CONTA-UNI-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "CONTA-UNI-100",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0014",
+     "date": "2026-12-05",
+     "slot": "10:00-12:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E078",
+     "priority": "P1",
+     "part_ref": "CONTA-UNI-149",
+     "part_label": "Contacteur / relais",
+     "status": "in_branch_stock",
+     "label": "Stock record shows 2 x CONTA-UNI-149 at Gennevilliers warehouse. Check the shelf before pickup.",
+     "warehouse_qty": 2,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0014",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "CONTA-UNI-149"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "CONTA-UNI-149",
+       "note": "stock_gennevilliers=2"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0017",
+     "date": "2026-12-05",
+     "slot": "10:00-12:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E051",
+     "priority": "P3",
+     "part_ref": "ELECV-INO-100",
+     "part_label": "Électrovanne d'arrivée d'eau Inoxa 100",
+     "status": "in_branch_stock",
+     "label": "Stock record shows 10 x ELECV-INO-100 at Gennevilliers warehouse. Check the shelf before pickup.",
+     "warehouse_qty": 10,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0017",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "ELECV-INO-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "ELECV-INO-100",
+       "note": "stock_gennevilliers=10"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0067",
+     "date": "2026-12-05",
+     "slot": "10:00-12:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E065",
+     "priority": "P1",
+     "part_ref": "COMP-FRI-100",
+     "part_label": "Compresseur hermétique Frigonord 100",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for COMP-FRI-100.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0067",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "COMP-FRI-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "COMP-FRI-100",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0075",
+     "date": "2026-12-05",
+     "slot": "10:00-12:00",
+     "agence": "Gennevilliers",
+     "technician_id": "E078",
+     "priority": "P1",
+     "part_ref": "CONTA-UNI-156",
+     "part_label": "Contacteur / relais",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for CONTA-UNI-156.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0075",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "CONTA-UNI-156"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "CONTA-UNI-156",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0088",
+     "date": "2026-12-05",
+     "slot": "10:00-12:00",
+     "agence": "Vénissieux",
+     "technician_id": "E098",
+     "priority": "P3",
+     "part_ref": "ELECV-GLA-100",
+     "part_label": "Électrovanne d'arrivée d'eau Glacéo 100",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for ELECV-GLA-100.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0088",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "ELECV-GLA-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "ELECV-GLA-100",
+       "note": "stock_venissieux=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0005",
+     "date": "2026-12-05",
+     "slot": "13:30-15:30",
+     "agence": "Gennevilliers",
+     "technician_id": "E077",
+     "priority": "P3",
+     "part_ref": "JOINT-UNI-170",
+     "part_label": "Joint de porte magnétique",
+     "status": "in_branch_stock",
+     "label": "Stock record shows 3 x JOINT-UNI-170 at Gennevilliers warehouse. Check the shelf before pickup.",
+     "warehouse_qty": 3,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0005",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "JOINT-UNI-170"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "JOINT-UNI-170",
+       "note": "stock_gennevilliers=3"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0015",
+     "date": "2026-12-05",
+     "slot": "13:30-15:30",
+     "agence": "Gennevilliers",
+     "technician_id": "E051",
+     "priority": "P2",
+     "part_ref": "RESIS-KAL-100",
+     "part_label": "Résistance de dégivrage Kalda 100",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for RESIS-KAL-100.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0015",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "RESIS-KAL-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "RESIS-KAL-100",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0050",
+     "date": "2026-12-05",
+     "slot": "13:30-15:30",
+     "agence": "Gennevilliers",
+     "technician_id": "E077",
+     "priority": "P3",
+     "part_ref": "ELECV-POL-142",
+     "part_label": "Électrovanne d'arrivée d'eau Polarys 142",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for ELECV-POL-142.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0050",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "ELECV-POL-142"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "ELECV-POL-142",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0038",
+     "date": "2026-12-05",
+     "slot": "15:30-17:30",
+     "agence": "Vénissieux",
+     "technician_id": "E106",
+     "priority": "P2",
+     "part_ref": "GENVA-KAL-100",
+     "part_label": "Générateur de vapeur / résistance four Kalda 100",
+     "status": "in_branch_stock",
+     "label": "Stock record shows 1 x GENVA-KAL-100 at Vénissieux warehouse. Check the shelf before pickup.",
+     "warehouse_qty": 1,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 2,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0038",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "GENVA-KAL-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "GENVA-KAL-100",
+       "note": "stock_venissieux=1"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0042",
+     "date": "2026-12-05",
+     "slot": "15:30-17:30",
+     "agence": "Gennevilliers",
+     "technician_id": "E078",
+     "priority": "P2",
+     "part_ref": "VCOND-GLA-100",
+     "part_label": "Ventilateur condenseur Glacéo 100",
+     "status": "in_branch_stock",
+     "label": "Stock record shows 4 x VCOND-GLA-100 at Gennevilliers warehouse. Check the shelf before pickup.",
+     "warehouse_qty": 4,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 2,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0042",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "VCOND-GLA-100"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "VCOND-GLA-100",
+       "note": "stock_gennevilliers=4"
+      }
+     ]
+    },
+    {
+     "planif_id": "PLAN-2026-0094",
+     "date": "2026-12-05",
+     "slot": "15:30-17:30",
+     "agence": "Gennevilliers",
+     "technician_id": "E051",
+     "priority": "P1",
+     "part_ref": "REGUL-VUL-107",
+     "part_label": "Régulateur électronique / carte de commande Vulcane 107",
+     "status": "no_stock_found",
+     "label": "No stock row with quantity above 0 for REGUL-VUL-107.",
+     "warehouse_qty": 0,
+     "demand_before": 0,
+     "van_qty": null,
+     "other_branch_qty": 0,
+     "sources": [
+      {
+       "file": "interventions/interventions_planifiees.csv",
+       "key": "PLAN-2026-0094",
+       "note": "statut=en_attente_piece"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "REGUL-VUL-107"
+      },
+      {
+       "file": "stock/stock_magasins.csv",
+       "key": "REGUL-VUL-107",
+       "note": "stock_gennevilliers=0"
+      }
+     ]
+    }
+   ]
+  },
+  "wiki/contradiction-bill-everything": {
+   "facts": [
+    {
+     "id": "contradiction-bill-everything#657",
+     "text": "Claim (CEO (interview 01)): I'm sure we bill everything we do. The technicians have work orders, the work orders go to billing.",
+     "sources": [
+      {
+       "file": "context-en/entretiens/01_presidente.md",
+       "key": "line:32"
+      }
+     ]
+    },
+    {
+     "id": "contradiction-bill-everything#658",
+     "text": "Data: 484 completed out-of-contract Paris visits older than six weeks have no invoice after conservative offsets: €119,710.15 excl. VAT at the 2026 rate card. Lyon is not valued (many Lyon invoices have no job number).",
+     "sources": [
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "computed"
+      },
+      {
+       "file": "interventions/interventions_lyon.csv",
+       "key": "computed"
+      },
+      {
+       "file": "finance/factures_idf_sage.csv",
+       "key": "col:intervention_id"
+      },
+      {
+       "file": "finance/factures_lyon_ebp.csv",
+       "key": "col:Réf. bon"
+      },
+      {
+       "file": "context-en/documents/grille_tarifaire_2026.md",
+       "key": "line:7"
+      },
+      {
+       "file": "context-en/documents/grille_tarifaire_2026.md",
+       "key": "line:8"
+      },
+      {
+       "file": "context-en/documents/grille_tarifaire_2026.md",
+       "key": "line:12"
+      }
+     ]
+    }
+   ],
+   "related": [],
+   "tags": [
+    "contradiction",
+    "billing",
+    "unbilled"
+   ],
+   "employees": [
+    "emp_billing_01"
+   ],
+   "slug": "contradiction-bill-everything",
+   "type": "contradiction",
+   "title": "Are we billing everything?",
+   "summary": "About 480 Paris visits and roughly €120k are still unbilled.",
+   "contradiction": {
+    "claim": "I'm sure we bill everything we do. The technicians have work orders, the work orders go to billing.",
+    "claimed_by": "CEO (interview 01)",
+    "claim_sources": [
+     {
+      "file": "context-en/entretiens/01_presidente.md",
+      "key": "line:32"
+     }
+    ],
+    "finding": "484 completed out-of-contract Paris visits older than six weeks have no invoice after conservative offsets: €119,710.15 excl. VAT at the 2026 rate card. Lyon is not valued (many Lyon invoices have no job number).",
+    "finding_sources": [
+     {
+      "file": "interventions/interventions_idf.csv",
+      "key": "computed"
+     },
+     {
+      "file": "interventions/interventions_lyon.csv",
+      "key": "computed"
+     },
+     {
+      "file": "finance/factures_idf_sage.csv",
+      "key": "col:intervention_id"
+     },
+     {
+      "file": "finance/factures_lyon_ebp.csv",
+      "key": "col:Réf. bon"
+     },
+     {
+      "file": "context-en/documents/grille_tarifaire_2026.md",
+      "key": "line:7"
+     },
+     {
+      "file": "context-en/documents/grille_tarifaire_2026.md",
+      "key": "line:8"
+     },
+     {
+      "file": "context-en/documents/grille_tarifaire_2026.md",
+      "key": "line:12"
+     }
+    ],
+    "verdict": "contradicted"
+   },
+   "prose": {
+    "title": "Are we billing everything?",
+    "headline": "About 480 Paris visits and roughly €120k are still unbilled.",
+    "bullets": [
+     {
+      "text": "Paris has about 480 finished visits, outside contract and over six weeks old, with no invoice.",
+      "facts": [
+       "contradiction-bill-everything#658"
+      ]
+     },
+     {
+      "text": "Those visits are worth about €120k before VAT, at the 2026 prices.",
+      "facts": [
+       "contradiction-bill-everything#658"
+      ]
+     },
+     {
+      "text": "Lyon is not counted, because many Lyon invoices carry no job number.",
+      "facts": [
+       "contradiction-bill-everything#658"
+      ]
+     },
+     {
+      "text": "The belief that every work order reaches billing is held with full confidence.",
+      "facts": [
+       "contradiction-bill-everything#657"
+      ]
+     }
+    ],
+    "why": "Work done but never invoiced is lost income, and nobody sees the loss because the process feels safe.",
+    "by": "claude",
+    "hash": "aa2343f312b41b3c",
+    "said": {
+     "text": "The CEO is sure everything is billed: work orders go to billing.",
+     "facts": [
+      "contradiction-bill-everything#657"
+     ]
+    },
+    "data": {
+     "text": "Paris alone has about 480 old finished visits with no invoice.",
+     "facts": [
+      "contradiction-bill-everything#658"
+     ]
+    },
+    "verdict": "Contradicted: some completed work never reaches an invoice."
+   },
+   "source_title": "'We bill everything we do' vs unbilled visits",
+   "source_summary": "contradicted: \"I'm sure we bill everything we do. The technicians have work orders, the work orders go to billing.\" (CEO (interview 01)) vs data: 484 completed out-of-contract Paris visits older than six weeks have no invoice after conservative offsets: €119,710.15 excl. VAT at the 2026 rate card. Lyon is not valued (many Lyon invoices have no job number)."
+  },
+  "wiki/contradiction-quote-turnaround": {
+   "facts": [
+    {
+     "id": "contradiction-quote-turnaround#612",
+     "text": "Claim (Sales Director (CODIR 17 Sep 2026) and field sales rep (interview 12)): Quotes used to go out in 2 days / 48 hours; now closer to a week.",
+     "sources": [
+      {
+       "file": "context-en/documents/cr_codir_2026-09-17.md",
+       "key": "line:11"
+      },
+      {
+       "file": "context-en/entretiens/12_commercial_terrain.md",
+       "key": "line:27"
+      }
+     ]
+    },
+    {
+     "id": "contradiction-quote-turnaround#613",
+     "text": "Data: Median request→sent is 6 days over 4,830 sent quotes; only 17.3% (834 of 4,830) went out within 2 days. By request date: median 5 days Dec 2024-Jun 2025, 6 days since Jul 2026.",
+     "sources": [
+      {
+       "file": "commerce/devis.csv",
+       "key": "cols:date_demande,date_envoi",
+       "note": "median by period"
+      }
+     ]
+    }
+   ],
+   "related": [],
+   "tags": [
+    "contradiction",
+    "quotes",
+    "delay"
+   ],
+   "employees": [
+    "emp_tom_01"
+   ],
+   "slug": "contradiction-quote-turnaround",
+   "type": "contradiction",
+   "title": "Quote Turnaround Claim",
+   "summary": "4,830 sent quotes: typical wait was 6 days, not 2.",
+   "contradiction": {
+    "claim": "Quotes used to go out in 2 days / 48 hours; now closer to a week.",
+    "claimed_by": "Sales Director (CODIR 17 Sep 2026) and field sales rep (interview 12)",
+    "claim_sources": [
+     {
+      "file": "context-en/documents/cr_codir_2026-09-17.md",
+      "key": "line:11"
+     },
+     {
+      "file": "context-en/entretiens/12_commercial_terrain.md",
+      "key": "line:27"
+     }
+    ],
+    "finding": "Median request→sent is 6 days over 4,830 sent quotes; only 17.3% (834 of 4,830) went out within 2 days. By request date: median 5 days Dec 2024-Jun 2025, 6 days since Jul 2026.",
+    "finding_sources": [
+     {
+      "file": "commerce/devis.csv",
+      "key": "cols:date_demande,date_envoi",
+      "note": "median by period"
+     }
+    ],
+    "verdict": "contradicted"
+   },
+   "prose": {
+    "title": "Quote Turnaround Claim",
+    "headline": "4,830 sent quotes: typical wait was 6 days, not 2.",
+    "bullets": [
+     {
+      "text": "Sales said quotes once left in 2 days, and now take about a week.",
+      "facts": [
+       "contradiction-quote-turnaround#612"
+      ]
+     },
+     {
+      "text": "Typical time from request to sending is 6 days across all sent quotes.",
+      "facts": [
+       "contradiction-quote-turnaround#613"
+      ]
+     },
+     {
+      "text": "Only about 2 in 10 quotes went out within 2 days.",
+      "facts": [
+       "contradiction-quote-turnaround#613"
+      ]
+     },
+     {
+      "text": "Early 2025 was only slightly faster, at 5 days typical.",
+      "facts": [
+       "contradiction-quote-turnaround#613"
+      ]
+     }
+    ],
+    "why": "Customers wait longer than the team believes, and the supposed fast past may never have existed.",
+    "by": "claude",
+    "hash": "6448ba8c5287341b",
+    "said": {
+     "text": "Sales Director and a field sales rep: quotes once went out in 2 days, now nearly a week.",
+     "facts": [
+      "contradiction-quote-turnaround#612"
+     ]
+    },
+    "data": {
+     "text": "Typical wait is 6 days; only about 2 in 10 went out within 2 days.",
+     "facts": [
+      "contradiction-quote-turnaround#613"
+     ]
+    },
+    "verdict": "Mostly wrong: quotes were never usually sent in 2 days, and the slowdown is small."
+   },
+   "source_title": "Quote turnaround: '48 hours' vs data",
+   "source_summary": "contradicted: \"Quotes used to go out in 2 days / 48 hours; now closer to a week.\" (Sales Director (CODIR 17 Sep 2026) and field sales rep (interview 12)) vs data: Median request→sent is 6 days over 4,830 sent quotes; only 17.3% (834 of 4,830) went out within 2 days. By request date: median 5 days Dec 2024-Jun 2025, 6 days since Jul 2026."
+  },
+  "case": {
+   "ok": true,
+   "view": {
+    "case": {
+     "id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+     "session_id": "email:case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+     "origin": "email",
+     "created_at": "2026-12-19T12:51:15.522Z",
+     "customer_label": "Email requester B7YK53",
+     "quote_id": "Q-2026-L0065",
+     "thread_id": "<toJKsx1jB1KNoE8EWlijfyxlGYH8uWFjY03q@client.pemblo.com>"
+    },
+    "quote": {
+     "id": "Q-2026-L0065",
+     "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+     "state": "sent",
+     "requested_at": "2026-12-19T12:51:15.522Z",
+     "value_cents": 25042,
+     "vat_basis": "HT",
+     "lines": [
+      {
+       "label": "Travel (flat fee, Île-de-France)",
+       "qty": 1,
+       "unit_cents": 7900,
+       "source": {
+        "file": "documents/grille_tarifaire_2026.md",
+        "key": "Déplacement (forfait) | Île-de-France",
+        "note": "79 € HT"
+       }
+      },
+      {
+       "label": "Labour, 1.5 h (median 72 min on site over 1893 similar visits; billed per half-hour started, 1 h minimum)",
+       "qty": 1.5,
+       "unit_cents": 9200,
+       "source": {
+        "file": "documents/grille_tarifaire_2026.md",
+        "key": "Main-d'œuvre, par heure | Île-de-France",
+        "note": "92 € HT"
+       },
+       "note": "Hours from interventions/interventions_idf.csv"
+      },
+      {
+       "label": "Joint de porte magnétique (JOINT-UNI-100)",
+       "qty": 1,
+       "unit_cents": 3342,
+       "source": {
+        "file": "stock/catalogue_pieces.csv",
+        "key": "JOINT-UNI-100",
+        "note": "prix_vente_ht"
+       },
+       "note": "Reference from a simulated technician reply"
+      }
+     ],
+     "missing": [
+      {
+       "field": "part_ref",
+       "asked_of": "human:paris:E058",
+       "answered_at": "2026-12-19T12:51:17.085Z",
+       "simulated_answer": true
+      }
+     ],
+     "source": "live",
+     "ready_at": "2026-12-19T12:51:17.114Z",
+     "pdf_url": "/api/cases/case_0caf4020-69fd-4785-a50d-fb3d21499fcb/pdf",
+     "sent_at": "2026-12-19T14:06:33.149Z"
+    },
+    "meta": {
+     "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+     "case_code": "TOM-B7YK53",
+     "branch": "paris",
+     "machine_type": "Chambre froide négative",
+     "request_text": "Hello Tom,\n\nOur bakery freezer died overnight. The door does not close and there is ice on the seal. Can you send a repair quote?\n\nThanks,\nQA judge test",
+     "thread": [
+      {
+       "id": "<toJKsx1jB1KNoE8EWlijfyxlGYH8uWFjY03q@client.pemblo.com>",
+       "ts": "2026-12-19T12:51:15.522Z",
+       "from": "customer",
+       "to": [
+        "emp_tom_01"
+       ],
+       "kind": "inbound",
+       "text": "Hello Tom,\n\nOur bakery freezer died overnight. The door does not close and there is ice on the seal. Can you send a repair quote?\n\nThanks,\nQA judge test",
+       "simulated": false
+      },
+      {
+       "id": "msg_63def45c-2cd6-4a82-9fa0-dfd0485cf711",
+       "ts": "2026-12-19T12:51:17.059Z",
+       "from": "emp_tom_01",
+       "to": [
+        "human:paris:E058"
+       ],
+       "kind": "chase",
+       "text": "Hi Sandrine, we're preparing a quote for a chambre froide négative (negative-temperature cold room), and the likely part is a door seal. Which exact part reference should the quote use? Please reply with the reference so we can add it correctly. Thank you.",
+       "simulated": true,
+       "label": "Not delivered (sandbox)"
+      },
+      {
+       "id": "msg_11bdb817-d9ba-4761-90f4-bf2fcf1a1930",
+       "ts": "2026-12-19T12:51:17.088Z",
+       "from": "human:paris:E058",
+       "to": [
+        "emp_tom_01"
+       ],
+       "kind": "reply",
+       "text": "Simulated reply: fit JOINT-UNI-100 (Joint de porte magnétique). It is the most used door seal on past visits of this type (58 part rows).",
+       "simulated": true,
+       "label": "Simulated reply"
+      },
+      {
+       "id": "draft_Q-2026-L0065",
+       "ts": "2026-12-19T12:51:17.114Z",
+       "from": "emp_tom_01",
+       "to": [
+        "customer"
+       ],
+       "kind": "outbound",
+       "text": "Here is your demo quote for the chambre froide négative. The total excluding VAT is €250.42. To accept, reply \"I accept\". Please note: Demo quote, not a commercial offer.",
+       "simulated": false,
+       "label": "Draft, awaiting review"
+      },
+      {
+       "id": "<q-2026-l0065.0.0caf4020@brevane.pemblo.com>",
+       "ts": "2026-12-19T14:06:33.149Z",
+       "from": "emp_tom_01",
+       "to": [
+        "customer"
+       ],
+       "kind": "outbound",
+       "text": "Here is your demo quote for the chambre froide négative. The total excluding VAT is €250.42. To accept, reply \"I accept\". Please note: Demo quote, not a commercial offer.",
+       "simulated": false,
+       "label": "Sent by email"
+      }
+     ],
+     "message_ids": [
+      "<toJKsx1jB1KNoE8EWlijfyxlGYH8uWFjY03q@client.pemblo.com>",
+      "<q-2026-l0065.0.0caf4020@brevane.pemblo.com>"
+     ],
+     "send_gen": 0,
+     "intake_mode": "live_email",
+     "approval_id": "appr_Q-2026-L0065",
+     "has_customer_email": true
+    },
+    "approval": {
+     "id": "appr_Q-2026-L0065",
+     "kind": "quote",
+     "title": "Quote Q-2026-L0065 for Email requester B7YK53: Chambre froide négative",
+     "owner": "emp_tom_01",
+     "amount_cents": 25042,
+     "evidence": [
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Déplacement (forfait) | Île-de-France",
+       "note": "79 € HT"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Main-d'œuvre, par heure | Île-de-France",
+       "note": "92 € HT"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "JOINT-UNI-100",
+       "note": "prix_vente_ht"
+      }
+     ],
+     "on_approve": "Tom emails the PDF quote to the original requester on the same thread. Nothing else is sent.",
+     "state": "approved",
+     "session_id": null,
+     "ref": {
+      "quote_id": "Q-2026-L0065"
+     }
+    },
+    "events": [
+     {
+      "id": "evt_780b1773-6607-4c68-9521-0070c4ed38c4",
+      "ts": "2026-12-19T12:51:15.541Z",
+      "actor": "emp_tom_01",
+      "to": [],
+      "simulated": false,
+      "mode": "live_email",
+      "correlation_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+      "session_id": null,
+      "kind": "request_received",
+      "label": "Tom received a repair request by email",
+      "ref": {
+       "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+       "quote_id": "Q-2026-L0065"
+      }
+     },
+     {
+      "id": "evt_39a82763-8548-4a3b-880c-6fcc96731f74",
+      "ts": "2026-12-19T12:51:15.551Z",
+      "actor": "emp_tom_01",
+      "to": [],
+      "simulated": false,
+      "mode": "live_email",
+      "correlation_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+      "session_id": null,
+      "kind": "record_created",
+      "label": "Tom opened case TOM-B7YK53 and quote Q-2026-L0065",
+      "ref": {
+       "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+       "quote_id": "Q-2026-L0065"
+      }
+     },
+     {
+      "id": "evt_a9d9f5e0-972b-443a-a378-ceb1380f46aa",
+      "ts": "2026-12-19T12:51:15.577Z",
+      "actor": "emp_tom_01",
+      "simulated": false,
+      "mode": "live_email",
+      "correlation_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+      "session_id": null,
+      "ref": {
+       "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+       "quote_id": "Q-2026-L0065"
+      },
+      "to": [],
+      "kind": "data_consulted",
+      "label": "Tom checked the 2026 rate card and 1893 past breakdown visits on this machine type",
+      "sources": [
+       {
+        "file": "documents/grille_tarifaire_2026.md",
+        "key": "Déplacement (forfait) | Île-de-France",
+        "note": "79 € HT"
+       },
+       {
+        "file": "documents/grille_tarifaire_2026.md",
+        "key": "Main-d'œuvre, par heure | Île-de-France",
+        "note": "92 € HT"
+       },
+       {
+        "file": "interventions/interventions_idf.csv",
+        "key": "type=depannage,statut=terminee,machine=Chambre froide négative",
+        "note": "1893 visits joined to parc/parc_equipements.csv on equipement_id; median duree_sur_site_min=72"
+       },
+       {
+        "file": "interventions/pieces_utilisees.csv",
+        "key": "visits above, famille=JOINT",
+        "note": "63 of 187 part rows; top ref JOINT-UNI-100 (58 rows)"
+       }
+      ]
+     },
+     {
+      "id": "evt_3c565724-b326-48b6-ae35-5fdd61f891dc",
+      "ts": "2026-12-19T12:51:15.590Z",
+      "actor": "emp_tom_01",
+      "simulated": false,
+      "mode": "live_email",
+      "correlation_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+      "session_id": null,
+      "ref": {
+       "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+       "quote_id": "Q-2026-L0065"
+      },
+      "to": [],
+      "kind": "missing_info",
+      "label": "Missing: exact door seal reference (most used part family on 187 past part rows)",
+      "sources": [
+       {
+        "file": "interventions/pieces_utilisees.csv",
+        "key": "visits above, famille=JOINT",
+        "note": "63 of 187 part rows; top ref JOINT-UNI-100 (58 rows)"
+       }
+      ]
+     },
+     {
+      "id": "evt_676c4c55-9bce-4780-94ec-694c9e4af537",
+      "ts": "2026-12-19T12:51:17.063Z",
+      "actor": "emp_tom_01",
+      "simulated": true,
+      "mode": "sandbox",
+      "correlation_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+      "session_id": null,
+      "ref": {
+       "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+       "quote_id": "Q-2026-L0065"
+      },
+      "to": [
+       "human:paris:E058"
+      ],
+      "kind": "chase_sent",
+      "label": "Tom asked Sandrine which door seal fits (sandbox, not delivered)"
+     },
+     {
+      "id": "evt_ec49465c-d1e3-4912-83cb-33e87c2f6537",
+      "ts": "2026-12-19T12:51:17.092Z",
+      "actor": "human:paris:E058",
+      "to": [
+       "emp_tom_01"
+      ],
+      "kind": "reply_attached",
+      "label": "Simulated reply from Sandrine: JOINT-UNI-100",
+      "ref": {
+       "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+       "quote_id": "Q-2026-L0065"
+      },
+      "simulated": true,
+      "mode": "sandbox",
+      "correlation_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+      "session_id": null,
+      "sources": [
+       {
+        "file": "interventions/pieces_utilisees.csv",
+        "key": "ref_piece=JOINT-UNI-100",
+        "note": "63 of 187 part rows; top ref JOINT-UNI-100 (58 rows)"
+       }
+      ]
+     },
+     {
+      "id": "evt_e61cdc93-e9e9-4eec-b624-5e0b71d2eff2",
+      "ts": "2026-12-19T12:51:18.660Z",
+      "actor": "emp_tom_01",
+      "to": [],
+      "kind": "draft_ready",
+      "label": "Tom drafted quote Q-2026-L0065: €250.42 excl. VAT, ready for review",
+      "ref": {
+       "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+       "quote_id": "Q-2026-L0065",
+       "item_id": "appr_Q-2026-L0065"
+      },
+      "simulated": false,
+      "mode": "live_email",
+      "correlation_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+      "session_id": null,
+      "sources": [
+       {
+        "file": "documents/grille_tarifaire_2026.md",
+        "key": "Déplacement (forfait) | Île-de-France",
+        "note": "79 € HT"
+       },
+       {
+        "file": "documents/grille_tarifaire_2026.md",
+        "key": "Main-d'œuvre, par heure | Île-de-France",
+        "note": "92 € HT"
+       },
+       {
+        "file": "stock/catalogue_pieces.csv",
+        "key": "JOINT-UNI-100",
+        "note": "prix_vente_ht"
+       }
+      ]
+     },
+     {
+      "id": "evt_526de8e9-dcf4-4acc-be7b-9b86ed7c2f21",
+      "ts": "2026-12-19T14:06:32.821Z",
+      "actor": "visitor",
+      "to": [
+       "emp_tom_01"
+      ],
+      "kind": "approved",
+      "label": "Quote Q-2026-L0065 approved for sending",
+      "ref": {
+       "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+       "quote_id": "Q-2026-L0065",
+       "item_id": "appr_Q-2026-L0065"
+      },
+      "simulated": false,
+      "mode": "live_email",
+      "correlation_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+      "session_id": null
+     },
+     {
+      "id": "evt_57601bed-f90c-4d35-aa91-993a90017bce",
+      "ts": "2026-12-19T14:06:33.161Z",
+      "actor": "emp_tom_01",
+      "to": [],
+      "ref": {
+       "case_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+       "quote_id": "Q-2026-L0065"
+      },
+      "correlation_id": "case_0caf4020-69fd-4785-a50d-fb3d21499fcb",
+      "session_id": null,
+      "kind": "sent",
+      "label": "Tom emailed quote Q-2026-L0065 to the requester",
+      "simulated": false,
+      "mode": "live_email"
+     }
+    ],
+    "clocks": {
+     "requested_at": "2026-12-19T12:51:15.522Z",
+     "ready_at": "2026-12-19T12:51:17.114Z",
+     "sent_at": "2026-12-19T14:06:33.149Z",
+     "sent_simulated_at": null,
+     "request_to_review_ready_ms": 1592,
+     "request_to_send_ms": 4517627,
+     "ready_to_send_ms": 4516035,
+     "request_to_sandbox_send_ms": null
+    }
+   }
+  }
+ }
+}
