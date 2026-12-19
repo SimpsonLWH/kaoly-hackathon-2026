@@ -34,13 +34,12 @@ function Presenter() {
   const motion = motionFor(step, state);
   return (
     <main>
-      <p>Step {state.index + 1} of {steps.length} · {step.kind}{step.beat ? ` · beat ${step.beat}` : ""} · motion: {motion}
-        {state.reduced_motion ? " (reduced motion on)" : ""}{state.finished ? " · end of sequence" : ""}</p>
+      <p>Step {state.index + 1} of {steps.length}{step.beat ? ` · Part ${step.beat}` : ""}{state.finished ? " · End" : ""}</p>
       <h1>{step.title}</h1>
       <p><strong>{step.claim}</strong></p>
 
       {step.kind === "time_lapse" && (
-        <p data-motion={motion}>{motion === "animated" ? "[time-lapse plays]" : "[static frame: six-month observation period]"}</p>
+        <p data-motion={motion}>Six-month observation period</p>
       )}
 
       {step.quotes.length > 0 && (
@@ -49,7 +48,7 @@ function Presenter() {
           {step.quotes.map((q) => (
             <blockquote key={q.id}>
               <p>“{q.text}”</p>
-              <cite>data/{q.file}, line {q.line_start}{q.line_end !== q.line_start ? `-${q.line_end}` : ""}</cite>
+              <cite>{q.file.includes("codir") ? "Executive committee minutes, 19 Nov 2026" : "Court protection procedure, Oct 2026"}</cite>
             </blockquote>
           ))}
         </section>
@@ -57,10 +56,10 @@ function Presenter() {
 
       {step.facts.length > 0 && (
         <section>
-          <h2>Evidence facts</h2>
+          <h2>Facts</h2>
           <ul>
             {step.facts.map((id) => (
-              <li key={id}><code>{id}</code>: {FACTS[id].title}. {FACTS[id].definition}<strong>{shown(values[id])}</strong> <em>{FACTS[id].caveat}</em></li>
+              <li key={id}>{FACTS[id].title}. {FACTS[id].definition}<strong>{shown(values[id])}</strong> <em>{FACTS[id].caveat}</em></li>
             ))}
           </ul>
         </section>
@@ -68,17 +67,16 @@ function Presenter() {
 
       {step.opens.length > 0 && (
         <section>
-          <h2>Opens</h2>
+          <h2>Open in the app</h2>
           {step.opens.map((o) => o.method === "GET"
-            ? <p key={o.route}><a href={o.route} target="_blank" rel="noreferrer">{o.label} ({o.route})</a></p>
+            ? <p key={o.route}><a href={o.route} target="_blank" rel="noreferrer">{o.label}</a></p>
             : <PostButton key={o.route} route={o.route} label={o.label} />)}
         </section>
       )}
 
       {step.cast && <p>Cast: {step.cast.join(", ")}</p>}
       {step.labels.length > 0 && <ul>{step.labels.map((l) => <li key={l}>{l}</li>)}</ul>}
-      {state.skipped.length > 0 && <p>Skipped: {state.skipped.join(", ")}</p>}
-
+      
       <nav>
         <button onClick={() => act({ type: "back" })}>Back</button>
         <button onClick={() => act({ type: "next" })}>Next</button>
@@ -97,9 +95,9 @@ function PostButton({ route, label }: { route: string; label: string }) {
     <p>
       <button onClick={async () => {
         const r = await fetch(route, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
-        setOut(`${r.status} ${await r.text()}`.slice(0, 400));
-      }}>{label} (POST {route})</button>
-      {out && <pre>{out}</pre>}
+        setOut(r.ok ? "Done. The new AI employee is on the org chart." : "That did not work. Try again.");
+      }}>{label}</button>
+      {out && <span> {out}</span>}
     </p>
   );
 }
@@ -121,7 +119,7 @@ function CostPanel() {
   return (
     <main>
       <h1>Cost assumptions (estimates)</h1>
-      <blockquote><p>“{QUOTES.no_investment_10k.text}”</p><cite>data/{QUOTES.no_investment_10k.file}, line {QUOTES.no_investment_10k.line_start}</cite></blockquote>
+      <blockquote><p>“{QUOTES.no_investment_10k.text}”</p><cite>Company memo</cite></blockquote>
       <label>Term (months) <select value={term} onChange={(ev) => setTerm(Number(ev.target.value))}>
         {[6, 12, 24, 36].map((t) => <option key={t} value={t}>{t}</option>)}</select></label>
       <table><tbody>
@@ -135,7 +133,7 @@ function CostPanel() {
       <ul>{e.labels.map((l) => <li key={l}>{l}</li>)}</ul>
       <button disabled={!e.allowed_actions.includes("approve")} onClick={() => post("approve")}>Approve internally</button>
       <button onClick={() => post("escalate")}>Escalate to administrator</button>
-      <button onClick={() => post("reset")}>Reset (rehearsal)</button>
+      <button onClick={() => post("reset")}>Reset</button>
       <p>Decision: {data.decision ? `${data.decision.state} · ${data.decision.message}` : "none yet"}</p>
       {msg && <p>{msg}</p>}
       <p><a href="/present">Back to presenter</a></p>
@@ -151,15 +149,15 @@ function LedgerPanel() {
       <h1>Evidence ledger</h1>
       <section>
         <h2>Target (memo goal, not an outcome)</h2>
-        <blockquote><p>“{QUOTES.break_even_1m.text}”</p><cite>data/{QUOTES.break_even_1m.file}, line {QUOTES.break_even_1m.line_start}</cite></blockquote>
+        <blockquote><p>“{QUOTES.break_even_1m.text}”</p><cite>Company memo</cite></blockquote>
       </section>
       <section>
         <h2>Evidence by category (not summed)</h2>
         <ul>{ids.map((id) => (
-          <li key={id}><code>{id}</code> [{FACTS[id].category}]: {FACTS[id].definition}<strong>{shown(values[id])}</strong> <em>{FACTS[id].caveat}</em>
-            {" "}Source: {FACTS[id].sources.map((s) => `${s.file}#${s.key}`).join(", ")}</li>
+          <li key={id}>{FACTS[id].title}: {FACTS[id].definition}<strong>{shown(values[id])}</strong> <em>{FACTS[id].caveat}</em>
+</li>
         ))}</ul>
-        <p>Values come from the evidence manifest (web/data/evidence/manifest.json). They are separate categories and are not added together.</p>
+        <p>These are separate categories. They are not added together.</p>
       </section>
       <p><a href="/present">Back to presenter</a></p>
     </main>

@@ -267,8 +267,8 @@ export function Home() {
   // Inside the landing demo the greeting is a paragraph, so the page keeps one h1.
   const Title = homeLead ? "p" : "h1";
   const serverDraft = useServerDraft();
-  // The greeting uses the name Split shows for the person (Settings, else sign-in first name).
-  const me = useStore((s) => s.dashboard?.callName ?? s.dashboard?.myName);
+  // The greeting uses only a name the person chose in Settings; with none it is the time of day alone.
+  const me = useStore((s) => s.dashboard?.callName);
   const pembleName = useStore((s) => s.dashboard?.names?.[AGENT]) ?? AGENT_NAME;
   const [prefill] = useState(takePrefill);
   const slug = useAgentSlug();
@@ -281,7 +281,7 @@ export function Home() {
         <div className="home-greeting">
           <AgentLogo size={44} slug={slug} face="tom" faceSize={150} />
           <Title className="home-title">
-            {partOfDay()}, {firstName(me)}
+            {me ? `${partOfDay()}, ${firstName(me)}` : partOfDay()}
           </Title>
           {homeLead}
           <p className="lead">{counterLine(counter) ?? `Say what needs doing. ${pembleName} works out who to bring in, and you check before anyone is asked.`}</p>

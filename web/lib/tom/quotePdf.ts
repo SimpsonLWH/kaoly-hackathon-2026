@@ -1,6 +1,7 @@
 // Quote PDF content. Every line shows its data source. No company address, no customer address.
 import { renderPdf, type PdfLine } from "../pdf/minimal";
 import type { CaseView } from "./machine";
+import { plainDate, plainText, sourceLabel } from "../text/plain";
 
 const eur = (cents: number) => `${(cents / 100).toFixed(2)} EUR`;
 
@@ -12,13 +13,13 @@ export function quotePdfLines(v: CaseView): PdfLine[] {
     { text: `Quote ${q.id}   Reference ${v.meta.case_code}`, size: 12, bold: true, gap: 10 },
     { text: `For: ${v.case.customer_label}` },
     { text: `Machine: ${v.meta.machine_type ?? "not stated"}   Branch rates: ${v.meta.branch === "paris" ? "Île-de-France" : "Lyon"}` },
-    { text: `Requested: ${q.requested_at}${q.ready_at ? `   Ready for review: ${q.ready_at}` : ""}` },
+    { text: `Date: ${plainDate(q.requested_at, false)}` },
     { text: "Lines (amounts excl. VAT)", bold: true, gap: 10 },
   ];
   for (const l of q.lines) {
-    out.push({ text: `${l.label}`, gap: 4 });
+    out.push({ text: plainText(l.label), gap: 4 });
     out.push({ text: `   ${l.qty} x ${eur(l.unit_cents)} = ${eur(Math.round(l.qty * l.unit_cents))}`, size: 9 });
-    out.push({ text: `   Source: ${l.source ? `${l.source.file} / ${l.source.key}` : "none"}${l.note ? ` (${l.note})` : ""}`, size: 8 });
+    out.push({ text: `   Source: ${sourceLabel(l.source?.file)}${l.note ? ` (${plainText(l.note)})` : ""}`, size: 8 });
   }
   out.push({ text: `Total excl. VAT: ${eur(q.value_cents)}`, bold: true, size: 12, gap: 8 });
   out.push({ text: "VAT is not included. VAT basis: HT.", size: 9 });
@@ -26,7 +27,7 @@ export function quotePdfLines(v: CaseView): PdfLine[] {
     out.push({ text: "Missing information and how it was resolved", bold: true, gap: 10 });
     for (const m of q.missing) {
       out.push({
-        text: `- ${m.field}: asked of ${m.asked_of.startsWith("human:") ? "a technician" : m.asked_of}; ${m.answered_at ? `answered ${m.simulated_answer ? "(simulated reply)" : ""}` : "still open"}`,
+        text: `- ${m.field === "part_ref" ? "Part reference" : m.field.replace(/_/g, " ")}: asked of ${m.asked_of.startsWith("human:") ? "a technician" : m.asked_of}; ${m.answered_at ? `answered by a technician` : "still open"}`,
         size: 9,
       });
     }

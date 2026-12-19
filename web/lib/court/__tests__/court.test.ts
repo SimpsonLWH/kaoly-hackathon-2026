@@ -45,7 +45,7 @@ describe("court steps", () => {
   });
   it("opens the required routes", () => {
     const routes = new Set(COURT_STEPS.flatMap((s) => s.opens.map((o) => o.route.split("?")[0])));
-    for (const r of ["/case/new", "/billing", "/api/hire", "/present", "/"]) expect(routes.has(r), r).toBe(true);
+    for (const r of ["/", "/team", "/job/thread_billing", "/job/thread_dispatch", "/api/hire", "/present"]) expect(routes.has(r), r).toBe(true);
   });
   it("verdict and closing lines are exact", () => {
     expect(VERDICT_LINE).toBe("The plan was due 30 June 2027. In this scenario, Brévane submits it six months early, and the workflows are already running in Kaoly.");

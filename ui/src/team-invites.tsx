@@ -1,9 +1,11 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { type FaceKey, faceKeyOf } from "./agent-mood";
+import { TIcon } from "./glyphs";
 import type { MyInvite, ReviewRequest } from "./data/teams";
 import { useJoinActions, useTeamActions } from "./data/teams";
 import { errorText } from "./settings-parts";
-import { Button, SPRING } from "./ui";
+import { AgentLogo, Button, SPRING } from "./ui";
 import "./team.css";
 
 // Invitations to join a team, as cards: the same cards Home uses for "Your AI employee is asking". Accepting puts you on the team;
@@ -70,19 +72,62 @@ function InviteCard({ invite }: { invite: MyInvite }) {
   );
 }
 
-/** People asking to join a team you can decide for, as cards above the greeting. */
+/** What waits on your OK, as one compact row above the greeting: the count and the employees' faces. A click opens the
+ * cards, each with Approve and Reject. A new item shows one quiet line that goes away by itself. */
 export function JoinRequestCards(props: { requests: ReviewRequest[] }) {
+  const [open, setOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const seen = useRef<Set<string> | null>(null);
+  const ids = props.requests.map((r) => r.requestId).join(",");
+  useEffect(() => {
+    const now = new Set(props.requests.map((r) => r.requestId));
+    // The first list is what was already waiting: no notice for it.
+    if (seen.current) {
+      const fresh = props.requests.find((r) => !seen.current?.has(r.requestId));
+      if (fresh) setNotice(`New: ${liveOf(fresh)?.title ?? "a request needs your OK"}`);
+    }
+    seen.current = now;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ids]);
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(null), 4000);
+    return () => clearTimeout(t);
+  }, [notice]);
   if (props.requests.length === 0) return null;
+  const n = props.requests.length;
+  const faces = [...new Set(props.requests.map((r) => faceOf(r)).filter((f): f is FaceKey => f !== null))];
   return (
-    <section className="team-requests" aria-label="People asking to join">
-      <AnimatePresence initial={false}>
-        {props.requests.map((r) => (
-          <RequestCard key={r.requestId} request={r} />
-        ))}
-      </AnimatePresence>
+    <section className="team-requests team-ok" aria-label="Waiting on your OK">
+      <button type="button" className="team-ok-row" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span className="team-ok-faces" aria-hidden="true">
+          {faces.map((f) => (
+            <AgentLogo key={f} size={24} face={f} />
+          ))}
+        </span>
+        <span className="team-ok-text">{n === 1 ? "1 thing needs your OK" : `${n} things need your OK`}</span>
+        <TIcon name={open ? "chevronDown" : "chevronRight"} size={16} />
+      </button>
+      {notice && !open && (
+        <p className="team-ok-notice" role="status">
+          {notice}
+        </p>
+      )}
+      {open && (
+        <AnimatePresence initial={false}>
+          {props.requests.map((r) => (
+            <RequestCard key={r.requestId} request={r} />
+          ))}
+        </AnimatePresence>
+      )}
     </section>
   );
 }
+
+type LiveWords = { title: string; detail: string; note: string };
+const liveOf = (r: ReviewRequest) => (r as ReviewRequest & { approval?: LiveWords }).approval;
+/** The employee asking, from the card's "<name> needs your OK" line. */
+const faceOf = (r: ReviewRequest): FaceKey | null => faceKeyOf(liveOf(r)?.detail.split(" needs ")[0]) ?? (liveOf(r) ? "tom" : null);
 
 function RequestCard({ request }: { request: ReviewRequest }) {
   const actions = useJoinActions();

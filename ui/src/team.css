@@ -37,3 +37,13 @@
   align-items: flex-start;
   text-align: left;
 }
+/* Home: one compact row for what waits on your OK; the cards open under it. */
+.team-ok { gap: 8px; }
+.team-ok .card { box-shadow: none; }
+.team-ok-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border-radius: var(--radius-card); border: 1px solid var(--line-hairline); background: var(--surface-solid); color: var(--text-primary); font: var(--body-strong); text-align: left; cursor: pointer; }
+.team-ok-row:hover { background: var(--fill-subtle); }
+.team-ok-faces { display: inline-flex; }
+.team-ok-faces > * + * { margin-left: -6px; }
+.team-ok-faces img, .team-ok-faces canvas { width: 24px; height: 24px; }
+.team-ok-text { flex: 1; min-width: 0; }
+.team-ok-notice { font: var(--caption); color: var(--text-tertiary); padding: 0 12px; }

@@ -336,7 +336,7 @@ function PersonalityCard({ slug }: { slug: string }) {
                   ? `${samples.length} of 3 to 10 texts`
                   : ((m) => (m ? `${m.role}, ${m.message_count} messages` : ""))(staff.find((m) => m.id === pickedStaff))}
             </small>
-            <button type="button" className="button button-glass" disabled={previewing} onClick={() => void runPreview()}>
+            <button type="button" className="button button-glass" disabled={previewing || busy} onClick={() => void (canSave ? submit() : runPreview())}>
               Preview
             </button>
             <button type="button" className="button button-glass" disabled={!canSave} onClick={() => void submit()}>
