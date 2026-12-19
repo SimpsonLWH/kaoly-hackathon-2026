@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-19T14:34:37.965Z",
+ "fetched_at": "2026-12-19T15:36:35.053Z",
  "base": "https://kaoly-brevane.vercel.app",
  "api": {
   "employees": {
@@ -33,9 +33,19 @@
      "kind": "ai",
      "name": "Parts coordinator",
      "role": "Parts coordinator",
+     "status": "not_hired",
+     "origin_story": "Checks parts against store and van stock for upcoming jobs. Hired only when a data signal shows the need."
+    },
+    {
+     "id": "emp_warranty_01",
+     "kind": "ai",
+     "name": "Warranty claims assistant",
+     "role": "Warranty claims assistant",
      "status": "active",
-     "origin_story": "43 planned jobs (2026-12-01..2026-12-05) wait for a part; for 15 of them the branch warehouse stock record lists that part.",
-     "hired_at": "2026-12-19T14:30:55.276Z"
+     "hired_at": "2026-12-19T15:35:19.643Z",
+     "origin_story": "135 of 193 parts fitted under manufacturer warranty were never claimed. That is €32,990 of credit left with the manufacturers.",
+     "service": "Logistique",
+     "seat": "Acheteuse pièces et garanties"
     },
     {
      "id": "human:paris:E001",
@@ -1991,6 +2001,484 @@
   "feed": {
    "events": [
     {
+     "id": "evt_hire_emp_warranty_01",
+     "ts": "2026-12-19T15:35:19.643Z",
+     "actor": "emp_warranty_01",
+     "to": [],
+     "kind": "hired",
+     "label": "New hire: Warranty claims assistant · 135 parts fitted under warranty were never claimed (€32,990 credit)",
+     "ref": {},
+     "simulated": false,
+     "mode": "live_on_synthetic_data",
+     "correlation_id": "hire:emp_warranty_01",
+     "session_id": null,
+     "sources": [
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2024-00065 ELECV-FRI-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2024-00252 POMPE-KAL-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2025-00114 COMP-GLA-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2025-00401 COMP-KAL-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2025-00412 POMPE-INO-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2025-01278 COMP-INO-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2025-01990 COMP-INO-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2025-02016 COMP-GLA-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2025-02063 COMP-POL-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2025-02080 VEVAP-GLA-114"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2025-02089 RESIS-POL-114"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2025-02096 RESIS-THE-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2025-02760 ELECV-INO-114"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2025-02987 ELECV-POL-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2025-03690 POMPE-INO-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2025-04662 POMPE-GLA-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2025-05166 COMP-GLA-121"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2025-06053 VEVAP-FRI-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2025-07943 POMPE-VUL-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2025-08291 COMP-GLA-100"
+      }
+     ]
+    },
+    {
+     "id": "evt_doc_wd_warranty_claims",
+     "ts": "2026-12-19T15:35:19.643Z",
+     "actor": "emp_warranty_01",
+     "to": [],
+     "kind": "draft_ready",
+     "label": "Warranty claims assistant wrote \"Warranty claims to file now\". 16 rows, ready to review.",
+     "ref": {
+      "item_id": "apr_wd_warranty_claims"
+     },
+     "simulated": false,
+     "mode": "live_on_synthetic_data",
+     "correlation_id": "askhire:warranty",
+     "session_id": null,
+     "sources": [
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-18971 VEVAP-POL-135"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19110 RESIS-KAL-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-18888 COMP-GLA-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19138 REGUL-INO-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-18998 COMP-INO-121"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19178 POMPE-INO-135"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19239 COMP-KAL-149"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19252 REGUL-INO-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19004 RESIS-POL-128"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19245 ELECV-VUL-156"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19265 COMP-GLA-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19167 REGUL-GLA-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19219 REGUL-GLA-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19277 POMPE-FRI-142"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19290 GENVA-THE-142"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19186 VEVAP-INO-121"
+      }
+     ]
+    },
+    {
+     "id": "evt_43d1db91-5cad-4e32-a5b1-644dd345d7f0",
+     "ts": "2026-12-19T14:53:08.654Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "ref": {
+      "case_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+      "quote_id": "Q-2026-L0129"
+     },
+     "correlation_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+     "session_id": null,
+     "kind": "sent",
+     "label": "Tom emailed quote Q-2026-L0129 to the requester",
+     "simulated": false,
+     "mode": "live_email"
+    },
+    {
+     "id": "evt_email_b1bf0d52-0051-4828-b3e8-e6a127891247",
+     "ts": "2026-12-19T14:53:08.318Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "kind": "sent",
+     "label": "Tom emailed the approved quote with the PDF on the thread",
+     "ref": {},
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "corr_case_email_farn8n",
+     "session_id": null
+    },
+    {
+     "id": "evt_718c8190-e2ac-419f-a40e-7343f01ee753",
+     "ts": "2026-12-19T14:53:08.240Z",
+     "actor": "visitor",
+     "to": [
+      "emp_tom_01"
+     ],
+     "kind": "approved",
+     "label": "Quote Q-2026-L0129 approved for sending",
+     "ref": {
+      "case_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+      "quote_id": "Q-2026-L0129",
+      "item_id": "appr_Q-2026-L0129"
+     },
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+     "session_id": null
+    },
+    {
+     "id": "evt_email_73dea975-7160-4a03-a391-078e8934be6c",
+     "ts": "2026-12-19T14:50:41.557Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "kind": "sent",
+     "label": "Tom replied on the email thread (status)",
+     "ref": {},
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "corr_case_email_farn8n",
+     "session_id": null
+    },
+    {
+     "id": "evt_e9c083c2-3a3e-4b59-bd0f-d751296d8ac8",
+     "ts": "2026-12-19T14:50:39.933Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "kind": "note",
+     "label": "Reply attached to the thread. No state change.",
+     "ref": {
+      "case_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+      "quote_id": "Q-2026-L0129"
+     },
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+     "session_id": null
+    },
+    {
+     "id": "evt_62bf788f-48a5-4e53-85c3-cba8066e18df",
+     "ts": "2026-12-19T14:50:39.923Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "kind": "request_received",
+     "label": "Tom received a reply on TOM-MWZSHG (intent: other)",
+     "ref": {
+      "case_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+      "quote_id": "Q-2026-L0129"
+     },
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+     "session_id": null
+    },
+    {
+     "id": "evt_email_ed09f4c5-22b5-4dd6-bac3-7dd087cd16ae",
+     "ts": "2026-12-19T14:50:36.418Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "kind": "reply_attached",
+     "label": "Tom received a reply on the email thread (2 participants)",
+     "ref": {},
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "corr_case_email_farn8n",
+     "session_id": null
+    },
+    {
+     "id": "evt_email_c6b42453-54be-4c15-84f7-87a4fba53f79",
+     "ts": "2026-12-19T14:49:17.658Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "kind": "sent",
+     "label": "Tom replied on the email thread (ack in review)",
+     "ref": {},
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "corr_case_email_farn8n",
+     "session_id": null
+    },
+    {
+     "id": "evt_2a421981-790a-4d4f-a13c-23de65228cb7",
+     "ts": "2026-12-19T14:49:15.807Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "kind": "draft_ready",
+     "label": "Tom drafted quote Q-2026-L0129 for the ice machine, no ice production: €232.39 excl. VAT, ready for review",
+     "ref": {
+      "case_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+      "quote_id": "Q-2026-L0129",
+      "item_id": "appr_Q-2026-L0129"
+     },
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+     "session_id": null,
+     "sources": [
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Déplacement (forfait) | Île-de-France",
+       "note": "79 € HT"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Main-d'œuvre, par heure | Île-de-France",
+       "note": "92 € HT"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "SONDE-UNI-100",
+       "note": "prix_vente_ht"
+      }
+     ]
+    },
+    {
+     "id": "evt_d76946c9-2f38-436f-ae66-9d2b913684ff",
+     "ts": "2026-12-19T14:49:14.500Z",
+     "actor": "human:paris:E049",
+     "to": [
+      "emp_tom_01"
+     ],
+     "kind": "reply_attached",
+     "label": "Reply from Antoine (technician): Sonde de température NTC",
+     "ref": {
+      "case_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+      "quote_id": "Q-2026-L0129"
+     },
+     "simulated": true,
+     "mode": "sandbox",
+     "correlation_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+     "session_id": null,
+     "sources": [
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "visits above, top ref SONDE-UNI-100",
+       "note": "used on 36 of 1413 visits"
+      }
+     ]
+    },
+    {
+     "id": "evt_c641b9e1-652e-4e2a-821b-02211bde2198",
+     "ts": "2026-12-19T14:49:14.474Z",
+     "actor": "emp_tom_01",
+     "simulated": true,
+     "mode": "sandbox",
+     "correlation_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+     "session_id": null,
+     "ref": {
+      "case_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+      "quote_id": "Q-2026-L0129"
+     },
+     "to": [
+      "human:paris:E049"
+     ],
+     "kind": "chase_sent",
+     "label": "Tom asked Antoine (Technicien frigoriste) which part usually stops ice production"
+    },
+    {
+     "id": "evt_d078b1aa-0df8-4663-b498-86276793696c",
+     "ts": "2026-12-19T14:49:13.404Z",
+     "actor": "emp_tom_01",
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+     "session_id": null,
+     "ref": {
+      "case_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+      "quote_id": "Q-2026-L0129"
+     },
+     "to": [],
+     "kind": "missing_info",
+     "label": "Missing: the brand and model on the machine's plate. Tom asks a technician which part usually stops ice production",
+     "sources": [
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "visits above, top ref SONDE-UNI-100",
+       "note": "used on 36 of 1413 visits"
+      }
+     ]
+    },
+    {
+     "id": "evt_52acbedf-2e9a-444f-b69c-e108d5214eed",
+     "ts": "2026-12-19T14:49:13.392Z",
+     "actor": "emp_tom_01",
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+     "session_id": null,
+     "ref": {
+      "case_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+      "quote_id": "Q-2026-L0129"
+     },
+     "to": [],
+     "kind": "data_consulted",
+     "label": "Tom checked the 2026 rate card and 1413 past visits on ice machine (no ice production)",
+     "sources": [
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Déplacement (forfait) | Île-de-France",
+       "note": "79 € HT"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Main-d'œuvre, par heure | Île-de-France",
+       "note": "92 € HT"
+      },
+      {
+       "file": "interventions/interventions_idf.csv",
+       "key": "type=depannage,statut=terminee,machine=Machine à glaçons,symptom=no_ice",
+       "note": "1413 visits; median duree_sur_site_min=72"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "visits above, top ref SONDE-UNI-100",
+       "note": "used on 36 of 1413 visits"
+      }
+     ]
+    },
+    {
+     "id": "evt_2c7290a8-cf08-4530-a14d-8fc0f0896df2",
+     "ts": "2026-12-19T14:49:13.371Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+     "session_id": null,
+     "kind": "record_created",
+     "label": "Tom opened case TOM-MWZSHG and quote Q-2026-L0129",
+     "ref": {
+      "case_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+      "quote_id": "Q-2026-L0129"
+     }
+    },
+    {
+     "id": "evt_5db0615d-86f7-4d89-bee8-b6f92d701dca",
+     "ts": "2026-12-19T14:49:13.363Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+     "session_id": null,
+     "kind": "request_received",
+     "label": "Tom received a repair request by email: ice machine, no ice production",
+     "ref": {
+      "case_id": "case_14d96958-8da1-4de1-a10e-0e02f5e86a27",
+      "quote_id": "Q-2026-L0129"
+     }
+    },
+    {
+     "id": "evt_email_b317c9c1-1bd7-4bf6-a7af-32dbece14465",
+     "ts": "2026-12-19T14:49:08.516Z",
+     "actor": "emp_tom_01",
+     "to": [],
+     "kind": "request_received",
+     "label": "Tom was copied on a quote request and picked it up",
+     "ref": {},
+     "simulated": false,
+     "mode": "live_email",
+     "correlation_id": "corr_case_email_farn8n",
+     "session_id": null
+    },
+    {
      "id": "evt_57601bed-f90c-4d35-aa91-993a90017bce",
      "ts": "2026-12-19T14:06:33.161Z",
      "actor": "emp_tom_01",
@@ -2543,6 +3031,113 @@
      }
     },
     {
+     "id": "appr_Q-2026-L0129",
+     "kind": "quote",
+     "title": "Quote Q-2026-L0129 for Email requester MWZSHG: ice machine, no ice production",
+     "owner": "emp_tom_01",
+     "amount_cents": 23239,
+     "evidence": [
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Déplacement (forfait) | Île-de-France",
+       "note": "79 € HT"
+      },
+      {
+       "file": "documents/grille_tarifaire_2026.md",
+       "key": "Main-d'œuvre, par heure | Île-de-France",
+       "note": "92 € HT"
+      },
+      {
+       "file": "stock/catalogue_pieces.csv",
+       "key": "SONDE-UNI-100",
+       "note": "prix_vente_ht"
+      }
+     ],
+     "on_approve": "Tom emails the PDF quote to the original requester on the same thread. Nothing else is sent.",
+     "state": "approved",
+     "session_id": null,
+     "ref": {
+      "quote_id": "Q-2026-L0129"
+     }
+    },
+    {
+     "id": "apr_wd_warranty_claims",
+     "kind": "plan",
+     "title": "Review the plan: Warranty claims to file now",
+     "owner": "emp_warranty_01",
+     "amount_cents": 0,
+     "evidence": [
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-18971 VEVAP-POL-135"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19110 RESIS-KAL-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-18888 COMP-GLA-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19138 REGUL-INO-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-18998 COMP-INO-121"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19178 POMPE-INO-135"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19239 COMP-KAL-149"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19252 REGUL-INO-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19004 RESIS-POL-128"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19245 ELECV-VUL-156"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19265 COMP-GLA-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19167 REGUL-GLA-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19219 REGUL-GLA-100"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19277 POMPE-FRI-142"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19290 GENVA-THE-142"
+      },
+      {
+       "file": "interventions/pieces_utilisees.csv",
+       "key": "INT-IDF-2026-19186 VEVAP-INO-121"
+      }
+     ],
+     "on_approve": "On approve: the plan is marked approved. No messages are sent.",
+     "state": "pending",
+     "session_id": null,
+     "ref": {}
+    },
+    {
      "id": "appr_bc_INT-IDF-2025-05883",
      "kind": "invoice_draft",
      "title": "Draft invoice for visit INT-IDF-2025-05883 (paris, 2025-05-19)",
@@ -2949,8 +3544,8 @@
    "unit": "cents",
    "vat_basis": "HT",
    "all": {
-    "pipeline": 500840,
-    "billable_candidate": 651546,
+    "pipeline": 1493769,
+    "billable_candidate": 762694,
     "overdue_cash": 0,
     "scenario": 0
    },
@@ -5841,6 +6436,406 @@
    },
    "source_title": "Quote turnaround: '48 hours' vs data",
    "source_summary": "contradicted: \"Quotes used to go out in 2 days / 48 hours; now closer to a week.\" (Sales Director (CODIR 17 Sep 2026) and field sales rep (interview 12)) vs data: Median request→sent is 6 days over 4,830 sent quotes; only 17.3% (834 of 4,830) went out within 2 days. By request date: median 5 days Dec 2024-Jun 2025, 6 days since Jul 2026."
+  },
+  "dispatch": {
+   "calendar": [],
+   "handoffs": [],
+   "double_bookings": {
+    "groups": 20,
+    "jobs": 42,
+    "items": [
+     {
+      "technician_id": "E071",
+      "date": "2026-12-01",
+      "slot": "08:00-10:00",
+      "planif_ids": [
+       "PLAN-2026-0140",
+       "PLAN-2026-0154"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0140"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0154"
+       }
+      ]
+     },
+     {
+      "technician_id": "E085",
+      "date": "2026-12-01",
+      "slot": "08:00-10:00",
+      "planif_ids": [
+       "PLAN-2026-0064",
+       "PLAN-2026-0147"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0064"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0147"
+       }
+      ]
+     },
+     {
+      "technician_id": "E059",
+      "date": "2026-12-01",
+      "slot": "10:00-12:00",
+      "planif_ids": [
+       "PLAN-2026-0074",
+       "PLAN-2026-0149"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0074"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0149"
+       }
+      ]
+     },
+     {
+      "technician_id": "E072",
+      "date": "2026-12-01",
+      "slot": "10:00-12:00",
+      "planif_ids": [
+       "PLAN-2026-0028",
+       "PLAN-2026-0030",
+       "PLAN-2026-0148"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0028"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0030"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0148"
+       }
+      ]
+     },
+     {
+      "technician_id": "E057",
+      "date": "2026-12-01",
+      "slot": "13:30-15:30",
+      "planif_ids": [
+       "PLAN-2026-0124",
+       "PLAN-2026-0130"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0124"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0130"
+       }
+      ]
+     },
+     {
+      "technician_id": "E058",
+      "date": "2026-12-01",
+      "slot": "13:30-15:30",
+      "planif_ids": [
+       "PLAN-2026-0116",
+       "PLAN-2026-0125"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0116"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0125"
+       }
+      ]
+     },
+     {
+      "technician_id": "E055",
+      "date": "2026-12-01",
+      "slot": "15:30-17:30",
+      "planif_ids": [
+       "PLAN-2026-0133",
+       "PLAN-2026-0159"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0133"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0159"
+       }
+      ]
+     },
+     {
+      "technician_id": "E048",
+      "date": "2026-12-02",
+      "slot": "08:00-10:00",
+      "planif_ids": [
+       "PLAN-2026-0035",
+       "PLAN-2026-0141"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0035"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0141"
+       }
+      ]
+     },
+     {
+      "technician_id": "E080",
+      "date": "2026-12-02",
+      "slot": "10:00-12:00",
+      "planif_ids": [
+       "PLAN-2026-0046",
+       "PLAN-2026-0082"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0046"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0082"
+       }
+      ]
+     },
+     {
+      "technician_id": "E105",
+      "date": "2026-12-02",
+      "slot": "10:00-12:00",
+      "planif_ids": [
+       "PLAN-2026-0100",
+       "PLAN-2026-0119"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0100"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0119"
+       }
+      ]
+     },
+     {
+      "technician_id": "E073",
+      "date": "2026-12-02",
+      "slot": "13:30-15:30",
+      "planif_ids": [
+       "PLAN-2026-0109",
+       "PLAN-2026-0171"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0109"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0171"
+       }
+      ]
+     },
+     {
+      "technician_id": "E058",
+      "date": "2026-12-03",
+      "slot": "10:00-12:00",
+      "planif_ids": [
+       "PLAN-2026-0033",
+       "PLAN-2026-0070"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0033"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0070"
+       }
+      ]
+     },
+     {
+      "technician_id": "E085",
+      "date": "2026-12-03",
+      "slot": "15:30-17:30",
+      "planif_ids": [
+       "PLAN-2026-0128",
+       "PLAN-2026-0132"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0128"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0132"
+       }
+      ]
+     },
+     {
+      "technician_id": "E052",
+      "date": "2026-12-04",
+      "slot": "08:00-10:00",
+      "planif_ids": [
+       "PLAN-2026-0007",
+       "PLAN-2026-0058"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0007"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0058"
+       }
+      ]
+     },
+     {
+      "technician_id": "E048",
+      "date": "2026-12-04",
+      "slot": "10:00-12:00",
+      "planif_ids": [
+       "PLAN-2026-0076",
+       "PLAN-2026-0078"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0076"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0078"
+       }
+      ]
+     },
+     {
+      "technician_id": "E070",
+      "date": "2026-12-04",
+      "slot": "10:00-12:00",
+      "planif_ids": [
+       "PLAN-2026-0002",
+       "PLAN-2026-0041"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0002"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0041"
+       }
+      ]
+     },
+     {
+      "technician_id": "E050",
+      "date": "2026-12-04",
+      "slot": "15:30-17:30",
+      "planif_ids": [
+       "PLAN-2026-0003",
+       "PLAN-2026-0108"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0003"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0108"
+       }
+      ]
+     },
+     {
+      "technician_id": "E054",
+      "date": "2026-12-05",
+      "slot": "08:00-10:00",
+      "planif_ids": [
+       "PLAN-2026-0009",
+       "PLAN-2026-0173"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0009"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0173"
+       }
+      ]
+     },
+     {
+      "technician_id": "E078",
+      "date": "2026-12-05",
+      "slot": "10:00-12:00",
+      "planif_ids": [
+       "PLAN-2026-0014",
+       "PLAN-2026-0075"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0014"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0075"
+       }
+      ]
+     },
+     {
+      "technician_id": "E077",
+      "date": "2026-12-05",
+      "slot": "13:30-15:30",
+      "planif_ids": [
+       "PLAN-2026-0005",
+       "PLAN-2026-0050",
+       "PLAN-2026-0161"
+      ],
+      "sources": [
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0005"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0050"
+       },
+       {
+        "file": "interventions/interventions_planifiees.csv",
+        "key": "PLAN-2026-0161"
+       }
+      ]
+     }
+    ]
+   }
   },
   "case": {
    "ok": true,

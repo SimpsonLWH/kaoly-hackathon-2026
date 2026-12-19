@@ -23,7 +23,7 @@ const DUTY: Record<FaceKey, string> = {
 
 function TeamCard({ id, i, at }: { id: string; i: number; at?: number }) {
   const f = useCurrentFrame();
-  const s = useSpring(at ?? 4 + i * 9, 9);
+  const s = useSpring(at ?? 4 + i * 9, at !== undefined && at > 60 ? 9 : 16);
   const face = FACE_OF[id];
   const a = agents.find((e) => e.id === id)!;
   const c = FACE_COLOR[face];
@@ -203,7 +203,9 @@ export function QuoteScene() {
   const sent = f >= 38;
   const bubble = useSpring(38);
   const card = useSpring(64, 10);
-  const total = interpolate(f, [80, 104], [0, quote.valueCents], { ...clamp, easing: Easing.out(Easing.cubic) });
+  const fly = interpolate(f, [82, 98], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const landed = f >= 98;
+  const landPop = landed ? 1 + 0.08 * Math.exp(-(f - 98) / 3) * Math.cos((f - 98) * 0.9) : 1;
   const cx = interpolate(f, [100, 116], [1700, 1395], { ...clamp, easing: Easing.inOut(Easing.cubic) });
   const cy = interpolate(f, [100, 116], [1000, 668], { ...clamp, easing: Easing.inOut(Easing.cubic) });
   const press = interpolate(f, [117, 120, 124], [0, 1, 0], clamp);
@@ -254,7 +256,7 @@ export function QuoteScene() {
         <Sweep at={122} />
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ font: "600 30px/1.2 var(--font)" }}>Repair quote · freezer cold room</div>
-          <span className="chip" style={{ fontSize: 19, background: approved ? "#dcefdc" : "var(--accent-needs-you)", color: approved ? "#22662e" : "var(--text-on-amber)" }}>{approved ? "Approved" : "Needs you"}</span>
+          <span className="chip" style={{ fontSize: 19, background: approved ? "#dcefdc" : "var(--accent-needs-you)", color: approved ? "#22662e" : "var(--text-on-amber)", transform: `scale(${approved ? interpolate(f, [121, 124, 126], [0.6, 1.08, 1], clamp) : 1})` }}>{approved ? "Approved" : "Needs you"}</span>
         </div>
         <div style={{ marginTop: 24, borderTop: "1px solid var(--line-hairline)" }}>
           {quote.lines.map((l, i) => {
@@ -269,7 +271,7 @@ export function QuoteScene() {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 20 }}>
           <span style={{ font: "500 22px/1 var(--font)", color: "var(--text-secondary)" }}>Total excl. VAT</span>
-          <span style={{ font: "600 66px/1 var(--font)", fontVariantNumeric: "tabular-nums" }}>{eur(Math.round(total))}</span>
+          <span style={{ font: "600 66px/1 var(--font)", fontVariantNumeric: "tabular-nums", opacity: landed ? 1 : 0, display: "inline-block", transform: `scale(${landPop})`, transformOrigin: "right center" }}>{eur(quote.valueCents)}</span>
         </div>
         <div style={{ display: "flex", gap: 10, marginTop: 20 }}>
           {["2026 rate card", `${n(tomVisits)} past visits`, "Parts catalogue"].map((c, i) => (
@@ -292,6 +294,16 @@ export function QuoteScene() {
         <span style={{ font: "600 36px/1 var(--font)", fontVariantNumeric: "tabular-nums" }}>{eur(Math.round(roll))}</span>
       </div>
 
+      {fly > 0 && !landed && (
+        <span style={{ position: "absolute", left: 402 + (1555 - 402) * fly, top: 460 + (520 - 460) * fly - 120 * Math.sin(Math.PI * fly), font: `600 ${23 + (66 - 23) * fly}px/1 var(--font)`, color: "var(--text-primary)", fontVariantNumeric: "tabular-nums", filter: `blur(${3 * Math.sin(Math.PI * fly)}px)`, whiteSpace: "nowrap" }}>
+          {eur(quote.valueCents)}
+        </span>
+      )}
+      {f >= 121 && (
+        <div style={{ position: "absolute", left: 1450, top: 330, padding: "10px 26px", border: "5px solid #2f7a3b", borderRadius: 14, color: "#2f7a3b", font: "700 46px/1 var(--font)", letterSpacing: "0.12em", transform: `rotate(-9deg) scale(${interpolate(f, [121, 125, 128], [1.7, 0.95, 1], clamp)})`, opacity: interpolate(f, [121, 123], [0, 0.92], clamp), mixBlendMode: "multiply" }}>
+          APPROVED
+        </div>
+      )}
       {f >= 98 && <Cursor x={cx} y={cy} press={press} />}
     </AbsoluteFill>
   );

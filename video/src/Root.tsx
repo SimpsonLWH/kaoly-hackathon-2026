@@ -4,6 +4,7 @@ import "./fonts";
 import "./ui.css";
 import { Preview, PREVIEW_FRAMES } from "./preview";
 import { Cinetic30, CINETIC_FRAMES } from "./cinetic30";
+import { Trailer, TRAILER_FRAMES } from "./trailer";
 import { ApprovalCard, Bottlenecks, CourtSet, EmailThread, OrgChart, QuoteCard, TeamCards, WikiCard } from "./cards";
 
 // One still per product card, at 1920x1080 on the app's page colour. These feed the print stack of the preview edit.
@@ -41,6 +42,7 @@ export function Root() {
       {STILLS.map(([id, C, scale]) => (
         <Still key={id} id={`still-${id}`} component={() => <Board C={C} scale={scale} />} width={1920} height={1080} />
       ))}
+      <Composition id="Trailer" component={Trailer} durationInFrames={TRAILER_FRAMES} fps={30} width={1920} height={1080} />
       <Composition id="Cinetic30" component={Cinetic30} durationInFrames={CINETIC_FRAMES} fps={30} width={1920} height={1080} />
       <Composition id="Preview" component={Preview} durationInFrames={PREVIEW_FRAMES} fps={30} width={1920} height={1080} />
       <Composition id="StillSheet" component={StillSheet} durationInFrames={STILLS.length} fps={30} width={1920} height={1080} />

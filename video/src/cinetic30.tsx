@@ -15,7 +15,7 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 const REPLY = `Here is your quote. The total excluding VAT is ${eur(quote.valueCents)}. To accept, reply “I accept”.`;
 
-function EmailScene({ frozen = false }: { frozen?: boolean }) {
+export function EmailScene({ frozen = false }: { frozen?: boolean }) {
   const live = useCurrentFrame();
   const f = frozen ? LEAD * 2 : live;
   const { fps } = useVideoConfig();
@@ -73,7 +73,7 @@ function EmailScene({ frozen = false }: { frozen?: boolean }) {
 }
 
 // Kinetic type on paper: letters rise in a fast stagger, with a blur that clears and a slight overshoot on landing.
-function Letters({ text, start, size = 104, weight = 500, stagger = 1.1, focus }: { text: string; start: number; size?: number; weight?: number; stagger?: number; focus?: { from: number; to: number; at: number } }) {
+export function Letters({ text, start, size = 104, weight = 500, stagger = 1.1, focus }: { text: string; start: number; size?: number; weight?: number; stagger?: number; focus?: { from: number; to: number; at: number } }) {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   return (
@@ -119,7 +119,7 @@ function ClosingScene({ hit }: { hit: number }) {
       <div style={{ position: "relative", display: "flex", gap: 26, transform: `scale(${punch})` }}>
         {f >= hit && ring < 1 && <span style={{ position: "absolute", left: "50%", top: "50%", width: 600 * ring + 100, height: 600 * ring + 100, marginLeft: -(300 * ring + 50), marginTop: -(300 * ring + 50), borderRadius: 999, border: "3px solid var(--text-primary)", opacity: 1 - ring }} />}
         {faces.map((k, i) => {
-          const s = spring({ frame: f - 24 - i * 3, fps, config: { damping: 9 } });
+          const s = spring({ frame: f - 24 - i * 3, fps, config: { damping: 16 } });
           return (
             <div key={k} style={{ opacity: Math.min(1, s), transform: `translateY(${(1 - s) * 40}px) scale(${0.7 + 0.3 * s})` }}>
               <StillFace face={k} size={84} t={f / 30} />
@@ -142,7 +142,7 @@ function PriceScene() {
     <AbsoluteFill className="stage" style={{ alignItems: "center", justifyContent: "center", gap: 40 }}>
       <div style={{ display: "flex", gap: 34 }}>
         {faces.map((k, i) => {
-          const s = spring({ frame: f - i * 4, fps, config: { damping: 8 } });
+          const s = spring({ frame: f - i * 4, fps, config: { damping: 16 } });
           return (
             <div key={k} style={{ transform: `translateY(${(1 - s) * 60}px) scale(${s})` }}>
               <StillFace face={k} size={120} t={f / 30} />
@@ -168,7 +168,7 @@ const typing = (from: number, dur: number) => (
 );
 
 // Whip: the outgoing shot leaves fast to the left with blur, the incoming one lands from the right already moving.
-function Shot({ dur, children, whipIn = true, whipOut = true }: { dur: number; children: React.ReactNode; whipIn?: boolean; whipOut?: boolean }) {
+export function Shot({ dur, children, whipIn = true, whipOut = true }: { dur: number; children: React.ReactNode; whipIn?: boolean; whipOut?: boolean }) {
   const f = useCurrentFrame();
   const inP = whipIn ? 1 - interpolate(f, [0, 8], [0, 1], { ...clamp, easing: ease.out }) : 0;
   const outP = whipOut ? interpolate(f, [dur - 7, dur], [0, 1], { ...clamp, easing: ease.in }) : 0;
@@ -224,7 +224,7 @@ function Bands({ start, children, next, n = 6 }: { start: number; children: Reac
   );
 }
 
-function Grain() {
+export function Grain() {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
@@ -291,7 +291,8 @@ function ClosingShot() {
 
 export function Cinetic30() {
   const f = useCurrentFrame();
-  const musicVol = interpolate(f, [0, 10, T.end - 30, T.end], [0, 0.6, 0.6, 0], clamp);
+  const hitAt = T.close + HIT;
+  const musicVol = interpolate(f, [0, 10, hitAt - 14, hitAt - 4, hitAt, T.end - 20, T.end], [0, 0.6, 0.6, 0.25, 0.7, 0.6, 0], clamp);
   const teamDur = T.quote - T.team;
   const quoteDur = T.email - T.quote;
   return (
