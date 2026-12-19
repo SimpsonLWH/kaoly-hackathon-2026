@@ -367,7 +367,10 @@ function markVisited(id: string): void {
 async function recentThreads(): Promise<Any[]> {
   const seen = visited();
   const opened = FIXTURE_THREADS.filter((t) => seen[t._id]).map((t) => ({ ...t, pinned: false, updatedAt: seen[t._id] }));
-  return [...(await caseThreads()), ...opened].sort((a, b) => b.updatedAt - a.updatedAt);
+  // Only cases this browser opened or created: shared feed cases (other visitors') stay out of Recents.
+  const mine = new Set(rememberedCases());
+  const cases = (await caseThreads()).filter((t) => !String(t._id).startsWith("case_") || mine.has(String(t._id)));
+  return [...cases, ...opened].sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
 /** This visitor's case threads, newest first: the cases the feed names, and the ones opened from this browser. */
@@ -526,6 +529,7 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
   "messages:list": (args) => {
     const id = String(args.threadId ?? "");
     if (FIXTURE_THREADS.some((t) => t._id === id)) markVisited(id);
+    if (isCase(args) && !rememberedCases().includes(id)) void caseView(id).then((v) => v && rememberCase(id));
     if (isCase(args)) return caseMessages(id);
     // The AI employee threads keep their guide words (the fixture) above the live data.
     const label = { thread_billing: "Billing chaser", thread_dispatch: "Dispatch", thread_parts: "Parts coordinator" }[id];
