@@ -66,7 +66,7 @@ export function collectionsDoc(now: string): { doc: Omit<WorkDoc, "drafts">; dra
   const rows = top.map((i, n) => [
     String(n + 1),
     branchOf(i.branch),
-    `${daysBetween(i.due!, OVERDUE_AS_OF)} days`,
+    ((d) => `${d} day${d === 1 ? "" : "s"}`)(daysBetween(i.due!, OVERDUE_AS_OF)),
     String(i.reminders ?? 0),
     eur(i.amount_ttc_cents ?? 0),
   ]);
