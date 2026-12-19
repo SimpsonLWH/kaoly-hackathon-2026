@@ -78,7 +78,7 @@
 
   /* The demos that happen on your phone (the hero, your chats with Pip, the morning card, the memory chat) play inside
      iPhones: a near-black frame with a titanium edge, a screen with rounded corners, the status bar and Dynamic Island at the
-     top and the home indicator at the bottom (IPhoneChrome draws those). Hana's and Lisa's Macs and the magic browser stay a
+     top and the home indicator at the bottom (IPhoneChrome draws those). Léa's and Lisa's Macs and the magic browser stay a
      Mac and a browser. */
   /* Every iPhone on the page is the hero's iPhone: the same width, frame and screen scale, in a real iPhone's shape (2.05 times
      as tall as it is wide) on every screen size. The screen draws its app

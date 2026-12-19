@@ -16,8 +16,8 @@ export function pageFace(idOrName: string | null | undefined): FaceKey | null {
   return face && EMPLOYEE_ID[face] ? face : null;
 }
 
-/** Opens the employee's page. */
+/** Opens the employee's page; a role hired later without its own page opens the org chart. */
 export function openEmployee(face: FaceKey): void {
   const id = EMPLOYEE_ID[face];
-  if (id) go({ name: "team-employee", id });
+  go(id ? { name: "team-employee", id } : { name: "team", tab: "org" });
 }

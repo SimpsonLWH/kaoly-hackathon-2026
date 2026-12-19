@@ -170,7 +170,7 @@ function RoleBadge({ face, size, working }: { face: FaceKey; size: number; worki
   );
 }
 
-function LiveFace({ face, size, label }: { face: FaceKey; size: number; label: string }) {
+function LiveFace({ face, size, label, badge }: { face: FaceKey; size: number; label: string; badge: boolean }) {
   const [v] = useState(() => makeVisi(face));
   const mood = useMood(face);
   useEffect(() => apply(v, mood), [v, mood]);
@@ -180,7 +180,7 @@ function LiveFace({ face, size, label }: { face: FaceKey; size: number; label: s
       style={{ display: "block", position: "relative", width: size, height: size, flex: "none" }}
     >
       <Visi visi={v} framing="face" label={label} />
-      <RoleBadge face={face} size={size} working={mood === "working"} />
+      {badge && <RoleBadge face={face} size={size} working={mood === "working"} />}
     </span>
   );
 }
@@ -191,11 +191,14 @@ export function AgentFace({
   size,
   fallback,
   label = "AI employee",
+  badge = true,
 }: {
   face: FaceKey;
   size: number;
   fallback: ReactNode;
   label?: string;
+  /** The role badge on the face; off only where the face stands alone as decoration. */
+  badge?: boolean;
 }) {
   const [slot, setSlot] = useState(false);
   useEffect(() => {
@@ -209,7 +212,22 @@ export function AgentFace({
   if (!slot) return <>{fallback}</>;
   return (
     <FaceBoundary fallback={fallback}>
-      <LiveFace face={face} size={size} label={label} />
+      <LiveFace face={face} size={size} label={label} badge={badge} />
     </FaceBoundary>
+  );
+}
+
+/** The employee's own colour (the face's body colour), for their name in lists. */
+export function faceColor(face: FaceKey): string {
+  return LOOKS[face].stops[2] as string;
+}
+
+/** A still face with its role badge: the drawn picture, no WebGL slot. For long lists where many faces show at once. */
+export function StillFace({ face, size }: { face: FaceKey; size: number }) {
+  return (
+    <span className="agent-still" style={{ position: "relative", display: "inline-block", width: size, height: size }} aria-hidden="true">
+      <img src={`/faces/${face}.svg`} alt="" width={size} height={size} style={{ display: "block", objectFit: "contain" }} />
+      <RoleBadge face={face} size={size * 1.4} working={false} />
+    </span>
   );
 }

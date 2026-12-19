@@ -190,6 +190,11 @@ export interface ActivityItem {
   detail?: string | null;
   /** On an AI employee change: the AI employee's picture (character id). */
   character?: string | null;
+  /** On a Brévane feed line: who acted (employee id or "visitor"), who it went to, and the case it belongs to. */
+  actorId?: string;
+  feedKind?: string;
+  toIds?: string[];
+  caseId?: string | null;
 }
 
 /** The join policy and work-email domains. Skipped for anyone who may not see them. */
@@ -213,9 +218,9 @@ export function useJoinable(): Joinable[] | undefined {
 }
 
 /** The latest things that happened on a team, newest first. */
-export function useTeamActivity(teamId: Id<"teams">): ActivityItem[] | undefined {
+export function useTeamActivity(teamId: Id<"teams">, count = 8): ActivityItem[] | undefined {
   const r = usePaginatedQuery(api.teamsJoin.activity, useContext(TeamsOnContext) === false ? "skip" : { teamId }, {
-    initialNumItems: 8,
+    initialNumItems: count,
   });
   return r.status === "LoadingFirstPage" ? undefined : (r.results as ActivityItem[]);
 }

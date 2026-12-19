@@ -69,7 +69,7 @@ export function AerolumeView({ page, hot }: { page: TripPage; hot: string | null
             </span>
             <h3>Booking confirmed</h3>
             <p>{`Reference ${REF}`}</p>
-            <p>{`07:10 London → Lisbon, Thu 12 Nov · 18:40 back Sun 15 Nov · seat 14A`}</p>
+            <p>{`07:10 London → Lille, Thu 12 Nov · 18:40 back Sun 15 Nov · seat 14A`}</p>
           </section>
         </div>
       ) : (

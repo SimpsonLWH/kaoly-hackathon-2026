@@ -188,3 +188,51 @@
   .section-main:has(> .team-page) { padding: 32px 32px 120px; }
   .team-switch { padding: 0; }
 }
+
+/* Home (/): the team overview in the page beside the threads list, scrolling on its own. */
+.team-home { height: 100%; overflow-y: auto; padding: 32px 32px 64px; box-sizing: border-box; }
+.team-home > .team-page { max-width: 1096px; margin: 0 auto; }
+.team-home .team-overview { grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; }
+@media (max-width: 1180px) { .team-home .team-overview { grid-template-columns: minmax(0, 1fr); } }
+.team-overview-main .team-requests { margin: 0; max-width: none; }
+.team-home .team-person-ai { padding-right: 112px; }
+.team-person-ai .team-person-face, .team-person-ai .team-person-face:has(.agent-face) { right: 10px; bottom: 10px; width: 100px; height: 100px; }
+@media (max-width: 700px) { .team-home { padding: 24px 16px 96px; } }
+/* The four AI employee cards: whole card opens the employee, one plain line under the role. */
+.team-people-ai { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.team-person-ai { all: unset; box-sizing: border-box; cursor: pointer; position: relative; overflow: hidden; display: grid; min-height: 148px; padding: 16px 132px 16px 16px; border-radius: 12px; background: var(--surface-card); box-shadow: var(--team-card-ring); transition: box-shadow 0.15s ease, transform 0.15s ease; }
+.team-person-ai:hover { box-shadow: var(--team-card-ring), 0 6px 18px rgb(0 0 0 / 0.08); }
+.team-person-ai:focus-visible { outline: 2px solid var(--accent, #4a7); outline-offset: 2px; }
+.team-person-line { font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--text-secondary); white-space: normal; }
+@media (max-width: 700px) { .team-people-ai { grid-template-columns: minmax(0, 1fr); } }
+.team-home-composer { width: 100%; }
+/* Totals from every visitor, read every 5 s. */
+.team-counter { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding: 14px 16px; border-radius: 12px; background: var(--team-quick); }
+.team-counter-head { flex-basis: 100%; font: 500 12px/18px var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary); }
+.team-counter-stat { display: grid; gap: 2px; }
+.team-counter-label { font: calc(400 + var(--w-lift)) 13px/18px var(--font); color: var(--text-secondary); }
+.team-counter-value { font: 600 20px/26px var(--font); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+/* Activities: face, name in the employee's colour, one plain line, a coloured chip and a relative time. */
+.team-feed li.team-feed-row { display: block; padding: 10px 8px; margin: 0 -8px; border-radius: 10px; border-bottom: 0; }
+.team-feed-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
+.team-feed-faces { display: flex; align-items: center; gap: 2px; padding-top: 2px; }
+.team-feed-faces > :nth-child(2) { margin-left: -6px; }
+.team-feed-body { display: grid; gap: 2px; min-width: 0; }
+.team-feed-who { font: 600 13px/18px var(--font); }
+.team-feed-line { font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--text-primary); }
+.team-feed-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 2px; }
+.team-feed-time, .team-feed-more { font: calc(400 + var(--w-lift)) 12px/18px var(--font); color: var(--text-tertiary); }
+.team-feed-you[data-person] { background: var(--sub-on); color: var(--text-primary); }
+.team-feed-you { display: grid; place-items: center; border-radius: 999px; background: var(--text-primary); color: var(--surface-card, #fff); font: 600 9px/1 var(--font); }
+.team-feed-chip { padding: 1px 8px; border-radius: 999px; font: 600 11px/16px var(--font); letter-spacing: 0.02em; background: rgb(120 120 120 / 0.14); color: var(--text-secondary); }
+.team-feed-chip[data-chip="sent"] { background: rgb(255 122 77 / 0.16); color: #c4462a; }
+.team-feed-chip[data-chip="booked"] { background: rgb(31 184 201 / 0.16); color: #0b6e86; }
+.team-feed-chip[data-chip="approved"] { background: rgb(63 174 58 / 0.16); color: #2a7f2e; }
+.team-feed-chip[data-chip="hired"] { background: rgb(242 169 0 / 0.2); color: #8a5e00; }
+.team-feed-chip[data-chip="found"] { background: rgb(92 201 74 / 0.16); color: #2a7f2e; }
+.team-feed-chip[data-chip="drafted"] { background: rgb(120 110 220 / 0.14); color: #4b43a8; }
+.team-feed-chip[data-chip="asked"] { background: rgb(242 169 0 / 0.14); color: #8a5e00; }
+.team-feed-hire { padding: 12px; margin: -2px 0; border-radius: 10px; background: rgb(92 201 74 / 0.1); box-shadow: inset 0 0 0 1px rgb(63 174 58 / 0.25); }
+.team-feed-fresh { animation: feed-fresh 2.4s ease-out; }
+@keyframes feed-fresh { 0% { background: rgb(255 194 31 / 0.28); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .team-feed-fresh { animation: none; } }

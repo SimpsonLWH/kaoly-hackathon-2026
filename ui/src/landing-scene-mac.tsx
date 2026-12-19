@@ -1,7 +1,7 @@
 // "Pip on a friend's Mac" in three acts. Act 1 is Ash's view: the app's real thread (Job, in mock mode) in a large window, where
-// Ash asks for the file and Pip answers. Act 2 is Hana's view: her MacBook, with Ash's chat shrunk to a card at the bottom left and
+// Ash asks for the file and Pip answers. Act 2 is Léa's view: her MacBook, with Ash's chat shrunk to a card at the bottom left and
 // Pip hopping from the card onto the lid. Her request banner, her own Allow once, then Pip's working overlay (the clay edge glow and
-// a "Ash's AI employee is working · Stop" pill), Finder, and the file sent. Act 3 brings Ash's window back to the centre, dims Hana's
+// a "Ash's AI employee is working · Stop" pill), Finder, and the file sent. Act 3 brings Ash's window back to the centre, dims Léa's
 // Mac and shows Pip's last turn with the file, while Pip hops down beside the chat. The three acts run in order on one timed
 // sequence (landing-sequence.ts): it starts when the scene is 15% in view, each act waits for the one before, and a flick shows the
 // end state. Timing: 1.6s glides, 350ms dwells, 58ms a letter. Pip's clay pointer and the file's flight are
@@ -42,15 +42,15 @@ import "./landing-scene-mac.css";
 type Target = "allow" | "rest" | "finder" | "search" | "row" | "send" | "done";
 type Pt = { x: number; y: number };
 
-// The acts run in order on one timed sequence. Hana's beats inside Act 2: 1 the request drops in, 2 Hana allows it, 3 Pip works.
+// The acts run in order on one timed sequence. Léa's beats inside Act 2: 1 the request drops in, 2 Léa allows it, 3 Pip works.
 const GAP = 40;
 const CARD_W = 340;
 const LID_W = 984;
 const LID_H = 656;
 const QUERY = "rubric";
-const ASK = "Can you get the genetics practical rubric from Hana?";
-const PIP_REPLY = "It's only on Hana's Mac. I'll ask her. Nothing gets opened without her yes.";
-const PIP_DONE = "Got it from Hana's Mac. She allowed it once, and nothing else was opened.";
+const ASK = "Can you get the genetics practical rubric from Léa?";
+const PIP_REPLY = "It's only on Léa's Mac. I'll ask her. Nothing gets opened without her yes.";
+const PIP_DONE = "Got it from Léa's Mac. She allowed it once, and nothing else was opened.";
 export const NAME = "Ash's AI employee";
 const REQUEST_BODY = "wants to find one file on your Mac: Genetics practical rubric";
 const DONE_BODY = "sent Genetics practical rubric.pdf to Ash. Nothing else was opened.";
@@ -287,7 +287,7 @@ export function DesktopMacScene({ reduce }: { reduce: boolean }) {
     return { x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height / 2 };
   };
   // Act 2 lays out in two columns: the card on the left, the laptop scaled to the rest. Under 1100px the card becomes a
-  // strip above the laptop. The geometry is written to the stage as CSS variables, so the laptop, the card, the Hana tag and
+  // strip above the laptop. The geometry is written to the stage as CSS variables, so the laptop, the card, the Léa tag and
   // Pip's flight all read one set of numbers at every width.
   const layout = () => {
     const el = stage.current;
@@ -334,7 +334,7 @@ export function DesktopMacScene({ reduce }: { reduce: boolean }) {
     set("--card-x", px(cardX));
     set("--card-w", px(cardW));
     set("--win-h", px(Math.max(WIN_MIN_H, Math.min(WIN_MAX_H, H - WIN_TOP - 20))));
-    // Pip rests beside the "Hana's Mac" tag, just above the lid's top edge, and fades in there.
+    // Pip rests beside the "Léa's Mac" tag, just above the lid's top edge, and fades in there.
     const pipX = lapX + 124;
     const pipY = lapY - 58;
     set("--card-y", px(cardY));
@@ -443,7 +443,7 @@ export function DesktopMacScene({ reduce }: { reduce: boolean }) {
     setReplyDone(true);
     if (!(await pause(LONG_DWELL_MS))) return;
 
-    // Act 2, Hana's view: her laptop slides in and settles, then her request banner drops in.
+    // Act 2, Léa's view: her laptop slides in and settles, then her request banner drops in.
     setAct(2);
     if (!(await pause(SETTLE_MS))) return;
     measure();
@@ -452,7 +452,7 @@ export function DesktopMacScene({ reduce }: { reduce: boolean }) {
     if (!c) return;
     if (!(await c.moveTo(restRef))) return;
     if (!(await pause(DWELL_MS))) return;
-    // Hana allows it once: her cursor clicks Allow, then Pip's working glow and pill take over.
+    // Léa allows it once: her cursor clicks Allow, then Pip's working glow and pill take over.
     setStep(2);
     if (!(await c.moveTo(allowRef))) return;
     await c.click(allowRef);
@@ -462,7 +462,7 @@ export function DesktopMacScene({ reduce }: { reduce: boolean }) {
     setStep(3);
     c.hide();
 
-    // Pip works on Hana's Mac: Finder, type the name, select the file, send it to Ash.
+    // Pip works on Léa's Mac: Finder, type the name, select the file, send it to Ash.
     setAgentOn(true);
     placeAgent(at(allowRef.current));
     if (!(await glide(at(finderRef.current), FINDER_GLIDE_MS))) return;
@@ -560,14 +560,14 @@ export function DesktopMacScene({ reduce }: { reduce: boolean }) {
           </ConvexProvider>
           {statusOn && (
             <div className="lp-a-status" ref={statusRef}>
-              <StatusStrip text="Waiting for Hana…" agent="Pip" />
+              <StatusStrip text="Waiting for Léa…" agent="Pip" />
             </div>
           )}
         </div>
         {/* Act 2's card: the title, the wait and Pip's last turn, set at a readable size for the 380px card. */}
         <div ref={cardRef} className={`lp-a-card${act === 2 ? " is-on" : ""}`} aria-hidden="true">
           <p className="lp-a-card-label">Ash</p>
-          <p className="lp-a-card-title">Hana's rubric</p>
+          <p className="lp-a-card-title">Léa's rubric</p>
           <div className="lp-a-card-turn">
             <img src={PIP_MASCOT} width={26} height={26} alt="" />
             <div>
@@ -577,19 +577,19 @@ export function DesktopMacScene({ reduce }: { reduce: boolean }) {
           </div>
           <p className="lp-a-card-status">
             <img src={PIP_MASCOT} width={16} height={16} alt="" />
-            Waiting for Hana…
+            Waiting for Léa…
           </p>
         </div>
         <DemoCursor ref={ashCursor} reduce={reduce} speed={() => pointerSpeed.current()} />
 
         <p className={`lp-a-tag lp-a-tag-hana${act === 2 ? " is-on" : ""}`} aria-hidden="true">
-          Hana's Mac
+          Léa's Mac
         </p>
 
-        {/* Hana's MacBook, flat: an aluminium rim round a black bezel, a notch with the camera, a base with a trackpad. */}
+        {/* Léa's MacBook, flat: an aluminium rim round a black bezel, a notch with the camera, a base with a trackpad. */}
         <div className={`lp-a-laptop${act >= 2 ? " is-on" : ""}${act === 3 ? " is-dim" : ""}`}>
           <div className="lp-b-mac-display">
-            <div className="lp-b-mac-lid is-on" role="group" aria-label="Hana's Mac">
+            <div className="lp-b-mac-lid is-on" role="group" aria-label="Léa's Mac">
               <div className={`lp-b-mac-screen${working ? " is-working" : ""}`}>
                 <div className="lp-b-mac-menubar" aria-hidden="true">
                   <span className="lp-b-mac-menu-left">
@@ -608,7 +608,7 @@ export function DesktopMacScene({ reduce }: { reduce: boolean }) {
                 <div className="lp-b-mac-desk">
                   <DesktopIcons />
 
-                  {/* Hana's own work: a plain document she is writing. Her cursor rests on it until she allows the request. */}
+                  {/* Léa's own work: a plain document she is writing. Her cursor rests on it until she allows the request. */}
                   <div className="lp-b-mac-doc" aria-hidden="true">
                     <div className="lp-b-mac-doc-bar">
                       <span className="lp-b-mac-lights">
@@ -702,7 +702,7 @@ export function DesktopMacScene({ reduce }: { reduce: boolean }) {
                         <span>Documents</span>
                         <span>Downloads</span>
                         <p className="lp-b-mac-side-head">Locations</p>
-                        <span>Hana's Mac</span>
+                        <span>Léa's Mac</span>
                       </div>
                       <div className="lp-b-mac-list">
                         <div className="lp-b-mac-cols" aria-hidden="true">
@@ -779,7 +779,7 @@ export function DesktopMacScene({ reduce }: { reduce: boolean }) {
           </div>
         </div>
 
-        {/* Pip: fades in beside Hana's Mac tag in Act 2, and fades out in Act 3. */}
+        {/* Pip: fades in beside Léa's Mac tag in Act 2, and fades out in Act 3. */}
         <img
           className={`lp-a-pip${act === 2 ? " is-out" : ""}${act === 3 ? " is-gone" : ""}`}
           src={PIP_MASCOT}

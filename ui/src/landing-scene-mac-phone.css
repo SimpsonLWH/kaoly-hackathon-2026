@@ -31,7 +31,7 @@
   100% { transform: translate3d(0, 0, 0) scale(1, 1); }
 }
 
-/* Hana's screen: 300px tall, the top right of her desktop. */
+/* Léa's screen: 300px tall, the top right of her desktop. */
 .lpp-screen {
   position: relative;
   height: 300px;
@@ -58,7 +58,7 @@
 }
 .lpp-menubar span:last-child { font-weight: 500; }
 
-/* The request banner: Hana's cursor taps Allow once, then the banner clears. */
+/* The request banner: Léa's cursor taps Allow once, then the banner clears. */
 .lpp-banner {
   position: absolute;
   top: 50px;
