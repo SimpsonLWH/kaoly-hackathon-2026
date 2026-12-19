@@ -1,0 +1,249 @@
+{
+  "export_date": "2026-12-01",
+  "rows": 4864,
+  "unique_devis_id": 4864,
+  "duplicate_ids": [],
+  "duplicate_id_count": 0,
+  "blank_ids": 0,
+  "missing_request_date": 0,
+  "malformed_request_date": 0,
+  "missing_sent_date": 34,
+  "malformed_sent_date": 0,
+  "negative_intervals": 0,
+  "sent_rows": 4830,
+  "unsent_rows": 34,
+  "sent_late": 3996,
+  "sent_ontime": 834,
+  "sent_valid": 4830,
+  "sent_late_rate": 0.8273291925465839,
+  "unsent_known_late": 27,
+  "unsent_unknown_censored": 7,
+  "all_known_late": 4023,
+  "all_known_rows": 4857,
+  "all_known_late_rate": 0.8282890673255096,
+  "delay_days_min": 0,
+  "delay_days_max": 117,
+  "delay_days_zero": 46,
+  "delay_days_exactly_two": 490,
+  "delay_days_three": 495,
+  "request_date_min": "2024-12-02",
+  "request_date_max": "2026-12-01",
+  "reconciliation": {
+    "cutoff": "2026-08-12",
+    "quote_rows": 4864,
+    "with_send_date": 4830,
+    "without_send_date": 34,
+    "sent_late": 3996,
+    "sent_late_rate_pct": 82.73,
+    "rows_requested_since_cutoff": 761,
+    "share_of_rows_since_cutoff_pct": 15.65,
+    "sent_since_cutoff": 727,
+    "late_since_cutoff": 583,
+    "late_rate_since_cutoff": 0.8019257221458047,
+    "installation_since_cutoff": "71/81",
+    "maintenance_since_cutoff": "106/157"
+  },
+  "trailing_request_day_sensitivity": {
+    "drop_request_dates_ge_2026-12-01": {
+      "rows": 4863,
+      "late": 4023,
+      "ontime": 834,
+      "unknown": 6,
+      "late_rate_known": 0.8282890673255096
+    },
+    "drop_request_dates_ge_2026-11-30": {
+      "rows": 4855,
+      "late": 4023,
+      "ontime": 832,
+      "unknown": 0,
+      "late_rate_known": 0.8286302780638517
+    },
+    "drop_request_dates_ge_2026-11-29": {
+      "rows": 4854,
+      "late": 4022,
+      "ontime": 832,
+      "unknown": 0,
+      "late_rate_known": 0.8285949732179646
+    },
+    "drop_request_dates_ge_2026-11-28": {
+      "rows": 4854,
+      "late": 4022,
+      "ontime": 832,
+      "unknown": 0,
+      "late_rate_known": 0.8285949732179646
+    },
+    "drop_request_dates_ge_2026-11-26": {
+      "rows": 4841,
+      "late": 4009,
+      "ontime": 832,
+      "unknown": 0,
+      "late_rate_known": 0.8281346829167527
+    }
+  },
+  "monthly_outcomes": {
+    "2024-12": {
+      "late": 162,
+      "ontime": 43,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2025-01": {
+      "late": 163,
+      "ontime": 44,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2025-02": {
+      "late": 139,
+      "ontime": 39,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2025-03": {
+      "late": 152,
+      "ontime": 31,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2025-04": {
+      "late": 148,
+      "ontime": 40,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2025-05": {
+      "late": 165,
+      "ontime": 28,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2025-06": {
+      "late": 162,
+      "ontime": 38,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2025-07": {
+      "late": 202,
+      "ontime": 20,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2025-08": {
+      "late": 202,
+      "ontime": 20,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2025-09": {
+      "late": 174,
+      "ontime": 46,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2025-10": {
+      "late": 182,
+      "ontime": 38,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2025-11": {
+      "late": 148,
+      "ontime": 23,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2025-12": {
+      "late": 182,
+      "ontime": 32,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2026-01": {
+      "late": 161,
+      "ontime": 40,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2026-02": {
+      "late": 169,
+      "ontime": 40,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2026-03": {
+      "late": 170,
+      "ontime": 32,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2026-04": {
+      "late": 165,
+      "ontime": 24,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2026-05": {
+      "late": 121,
+      "ontime": 33,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2026-06": {
+      "late": 154,
+      "ontime": 41,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2026-07": {
+      "late": 220,
+      "ontime": 29,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2026-08": {
+      "late": 196,
+      "ontime": 23,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2026-09": {
+      "late": 187,
+      "ontime": 46,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2026-10": {
+      "late": 181,
+      "ontime": 45,
+      "unknown": 0,
+      "invalid": 0
+    },
+    "2026-11": {
+      "late": 118,
+      "ontime": 39,
+      "unknown": 6,
+      "invalid": 0
+    },
+    "2026-12": {
+      "late": 0,
+      "ontime": 0,
+      "unknown": 1,
+      "invalid": 0
+    }
+  },
+  "source": {
+    "path": "/Users/lewissimpson/My Small Bets/Hackathons/2026/Kaoly/kaoly-hackathon-2026-ml/data/commerce/devis.csv",
+    "sha256": "101300712b790538ecf1715ba0bd82baf62ffb6ecee8caadbe94289c86d3cc40",
+    "pinned_sha256": "101300712b790538ecf1715ba0bd82baf62ffb6ecee8caadbe94289c86d3cc40",
+    "pinned_commit": "c15718258f037136489e2aea5a8225390ad3687d",
+    "pinned_url": "https://raw.githubusercontent.com/abhinxx/kaoly-hackathon-2026/c15718258f037136489e2aea5a8225390ad3687d/data/commerce/devis.csv",
+    "matches_pin": true
+  },
+  "split_windows": {
+    "train_request_lt": "2026-05-01",
+    "validation_request_from": "2026-05-01",
+    "validation_request_lt": "2026-08-12",
+    "test_request_from": "2026-08-12"
+  }
+}

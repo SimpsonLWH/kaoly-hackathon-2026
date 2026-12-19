@@ -1,0 +1,3255 @@
+{
+  "window": {
+    "test_start": "2026-08-12",
+    "fit_cutoff": "2026-08-12",
+    "latest_eligible_training_request": "2026-08-09",
+    "eligible_training_rows": 4083,
+    "snapshot_first": "2026-08-14",
+    "snapshot_last": "2026-12-01",
+    "snapshots_planned": 110
+  },
+  "convention": {
+    "start_of_day": "dates < D known; a send on D is not yet known (date_envoi >= D stays open)",
+    "queue": "open quotes requested on D-2 or D-1 (still inside the two-calendar-day on-time window)",
+    "budget": "min(10, queue size) slots per snapshot, identical quote IDs for every ranker",
+    "tie_break": "oldest request date, then devis_id (oldest-first uses the same devis_id tie-break)",
+    "excluded_from_queue": "none by outcome; quotes already sent before D are closed; quote request dates span the locked window"
+  },
+  "frozen_artifacts": {
+    "worktype_smoothing": 5,
+    "worktype_prior": 0.8319862845946608,
+    "worktype_n_train": 4083,
+    "catboost_params": {
+      "iterations": 200,
+      "depth": 6,
+      "learning_rate": 0.05
+    },
+    "catboost_prior": 0.8319862845946608,
+    "catboost_n_train": 4083,
+    "catboost_known_work_types": 12
+  },
+  "release_rule": {
+    "min_mean_paired_delta_per_ten": 0.5,
+    "min_positive_slices_of_three": 2,
+    "bootstrap_ci95_low_gt": 0.0,
+    "bootstrap_blocks": "ISO week",
+    "bootstrap_replicates": 2000,
+    "bootstrap_seed": 20261219,
+    "primary_population": "locked snapshots whose queue has no unknown outcome",
+    "metric": "mean per-snapshot late picks per ten filled slots, paired by snapshot"
+  },
+  "release_rule_checks": {
+    "mean_paired_delta_per_ten": -0.08653846153846154,
+    "rule_a_min_delta_met": false,
+    "positive_slices": 1,
+    "rule_b_two_positive_slices": false,
+    "bootstrap_ci95_low": -0.1958762886597938,
+    "rule_c_ci95_low_above_zero": false
+  },
+  "selected_for_export": "worktype_ranking",
+  "aggregate_all_snapshots": {
+    "snapshots": 105,
+    "slots": 899,
+    "queue_memberships": 1430,
+    "queue_size_min": 1,
+    "queue_size_max": 29,
+    "queue_outcomes": {
+      "late": 1210,
+      "ontime": 214,
+      "unknown": 6
+    },
+    "queue_late_rate_known": 0.8497191011235955,
+    "distinct_queue_quotes": 751,
+    "models": {
+      "worktype_ranking": {
+        "slots": 899,
+        "late_picks": 776,
+        "ontime_picks": 117,
+        "unknown_picks": 6,
+        "late_rate_of_slots": 0.8631813125695217,
+        "late_rate_known": 0.8689809630459127,
+        "late_per_ten": 8.631813125695217,
+        "late_per_ten_upper_unknown_late": 8.698553948832036,
+        "mean_snapshot_late_per_ten": 8.61708238851096,
+        "distinct_quotes_picked": 554,
+        "repeated_picks": 345
+      },
+      "catboost": {
+        "slots": 899,
+        "late_picks": 767,
+        "ontime_picks": 126,
+        "unknown_picks": 6,
+        "late_rate_of_slots": 0.8531701890989989,
+        "late_rate_known": 0.858902575587906,
+        "late_per_ten": 8.53170189098999,
+        "late_per_ten_upper_unknown_late": 8.598442714126808,
+        "mean_snapshot_late_per_ten": 8.531368102796675,
+        "distinct_quotes_picked": 556,
+        "repeated_picks": 343
+      },
+      "oldest_first": {
+        "slots": 899,
+        "late_picks": 768,
+        "ontime_picks": 125,
+        "unknown_picks": 6,
+        "late_rate_of_slots": 0.8542825361512792,
+        "late_rate_known": 0.8600223964165733,
+        "late_per_ten": 8.542825361512792,
+        "late_per_ten_upper_unknown_late": 8.60956618464961,
+        "mean_snapshot_late_per_ten": 8.540891912320484,
+        "distinct_quotes_picked": 671,
+        "repeated_picks": 228
+      }
+    },
+    "paired_catboost_minus_worktype": {
+      "a": "catboost",
+      "b": "worktype_ranking",
+      "mean_delta_per_ten": -0.08571428571428572,
+      "median_delta_per_ten": 0.0,
+      "min_delta_per_ten": -1.0,
+      "max_delta_per_ten": 1.0,
+      "snapshots_a_better": 7,
+      "snapshots_b_better": 16,
+      "snapshots_tied": 82
+    },
+    "paired_catboost_minus_oldest": {
+      "a": "catboost",
+      "b": "oldest_first",
+      "mean_delta_per_ten": -0.009523809523809525,
+      "median_delta_per_ten": 0.0,
+      "min_delta_per_ten": -2.0,
+      "max_delta_per_ten": 2.0,
+      "snapshots_a_better": 13,
+      "snapshots_b_better": 14,
+      "snapshots_tied": 78
+    },
+    "paired_worktype_minus_oldest": {
+      "a": "worktype_ranking",
+      "b": "oldest_first",
+      "mean_delta_per_ten": 0.0761904761904762,
+      "median_delta_per_ten": 0.0,
+      "min_delta_per_ten": -2.0,
+      "max_delta_per_ten": 2.0,
+      "snapshots_a_better": 19,
+      "snapshots_b_better": 12,
+      "snapshots_tied": 74
+    }
+  },
+  "aggregate_fully_observable": {
+    "snapshots": 104,
+    "slots": 891,
+    "queue_memberships": 1422,
+    "queue_size_min": 1,
+    "queue_size_max": 29,
+    "queue_outcomes": {
+      "late": 1209,
+      "ontime": 213,
+      "unknown": 0
+    },
+    "queue_late_rate_known": 0.8502109704641351,
+    "distinct_queue_quotes": 744,
+    "models": {
+      "worktype_ranking": {
+        "slots": 891,
+        "late_picks": 775,
+        "ontime_picks": 116,
+        "unknown_picks": 0,
+        "late_rate_of_slots": 0.8698092031425365,
+        "late_rate_known": 0.8698092031425365,
+        "late_per_ten": 8.698092031425364,
+        "late_per_ten_upper_unknown_late": 8.698092031425364,
+        "mean_snapshot_late_per_ten": 8.687919719169718,
+        "distinct_quotes_picked": 547,
+        "repeated_picks": 344
+      },
+      "catboost": {
+        "slots": 891,
+        "late_picks": 766,
+        "ontime_picks": 125,
+        "unknown_picks": 0,
+        "late_rate_of_slots": 0.8597081930415263,
+        "late_rate_known": 0.8597081930415263,
+        "late_per_ten": 8.597081930415264,
+        "late_per_ten_upper_unknown_late": 8.597081930415264,
+        "mean_snapshot_late_per_ten": 8.601381257631258,
+        "distinct_quotes_picked": 549,
+        "repeated_picks": 342
+      },
+      "oldest_first": {
+        "slots": 891,
+        "late_picks": 767,
+        "ontime_picks": 124,
+        "unknown_picks": 0,
+        "late_rate_of_slots": 0.8608305274971941,
+        "late_rate_known": 0.8608305274971941,
+        "late_per_ten": 8.608305274971942,
+        "late_per_ten_upper_unknown_late": 8.608305274971942,
+        "mean_snapshot_late_per_ten": 8.610996642246642,
+        "distinct_quotes_picked": 664,
+        "repeated_picks": 227
+      }
+    },
+    "paired_catboost_minus_worktype": {
+      "a": "catboost",
+      "b": "worktype_ranking",
+      "mean_delta_per_ten": -0.08653846153846154,
+      "median_delta_per_ten": 0.0,
+      "min_delta_per_ten": -1.0,
+      "max_delta_per_ten": 1.0,
+      "snapshots_a_better": 7,
+      "snapshots_b_better": 16,
+      "snapshots_tied": 81
+    },
+    "paired_catboost_minus_oldest": {
+      "a": "catboost",
+      "b": "oldest_first",
+      "mean_delta_per_ten": -0.009615384615384616,
+      "median_delta_per_ten": 0.0,
+      "min_delta_per_ten": -2.0,
+      "max_delta_per_ten": 2.0,
+      "snapshots_a_better": 13,
+      "snapshots_b_better": 14,
+      "snapshots_tied": 77
+    },
+    "paired_worktype_minus_oldest": {
+      "a": "worktype_ranking",
+      "b": "oldest_first",
+      "mean_delta_per_ten": 0.07692307692307693,
+      "median_delta_per_ten": 0.0,
+      "min_delta_per_ten": -2.0,
+      "max_delta_per_ten": 2.0,
+      "snapshots_a_better": 19,
+      "snapshots_b_better": 12,
+      "snapshots_tied": 73
+    }
+  },
+  "bootstrap": {
+    "block_days": "iso_week",
+    "n_blocks": 17,
+    "n_boot": 2000,
+    "seed": 20261219,
+    "ci95_low": -0.1958762886597938,
+    "ci95_high": 0.034482758620689655,
+    "p_delta_le_zero": 0.93
+  },
+  "bootstrap_14day_blocks_sensitivity": {
+    "block_days": 14,
+    "n_blocks": 8,
+    "n_boot": 2000,
+    "seed": 20261219,
+    "ci95_low": -0.17757009345794392,
+    "ci95_high": 0.010101010101010102,
+    "p_delta_le_zero": 0.9705
+  },
+  "slices": [
+    {
+      "slice": 1,
+      "first_date": "2026-08-14",
+      "last_date": "2026-09-19",
+      "snapshots": 35,
+      "slots": 314,
+      "late_per_ten": {
+        "worktype_ranking": 9.140127388535031,
+        "catboost": 8.9171974522293,
+        "oldest_first": 9.07643312101911
+      },
+      "mean_snapshot_late_per_ten": {
+        "worktype_ranking": 9.186621315192744,
+        "catboost": 8.986621315192744,
+        "oldest_first": 9.129478458049887
+      },
+      "paired_catboost_minus_worktype": {
+        "a": "catboost",
+        "b": "worktype_ranking",
+        "mean_delta_per_ten": -0.2,
+        "median_delta_per_ten": 0.0,
+        "min_delta_per_ten": -1.0,
+        "max_delta_per_ten": 1.0,
+        "snapshots_a_better": 1,
+        "snapshots_b_better": 8,
+        "snapshots_tied": 26
+      }
+    },
+    {
+      "slice": 2,
+      "first_date": "2026-09-20",
+      "last_date": "2026-10-24",
+      "snapshots": 34,
+      "slots": 302,
+      "late_per_ten": {
+        "worktype_ranking": 8.940397350993377,
+        "catboost": 8.80794701986755,
+        "oldest_first": 8.80794701986755
+      },
+      "mean_snapshot_late_per_ten": {
+        "worktype_ranking": 8.966503267973856,
+        "catboost": 8.848856209150327,
+        "oldest_first": 8.848856209150327
+      },
+      "paired_catboost_minus_worktype": {
+        "a": "catboost",
+        "b": "worktype_ranking",
+        "mean_delta_per_ten": -0.11764705882352941,
+        "median_delta_per_ten": 0.0,
+        "min_delta_per_ten": -1.0,
+        "max_delta_per_ten": 1.0,
+        "snapshots_a_better": 1,
+        "snapshots_b_better": 5,
+        "snapshots_tied": 28
+      }
+    },
+    {
+      "slice": 3,
+      "first_date": "2026-10-25",
+      "last_date": "2026-11-30",
+      "snapshots": 35,
+      "slots": 275,
+      "late_per_ten": {
+        "worktype_ranking": 7.927272727272728,
+        "catboost": 8.0,
+        "oldest_first": 7.8545454545454545
+      },
+      "mean_snapshot_late_per_ten": {
+        "worktype_ranking": 7.91859410430839,
+        "catboost": 7.975736961451247,
+        "oldest_first": 7.861451247165533
+      },
+      "paired_catboost_minus_worktype": {
+        "a": "catboost",
+        "b": "worktype_ranking",
+        "mean_delta_per_ten": 0.05714285714285714,
+        "median_delta_per_ten": 0.0,
+        "min_delta_per_ten": -1.0,
+        "max_delta_per_ten": 1.0,
+        "snapshots_a_better": 5,
+        "snapshots_b_better": 3,
+        "snapshots_tied": 27
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "date": "2026-08-14",
+      "queue_size": 18,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 15,
+        "ontime": 3,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-08-15",
+      "queue_size": 20,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 17,
+        "ontime": 3,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-08-16",
+      "queue_size": 13,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 13,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-08-17",
+      "queue_size": 1,
+      "slots": 1,
+      "queue_outcomes": {
+        "late": 1,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-08-18",
+      "queue_size": 8,
+      "slots": 8,
+      "queue_outcomes": {
+        "late": 8,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-08-19",
+      "queue_size": 15,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 15,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-08-20",
+      "queue_size": 18,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 17,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-08-21",
+      "queue_size": 23,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 21,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-08-22",
+      "queue_size": 22,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 20,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-08-23",
+      "queue_size": 9,
+      "slots": 9,
+      "queue_outcomes": {
+        "late": 9,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-08-25",
+      "queue_size": 7,
+      "slots": 7,
+      "queue_outcomes": {
+        "late": 6,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 6,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 6,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 6,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-08-26",
+      "queue_size": 18,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 17,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-08-27",
+      "queue_size": 20,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 19,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-08-28",
+      "queue_size": 19,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 18,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-08-29",
+      "queue_size": 22,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 18,
+        "ontime": 4,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 7,
+          "ontime": 3,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-08-30",
+      "queue_size": 12,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 10,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-08-31",
+      "queue_size": 3,
+      "slots": 3,
+      "queue_outcomes": {
+        "late": 3,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 3,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 3,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 3,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-01",
+      "queue_size": 7,
+      "slots": 7,
+      "queue_outcomes": {
+        "late": 6,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 6,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 6,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 6,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-02",
+      "queue_size": 19,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 15,
+        "ontime": 4,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-03",
+      "queue_size": 24,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 19,
+        "ontime": 5,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-04",
+      "queue_size": 23,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 21,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-05",
+      "queue_size": 25,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 22,
+        "ontime": 3,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-06",
+      "queue_size": 11,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 10,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-08",
+      "queue_size": 12,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 8,
+        "ontime": 4,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 7,
+          "ontime": 3,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 7,
+          "ontime": 3,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 7,
+          "ontime": 3,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-09",
+      "queue_size": 23,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 19,
+        "ontime": 4,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-10",
+      "queue_size": 29,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 24,
+        "ontime": 5,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-11",
+      "queue_size": 23,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 20,
+        "ontime": 3,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-12",
+      "queue_size": 13,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 11,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-13",
+      "queue_size": 8,
+      "slots": 8,
+      "queue_outcomes": {
+        "late": 6,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 6,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 6,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 6,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-14",
+      "queue_size": 2,
+      "slots": 2,
+      "queue_outcomes": {
+        "late": 2,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 2,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 2,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 2,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-15",
+      "queue_size": 9,
+      "slots": 9,
+      "queue_outcomes": {
+        "late": 8,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-16",
+      "queue_size": 18,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 17,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-17",
+      "queue_size": 18,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 16,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-18",
+      "queue_size": 21,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 18,
+        "ontime": 3,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 7,
+          "ontime": 3,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-19",
+      "queue_size": 19,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 16,
+        "ontime": 3,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-20",
+      "queue_size": 9,
+      "slots": 9,
+      "queue_outcomes": {
+        "late": 6,
+        "ontime": 3,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 6,
+          "ontime": 3,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 6,
+          "ontime": 3,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 6,
+          "ontime": 3,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-21",
+      "queue_size": 1,
+      "slots": 1,
+      "queue_outcomes": {
+        "late": 1,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-22",
+      "queue_size": 10,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 9,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-23",
+      "queue_size": 21,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 18,
+        "ontime": 3,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-24",
+      "queue_size": 18,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 14,
+        "ontime": 4,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-25",
+      "queue_size": 15,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 13,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-26",
+      "queue_size": 21,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 20,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-27",
+      "queue_size": 12,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 12,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-29",
+      "queue_size": 8,
+      "slots": 8,
+      "queue_outcomes": {
+        "late": 7,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 7,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 7,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 7,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-09-30",
+      "queue_size": 13,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 10,
+        "ontime": 3,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-01",
+      "queue_size": 14,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 10,
+        "ontime": 4,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-02",
+      "queue_size": 18,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 16,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-03",
+      "queue_size": 19,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 17,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-04",
+      "queue_size": 10,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 9,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-05",
+      "queue_size": 1,
+      "slots": 1,
+      "queue_outcomes": {
+        "late": 1,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-06",
+      "queue_size": 10,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 8,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-07",
+      "queue_size": 24,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 21,
+        "ontime": 3,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-08",
+      "queue_size": 20,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 17,
+        "ontime": 3,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-09",
+      "queue_size": 14,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 12,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-10",
+      "queue_size": 17,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 15,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-11",
+      "queue_size": 9,
+      "slots": 9,
+      "queue_outcomes": {
+        "late": 7,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 7,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 7,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 7,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-12",
+      "queue_size": 1,
+      "slots": 1,
+      "queue_outcomes": {
+        "late": 1,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-13",
+      "queue_size": 16,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 12,
+        "ontime": 4,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 7,
+          "ontime": 3,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-14",
+      "queue_size": 27,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 23,
+        "ontime": 4,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-15",
+      "queue_size": 18,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 17,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-16",
+      "queue_size": 12,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 11,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-17",
+      "queue_size": 18,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 16,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-18",
+      "queue_size": 14,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 12,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-19",
+      "queue_size": 3,
+      "slots": 3,
+      "queue_outcomes": {
+        "late": 2,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 2,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 2,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 2,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-20",
+      "queue_size": 10,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 9,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-21",
+      "queue_size": 20,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 16,
+        "ontime": 4,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-22",
+      "queue_size": 15,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 15,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-23",
+      "queue_size": 18,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 17,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-24",
+      "queue_size": 22,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 17,
+        "ontime": 5,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-25",
+      "queue_size": 10,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 8,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-27",
+      "queue_size": 9,
+      "slots": 9,
+      "queue_outcomes": {
+        "late": 8,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-28",
+      "queue_size": 20,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 18,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-29",
+      "queue_size": 22,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 17,
+        "ontime": 5,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 7,
+          "ontime": 3,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-30",
+      "queue_size": 19,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 14,
+        "ontime": 5,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-10-31",
+      "queue_size": 12,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 9,
+        "ontime": 3,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-01",
+      "queue_size": 4,
+      "slots": 4,
+      "queue_outcomes": {
+        "late": 3,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 3,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 3,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 3,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-02",
+      "queue_size": 2,
+      "slots": 2,
+      "queue_outcomes": {
+        "late": 1,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 1,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 1,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 1,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-03",
+      "queue_size": 7,
+      "slots": 7,
+      "queue_outcomes": {
+        "late": 3,
+        "ontime": 4,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 3,
+          "ontime": 4,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 3,
+          "ontime": 4,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 3,
+          "ontime": 4,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-04",
+      "queue_size": 8,
+      "slots": 8,
+      "queue_outcomes": {
+        "late": 5,
+        "ontime": 3,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 5,
+          "ontime": 3,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 5,
+          "ontime": 3,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 5,
+          "ontime": 3,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-05",
+      "queue_size": 11,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 9,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "queue_size": 19,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 17,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-07",
+      "queue_size": 16,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 14,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-08",
+      "queue_size": 6,
+      "slots": 6,
+      "queue_outcomes": {
+        "late": 5,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 5,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 5,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 5,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-09",
+      "queue_size": 1,
+      "slots": 1,
+      "queue_outcomes": {
+        "late": 1,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-10",
+      "queue_size": 8,
+      "slots": 8,
+      "queue_outcomes": {
+        "late": 4,
+        "ontime": 4,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 4,
+          "ontime": 4,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 4,
+          "ontime": 4,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 4,
+          "ontime": 4,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-11",
+      "queue_size": 17,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 9,
+        "ontime": 8,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 6,
+          "ontime": 4,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 5,
+          "ontime": 5,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 5,
+          "ontime": 5,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-12",
+      "queue_size": 12,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 6,
+        "ontime": 6,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 5,
+          "ontime": 5,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 5,
+          "ontime": 5,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 5,
+          "ontime": 5,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-13",
+      "queue_size": 10,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 8,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-14",
+      "queue_size": 15,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 15,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-15",
+      "queue_size": 9,
+      "slots": 9,
+      "queue_outcomes": {
+        "late": 9,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 9,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 9,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-16",
+      "queue_size": 1,
+      "slots": 1,
+      "queue_outcomes": {
+        "late": 1,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-17",
+      "queue_size": 5,
+      "slots": 5,
+      "queue_outcomes": {
+        "late": 3,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 3,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 3,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 3,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-18",
+      "queue_size": 18,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 16,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 9,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-19",
+      "queue_size": 18,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 17,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-20",
+      "queue_size": 8,
+      "slots": 8,
+      "queue_outcomes": {
+        "late": 7,
+        "ontime": 1,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 7,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 7,
+          "ontime": 1,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 7,
+          "ontime": 1,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-21",
+      "queue_size": 7,
+      "slots": 7,
+      "queue_outcomes": {
+        "late": 5,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 5,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 5,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 5,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-22",
+      "queue_size": 4,
+      "slots": 4,
+      "queue_outcomes": {
+        "late": 2,
+        "ontime": 2,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 2,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 2,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 2,
+          "ontime": 2,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-24",
+      "queue_size": 10,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 6,
+        "ontime": 4,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 6,
+          "ontime": 4,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 6,
+          "ontime": 4,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 6,
+          "ontime": 4,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-25",
+      "queue_size": 21,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 14,
+        "ontime": 7,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 6,
+          "ontime": 4,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 6,
+          "ontime": 4,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 6,
+          "ontime": 4,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-26",
+      "queue_size": 24,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 20,
+        "ontime": 4,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 8,
+          "ontime": 2,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 7,
+          "ontime": 3,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-27",
+      "queue_size": 20,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 20,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-28",
+      "queue_size": 13,
+      "slots": 10,
+      "queue_outcomes": {
+        "late": 13,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 10,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-29",
+      "queue_size": 5,
+      "slots": 5,
+      "queue_outcomes": {
+        "late": 5,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 5,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 5,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 5,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-30",
+      "queue_size": 1,
+      "slots": 1,
+      "queue_outcomes": {
+        "late": 1,
+        "ontime": 0,
+        "unknown": 0
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "catboost": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        },
+        "oldest_first": {
+          "late": 1,
+          "ontime": 0,
+          "unknown": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-01",
+      "queue_size": 8,
+      "slots": 8,
+      "queue_outcomes": {
+        "late": 1,
+        "ontime": 1,
+        "unknown": 6
+      },
+      "picked": {
+        "worktype_ranking": {
+          "late": 1,
+          "ontime": 1,
+          "unknown": 6
+        },
+        "catboost": {
+          "late": 1,
+          "ontime": 1,
+          "unknown": 6
+        },
+        "oldest_first": {
+          "late": 1,
+          "ontime": 1,
+          "unknown": 6
+        }
+      }
+    }
+  ],
+  "open_backlog_saturation_check": {
+    "snapshots": 110,
+    "slots": 1100,
+    "queue_memberships": 6557,
+    "queue_size_min": 29,
+    "queue_size_max": 93,
+    "queue_outcomes": {
+      "late": 6337,
+      "ontime": 214,
+      "unknown": 6
+    },
+    "queue_late_rate_known": 0.9673332315676996,
+    "distinct_queue_quotes": 819,
+    "models": {
+      "worktype_ranking": {
+        "slots": 1100,
+        "late_picks": 1076,
+        "ontime_picks": 24,
+        "unknown_picks": 0,
+        "late_rate_of_slots": 0.9781818181818182,
+        "late_rate_known": 0.9781818181818182,
+        "late_per_ten": 9.781818181818181,
+        "late_per_ten_upper_unknown_late": 9.781818181818181,
+        "mean_snapshot_late_per_ten": 9.781818181818181,
+        "distinct_quotes_picked": 155,
+        "repeated_picks": 945
+      },
+      "catboost": {
+        "slots": 1100,
+        "late_picks": 1065,
+        "ontime_picks": 30,
+        "unknown_picks": 5,
+        "late_rate_of_slots": 0.9681818181818181,
+        "late_rate_known": 0.9726027397260274,
+        "late_per_ten": 9.681818181818182,
+        "late_per_ten_upper_unknown_late": 9.727272727272727,
+        "mean_snapshot_late_per_ten": 9.681818181818182,
+        "distinct_quotes_picked": 152,
+        "repeated_picks": 948
+      },
+      "oldest_first": {
+        "slots": 1100,
+        "late_picks": 1100,
+        "ontime_picks": 0,
+        "unknown_picks": 0,
+        "late_rate_of_slots": 1.0,
+        "late_rate_known": 1.0,
+        "late_per_ten": 10.0,
+        "late_per_ten_upper_unknown_late": 10.0,
+        "mean_snapshot_late_per_ten": 10.0,
+        "distinct_quotes_picked": 99,
+        "repeated_picks": 1001
+      }
+    },
+    "paired_catboost_minus_worktype": {
+      "a": "catboost",
+      "b": "worktype_ranking",
+      "mean_delta_per_ten": -0.1,
+      "median_delta_per_ten": 0.0,
+      "min_delta_per_ten": -6.0,
+      "max_delta_per_ten": 1.0,
+      "snapshots_a_better": 12,
+      "snapshots_b_better": 14,
+      "snapshots_tied": 84
+    },
+    "paired_catboost_minus_oldest": {
+      "a": "catboost",
+      "b": "oldest_first",
+      "mean_delta_per_ten": -0.3181818181818182,
+      "median_delta_per_ten": 0.0,
+      "min_delta_per_ten": -6.0,
+      "max_delta_per_ten": 0.0,
+      "snapshots_a_better": 0,
+      "snapshots_b_better": 24,
+      "snapshots_tied": 86
+    },
+    "paired_worktype_minus_oldest": {
+      "a": "worktype_ranking",
+      "b": "oldest_first",
+      "mean_delta_per_ten": -0.21818181818181817,
+      "median_delta_per_ten": 0.0,
+      "min_delta_per_ten": -2.0,
+      "max_delta_per_ten": 0.0,
+      "snapshots_a_better": 0,
+      "snapshots_b_better": 20,
+      "snapshots_tied": 90
+    }
+  }
+}

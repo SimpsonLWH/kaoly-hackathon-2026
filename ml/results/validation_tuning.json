@@ -1,0 +1,320 @@
+{
+  "validation_window": {
+    "fit_cutoff": "2026-05-01",
+    "latest_eligible_request_date": "2026-04-28",
+    "snapshots": [
+      "2026-05-03",
+      "2026-08-12"
+    ],
+    "snapshot_count": 102,
+    "eligible_training_rows": 3405
+  },
+  "worktype_smoothing_grid": [
+    {
+      "mean_snapshot_late_per_ten": 8.80821513002364,
+      "late_per_ten": 8.897149938042132,
+      "late_picks": 718,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 483,
+      "repeated_picks": 324,
+      "smoothing": 0
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.81885342789598,
+      "late_per_ten": 8.909541511771994,
+      "late_picks": 719,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 484,
+      "repeated_picks": 323,
+      "smoothing": 5
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.81885342789598,
+      "late_per_ten": 8.909541511771994,
+      "late_picks": 719,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 484,
+      "repeated_picks": 323,
+      "smoothing": 10
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.81885342789598,
+      "late_per_ten": 8.909541511771994,
+      "late_picks": 719,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 484,
+      "repeated_picks": 323,
+      "smoothing": 20
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.81885342789598,
+      "late_per_ten": 8.909541511771994,
+      "late_picks": 719,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 484,
+      "repeated_picks": 323,
+      "smoothing": 40
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.7975768321513,
+      "late_per_ten": 8.884758364312267,
+      "late_picks": 717,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 482,
+      "repeated_picks": 325,
+      "smoothing": 80
+    }
+  ],
+  "catboost_grid": [
+    {
+      "mean_snapshot_late_per_ten": 8.78693853427896,
+      "late_per_ten": 8.872366790582404,
+      "late_picks": 716,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 487,
+      "repeated_picks": 320,
+      "iterations": 200,
+      "depth": 3,
+      "learning_rate": 0.05,
+      "fit_seconds": 0.37
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.77630023640662,
+      "late_per_ten": 8.85997521685254,
+      "late_picks": 715,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 491,
+      "repeated_picks": 316,
+      "iterations": 200,
+      "depth": 3,
+      "learning_rate": 0.1,
+      "fit_seconds": 0.28
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.829491725768321,
+      "late_per_ten": 8.921933085501859,
+      "late_picks": 720,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 493,
+      "repeated_picks": 314,
+      "iterations": 200,
+      "depth": 4,
+      "learning_rate": 0.05,
+      "fit_seconds": 0.29
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.76566193853428,
+      "late_per_ten": 8.847583643122677,
+      "late_picks": 714,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 483,
+      "repeated_picks": 324,
+      "iterations": 200,
+      "depth": 4,
+      "learning_rate": 0.1,
+      "fit_seconds": 0.3
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.850768321513002,
+      "late_per_ten": 8.946716232961586,
+      "late_picks": 722,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 485,
+      "repeated_picks": 322,
+      "iterations": 200,
+      "depth": 6,
+      "learning_rate": 0.05,
+      "fit_seconds": 0.3
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.850768321513002,
+      "late_per_ten": 8.946716232961586,
+      "late_picks": 722,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 484,
+      "repeated_picks": 323,
+      "iterations": 200,
+      "depth": 6,
+      "learning_rate": 0.1,
+      "fit_seconds": 0.31
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.80821513002364,
+      "late_per_ten": 8.897149938042132,
+      "late_picks": 718,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 490,
+      "repeated_picks": 317,
+      "iterations": 400,
+      "depth": 3,
+      "learning_rate": 0.05,
+      "fit_seconds": 0.48
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.78693853427896,
+      "late_per_ten": 8.872366790582404,
+      "late_picks": 716,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 492,
+      "repeated_picks": 315,
+      "iterations": 400,
+      "depth": 3,
+      "learning_rate": 0.1,
+      "fit_seconds": 0.48
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.80821513002364,
+      "late_per_ten": 8.897149938042132,
+      "late_picks": 718,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 485,
+      "repeated_picks": 322,
+      "iterations": 400,
+      "depth": 4,
+      "learning_rate": 0.05,
+      "fit_seconds": 0.48
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.80821513002364,
+      "late_per_ten": 8.897149938042132,
+      "late_picks": 718,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 490,
+      "repeated_picks": 317,
+      "iterations": 400,
+      "depth": 4,
+      "learning_rate": 0.1,
+      "fit_seconds": 0.5
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.829491725768321,
+      "late_per_ten": 8.921933085501859,
+      "late_picks": 720,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 494,
+      "repeated_picks": 313,
+      "iterations": 400,
+      "depth": 6,
+      "learning_rate": 0.05,
+      "fit_seconds": 0.53
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.7975768321513,
+      "late_per_ten": 8.884758364312267,
+      "late_picks": 717,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 483,
+      "repeated_picks": 324,
+      "iterations": 400,
+      "depth": 6,
+      "learning_rate": 0.1,
+      "fit_seconds": 0.55
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.78693853427896,
+      "late_per_ten": 8.872366790582404,
+      "late_picks": 716,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 490,
+      "repeated_picks": 317,
+      "iterations": 800,
+      "depth": 3,
+      "learning_rate": 0.05,
+      "fit_seconds": 0.87
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.80821513002364,
+      "late_per_ten": 8.897149938042132,
+      "late_picks": 718,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 492,
+      "repeated_picks": 315,
+      "iterations": 800,
+      "depth": 3,
+      "learning_rate": 0.1,
+      "fit_seconds": 0.87
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.81885342789598,
+      "late_per_ten": 8.909541511771994,
+      "late_picks": 719,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 487,
+      "repeated_picks": 320,
+      "iterations": 800,
+      "depth": 4,
+      "learning_rate": 0.05,
+      "fit_seconds": 0.92
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.80821513002364,
+      "late_per_ten": 8.897149938042132,
+      "late_picks": 718,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 496,
+      "repeated_picks": 311,
+      "iterations": 800,
+      "depth": 4,
+      "learning_rate": 0.1,
+      "fit_seconds": 0.92
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.850768321513002,
+      "late_per_ten": 8.946716232961586,
+      "late_picks": 722,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 489,
+      "repeated_picks": 318,
+      "iterations": 800,
+      "depth": 6,
+      "learning_rate": 0.05,
+      "fit_seconds": 1.0
+    },
+    {
+      "mean_snapshot_late_per_ten": 8.744385342789599,
+      "late_per_ten": 8.82280049566295,
+      "late_picks": 712,
+      "slots": 807,
+      "unknown_picks": 0,
+      "distinct_quotes_picked": 481,
+      "repeated_picks": 326,
+      "iterations": 800,
+      "depth": 6,
+      "learning_rate": 0.1,
+      "fit_seconds": 1.03
+    }
+  ],
+  "selected": {
+    "worktype_smoothing": 5,
+    "catboost_params": {
+      "iterations": 200,
+      "depth": 6,
+      "learning_rate": 0.05
+    }
+  },
+  "seconds": 10.9,
+  "data_sha256": "101300712b790538ecf1715ba0bd82baf62ffb6ecee8caadbe94289c86d3cc40"
+}

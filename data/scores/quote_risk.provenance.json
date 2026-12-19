@@ -1,0 +1,119 @@
+{
+  "artifact": "data/scores/quote_risk.json",
+  "contract_version": "1.0",
+  "model": "worktype_ranking",
+  "model_version": "quote-risk-worktype-v1",
+  "scorer_version": "1.0.0",
+  "generated_at": "2026-12-19T11:43:47Z",
+  "computed_at": "2026-12-19T11:43:47Z",
+  "data_source": {
+    "url": "https://raw.githubusercontent.com/abhinxx/kaoly-hackathon-2026/c15718258f037136489e2aea5a8225390ad3687d/data/commerce/devis.csv",
+    "commit": "c15718258f037136489e2aea5a8225390ad3687d",
+    "sha256": "101300712b790538ecf1715ba0bd82baf62ffb6ecee8caadbe94289c86d3cc40",
+    "sha256_matches_pin": true,
+    "rows": 4864
+  },
+  "scoring": {
+    "method": "smoothed work-type late rate (empirical Bayes)",
+    "formula": "rate(t) = (late_t + m * prior) / (n_t + m)",
+    "smoothing_m": 5.0,
+    "prior": 0.8319862845946608,
+    "fit_cutoff": "2026-08-12",
+    "eligible_request_date_max": "2026-08-09",
+    "eligible_training_rows": 4083,
+    "eligible_training_late": 3397,
+    "work_type_counts": {
+      "Contrat de maintenance": {
+        "late": 544,
+        "n": 797
+      },
+      "Extension / ajout mat\u00e9riel": {
+        "late": 429,
+        "n": 502
+      },
+      "Installation chambre froide / cuisine compl\u00e8te": {
+        "late": 370,
+        "n": 425
+      },
+      "Remplacement armoire r\u00e9frig\u00e9r\u00e9e": {
+        "late": 90,
+        "n": 101
+      },
+      "Remplacement cellule de refroidissement": {
+        "late": 25,
+        "n": 26
+      },
+      "Remplacement chambre froide n\u00e9gative": {
+        "late": 19,
+        "n": 23
+      },
+      "Remplacement chambre froide positive": {
+        "late": 18,
+        "n": 18
+      },
+      "Remplacement groupe de condensation": {
+        "late": 26,
+        "n": 29
+      },
+      "Remplacement saladette / table r\u00e9frig\u00e9r\u00e9e": {
+        "late": 55,
+        "n": 58
+      },
+      "Remplacement vitrine r\u00e9frig\u00e9r\u00e9e": {
+        "late": 181,
+        "n": 203
+      },
+      "Remplacement \u00e9quipement": {
+        "late": 1068,
+        "n": 1236
+      },
+      "R\u00e9paration lourde": {
+        "late": 572,
+        "n": 665
+      }
+    },
+    "rates": {
+      "Remplacement chambre froide positive": 0.963475,
+      "Remplacement cellule de refroidissement": 0.940643,
+      "Remplacement saladette / table r\u00e9frig\u00e9r\u00e9e": 0.939047,
+      "Remplacement vitrine r\u00e9frig\u00e9r\u00e9e": 0.890192,
+      "Remplacement armoire r\u00e9frig\u00e9r\u00e9e": 0.888301,
+      "Remplacement groupe de condensation": 0.887057,
+      "Installation chambre froide / cuisine compl\u00e8te": 0.870139,
+      "Remplacement \u00e9quipement": 0.863948,
+      "R\u00e9paration lourde": 0.85994,
+      "Extension / ajout mat\u00e9riel": 0.854359,
+      "Remplacement chambre froide n\u00e9gative": 0.82714,
+      "Contrat de maintenance": 0.683491
+    },
+    "fallback": "prior (frozen train-wide late rate) for missing or unseen work types",
+    "is_calibrated_probability": false
+  },
+  "evaluation": {
+    "selected_by_locked_replay": true,
+    "holdout_request_start": "2026-08-12",
+    "snapshots_fully_observable": 104,
+    "slots_fully_observable": 891,
+    "late_per_ten": {
+      "worktype_ranking": 8.698092031425364,
+      "catboost": 8.597081930415264,
+      "oldest_first": 8.608305274971942
+    },
+    "paired_catboost_minus_worktype_per_ten": -0.08653846153846154,
+    "release_rule": {
+      "min_mean_paired_delta_per_ten": 0.5,
+      "min_positive_slices_of_three": 2,
+      "bootstrap_ci95_low_gt": 0.0,
+      "bootstrap_blocks": "ISO week",
+      "bootstrap_replicates": 2000,
+      "bootstrap_seed": 20261219,
+      "primary_population": "locked snapshots whose queue has no unknown outcome",
+      "metric": "mean per-snapshot late picks per ten filled slots, paired by snapshot"
+    },
+    "note": "Static historical lookup. Scores for quotes requested before 2026-08-10 are in-sample (the model was fitted on them); scores for quotes requested from 2026-08-12 onward are the held-out scores of the tested artifact. No refit was done after the locked replay."
+  },
+  "row_count": 4864,
+  "distinct_scores": 12,
+  "score_min": 0.683491,
+  "score_max": 0.963475
+}
