@@ -148,7 +148,7 @@ export const ruleLlm: Llm = {
 };
 
 export function defaultLlm(): Llm {
-  const key = process.env.ANTHROPIC_API_KEY;
+  const key = process.env.ANTHROPIC_API_KEY?.trim();
   if (!key) console.info("[tom-llm] path=rules reason=no_api_key");
   return key ? anthropicLlm(key) : ruleLlm;
 }

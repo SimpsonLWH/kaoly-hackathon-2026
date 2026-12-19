@@ -32,7 +32,7 @@ export async function askWiki(question: string, opts: { employee?: string; limit
     citations: hits.flatMap((h) => h.matched_facts.slice(0, 2).map((f) => ({ slug: h.slug, title: h.title, fact_id: f.id, sources: f.sources }))),
     pages: pageList,
   });
-  const key = process.env.ANTHROPIC_API_KEY;
+  const key = process.env.ANTHROPIC_API_KEY?.trim();
   if (!key || !pages.length) return fallback();
 
   const factById = new Map(pages.flatMap((p) => p.facts.map((f) => [f.id, { p, f }] as const)));
