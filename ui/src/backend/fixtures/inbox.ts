@@ -15,8 +15,8 @@ const INBOX = [
   {
     id: "inbox_brandt_reply",
     family: "mail",
-    title: "Brandt & Co replied about the contract",
-    body: "Lena Brandt agreed to the new payment terms and asked for a signed copy by Friday.",
+    title: "A Paris bakery asked for a freezer repair",
+    body: "The bakery's freezer stopped overnight. Tom drafted the quote and waits for your approval.",
     trigger: "A reply in a thread you asked me to watch",
     status: "unread",
     tainted: true,
@@ -27,8 +27,8 @@ const INBOX = [
   {
     id: "inbox_standup_moved",
     family: "calendar",
-    title: "Monday standup moved to 10:30",
-    body: "Rowan moved the standup by half an hour. It now overlaps your call with Teo.",
+    title: "Paris planning meeting moved to 10:30",
+    body: "The operations director moved the planning meeting by half an hour. It now overlaps your call with Lyon.",
     trigger: "A change to an event you are going to",
     status: "unread",
     tainted: false,
@@ -39,7 +39,7 @@ const INBOX = [
     id: "inbox_morning_brief",
     family: "brief",
     title: "Your morning brief",
-    body: "Three meetings today, two invoices still unpaid, and Imani is waiting on your review of the job post.",
+    body: "Three quotes wait for approval, €3.44M of invoices is unpaid, and the CFO waits for your review of the cash note.",
     trigger: "Every weekday at 8:00",
     status: "read",
     tainted: false,
@@ -49,8 +49,8 @@ const INBOX = [
   {
     id: "inbox_dentist_reminder",
     family: "reminder",
-    title: "Dentist tomorrow at 15:00",
-    body: "You asked me to remind you a day before. The clinic is on Hauptstrasse 12.",
+    title: "Safeguard plan review tomorrow at 15:00",
+    body: "You asked me to remind you a day before. The administrator wants the cash forecast first.",
     trigger: "A reminder you set",
     status: "read",
     tainted: false,
@@ -60,7 +60,7 @@ const INBOX = [
   {
     id: "inbox_invoice_paid",
     family: "mail",
-    title: "Halden Studio paid invoice #1042",
+    title: "A Lyon customer paid invoice #1042",
     body: "The payment of 2,400 EUR arrived. Two invoices are still open.",
     trigger: "A payment you were waiting for",
     status: "read",
@@ -72,8 +72,8 @@ const INBOX = [
   {
     id: "inbox_lisbon_flights",
     family: "other",
-    title: "Lisbon fares dropped",
-    body: "Return flights for 12 to 16 March are now 186 EUR, down from 240 EUR last week.",
+    title: "Refrigerant memo is ready",
+    body: "The 2026 refrigerant memo lists the charges that Lyon has not logged.",
     trigger: "A price you asked me to watch",
     status: "read",
     tainted: false,
@@ -101,7 +101,7 @@ const FOR_YOU = [
   {
     id: "fy_reply_imani",
     kind: "task",
-    title: "Reply to Imani about the job post",
+    title: "Reply to the CFO about the cash note",
     reason: "She asked for your review on Tuesday and is waiting.",
     action: "Open the draft",
     tags: ["quick"],
@@ -176,28 +176,28 @@ const PROFILE = [
     fields: [
       field("name", OWNER.name),
       field("preferred name", "Ash"),
-      field("languages", "English, German"),
+      field("languages", "English, French"),
       field("birthday", "14 May", "unconfirmed"),
     ],
   },
   {
     section: "contact",
-    fields: [field("email addresses", OWNER.email), field("phone", "+49 151 2345 6789", "unconfirmed")],
+    fields: [field("email addresses", OWNER.email), field("phone", "+33 6 12 34 56 78", "unconfirmed")],
   },
   {
     section: "places",
-    fields: [field("home", "Berlin, Kreuzberg"), field("work", "Brévane, Oranienstrasse 25, Berlin")],
+    fields: [field("home", "Paris"), field("work", "Brévane, Gennevilliers")],
   },
   {
     section: "work",
-    fields: [field("organisation", "Brévane"), field("role", "Founder"), field("start date", "March 2021")],
+    fields: [field("organisation", "Brévane"), field("role", "Owner"), field("start date", "March 2021")],
   },
   {
     section: "booking",
     fields: [
       field("seat", "Aisle", "unconfirmed"),
       field("dietary", "Vegetarian"),
-      field("loyalty numbers", "Lufthansa Miles & More 9920 1144"),
+      field("loyalty numbers", "None saved"),
     ],
   },
   {
@@ -218,36 +218,15 @@ const PROFILE = [
   },
 ].map((s) => ({ ...s, unconfirmed: s.fields.filter((f) => f.state !== "confirmed").length }));
 
-// The wiki: your story, page by page.
+// The wiki: the company brain, page by page. The live app reads /api/wiki instead (ui/src/data/wiki.ts).
 const WIKI_PAGES = [
-  { slug: "overview", kind: "overview", title: "Overview", version: 6, updatedAt: NOW - 3 * HOUR },
-  { slug: "profile", kind: "profile", title: "Profile", version: 4, updatedAt: NOW - DAY },
-  { slug: "profile-work", kind: "profile_section", title: "Profile work", version: 3, updatedAt: NOW - DAY },
-  { slug: "goals", kind: "goals", title: "Goals", version: 2, updatedAt: NOW - 3 * DAY },
-  { slug: "projects", kind: "projects", title: "Projects", version: 5, updatedAt: NOW - 5 * HOUR },
-  { slug: "people", kind: "people", title: "People", version: 3, updatedAt: NOW - 2 * DAY },
-  { slug: "rowan-diaz", kind: "person", title: "Rowan Diaz", version: 2, updatedAt: NOW - 2 * DAY },
-  { slug: "imani-okafor", kind: "person", title: "Imani Okafor", version: 1, updatedAt: NOW - 4 * DAY },
-  { slug: "notes", kind: "notes", title: "Notes", version: 1, updatedAt: NOW - 6 * DAY },
+  { slug: "overview", kind: "overview", title: "Overview", version: 1, updatedAt: NOW - 3 * HOUR },
 ];
 
 const WIKI_TEXT: Record<string, string[]> = {
   overview: [
-    "Ash Thapa runs Brévane, a small design and engineering studio in Berlin with four people.",
-    "## This month\n\nAsh is closing the Brandt & Co contract, hiring a second engineer and planning a trip to Lisbon in March.",
-    "## How Ash works\n\nShort emails, no meetings before 9:30, and invoices chased after two weeks.",
+    "Brévane installs, maintains and repairs commercial refrigeration and professional kitchens in Île-de-France and the Lyon area.",
   ],
-  profile: ["Ash lives in Kreuzberg, speaks English and German, and prefers aisle seats and vegetarian meals."],
-  "profile-work": ["Founder of Brévane since March 2021. Reports to nobody; Rowan Diaz leads design."],
-  goals: ["- Sign two new clients before the end of the quarter\n- Hire a second engineer\n- Take a week off in March"],
-  projects: [
-    "## Brandt & Co website\n\nContract in final review. Payment terms agreed on the latest call.",
-    "## Engineer hire\n\nJob post drafted by Imani, waiting on Ash's review.",
-  ],
-  people: ["Rowan Diaz (design lead), Imani Okafor (engineer) and Teo Lindqvist (operations) work with Ash."],
-  "rowan-diaz": ["Design lead at Brévane. Runs the Monday standup and owns the Brandt & Co designs."],
-  "imani-okafor": ["Engineer at Brévane. Wrote the draft job post for the second engineer role."],
-  notes: ["Ash likes the Thursday lunch place on Oranienstrasse and books it for client lunches."],
 };
 
 function wikiPage(args: Args) {
@@ -267,29 +246,7 @@ function wikiPage(args: Args) {
   return { ...row, blocks, next: null, linksOut: links, linksHere: links.slice(0, 2) };
 }
 
-const WIKI_CHANGES = [
-  {
-    at: NOW - 3 * HOUR,
-    cause: "nightly",
-    summary: "Added the Brandt & Co payment terms to Projects.",
-    pagesTouched: ["projects"],
-    pagesReviewed: [],
-  },
-  {
-    at: NOW - DAY,
-    cause: "chat",
-    summary: "Noted that you prefer aisle seats.",
-    pagesTouched: ["profile"],
-    pagesReviewed: [],
-  },
-  {
-    at: NOW - 2 * DAY,
-    cause: "nightly",
-    summary: "Wrote a page for Rowan Diaz.",
-    pagesTouched: ["rowan-diaz"],
-    pagesReviewed: ["people"],
-  },
-];
+const WIKI_CHANGES: unknown[] = [];
 
 export const QUERIES: Record<string, Answer> = {
   "nudgeControls:state": () => ({ mutedKinds: [] }),
@@ -298,7 +255,7 @@ export const QUERIES: Record<string, Answer> = {
     questions: [],
   }),
   "forYou:summary": () => ({
-    timeZone: "Europe/Berlin",
+    timeZone: "Europe/Paris",
     groups: [{ role: null, count: FOR_YOU.length }],
     total: FOR_YOU.length,
     unseen: FOR_YOU.filter((i) => i.isNew).length,

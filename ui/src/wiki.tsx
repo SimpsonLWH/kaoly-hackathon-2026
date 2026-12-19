@@ -5,7 +5,7 @@ import { useAllApprovals } from "./data/approvals";
 import { actions } from "./data/backend";
 import { useProfile } from "./data/profile";
 import { useTrustedLists } from "./data/trusted-lists";
-import { saveWikiPage, useParkedRetries, useWikiPage, useWikiPages, useWikiUpdates } from "./data/wiki";
+import { BRAIN_GROUPS, saveWikiPage, useParkedRetries, useWikiPage, useWikiPages, useWikiUpdates } from "./data/wiki";
 import { TIcon } from "./glyphs";
 import { orLeave } from "./gone";
 import { LoadBoundary } from "./load-boundary";
@@ -250,7 +250,7 @@ function PageView({ slug, pages, onRecent }: { slug: string; pages: WikiPageSumm
   if (page === null)
     // The first page is always there to open, even before anything is learned: that is an empty story, not a missing page.
     return slug === "overview" || pages.some((p) => p.slug === slug) ? (
-      <p className="t-empty">There is nothing on this page yet. It fills in as your AI employee learns about you.</p>
+      <p className="t-empty">There is nothing on this page yet.</p>
     ) : (
       <p className="t-empty">There is no such page.</p>
     );
@@ -280,7 +280,7 @@ function PageView({ slug, pages, onRecent }: { slug: string; pages: WikiPageSumm
       {slug === "notes" && <SuggestedList />}
       <div className="wiki-top">
         <div className="wiki-main">
-          {!written && <p className="t-empty">Nothing written on this page yet. Ask your AI employee to fill it in.</p>}
+          {!written && <p className="t-empty">Nothing written on this page yet.</p>}
           {page.sections.map((s) => (
             <SectionView
               key={s.id}
@@ -311,12 +311,15 @@ function PageView({ slug, pages, onRecent }: { slug: string; pages: WikiPageSumm
 
 /** The Overview's side card: name, email, saved notes, people pages, then "Last edited". */
 function OverviewCard({ pages, title, updatedAt }: { pages: WikiPageSummary[]; title: string; updatedAt: number }) {
-  const { sections } = useProfile();
-  const notes = useNotesCount();
-  // Held until the profile has answered, so the card does not change shape as it loads.
-  if (sections === undefined) return null;
-  const facts = hubFacts(sections, pages, notes);
-  return <Infobox facts={facts} title={title} updatedAt={updatedAt} />;
+  const { page } = useWikiPage("overview");
+  if (!page) return null;
+  // The company's own facts and sources, then how many pages and groups the brain holds.
+  const facts = [
+    ...page.facts,
+    { key: "Pages", value: String(pages.filter((p) => p.parent !== null).length + 1) },
+    { key: "Groups", value: String(BRAIN_GROUPS.filter((g) => pages.some((p) => p.slug === g.slug)).length) },
+  ];
+  return <Infobox facts={facts} title="Brévane" updatedAt={updatedAt || page.updatedAt || Date.now()} />;
 }
 
 /** How many notes were saved; null while loading or when it can't be read. */
@@ -486,7 +489,7 @@ function PageFooter({ page, pages }: { page: WikiPage; pages: WikiPageSummary[] 
 }
 
 /** Under the Overview title when the page has no summary of its own. */
-const OVERVIEW_LEDE = "The hub of what your AI employee knows about you.";
+const OVERVIEW_LEDE = "What Brévane knows, built from its data exports, documents and interviews.";
 
 /** The Overview's Recent updates card: the newest two dated lines, Show more, and View all updates. */
 export function RecentBox({ onAll }: { onAll: () => void }) {
@@ -630,7 +633,7 @@ function TeamPageBody({ slug, team }: { slug: string; team: TeamPage }) {
       <div className="wiki-top">
         <div className="wiki-main">
           {!written && claims.length === 0 && (
-            <p className="t-empty">Nothing written on this page yet. Ask your AI employee to fill it in.</p>
+            <p className="t-empty">Nothing written on this page yet.</p>
           )}
           {problem && (
             <p className="problem" role="alert">
@@ -872,7 +875,7 @@ export function MapPage() {
   return (
     <article className="wiki-article">
       <h1 className="wiki-title">Map</h1>
-      <p className="wiki-lede">The people and projects in your story, and how they connect.</p>
+      <p className="wiki-lede">The people and projects in the company brain, and how they connect.</p>
       {problem && (
         <p className="problem" role="alert">
           {problem}
@@ -999,7 +1002,7 @@ function SectionView({
               aria-label={`Edit ${section.heading || pageTitle} with chat`}
               onClick={() => openChat({ label: pageTitle })}
             >
-              Edit by asking
+              Ask about this
             </button>
           </div>
         )}
@@ -1094,7 +1097,7 @@ function RecentUpdates() {
   const updates = useWikiUpdates(pages);
   if (!updates) return <p className="t-empty">Loading…</p>;
   if (!updates.length)
-    return <p className="t-empty">Nothing yet. Changes to your story show here, with why they were made.</p>;
+    return <p className="t-empty">Nothing yet. New findings show here.</p>;
   const list = (
     <ul className="wiki-updates" aria-label="Recent updates">
       {updates.map((u) => (
@@ -1107,12 +1110,12 @@ function RecentUpdates() {
   return (
     <article className="wiki-article">
       <h1 className="wiki-title">Recent updates</h1>
-      <p className="wiki-lede">How your story has grown and changed.</p>
+      <p className="wiki-lede">The latest findings: where what people said and what the data shows differ. Dated with the last build.</p>
       <section className="wiki-recent-hover">
         <div className="wiki-section-head">
-          <h2>Overview</h2>
+          <h2>Contradictions</h2>
           <button type="button" className="text-action" onClick={() => openChat({ label: "Recent updates" })}>
-            Edit
+            Ask
           </button>
         </div>
         {list}

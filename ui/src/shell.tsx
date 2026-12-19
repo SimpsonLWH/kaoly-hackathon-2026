@@ -25,7 +25,7 @@ export const PALETTE_EVENT = OPEN_PALETTE;
 // On a phone the bar along the bottom keeps four places and More; the rest (`more: true`) move into the More menu.
 const TOP: { route: Route; label: string; icon: GlyphName; match: Route["name"]; more?: boolean }[] = [
   { route: { name: "home" }, label: "Threads", icon: "house", match: "home" },
-  { route: { name: "wiki" }, label: "Your story", icon: "book", match: "wiki", more: true },
+  { route: { name: "wiki" }, label: "Company brain", icon: "book", match: "wiki", more: true },
   { route: { name: "team" }, label: "Team", icon: "briefcase", match: "team", more: true },
 ];
 
@@ -47,7 +47,7 @@ export function Rail({ preview = false }: { preview?: boolean } = {}) {
           // Threads stays lit on a new thread and on a thread's own page, as the reference's does.
           const onThread = route.name === "new" || route.name === "job";
           const on =
-            t.label === "Your story" ? route.name === "wiki" : route.name === t.match || (t.match === "home" && onThread);
+            t.label === "Company brain" ? route.name === "wiki" : route.name === t.match || (t.match === "home" && onThread);
           return (
             <button
               key={t.label}

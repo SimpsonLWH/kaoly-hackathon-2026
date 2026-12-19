@@ -6,6 +6,8 @@ import { hireParts, partsHire, teamActivity, teamAudit } from "./live-team";
 // A name listed in LIVE_QUERIES is answered here instead of from the fixtures. A fetcher may answer null for
 // arguments it does not cover (a fixture thread id), and the fixture then answers as before.
 
+import { confirmed, faceKeyOf, notePending, noteQuote, track } from "../agent-mood";
+
 type Args = Record<string, unknown>;
 // biome-ignore lint/suspicious/noExplicitAny: API answers are read field by field.
 type Any = any;
@@ -54,6 +56,7 @@ import {
   localMessages,
   localThreadDoc,
   localThreadDocs,
+  routeRequest,
   sendInThread,
   startRouted,
 } from "./live-threads";
@@ -117,10 +120,24 @@ const KIND_OWNER: Record<string, string> = {
   emp_dispatch_01: "Dispatch",
 };
 
+/** Who owns each pending approval, so the face of the employee whose approval is being sent shows it. */
+const approvalOwner = new Map<string, string>();
+
+/** An approval write: its owner works while it is in flight and is happy once the server confirms an approve. */
+async function decide(args: Args, action: "approve" | "reject", body: unknown): Promise<unknown> {
+  const id = String(args.requestId);
+  const owner = faceKeyOf(approvalOwner.get(id));
+  const r = await track(owner, post(`/api/approvals/${encodeURIComponent(id)}/${action}`, body));
+  if (action === "approve") confirmed(owner);
+  return r;
+}
+
 /** The pending approvals as the home screen's request cards. Quotes first, then the rest, two at most. */
 async function approvalCards(): Promise<Any[]> {
   const items: Any[] = (await once("/api/approvals?state=pending")).items ?? [];
   const pending = items.filter((i) => i.state === "pending");
+  for (const i of pending) approvalOwner.set(String(i.id), String(i.owner));
+  notePending(pending.map((i) => String(i.owner)));
   pending.sort((a, b) => Number(b.kind === "quote") - Number(a.kind === "quote"));
   return pending.slice(0, 2).map((i) => ({
     requestId: i.id,
@@ -210,7 +227,9 @@ export function rememberCase(id: string): void {
 
 const caseView = async (id: string): Promise<Any | null> => {
   try {
-    return (await once(`/api/cases/${encodeURIComponent(id)}`)).view ?? null;
+    const view = (await once(`/api/cases/${encodeURIComponent(id)}`)).view ?? null;
+    noteQuote(id, view?.quote?.state);
+    return view;
   } catch {
     return null;
   }
@@ -381,10 +400,14 @@ export const LIVE_PREPEND: Record<string, () => Promise<unknown[]>> = {
 
 /** Live writes. Each answers once the API has, and the caller then refreshes every live query. */
 export const LIVE_WRITES: Record<string, (args: Args) => Promise<unknown>> = {
-  "teamsJoin:approveRequest": (args) => post(`/api/approvals/${encodeURIComponent(String(args.requestId))}/approve`, {}),
-  "teamsJoin:ignoreRequest": (args) =>
-    post(`/api/approvals/${encodeURIComponent(String(args.requestId))}/reject`, { reason: "Rejected on Home" }),
-  "messages:startThread": (args) => startRouted(String(args.text ?? ""), rememberCase),
+  "teamsJoin:approveRequest": (args) => decide(args, "approve", {}),
+  "teamsJoin:ignoreRequest": (args) => decide(args, "reject", { reason: "Rejected on Home" }),
+  "messages:startThread": (args) => {
+    const text = String(args.text ?? "");
+    const who = routeRequest(text);
+    const started = startRouted(text, rememberCase);
+    return who === "ask" ? started : track(who, started);
+  },
   "forYou:act": (args) => (String(args.id).startsWith("home_") ? homeAct(String(args.id)) : Promise.resolve(run("forYou:act", args))),
   "home:claim": async () => ({ ok: true }),
   "messages:send": (args) => sendInThread(String(args.threadId), String(args.text ?? ""), rememberCase),
@@ -393,7 +416,7 @@ export const LIVE_WRITES: Record<string, (args: Args) => Promise<unknown>> = {
 
 /** "Your bakery freezer died. Ask Tom.": opens (or returns) this visitor's case and hands back its id. */
 export async function askTom(): Promise<string> {
-  const r = await post("/api/bakery");
+  const r = await track("tom", post("/api/bakery"));
   const id = String(r.case_id);
   rememberCase(id);
   return id;

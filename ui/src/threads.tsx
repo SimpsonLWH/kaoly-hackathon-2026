@@ -13,6 +13,7 @@ import {
 } from "react";
 import { mascotUrl } from "./agent-accent";
 import { AgentCard } from "./agent-card";
+import { AgentFace } from "./agent-face";
 import { useAgentLook } from "./agent-look";
 import { useArchivedThreads } from "./data/archived";
 import { api as convexApi, convexClient } from "./data/backend";
@@ -301,12 +302,18 @@ function ThreadsSidebar({
             {brokenMascot === look.slug ? (
               agentName[0]
             ) : (
-              <img
-                src={mascotUrl(look.slug)}
-                alt=""
-                width={40}
-                height={40}
-                onError={() => setBrokenMascot(look.slug)}
+              <AgentFace
+                face="tom"
+                size={40}
+                fallback={
+                  <img
+                    src={mascotUrl(look.slug)}
+                    alt=""
+                    width={40}
+                    height={40}
+                    onError={() => setBrokenMascot(look.slug)}
+                  />
+                }
               />
             )}
           </span>

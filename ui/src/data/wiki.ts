@@ -1,107 +1,359 @@
 import { useMutation, useQuery } from "../backend/react";
-import { makeFunctionReference } from "../backend/server";
 import { ConvexError } from "../backend/values";
-import { useMemo } from "react";
-import type { WikiPage, WikiPageSummary, WikiSource, WikiUpdate } from "../types";
+import { useEffect, useMemo, useState } from "react";
+import type { WikiFact, WikiPage, WikiPageSummary, WikiSection, WikiSource, WikiUpdate } from "../types";
 import type { RawEdit } from "../wiki-raw-edit";
-import { titleFromSlug } from "../wiki-team-model";
 import { api, convexClient } from "./backend";
 
-// Your story (convex/memoryWiki.ts), live: the page list, one page, and the latest changes. The screens keep the shapes they were drawn
-// with, so each answer is turned into them here. The pages are written by the nightly pass and by asking in chat; the one write here is the
-// owner's raw edit (saveWikiPage).
+// The company brain (web/app/api/wiki), live: the page list, one page, and the latest findings. The screens keep the
+// shapes they were drawn with, so each answer is turned into them here. The brain is built from Brévane's exports,
+// documents and interviews; every fact carries its source file and key.
+//
+// Page types sit in groups. Each group is a page of its own (Branches, Departments, ...) with its pages under it, and
+// the company page is the Overview. App slugs use "-" only, so "employee-emp_tom_01" is "employee-emp-tom-01" here.
 
-type Kind =
-  | "overview"
-  | "profile"
-  | "profile_section"
-  | "goals"
-  | "projects"
-  | "notes"
-  | "people"
-  | "person"
-  | "catch_all";
-type PageRow = { slug: string; kind: Kind; title: string; version: number; updatedAt: number };
-type BlockRow = {
-  id: string;
-  version: number;
-  state: "text" | "removed";
-  text: string;
-  ownerEdited: boolean;
-  hasSources: boolean;
-  cited?: string;
-  sources?: CitedSource[];
+type PageType =
+  | "company"
+  | "branch"
+  | "department"
+  | "source"
+  | "document"
+  | "interview"
+  | "topic"
+  | "contradiction"
+  | "employee";
+type SourceRef = { file: string; key: string; note?: string };
+type ApiFact = { id: string; text: string; sources: SourceRef[] };
+type ApiRow = { slug: string; type: PageType; title: string; summary: string; employees: string[]; fact_count: number };
+type ApiIndex = { built_at: string; export_date: string; count: number; pages: ApiRow[] };
+type ApiPage = ApiRow & {
+  facts: ApiFact[];
+  related: string[];
+  tags: string[];
+  contradiction?: {
+    claim: string;
+    claimed_by: string;
+    claim_sources: SourceRef[];
+    finding: string;
+    finding_sources: SourceRef[];
+    verdict: string;
+  };
 };
-type CitedSource = { n: number; kind: "mail" | "calendar"; snippet: string; subject?: string; date: number };
-type PageView = PageRow & { blocks: BlockRow[]; next: number | null; linksOut: string[]; linksHere: string[] };
-type ChangeRow = { at: number; cause: string; summary: string | null; pagesTouched: string[]; pagesReviewed: string[] };
 
-const pageRef = makeFunctionReference<"query", { slug: string; after?: number }, PageView | null>("memoryWiki:page");
+/** The groups, in sidebar order: the group page's slug, its title, and the line under it. */
+export const BRAIN_GROUPS: ReadonlyArray<{ type: PageType; slug: string; title: string; line: string }> = [
+  { type: "branch", slug: "branches", title: "Branches", line: "the Paris and Lyon branches" },
+  { type: "department", slug: "departments", title: "Departments", line: "who does what across the company" },
+  { type: "source", slug: "data-sources", title: "Data sources", line: "the exports the brain reads, file by file" },
+  { type: "document", slug: "memos", title: "Memos", line: "minutes, notes, procedures and price lists" },
+  { type: "interview", slug: "interviews", title: "Interviews", line: "what fifteen people said about their work" },
+  { type: "topic", slug: "topics", title: "Topics", line: "quotes, invoices, planning, stock and more, measured" },
+  {
+    type: "contradiction",
+    slug: "contradictions",
+    title: "Contradictions",
+    line: "where what people said and what the data shows differ",
+  },
+  { type: "employee", slug: "ai-employees", title: "AI employees", line: "what each AI employee knows" },
+];
 
-/** A page's place in the tree: profile sections sit under Profile, person pages under People. */
-const parentOf = (kind: Kind): string | null =>
-  kind === "profile_section" ? "profile" : kind === "person" ? "people" : null;
+const TYPE_LABEL: Record<PageType, string> = {
+  company: "Company",
+  branch: "Branch",
+  department: "Department",
+  source: "Data source",
+  document: "Memo",
+  interview: "Interview",
+  topic: "Topic",
+  contradiction: "Contradiction",
+  employee: "AI employee",
+};
+
+const VERDICT: Record<string, string> = {
+  contradicted: "Contradicted",
+  partly_supported: "Partly supported",
+  supported: "Supported",
+  not_measurable: "Not measurable",
+};
+
+const EMPLOYEE_NAME: Record<string, string> = {
+  emp_tom_01: "Tom",
+  emp_billing_01: "Billing chaser",
+  emp_dispatch_01: "Dispatch",
+  emp_parts_01: "Parts",
+};
+
+const toApp = (slug: string): string => (slug === "company" ? "overview" : slug.replaceAll("_", "-"));
+const groupOf = (type: PageType) => BRAIN_GROUPS.find((g) => g.type === type);
+
+async function getJson<T>(path: string): Promise<T> {
+  const res = await fetch(path, { credentials: "include", headers: { accept: "application/json" } });
+  if (!res.ok) throw new Error(`${path}: ${res.status}`);
+  return (await res.json()) as T;
+}
+
+let indexAsk: Promise<ApiIndex> | null = null;
+/** The page list, asked once per visit. */
+function brainIndex(): Promise<ApiIndex> {
+  if (!indexAsk) {
+    indexAsk = getJson<ApiIndex>("/api/wiki");
+    indexAsk.catch(() => {
+      indexAsk = null;
+    });
+  }
+  return indexAsk;
+}
+
+const pageAsks = new Map<string, Promise<ApiPage | null>>();
+function brainPage(apiSlug: string): Promise<ApiPage | null> {
+  let p = pageAsks.get(apiSlug);
+  if (!p) {
+    p = getJson<ApiPage>(`/api/wiki/${encodeURIComponent(apiSlug)}`).catch(() => null);
+    pageAsks.set(apiSlug, p);
+  }
+  return p;
+}
+
+/** The API slug for an app slug, or null when there is no such page. */
+export async function apiSlugOf(slug: string): Promise<string | null> {
+  const index = await brainIndex();
+  if (slug === "overview") return "company";
+  return index.pages.find((r) => toApp(r.slug) === slug)?.slug ?? null;
+}
+
+/** An API slug as the app writes it. */
+export const appSlugOf = toApp;
+
+/** The AI employee a page belongs to, when it is an employee page ("employee-emp-tom-01" -> "emp_tom_01"). */
+export async function employeeOf(slug: string): Promise<string | null> {
+  const api = await apiSlugOf(slug);
+  return api?.startsWith("employee-") ? api.slice("employee-".length) : null;
+}
+
+function usePromise<T>(make: () => Promise<T>, key: string): { value: T | undefined; problem: string | null } {
+  const [state, setState] = useState<{ key: string; value: T | undefined; problem: string | null }>({
+    key,
+    value: undefined,
+    problem: null,
+  });
+  useEffect(() => {
+    let live = true;
+    make()
+      .then((value) => live && setState({ key, value, problem: null }))
+      .catch(() => live && setState({ key, value: undefined, problem: "The company brain could not be read. Try again." }));
+    return () => {
+      live = false;
+    };
+    // biome-ignore lint/correctness/useExhaustiveDependencies: the key names the request
+  }, [key]);
+  return state.key === key ? state : { value: undefined, problem: null };
+}
+
+const builtAt = (index: ApiIndex) => Date.parse(index.built_at) || Date.now();
+
+function summaries(index: ApiIndex): WikiPageSummary[] {
+  const at = builtAt(index);
+  const out: WikiPageSummary[] = [];
+  const company = index.pages.find((r) => r.type === "company");
+  out.push({ slug: "overview", title: "Overview", summary: company?.summary ?? "", parent: null, updatedAt: at });
+  for (const g of BRAIN_GROUPS) {
+    const rows = index.pages.filter((r) => r.type === g.type);
+    if (rows.length === 0) continue;
+    out.push({ slug: g.slug, title: g.title, summary: g.line, parent: null, updatedAt: at });
+    for (const r of rows)
+      out.push({
+        slug: toApp(r.slug),
+        title: r.type === "employee" ? employeeTitle(r) : r.title,
+        summary: r.summary,
+        parent: g.slug,
+        updatedAt: at,
+      });
+  }
+  return out;
+}
+
+function employeeTitle(r: { slug: string; title: string }): string {
+  const id = r.slug.slice("employee-".length);
+  const name = EMPLOYEE_NAME[id];
+  return name ? `What ${name} knows` : r.title;
+}
 
 /** The pages, for the page tree. Null while loading. */
 export function useWikiPages(): { pages: WikiPageSummary[] | null; problem: string | null } {
-  const rows = useQuery(api.memoryWiki.pages, {}) as PageRow[] | undefined;
-  return useMemo(
-    () => ({
-      pages: rows
-        ? rows.map((r) => ({
-            slug: r.slug,
-            title: r.title,
-            summary: "",
-            parent: parentOf(r.kind),
-            updatedAt: r.updatedAt,
-          }))
-        : null,
-      problem: null,
-    }),
-    [rows],
-  );
+  const { value, problem } = usePromise(brainIndex, "index");
+  return useMemo(() => ({ pages: value ? summaries(value) : null, problem }), [value, problem]);
 }
 
-const SKIP = "skip" as const;
-// A page is read 50 blocks at a time; this reads up to four of those, one after the other.
-const PAGES_READ = 4;
+/** Facts as a list, each with its citation marks; the sources numbered in reading order. */
+class Citer {
+  sources: WikiSource[] = [];
+  private seen = new Map<string, number>();
+  marks(refs: SourceRef[]): string {
+    return refs
+      .map((r) => {
+        const k = `${r.file}#${r.key}`;
+        let n = this.seen.get(k);
+        if (n === undefined) {
+          this.sources.push({
+            label: r.file,
+            ref: r.key,
+            kind: "file",
+            subject: r.file,
+            sender: r.note ? `${r.key} · ${r.note}` : r.key,
+          });
+          n = this.sources.length;
+          this.seen.set(k, n);
+        }
+        return `[${n}]`;
+      })
+      .join("");
+  }
+}
+
+// A fact's own words can hold "[" "]" that would read as marks.
+const plain = (t: string) => t.replace(/\[(\d{1,3})\]/g, "($1)");
+
+function pageOf(p: ApiPage, index: ApiIndex): WikiPage {
+  const at = builtAt(index);
+  const cite = new Citer();
+  const sections: WikiSection[] = [];
+  const c = p.contradiction;
+  if (c) {
+    sections.push({
+      id: "claim",
+      heading: "What was said",
+      markdown: `${plain(c.claim)} ${cite.marks(c.claim_sources)}\n\nSaid by: ${plain(c.claimed_by)}.`,
+      sources: [],
+      manual: false,
+    });
+    sections.push({
+      id: "finding",
+      heading: "What the data shows",
+      markdown: `${plain(c.finding)} ${cite.marks(c.finding_sources)}\n\n**Verdict: ${VERDICT[c.verdict] ?? c.verdict}.**`,
+      sources: [],
+      manual: false,
+    });
+  }
+  sections.push({
+    id: "facts",
+    heading: c ? "Facts" : "",
+    markdown: p.facts.map((f) => `- ${plain(f.text)} ${cite.marks(f.sources)}`).join("\n"),
+    sources: [],
+    manual: false,
+  });
+  // Every section numbers into the page's one source list.
+  for (const s of sections) s.sources = cite.sources;
+  const facts: WikiFact[] = [
+    { key: "Type", value: TYPE_LABEL[p.type] },
+    { key: "Facts", value: String(p.facts.length) },
+    { key: "Sources", value: String(cite.sources.length) },
+    { key: "Built", value: new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) },
+  ];
+  if (c) facts.splice(1, 0, { key: "Verdict", value: VERDICT[c.verdict] ?? c.verdict });
+  const known = new Set(index.pages.map((r) => r.slug));
+  const group = groupOf(p.type);
+  return {
+    slug: toApp(p.slug),
+    title: p.type === "employee" ? employeeTitle(p) : p.type === "company" ? "Overview" : p.title,
+    summary: p.summary,
+    parent: group?.slug ?? null,
+    updatedAt: at,
+    facts,
+    sections,
+    linksOut: p.related.filter((r) => known.has(r)).map(toApp),
+    linksHere: [],
+  };
+}
+
+/** A group page: its pages, each with its summary. */
+function groupPage(slug: string, index: ApiIndex): WikiPage | null {
+  const g = BRAIN_GROUPS.find((x) => x.slug === slug);
+  if (!g) return null;
+  const rows = index.pages.filter((r) => r.type === g.type);
+  const facts = rows.reduce((n, r) => n + r.fact_count, 0);
+  return {
+    slug,
+    title: g.title,
+    summary: `${rows.length} pages: ${g.line}.`,
+    parent: null,
+    updatedAt: builtAt(index),
+    facts: [
+      { key: "Type", value: "Group" },
+      { key: "Pages", value: String(rows.length) },
+      { key: "Facts", value: String(facts) },
+    ],
+    sections: [
+      {
+        id: "pages",
+        heading: "",
+        markdown: rows.map((r) => `- [[${toApp(r.slug)}]]: ${plain(r.summary)}`).join("\n"),
+        sources: [],
+        manual: false,
+      },
+    ],
+    linksOut: [],
+    linksHere: [],
+  };
+}
 
 /** One page. `page` is undefined while loading and null when there is no such page. */
-export function useWikiPage(slug: string): { page: WikiPage | null | undefined; problem: null } {
-  const first = useQuery(pageRef, { slug });
-  const second = useQuery(pageRef, first?.next != null ? { slug, after: first.next } : SKIP);
-  const third = useQuery(pageRef, second?.next != null ? { slug, after: second.next } : SKIP);
-  const fourth = useQuery(pageRef, third?.next != null ? { slug, after: third.next } : SKIP);
-  const views = [first, second, third, fourth].slice(0, PAGES_READ);
-  return useMemo(() => {
-    const view = views[0];
-    if (view === undefined || view === null) return { page: view, problem: null };
-    // A later part still loading leaves the page as read so far.
-    const blocks = views.flatMap((v) => v?.blocks ?? []);
-    // The page's sentences read as one section: a block is a paragraph. Each block numbers its sources from 1, so the
-    // page numbers them again in reading order, and a mark with no live source is dropped.
-    const shown = blocks.filter((b) => b.state === "text");
-    const { text, sources } = citedPage(blocks);
-    const last = views.filter((v) => v != null).at(-1);
-    // Raw editing needs every block of the page, so a long page still loading offers none yet.
-    const raw = last?.next === null ? shown.map((b) => ({ id: b.id, version: b.version, text: b.text })) : undefined;
-    return {
-      page: {
-        slug: view.slug,
-        title: view.title,
-        summary: "",
-        parent: parentOf(view.kind),
-        updatedAt: view.updatedAt,
-        facts: [],
-        sections: [{ id: "body", heading: "", markdown: text, sources, manual: blocks.some((b) => b.ownerEdited) }],
-        linksOut: view.linksOut,
-        linksHere: view.linksHere,
-        ...(raw ? { raw } : {}),
-      },
-      problem: null,
-    };
-  }, [first, second, third, fourth]);
+export function useWikiPage(slug: string): { page: WikiPage | null | undefined; problem: string | null } {
+  const { value, problem } = usePromise(async () => {
+    const index = await brainIndex();
+    const group = groupPage(slug, index);
+    if (group) return group;
+    const api = await apiSlugOf(slug);
+    if (!api) return null;
+    const p = await brainPage(api);
+    return p ? pageOf(p, index) : null;
+  }, slug);
+  return { page: problem ? null : value, problem };
 }
+
+/** The latest findings: each contradiction, dated with the build. Null while loading. */
+export function useWikiUpdates(_pages: readonly WikiPageSummary[] | null): WikiUpdate[] | null {
+  const { value } = usePromise(brainIndex, "index");
+  return useMemo(() => {
+    if (!value) return null;
+    const at = builtAt(value);
+    return value.pages
+      .filter((r) => r.type === "contradiction")
+      .map((r, i) => ({
+        id: `${r.slug}-${i}`,
+        at,
+        page: toApp(r.slug),
+        pageTitle: r.title,
+        section: null,
+        what: `${plain(r.title)}. ${plain(r.summary.charAt(0).toUpperCase() + r.summary.slice(1))}`,
+        why: "",
+        source: "build",
+      }));
+  }, [value]);
+}
+
+/** Ask the brain (POST /api/wiki/ask): the answer and the facts it cites. */
+export type BrainAnswer = {
+  answer: string;
+  citations: { slug: string; title: string; fact_id?: string; sources: SourceRef[] }[];
+};
+export async function askBrain(question: string, employee?: string): Promise<BrainAnswer> {
+  const res = await fetch("/api/wiki/ask", {
+    method: "POST",
+    credentials: "include",
+    headers: { "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify(employee ? { question, employee } : { question }),
+  });
+  if (!res.ok) throw new Error(`/api/wiki/ask: ${res.status}`);
+  return (await res.json()) as BrainAnswer;
+}
+
+export type BrainHit = { slug: string; title: string; type: PageType; summary: string; matched_facts: ApiFact[] };
+/** Search the brain (GET /api/wiki/search). */
+export async function searchBrain(q: string): Promise<BrainHit[]> {
+  const r = await getJson<{ hits: BrainHit[] }>(`/api/wiki/search?q=${encodeURIComponent(q)}`);
+  return r.hits ?? [];
+}
+
 
 /** The owner's raw edit of a page: the blocks they changed, each with the version it was showing (convex/wikiSave.ts). */
 export async function saveWikiPage(slug: string, edits: RawEdit[]): Promise<void> {
@@ -117,42 +369,6 @@ export async function saveWikiPage(slug: string, edits: RawEdit[]): Promise<void
       throw new ConvexError("This page changed while you were editing. Open it again and make your change once more.");
     throw err;
   }
-}
-
-const MARK = /\s?\[(\d{1,3})\](?!\()/g;
-
-function citedPage(blocks: BlockRow[]): { text: string; sources: WikiSource[] } {
-  const sources: WikiSource[] = [];
-  const parts = blocks.map((b) => {
-    // An emptied block stays on the page as "Removed" until it is rewritten.
-    if (b.state === "removed") return "_Removed_";
-    if (b.cited === undefined || !b.sources) return b.text;
-    const own = new Map(b.sources.map((s) => [s.n, s] as const));
-    const renumbered = new Map<number, number>();
-    return b.cited.replace(MARK, (_whole, n: string) => {
-      const source = own.get(Number(n));
-      if (!source) return "";
-      let page = renumbered.get(source.n);
-      if (page === undefined) {
-        sources.push(sourceOf(source));
-        page = sources.length;
-        renumbered.set(source.n, page);
-      }
-      return `[${page}]`;
-    });
-  });
-  return { text: parts.join("\n\n"), sources };
-}
-
-function sourceOf(s: CitedSource): WikiSource {
-  return {
-    label: s.subject ?? "",
-    ref: "",
-    kind: s.kind,
-    subject: s.snippet ? `\u201c${s.snippet}\u201d` : (s.subject ?? ""),
-    sender: s.snippet ? s.subject : undefined,
-    date: s.date > 0 ? new Date(s.date).toISOString().slice(0, 10) : undefined,
-  };
 }
 
 export type ParkedItem = { id: string; kind: "recompute_page" | "reprocess"; count: number; attempts: number };
@@ -173,24 +389,3 @@ export function useParkedRetries(): {
   };
 }
 
-/** Latest changes, newest first. Null while loading. */
-export function useWikiUpdates(pages: readonly WikiPageSummary[] | null): WikiUpdate[] | null {
-  const rows = useQuery(api.memoryWiki.changes, {}) as ChangeRow[] | undefined;
-  return useMemo(() => {
-    if (!rows) return null;
-    const titles = new Map((pages ?? []).map((p) => [p.slug, p.title] as const));
-    return rows.map((r, i) => {
-      const slug = r.pagesTouched[0] ?? r.pagesReviewed[0] ?? "";
-      return {
-        id: `${r.at}-${i}`,
-        at: r.at,
-        page: slug,
-        pageTitle: titles.get(slug) ?? (slug ? titleFromSlug(slug) : "Your story"),
-        section: null,
-        what: r.summary ?? "A summary here was removed.",
-        why: "",
-        source: r.cause,
-      };
-    });
-  }, [rows, pages]);
-}

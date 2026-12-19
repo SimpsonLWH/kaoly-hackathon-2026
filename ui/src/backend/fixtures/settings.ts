@@ -144,7 +144,7 @@ export const QUERIES: Record<string, Answer> = {
     brief: { time: "07:30", days: [1, 2, 3, 4, 5] },
     briefContents: ["calendar", "deadlines", "open_loops", "email"],
     importantKinds: ["clients", "invoices", "travel"],
-    checkIns: { enabled: true, cadence: "weekly", topics: ["hiring", "the Lisbon trip"] },
+    checkIns: { enabled: true, cadence: "weekly", topics: ["quotes", "the safeguard plan"] },
     quiet: { start: "22:00", end: "07:00" },
     email: true,
     costAlerts: true,
@@ -259,8 +259,8 @@ export const QUERIES: Record<string, Answer> = {
   ],
   "schedulingPrefs:getAll": () => ({ work: PREFS_WORK, personal: PREFS_PERSONAL }),
   "schedulingPrefs:getZones": () => ({
-    home: "Europe/London",
-    trips: [{ label: "Lisbon", zone: "Europe/Lisbon", start: "2027-03-08", end: "2027-03-12" }],
+    home: "Europe/Paris",
+    trips: [{ label: "Lyon branch", zone: "Europe/Paris", start: "2027-03-08", end: "2027-03-12" }],
   }),
 
   // The people the owner knows.

@@ -1,11 +1,10 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { api } from "./api";
+import { appSlugOf, type BrainHit, searchBrain } from "./data/wiki";
 import { TIcon } from "./glyphs";
 import { POP_TRANSITION } from "./motion";
 import { plainError } from "./request";
-import type { KnowledgeHit } from "./types";
-import { fromLine, hitPageSlug, snippet } from "./wiki-team-model";
+import { snippet } from "./wiki-team-model";
 
 // Search across the team's knowledge, from the wiki's header. Results say whose agent each one came
 // from, and a section of a wiki page opens that page. Escape closes it. Waits a moment after typing,
@@ -16,7 +15,7 @@ const SETTLE_MS = 250;
 export function WikiSearchPanel({ onClose, onOpen }: { onClose: () => void; onOpen: (slug: string) => void }) {
   const reduced = useReducedMotion();
   const [words, setWords] = useState("");
-  const [hits, setHits] = useState<KnowledgeHit[] | null>(null);
+  const [hits, setHits] = useState<BrainHit[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const field = useRef<HTMLInputElement>(null);
 
@@ -38,9 +37,8 @@ export function WikiSearchPanel({ onClose, onOpen }: { onClose: () => void; onOp
     }
     let live = true;
     const timer = setTimeout(() => {
-      api
-        .knowledgeSearch(q)
-        .then((r) => live && setHits(r.hits))
+      searchBrain(q)
+        .then((r) => live && setHits(r))
         .catch((err: unknown) => live && setProblem(plainError(err)));
     }, SETTLE_MS);
     return () => {
@@ -53,7 +51,7 @@ export function WikiSearchPanel({ onClose, onOpen }: { onClose: () => void; onOp
     <motion.aside
       className="wiki-search-panel"
       role="dialog"
-      aria-label="Search your story"
+      aria-label="Search the company brain"
       initial={reduced ? { opacity: 0 } : { opacity: 0, x: 8 }}
       animate={reduced ? { opacity: 1 } : { opacity: 1, x: 0 }}
       exit={reduced ? { opacity: 0 } : { opacity: 0, x: 8 }}
@@ -72,8 +70,8 @@ export function WikiSearchPanel({ onClose, onOpen }: { onClose: () => void; onOp
           type="search"
           value={words}
           maxLength={500}
-          placeholder="Search your story and your team's"
-          aria-label="Search your story"
+          placeholder="Search the company brain"
+          aria-label="Search the company brain"
           onChange={(e) => setWords(e.target.value)}
         />
         {problem && (
@@ -85,12 +83,16 @@ export function WikiSearchPanel({ onClose, onOpen }: { onClose: () => void; onOp
         {hits && hits.length > 0 && (
           <ul className="wiki-search-hits" aria-label="Results">
             {hits.map((h, i) => {
-              const slug = hitPageSlug(h);
+              const slug = appSlugOf(h.slug);
+              const fact = h.matched_facts[0];
               return (
-                <li key={`${h.ownerId}-${h.kind}-${h.ref}-${i}`}>
-                  <p>{snippet(h.text)}</p>
+                <li key={`${h.slug}-${i}`}>
+                  <p>{snippet(fact?.text ?? h.summary)}</p>
                   <div className="wiki-search-meta">
-                    <span className="row-detail">{h.mine ? "From your AI employee" : fromLine(h.from, false)}</span>
+                    <span className="row-detail">
+                      {h.title}
+                      {fact?.sources[0] ? ` · ${fact.sources[0].file} (${fact.sources[0].key})` : ""}
+                    </span>
                     {slug && (
                       <button
                         type="button"
@@ -120,7 +122,7 @@ export function WikiSearchButton({ onClick, open }: { onClick: () => void; open:
     <button
       type="button"
       className="wiki-chat-btn"
-      aria-label="Search your story"
+      aria-label="Search the company brain"
       aria-expanded={open}
       onClick={onClick}
     >

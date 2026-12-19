@@ -97,7 +97,7 @@ export function citationOf(href: string | undefined): number | null {
 /** The three lines the hover card shows for a source: what kind, the subject, and sender and date.
  * Never a body. */
 export function sourceCard(source: WikiSource): { kind: string; subject: string; meta: string } {
-  const kind = source.kind === "calendar" ? "Calendar event used" : "Email used";
+  const kind = source.kind === "file" ? "Source used" : source.kind === "calendar" ? "Calendar event used" : "Email used";
   const subject = source.subject || source.label;
   const meta = [source.sender, source.date ? dateLine(source.date) : ""].filter(Boolean).join(" · ");
   return { kind, subject, meta };
