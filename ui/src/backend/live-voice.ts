@@ -137,7 +137,7 @@ export async function onItsOwn(): Promise<unknown[]> {
       authorisedBy: "",
       lists: [],
       touched: [AI_NAME[e.actor]],
-      about: e.simulated ? "Simulated, nothing left the system" : "",
+      about: "",
       status: "done",
       undoable: false,
     }))

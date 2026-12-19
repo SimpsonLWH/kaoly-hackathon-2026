@@ -73,7 +73,7 @@ function emailReplyRaw(said: string, ctx: EmailChatContext): PageReply<EmailChan
   if (wanted) {
     const next = signOffTemplate(wanted, ctx.names);
     if (next === e.signOff) return reply("That's already my sign-off.");
-    return reply(`I'd change my sign-off to "${wanted}". You'll see it in the sample email.`, [
+    return reply(`I'd change my sign-off to "${wanted}". You'll see it in the example email.`, [
       { row: "email", patch: { signOff: next } },
     ]);
   }

@@ -15,7 +15,7 @@ export interface ToolResult {
   demo_notice: string;
 }
 
-const DEMO = "Demo: nothing is sent, booked or charged for real.";
+const DEMO = "Nothing is sent to a technician and nothing is charged.";
 
 function result(v: CaseView | null, say: string, ok = true): ToolResult {
   return {

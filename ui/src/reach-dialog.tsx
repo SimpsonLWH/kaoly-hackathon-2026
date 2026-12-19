@@ -164,7 +164,7 @@ export function ReachDialog(props: {
           </Row>
 
           <Row icon="imessage" title="Text Messaging" detail={textDetail(agentName, status)} last>
-            {status && !status.text && <p className="reach-caption">Not available in this demo.</p>}
+            {status && !status.text && <p className="reach-caption">Not available yet.</p>}
           </Row>
         </div>
       </motion.div>

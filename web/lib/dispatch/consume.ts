@@ -130,12 +130,12 @@ export async function consumeHandoff(
       label = `Dispatch found no free technician slot for ${want.job_ref} in the planning snapshot. Needs a human.`;
     } else if (sameAsPlanned || !want.date) {
       outcome = "booked";
-      label = `Sandbox booking: ${want.job_ref} with ${record.technician_id} on ${record.date} ${record.slot}` +
+      label = `Booking: ${want.job_ref} with ${record.technician_id} on ${record.date} ${record.slot}` +
         (h.kind === "stock_candidate" ? " (pickup part before the slot)." : ".");
     } else {
       outcome = "rescheduled";
       const first = checks[0];
-      label = `Sandbox reschedule proposal: ${want.job_ref} moved to ${record.technician_id} on ${record.date} ${record.slot}` +
+      label = `Reschedule proposal: ${want.job_ref} moved to ${record.technician_id} on ${record.date} ${record.slot}` +
         (first && !first.available ? `. Planned slot blocked: ${first.reason}` : ".");
     }
   }

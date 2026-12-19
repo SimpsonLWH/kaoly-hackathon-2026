@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     }));
     const missing = Array.isArray(b.quote.missing) ? (b.quote.missing as unknown[]).slice(0, 20).map((m) => String(m).slice(0, 160)) : [];
     pdf = {
-      filename: `demo-quote-${b.quote.quote_id}.pdf`,
+      filename: `quote-${b.quote.quote_id}.pdf`,
       content: buildDemoQuotePdf({ quote_id: b.quote.quote_id.slice(0, 40), case_code: binding?.code, lines, missing, date: new Date().toISOString().slice(0, 10) }),
     };
   }

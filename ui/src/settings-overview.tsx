@@ -315,7 +315,7 @@ function EmailCard({ agent }: { agent: string }) {
             />
           </Row>
           <button type="button" className="so-link" onClick={() => go({ name: "settings", section: "email" })}>
-            See a sample email and more options
+            See an example email and more options
           </button>
         </>
       )}

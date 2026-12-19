@@ -42,7 +42,7 @@ export const DEFAULT_COST: CostAssumption = {
   vat_basis: "HT",
   lines: [
     { id: "llm_api", label: "Model API usage", kind: "monthly", amount_cents: 40_000, estimate: true,
-      basis: "Team estimate from demo traffic. Not a vendor quote." },
+      basis: "Team estimate from current traffic. Not a vendor quote." },
     { id: "hosting", label: "App hosting and store", kind: "monthly", amount_cents: 5_000, estimate: true,
       basis: "Team estimate. Not a vendor quote." },
     { id: "email", label: "Email sending and inbound", kind: "monthly", amount_cents: 2_000, estimate: true,
@@ -96,10 +96,10 @@ export function decideCost(c: CostAssumption, action: "approve" | "escalate"): C
   }
   if (action === "approve") {
     return { state: "approved_internal", total_exposure_cents: e.total_exposure_cents,
-      message: "Approved internally on estimates. Below the €10k rule. Simulated in the demo." };
+      message: "Approved internally on estimates. Below the €10k rule." };
   }
   return { state: "escalated_to_administrator", total_exposure_cents: e.total_exposure_cents,
-    message: "Sent for the judicial administrator's approval. Not approved yet. Simulated in the demo." };
+    message: "Sent for the judicial administrator's approval. Not approved yet." };
 }
 
 export function formatEuros(cents: number): string {

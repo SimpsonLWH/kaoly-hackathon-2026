@@ -45,7 +45,7 @@ async function feedItems(): Promise<Any[]> {
       at: Date.parse(e.ts) || Date.now(),
       actorName: names[e.actor] ?? (e.actor.startsWith("human:") ? "Technician" : e.actor),
       targetName: null,
-      detail: e.simulated ? `${e.label} (simulated)` : e.label,
+      detail: e.label,
     }))
     .sort((a, b) => b.at - a.at);
 }

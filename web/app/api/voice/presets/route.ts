@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
       min_messages: MIN_STAFF_MESSAGES,
       sources: [
         { source: "custom", label: "Describe the voice", input: "description" },
-        { source: "samples", label: "Paste 3-10 writing samples", input: "samples" },
+        { source: "samples", label: "Paste 3-10 writing examples", input: "samples" },
         { source: "staff", label: "Write like a Brévane staff member", input: "staff_id" },
       ],
       staff: staffPresets(),

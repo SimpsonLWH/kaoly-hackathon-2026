@@ -117,7 +117,7 @@ function draftToast(drafts: ReturnType<typeof useDrafts>): ReactNode {
       <p className="lp-dr-toast" role="status">
         <span>All clear.</span>
         <button type="button" className="lp-dr-link" onClick={resetDrafts}>
-          Reset demo
+          Reset
         </button>
       </p>
     );

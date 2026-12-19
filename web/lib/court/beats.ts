@@ -26,7 +26,7 @@ export interface CourtStep {
 }
 
 export const VERDICT_LINE =
-  "The plan was due 30 June 2027. In this scenario, Brévane submits it six months early, and the workflows are already running in the demo.";
+  "The plan was due 30 June 2027. In this scenario, Brévane submits it six months early, and the workflows are already running in Kaoly.";
 
 export const CLOSING_LINE =
   "Kaoly finds the job the company keeps dropping. The company hires that capability, without asking the humans to adopt another app.";
@@ -121,7 +121,7 @@ export const COURT_STEPS: CourtStep[] = [
     labels: [
       "The CEO's instruction, not a judicial order.",
       "Unbilled candidates and billed overdue amounts are separate. No double count.",
-      "Sandbox changes. Production needs validation first.",
+      "Trial changes. Production needs validation first.",
     ],
     cast: ["Parts", "Dispatch"],
   },

@@ -293,10 +293,10 @@ function PersonalityCard({ slug }: { slug: string }) {
           <div key={preview?.text ?? "none"} className="aide-sample-text">
             <p className="aide-sample-who">
               {previewing
-                ? "Tom is writing a sample cover note…"
+                ? "Tom is writing an example cover note…"
                 : preview
-                  ? `Tom says, in the ${preview.voice.label} style (${preview.facts.machine_type}${preview.facts.from === "your_case" ? ", your case" : ", demo facts"})`
-                  : "Sample cover note"}
+                  ? `Tom says, in the ${preview.voice.label} style (${preview.facts.machine_type}${preview.facts.from === "your_case" ? ", your case" : ", example facts"})`
+                  : "Example cover note"}
             </p>
             <p className="aide-sample-line">{preview?.text ?? (previewing ? "" : "No preview yet.")}</p>
           </div>
@@ -316,7 +316,7 @@ function PersonalityCard({ slug }: { slug: string }) {
             />
           ) : (
             <textarea
-              aria-label={shown === "custom" ? "The writing style, in your own words" : "Writing samples"}
+              aria-label={shown === "custom" ? "The writing style, in your own words" : "Writing examples"}
               value={text}
               onChange={(e) => setText(e.target.value)}
               rows={shown === "samples" ? 8 : 4}
@@ -333,7 +333,7 @@ function PersonalityCard({ slug }: { slug: string }) {
               {shown === "custom"
                 ? `${text.length} of 500`
                 : shown === "samples"
-                  ? `${samples.length} of 3 to 10 samples`
+                  ? `${samples.length} of 3 to 10 texts`
                   : ((m) => (m ? `${m.role}, ${m.message_count} messages` : ""))(staff.find((m) => m.id === pickedStaff))}
             </small>
             <button type="button" className="button button-glass" disabled={previewing} onClick={() => void runPreview()}>

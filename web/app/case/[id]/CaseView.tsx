@@ -13,7 +13,7 @@ export default function CaseView({ id }: { id: string }) {
       </h1>
       <p>
         Quote {q.id}. State: <strong>{q.state}</strong>
-        {q.sent_simulated ? " (sandbox send, no email left the system)" : ""}
+        {q.sent_simulated ? " (marked approved, no email sent)" : ""}
       </p>
       {error && <p role="alert">Error: {error}</p>}
 
@@ -35,7 +35,7 @@ export default function CaseView({ id }: { id: string }) {
       {q.lines.length > 0 && (
         <p>
           <a href={`/api/cases/${id}/pdf`} target="_blank" rel="noreferrer">
-            Open PDF (demo quote, not a commercial offer)
+            Open PDF (quote, not a commercial offer)
           </a>
         </p>
       )}
@@ -52,7 +52,7 @@ export default function CaseView({ id }: { id: string }) {
         Retry send
       </button>{" "}
       <button disabled={busy || q.state !== "sent"} onClick={accept}>
-        Accept as customer (sandbox)
+        Accept as customer
       </button>
 
       <h2>Clocks</h2>
@@ -60,7 +60,7 @@ export default function CaseView({ id }: { id: string }) {
         <li>Request to review-ready: {formatDuration(view.clocks.request_to_review_ready_ms)}</li>
         <li>Request to send (actual): {formatDuration(view.clocks.request_to_send_ms)}</li>
         <li>Waiting to send (actual): {formatDuration(view.clocks.ready_to_send_ms)}</li>
-        <li>Request to sandbox send (simulated): {formatDuration(view.clocks.request_to_sandbox_send_ms)}</li>
+        <li>Request to quote marked sent: {formatDuration(view.clocks.request_to_sandbox_send_ms)}</li>
       </ul>
 
       <h2>Missing information</h2>
