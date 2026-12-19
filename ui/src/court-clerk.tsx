@@ -1,0 +1,144 @@
+import { useEffect, useState } from "react";
+import "./court.css";
+
+// The clerk console (/clerk): big buttons for a phone. It drives the court screen through /api/court/state,
+// using the code the court screen shows. Not linked from anywhere.
+
+type Stage = { piece: number; mode: "scene" | "live"; lapse: number; hire: number; rev: number };
+type Action = "next" | "toggle" | "lapse" | "hire" | "reset";
+type HireResult = { hire?: { trigger?: { evidence?: { count?: number; in_building?: number } } } };
+
+function savedCode(): string {
+  try {
+    return localStorage.getItem("court:clerk-code") ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export function CourtClerk() {
+  const [code, setCode] = useState(savedCode);
+  const [stage, setStage] = useState<Stage | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [origin, setOrigin] = useState<{ count: number; inBuilding: number } | null>(null);
+  const ready = /^[0-9]{4}$/.test(code);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("court:clerk-code", code);
+    } catch {
+      // Only a convenience.
+    }
+    if (!ready) return;
+    let live = true;
+    const tick = () =>
+      fetch(`/api/court/state?code=${code}`, { cache: "no-store" })
+        .then((r) => r.json() as Promise<{ state: Stage }>)
+        .then((d) => live && setStage(d.state))
+        .catch(() => undefined);
+    void tick();
+    const id = setInterval(tick, 2000);
+    return () => {
+      live = false;
+      clearInterval(id);
+    };
+  }, [code, ready]);
+
+  async function send(action: Action) {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await fetch("/api/court/state", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ code, action }),
+      });
+      if (!r.ok) throw new Error("The court screen did not answer. Check the code.");
+      setStage(((await r.json()) as { state: Stage }).state);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function hire() {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await fetch("/api/hire", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ employee_id: "emp_parts_01" }),
+      });
+      if (!r.ok) throw new Error("The hire did not go through.");
+      const ev = ((await r.json()) as HireResult).hire?.trigger?.evidence;
+      setOrigin({ count: ev?.count ?? 43, inBuilding: ev?.in_building ?? 15 });
+    } catch (e) {
+      setError((e as Error).message);
+      setBusy(false);
+      return;
+    }
+    await send("hire");
+  }
+
+  const pieceLabel = !stage
+    ? "…"
+    : stage.piece === 0
+      ? "Bench only"
+      : stage.piece > 5
+        ? "Plan accepted"
+        : `Piece ${stage.piece} of 5`;
+
+  return (
+    <main className="clerk">
+      <h1>Clerk</h1>
+      <label className="clerk-code">
+        Code on the court screen
+        <input
+          inputMode="numeric"
+          maxLength={4}
+          value={code}
+          onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
+          placeholder="1234"
+        />
+      </label>
+      {ready && stage && (
+        <p className="clerk-now">
+          {pieceLabel} · showing {stage.mode === "scene" ? "the court" : "the live app"}
+        </p>
+      )}
+      <div className="clerk-buttons">
+        <button className="clerk-main" disabled={!ready || busy || (stage?.piece ?? 0) > 5} onClick={() => send("next")}>
+          {(stage?.piece ?? 0) >= 5 ? "PLAN ACCEPTÉ" : "NEXT PIECE"}
+        </button>
+        <button disabled={!ready || busy} onClick={() => send("toggle")}>
+          {stage?.mode === "live" ? "SHOW SCENE" : "SHOW LIVE APP"}
+        </button>
+        <button disabled={!ready || busy} onClick={() => send("lapse")}>
+          TIME-LAPSE
+        </button>
+        <button disabled={!ready || busy} onClick={hire}>
+          TRIGGER HIRE
+        </button>
+        <button className="clerk-reset" disabled={!ready || busy} onClick={() => send("reset")}>
+          RESET SCENE
+        </button>
+      </div>
+      {origin && (
+        <section className="clerk-origin">
+          <h2>Why we hired the Parts coordinator</h2>
+          <p>
+            <strong>{origin.count}</strong> jobs stuck waiting for parts.
+          </p>
+          <p>
+            For <strong>{origin.inBuilding}</strong> of them, the part is already in the building.
+          </p>
+        </section>
+      )}
+      {error && <p className="clerk-error">{error}</p>}
+      <p className="clerk-help">Reset changes only what the court screen shows. It never deletes data.</p>
+    </main>
+  );
+}
