@@ -138,7 +138,7 @@ async function approvalCards(): Promise<Any[]> {
   const items: Any[] = (await once("/api/approvals?state=pending")).items ?? [];
   const pending = items.filter((i) => i.state === "pending");
   for (const i of pending) approvalOwner.set(String(i.id), String(i.owner));
-  notePending(pending.map((i) => String(i.owner)));
+  notePending(pending.map((i) => ({ owner: String(i.owner), kind: String(i.kind ?? "") })));
   pending.sort((a, b) => Number(b.kind === "quote") - Number(a.kind === "quote"));
   const shown = pending.slice(0, 2).map((i) => ({ i, card: plainCard(i) }));
   // Two different quotes can share a title: name each by its quote number so the cards differ.

@@ -42,7 +42,9 @@ const happyUntil: Record<FaceKey, number> = { tom: 0, billing: 0, dispatch: 0, p
 const talking: Record<FaceKey, boolean> = { tom: false, billing: false, dispatch: false, parts: false };
 const listening: Record<FaceKey, boolean> = { tom: false, billing: false, dispatch: false, parts: false };
 const quotes = new Map<string, string>();
-let pendingOwners = new Set<FaceKey>();
+const faceKeys: FaceKey[] = ["tom", "billing", "dispatch", "parts"];
+let pendingCounts: Record<FaceKey, number> = { tom: 0, billing: 0, dispatch: 0, parts: 0 };
+let pendingKinds: Record<FaceKey, string | null> = { tom: null, billing: null, dispatch: null, parts: null };
 
 const listeners = new Set<() => void>();
 function changed(): void {
@@ -88,11 +90,31 @@ export function noteQuote(caseId: string, state: string | null | undefined): voi
   else changed();
 }
 
-/** The owners of the pending approvals, as the API listed them. */
-export function notePending(owners: readonly string[]): void {
-  const next = new Set(owners.map(faceKeyOf).filter((k): k is FaceKey => k !== null));
-  if (next.size === pendingOwners.size && [...next].every((k) => pendingOwners.has(k))) return;
-  pendingOwners = next;
+/** The owners and kinds of pending approvals, as the API listed them. */
+export function notePending(approvals: readonly { owner: string; kind?: string }[]): void {
+  const nextCounts: Record<FaceKey, number> = { tom: 0, billing: 0, dispatch: 0, parts: 0 };
+  const kindsByOwner: Record<FaceKey, Set<string>> = {
+    tom: new Set(),
+    billing: new Set(),
+    dispatch: new Set(),
+    parts: new Set(),
+  };
+  for (const approval of approvals) {
+    const key = faceKeyOf(approval.owner);
+    if (!key) continue;
+    nextCounts[key] += 1;
+    kindsByOwner[key].add(approval.kind ?? "");
+  }
+  const onlyKind = (kinds: Set<string>): string | null => (kinds.size === 1 ? [...kinds][0] ?? null : null);
+  const nextKinds: Record<FaceKey, string | null> = {
+    tom: onlyKind(kindsByOwner.tom),
+    billing: onlyKind(kindsByOwner.billing),
+    dispatch: onlyKind(kindsByOwner.dispatch),
+    parts: onlyKind(kindsByOwner.parts),
+  };
+  if (faceKeys.every((key) => nextCounts[key] === pendingCounts[key] && nextKinds[key] === pendingKinds[key])) return;
+  pendingCounts = nextCounts;
+  pendingKinds = nextKinds;
   changed();
 }
 
@@ -117,7 +139,7 @@ export function moodOf(key: FaceKey): Mood {
   const states = [...quotes.values()];
   if (inflight[key] > 0 || (key === "tom" && states.some((s) => WORKING_QUOTE.has(s)))) return "working";
   if (happyUntil[key] > Date.now()) return "happy";
-  if (pendingOwners.has(key) || (key === "tom" && states.some((s) => WAITING_QUOTE.has(s)))) return "waiting";
+  if (pendingCounts[key] > 0 || (key === "tom" && states.some((s) => WAITING_QUOTE.has(s)))) return "waiting";
   return "idle";
 }
 
@@ -126,5 +148,21 @@ export function useMood(key: FaceKey): Mood {
     subscribe,
     () => moodOf(key),
     () => "idle",
+  );
+}
+
+export function usePendingCount(key: FaceKey): number {
+  return useSyncExternalStore(
+    subscribe,
+    () => pendingCounts[key],
+    () => 0,
+  );
+}
+
+export function usePendingKind(key: FaceKey): string | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => pendingKinds[key],
+    () => null,
   );
 }

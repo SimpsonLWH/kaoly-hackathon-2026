@@ -14,6 +14,7 @@ import {
 import { mascotUrl } from "./agent-accent";
 import { AgentCard } from "./agent-card";
 import { AgentFace } from "./agent-face";
+import { AgentStatus } from "./agent-status";
 import { openCall } from "./voice-call";
 import { useAgentLook } from "./agent-look";
 import { useArchivedThreads } from "./data/archived";
@@ -326,7 +327,10 @@ function ThreadsSidebar({
           </span>
           <span className="agent-viewport">
             <span className="agent-content">
-              <span className="t-caps agent-name">{agentName}</span>
+              <span className="agent-name-row">
+                <span className="t-caps agent-name">{agentName}</span>
+                <AgentStatus face="tom" />
+              </span>
               {agentLine && <span className="agent-line">{agentLine}</span>}
             </span>
           </span>

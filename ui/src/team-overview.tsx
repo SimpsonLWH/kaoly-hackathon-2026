@@ -4,8 +4,9 @@ import type { Id } from "./backend/data-model";
 import { useMutation, useQuery } from "./backend/react";
 import { castFor, mascotUrl } from "./agent-accent";
 import { AgentFace } from "./agent-face";
-import { type FaceKey, faceKeyOf } from "./agent-mood";
-import { type MyTeam, useTeamActivity, useTeamView } from "./data/teams";
+import { type FaceKey, faceKeyOf, useMood } from "./agent-mood";
+import { AgentRoleBadge, AgentStatus, JOB, statusOf } from "./agent-status";
+import { type MyTeam, type TeamMember, useTeamActivity, useTeamView } from "./data/teams";
 import { extrasHidden } from "./features";
 import { go } from "./router";
 import { TeamAdminPanels } from "./team-admin";
@@ -80,20 +81,7 @@ export function TeamOverview(props: { team: MyTeam }) {
             </div>
             <div className="team-people">
               {members?.slice(0, 6).map((m) => (
-                <div className="team-person" key={m.userId}>
-                  <span className="team-person-text">
-                    <span className="team-person-name">{m.name ?? m.email ?? "Someone"}</span>
-                    {/* Their AI employee's name, as the chat sidebar's header shows yours. */}
-                    <span className="team-person-pemble">{m.pemble?.name || AGENT_NAME}</span>
-                  </span>
-                  {/* Only AI employees have a face; a person shows their initials alone. */}
-                  {faceKeyOf(m.userId) && (
-                    <PembleFace character={m.pemble?.character} face={faceKeyOf(m.userId)} className="team-person-face" size={104} />
-                  )}
-                  <span className="team-person-mark" aria-hidden="true">
-                    {initialsOf(m.name ?? m.email)}
-                  </span>
-                </div>
+                <TeamPerson key={m.userId} member={m} partsHired={hire?.hired} />
               ))}
             </div>
           </section>
@@ -103,6 +91,51 @@ export function TeamOverview(props: { team: MyTeam }) {
         </aside>
       </div>
     </>
+  );
+}
+
+function TeamPerson({ member, partsHired }: { member: TeamMember; partsHired?: boolean }) {
+  const face = faceKeyOf(member.userId);
+  if (face) return <AITeamPerson member={member} face={face} partsHired={partsHired} />;
+  return (
+    <div className="team-person">
+      <span className="team-person-text">
+        <span className="team-person-name">{member.name ?? member.email ?? "Someone"}</span>
+        {/* Their AI employee's name, as the chat sidebar's header shows yours. */}
+        <span className="team-person-pemble">{member.pemble?.name || AGENT_NAME}</span>
+      </span>
+      <span className="team-person-mark" aria-hidden="true">
+        {initialsOf(member.name ?? member.email)}
+      </span>
+    </div>
+  );
+}
+
+function AITeamPerson({
+  member,
+  face,
+  partsHired,
+}: {
+  member: TeamMember;
+  face: FaceKey;
+  partsHired?: boolean;
+}) {
+  const mood = useMood(face);
+  const hired = face === "parts" ? partsHired : undefined;
+  const state = statusOf(mood, { hired }).state;
+  const name = member.name ?? member.email ?? "Someone";
+  return (
+    <div className="team-person team-person-ai" data-agent-state={state}>
+      <span className="team-person-text">
+        <span className="team-person-name">{name}</span>
+        <span className="team-person-job">{JOB[face]}</span>
+        <AgentStatus face={face} hired={hired} variant="bubble" />
+      </span>
+      <PembleFace character={member.pemble?.character} face={face} className="team-person-face" size={56} mood={mood} />
+      <span className="team-person-mark" aria-hidden="true">
+        {initialsOf(member.name ?? member.email)}
+      </span>
+    </div>
   );
 }
 
@@ -119,12 +152,14 @@ function PembleFace(props: {
   face?: FaceKey | null;
   className: string;
   size: number;
+  mood?: ReturnType<typeof useMood>;
 }) {
   const slug = castFor({ character: props.character ?? null }).slug;
   const img = <img src={mascotUrl(slug)} alt="" width={props.size} height={props.size} />;
   return (
-    <span className={props.className} aria-hidden="true">
-      {props.face ? <AgentFace face={props.face} size={120} fallback={img} /> : img}
+    <span className={props.className} aria-hidden="true" data-agent-mood={props.mood}>
+      {props.face ? <AgentFace face={props.face} size={props.size} fallback={img} /> : img}
+      {props.face && props.mood && <AgentRoleBadge face={props.face} mood={props.mood} />}
     </span>
   );
 }

@@ -1,0 +1,173 @@
+:root {
+  --agent-status-needs: #b67a1c;
+  --agent-status-working: #348558;
+  --agent-status-muted: var(--text-tertiary);
+}
+
+.agent-status {
+  --agent-status-color: var(--agent-status-muted);
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  color: var(--t-text);
+  font: 500 12px/18px var(--font);
+  white-space: nowrap;
+}
+.agent-status[data-state="needs"] { --agent-status-color: var(--agent-status-needs); }
+.agent-status[data-state="working"], .agent-status[data-state="done"] { --agent-status-color: var(--agent-status-working); }
+.agent-status[data-state="ready"], .agent-status[data-state="off"] { --agent-status-color: var(--agent-status-muted); }
+
+.agent-status--pill {
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--agent-status-color) 12%, var(--t-page));
+}
+.agent-status-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--agent-status-color);
+}
+.agent-status--pill[data-state="working"] .agent-status-dot { animation: agent-status-pulse 1.4s ease-in-out infinite; }
+
+.agent-status--bubble {
+  position: relative;
+  gap: 6px;
+  min-height: 24px;
+  max-width: 220px;
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--agent-status-color) 10%, var(--t-page));
+  white-space: normal;
+}
+.agent-status--bubble::before, .agent-status--bubble::after {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+}
+.agent-status--bubble[data-state="needs"]::before {
+  left: -4px;
+  top: 9px;
+  width: 8px;
+  height: 8px;
+  background: color-mix(in srgb, var(--agent-status-color) 10%, var(--t-page));
+  transform: rotate(45deg);
+}
+.agent-status--bubble[data-state="working"]::before,
+.agent-status--bubble[data-state="working"]::after {
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--agent-status-color) 10%, var(--t-page));
+}
+.agent-status--bubble[data-state="working"]::before { left: -7px; bottom: 2px; width: 6px; height: 6px; }
+.agent-status--bubble[data-state="working"]::after { left: -12px; bottom: -3px; width: 4px; height: 4px; }
+.agent-status--bubble[data-state="ready"], .agent-status--bubble[data-state="off"] {
+  min-height: 18px;
+  padding: 0;
+  background: transparent;
+}
+.agent-status--bubble[data-state="ready"] { justify-content: flex-start; }
+.agent-status--bubble[data-state="off"] { color: var(--agent-status-muted); }
+.agent-status-text { position: relative; z-index: 1; }
+.agent-status-typing { display: inline-flex; align-items: center; gap: 3px; height: 12px; }
+.agent-status-typing i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--agent-status-color);
+  animation: agent-status-type 900ms ease-in-out infinite;
+}
+.agent-status-typing i:nth-child(2) { animation-delay: 150ms; }
+.agent-status-typing i:nth-child(3) { animation-delay: 300ms; }
+.agent-status-zzz { display: inline-flex; align-items: center; gap: 1px; color: var(--agent-status-muted); }
+.agent-status-zzz i { font: 600 12px/16px var(--font); animation: agent-status-drift 2.2s ease-in-out infinite; }
+.agent-status-zzz i:nth-child(2) { animation-delay: 280ms; }
+.agent-status-zzz i:nth-child(3) { animation-delay: 560ms; }
+
+.agent-strip {
+  display: grid;
+  width: min(560px, 100%);
+  gap: 4px;
+  justify-self: center;
+  margin-top: 2px;
+}
+.agent-strip-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 8px 4px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--t-text);
+  font: inherit;
+  text-align: left;
+}
+button.agent-strip-row { cursor: pointer; }
+button.agent-strip-row:hover { background: color-mix(in srgb, var(--t-text) 5%, transparent); }
+.agent-strip-row[data-agent-state="ready"] .agent-strip-face,
+.team-person[data-agent-state="ready"] .team-person-face { opacity: 0.7; }
+.agent-strip-face {
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+.agent-strip-face > .agent-face, .agent-strip-face > .agent-face > img { width: 40px; height: 40px; }
+.agent-strip-face > .agent-face > img { object-fit: contain; }
+.agent-strip-copy { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.agent-strip-name {
+  overflow: hidden;
+  color: var(--t-text);
+  font: 600 13px/17px var(--font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.agent-strip-job {
+  overflow: hidden;
+  color: var(--t-text-2);
+  font: 400 12px/16px var(--font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-role-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--t-line);
+  border-radius: 50%;
+  background: var(--t-page);
+  color: var(--t-text-2);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
+.agent-role-badge svg { width: 12px; height: 12px; }
+.agent-role-badge[data-agent-mood="working"] { animation: agent-role-work 1.2s ease-in-out infinite; }
+.team-person-face { position: absolute; }
+.team-person-face .agent-role-badge { right: -2px; bottom: -2px; }
+.team-person-ai .team-person-text { max-width: calc(100% - 64px); }
+.team-person-ai .agent-status--bubble[data-state="needs"]::before { left: auto; right: -4px; }
+.team-person-ai .agent-status--bubble[data-state="working"]::before { left: auto; right: -7px; }
+.team-person-ai .agent-status--bubble[data-state="working"]::after { left: auto; right: -12px; }
+
+@keyframes agent-status-pulse { 50% { opacity: 0.45; } }
+@keyframes agent-status-type { 0%, 60%, 100% { opacity: 0.35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }
+@keyframes agent-status-drift { 0%, 100% { opacity: 0.35; transform: translateY(2px); } 55% { opacity: 0.9; transform: translateY(-4px); } }
+@keyframes agent-role-work { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-1px) rotate(-5deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-status--pill[data-state="working"] .agent-status-dot,
+  .agent-status-typing i,
+  .agent-status-zzz i,
+  .agent-role-badge[data-agent-mood="working"] { animation: none; }
+}

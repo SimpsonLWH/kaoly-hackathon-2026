@@ -37,6 +37,7 @@ import { JoinRequestCards, TeamInviteCards } from "./team-invites";
 import { useTeams } from "./teams-context";
 import { AGENT_NAME } from "./thread-panel-model";
 import { AgentLogo, Composer, SPRING, useAgentSlug } from "./ui";
+import { AgentStrip } from "./agent-status";
 import "./sign-in.css";
 
 // The test code field (ADR 0010). Its build flag is set only by the local dev server the end-to-end harness starts
@@ -285,6 +286,7 @@ export function Home() {
           </Title>
           {homeLead}
           <p className="lead">{counterLine(counter) ?? `Say what needs doing. ${pembleName} works out who to bring in, and you check before anyone is asked.`}</p>
+          {!homeLead && <AgentStrip />}
         </div>
         {!homeLead && <HomeDaily />}
       </div>

@@ -28,6 +28,10 @@ This is the current state of the discussion, including the owner's question abou
 | ML discussion | Test a small model against simple baselines; prioritize useful next actions rather than score customers as inherently valuable/wasteful | Proposed evaluation; no model trained |
 | Virtual employees discussion | Shared quote workspace, small acceptance model, quote-preparation and follow-up virtual roles; consider collections-risk and repair-outcome models later | Current proposal; not owner-approved implementation |
 
+## New proposals
+
+- Agent status pills + Home agent strip; Ask prefers contradiction findings over debunked claims; phone bottom bar shows Company brain and Team — proposed as 3 PRs for Ash to accept or decline.
+
 See [Company agents and small ML](company-agents-and-small-ml.md) for the proposed division of responsibilities. A company-wide ROI optimizer is not supported by the current task-level effort/margin/intervention data. Start with transparent prioritization and collect actions, effort, and outcomes for future learning. Software agents support the no-hiring goal but do not add physical repair capacity.
 
 ## Important corrections retained

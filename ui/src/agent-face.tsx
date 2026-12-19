@@ -84,7 +84,7 @@ function hasWebGL(): boolean {
 function apply(v: VisiStore, mood: Mood): void {
   const feeling = MOOD_FEELING[mood];
   if (mood === "talking") v.speak();
-  else if (mood === "working") v.think();
+  else if (mood === "working") v.work();
   else if (mood === "waiting" || mood === "listening") v.listen();
   else v.idle();
   if (mood === "idle") v.feel(null);

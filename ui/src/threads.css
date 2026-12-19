@@ -42,6 +42,7 @@
 .agent-viewport { position: relative; flex: 1; min-width: 0; overflow: hidden; }
 .agent-card:hover .agent-viewport { margin-right: 52px; }
 .agent-content { display: flex; flex-direction: column; width: max-content; max-width: none; }
+.agent-name-row { display: inline-flex; align-items: center; gap: 6px; }
 .agent-name { color: var(--agent, var(--agent-bean)); font: var(--ty-agent); letter-spacing: var(--ty-agent-ls); text-transform: uppercase; }
 .agent-line {
   font: var(--ty-preview); letter-spacing: var(--ty-preview-ls); color: var(--t-text-2); white-space: nowrap;
