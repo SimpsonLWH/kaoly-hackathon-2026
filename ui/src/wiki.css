@@ -297,3 +297,9 @@
   .wiki-cards, .wiki-cards-big { grid-template-columns: 1fr; }
 }
 .wiki-compare-from { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* Company brain sidebar: a muted line icon per row, the accent on the open row, contradictions in red. */
+.sub-wiki .sub-item > svg { color: var(--t-text-3); }
+.sub-wiki .sub-item.indent > svg { width: 14px; height: 14px; }
+.sub-wiki .sub-item.on > svg { color: var(--text-accent); }
+.sub-wiki .sub-item[title="Contradictions"] > svg { color: rgb(180 35 24); }
