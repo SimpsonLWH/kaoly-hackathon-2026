@@ -1,5 +1,7 @@
 import type { Id } from "./backend/data-model";
 import { castFor, mascotUrl } from "./agent-accent";
+import { AgentFace } from "./agent-face";
+import { type FaceKey, faceKeyOf } from "./agent-mood";
 import { type MyTeam, useTeamActivity, useTeamView } from "./data/teams";
 import { extrasHidden } from "./features";
 import { go } from "./router";
@@ -55,7 +57,7 @@ export function TeamOverview(props: { team: MyTeam }) {
                     {/* Their AI employee's name, as the chat sidebar's header shows yours. */}
                     <span className="team-person-pemble">{m.pemble?.name || AGENT_NAME}</span>
                   </span>
-                  <PembleFace character={m.pemble?.character} className="team-person-face" size={104} />
+                  <PembleFace character={m.pemble?.character} face={faceKeyOf(m.userId)} className="team-person-face" size={104} />
                   <span className="team-person-mark" aria-hidden="true">
                     {initialsOf(m.name ?? m.email)}
                   </span>
@@ -80,11 +82,17 @@ export function dayOf(at: number, now: number = Date.now()): string {
 }
 
 /** A AI employee's picture: the same mascot the chat sidebar's header shows for yours. */
-function PembleFace(props: { character: string | null | undefined; className: string; size: number }) {
+function PembleFace(props: {
+  character: string | null | undefined;
+  face?: FaceKey | null;
+  className: string;
+  size: number;
+}) {
   const slug = castFor({ character: props.character ?? null }).slug;
+  const img = <img src={mascotUrl(slug)} alt="" width={props.size} height={props.size} />;
   return (
     <span className={props.className} aria-hidden="true">
-      <img src={mascotUrl(slug)} alt="" width={props.size} height={props.size} />
+      {props.face ? <AgentFace face={props.face} size={props.size} fallback={img} /> : img}
     </span>
   );
 }
