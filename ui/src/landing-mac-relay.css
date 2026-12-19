@@ -56,7 +56,7 @@
 .lr-bar i { animation-name: lr-bar; }
 .lr.is-on :is(.lr-c1, .lr-c2, .lr-c3, .lr-c4, .lr-got, .lr-got2, .lr-allow, .lr-bar i, .lr-pose) { animation-play-state: running; }
 
-/* Ash's Mac to Hana's Mac. */
+/* Ash's Mac to Léa's Mac. */
 @keyframes lr-c1 {
   0%, 3% { left: 17%; top: 8px; opacity: 0; }
   6%, 12% { left: 17%; top: 8px; opacity: 1; }
@@ -64,7 +64,7 @@
   26%, 31% { left: 50%; top: 8px; opacity: 1; }
   35%, 100% { left: 50%; top: 8px; opacity: 0; }
 }
-/* Hana presses Allow once. */
+/* Léa presses Allow once. */
 @keyframes lr-allow {
   0%, 31% { background: #1c1c1e; transform: scale(1); }
   33% { background: #3a3a3e; transform: scale(0.92); }
@@ -88,7 +88,7 @@
   63%, 96% { opacity: 1; }
   100% { opacity: 0; }
 }
-/* Lisa's Mac sends the lab example to Ash's Mac, flying over Hana's. */
+/* Lisa's Mac sends the lab example to Ash's Mac, flying over Léa's. */
 @keyframes lr-bar {
   0%, 62% { transform: scaleX(0); }
   74%, 100% { transform: scaleX(1); }
@@ -118,14 +118,14 @@
    relay sets its own height back. */
 .lr .lpc-screen { height: calc(var(--lw) * 0.64); }
 @media (max-width: 640px) {
-  /* Phones: the three Macs stacked top to bottom (Ash's, Hana's, Lisa's), and the same cards on the same 10s loop flying down
+  /* Phones: the three Macs stacked top to bottom (Ash's, Léa's, Lisa's), and the same cards on the same 10s loop flying down
      and up between them instead of across. The sky covers the whole stack so a card can reach any Mac. */
   .lr { --lw: 104px; --pose: 56px; --ya: 32px; --yh: 151px; --yl: 270px; width: 100%; }
   .lr-row { grid-template-columns: 1fr; row-gap: 2px; }
   .lr-station { grid-template-columns: auto; gap: 6px; }
   .lr-sky { position: absolute; z-index: 3; inset: 0; height: auto; }
   .lr-card { top: var(--ya); left: 50%; }
-  /* The screens are smaller, so their words and buttons are too, and Hana's Deny and Allow once still fit. */
+  /* The screens are smaller, so their words and buttons are too, and Léa's Deny and Allow once still fit. */
   .lr-app { gap: 2px; padding: 5px 6px; }
   .lr-app-h, .lr-msg { font-size: 8.5px; line-height: 1.25; }
   .lr-btn { padding: 2px 5px; font-size: 8px; }
@@ -137,7 +137,7 @@
 }
 
 /* The phone's paths: the same beats as the row's, with top doing what left does there. --ya, --yh and --yl are the middles of
-   Ash's, Hana's and Lisa's screens; a card bows out to the side on the way, as it arcs up in the row. */
+   Ash's, Léa's and Lisa's screens; a card bows out to the side on the way, as it arcs up in the row. */
 @keyframes lr-c1-v {
   0%, 3% { top: var(--ya); left: 50%; opacity: 0; }
   6%, 12% { top: var(--ya); left: 50%; opacity: 1; }

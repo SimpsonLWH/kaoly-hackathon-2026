@@ -29,7 +29,13 @@ else applyTheme(savedTheme());
 if (!extrasHidden()) followThemeFromOtherTabs();
 installTooltips();
 
-const root = createRoot(document.getElementById("root") as HTMLElement);
+// A thread link the visitor cannot open is caught by ThreadBoundary, which goes home: that is expected, so it is not logged.
+const root = createRoot(document.getElementById("root") as HTMLElement, {
+  onCaughtError: (error, info) => {
+    if (error instanceof Error && error.message === "thread unavailable") return;
+    console.error(error, info.componentStack);
+  },
+});
 
 // The mock-ups (src/mock): the same screens over their own fixtures, reached with ?mock=wiki and the
 // other names the screen at the end of src/mock/index.tsx lists.

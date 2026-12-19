@@ -23,12 +23,12 @@ export const PEOPLE = [
 export const THREADS = {
   needs: true,
   tasks: [
-    { title: "Shift swap with Dmitri", preview: "He asked on Sunday night", unread: true },
+    { title: "Shift swap with Karim", preview: "He asked on Sunday night", unread: true },
     { title: "Monday brief", preview: "Routine, runs at 8:00" },
   ],
   recents: [
-    { title: "Boiler, Mrs Pathak", preview: "Engineer sometime Friday" },
-    { title: "Study group, Hana", preview: "Thursday 6 to 8pm" },
+    { title: "Boiler, Mrs Moreau", preview: "Engineer sometime Friday" },
+    { title: "Study group, Léa", preview: "Thursday 6 to 8pm" },
     { title: "Lab report, due Thursday", preview: "Rubric attached" },
   ],
 };

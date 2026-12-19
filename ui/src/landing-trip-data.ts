@@ -1,4 +1,4 @@
-// The Lisbon trip the magic browser scene books: Joss's birthday weekend, Thu 12 to Sun 15 Nov. Mock data only, shared by the
+// The Lille trip the magic browser scene books: Joss's birthday weekend, Thu 12 to Sun 15 Nov. Mock data only, shared by the
 // flight search, the airline checkout, the inbox and the chat. Nothing here reaches the network.
 
 export type Tab = "flights" | "aerolume" | "mail";
@@ -67,7 +67,7 @@ export const CARD = "Visa •••• 4242";
 export const REF = "AL7Q2K";
 export const AIRLINE = "Aerolume";
 export const FROM_LABEL = "London";
-export const TO_LABEL = "Lisbon";
+export const TO_LABEL = "Lille";
 export const OUT_DAY = "Thu 12 Nov";
 export const BACK_DAY = "Sun 15 Nov";
 export const PAGES = {

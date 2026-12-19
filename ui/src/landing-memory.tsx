@@ -1,6 +1,6 @@
-// "Your AI employee remembers": one scripted chat with Hana, in the app's real thread view, beside Your story, the memory it writes as
+// "Your AI employee remembers": one scripted chat with Léa, in the app's real thread view, beside Your story, the memory it writes as
 // the chat plays. The chat shows three things in turn: it connects the dots (a shift it found), it learns from a correction (short
-// replies to Hana), and it shows where it learned something (the two sources of the shift, with dates). The composer is inert:
+// replies to Léa), and it shows where it learned something (the two sources of the shift, with dates). The composer is inert:
 // this is a demo, so a visitor can't type or get an error. The run starts when the section is in view, through the shared scene
 // sequence, and takes about 15 seconds. Under reduced motion the end state shows at once.
 
@@ -47,39 +47,39 @@ const HANA_LINES = ["Course mate.", "Genetics practical.", "Study group on Tuesd
 
 const THURSDAY: Card = {
   id: "thursday",
-  title: "Thursday · Shift with Dmitri",
+  title: "Thursday · Shift with Karim",
   lines: ["Working Thu 12 Nov, 6 to 10pm."],
   srcs: ["Calendar", "Gmail"],
-  dated: ["Gmail · 30 Oct · Dmitri's swap email", "Calendar · Thu 12 Nov · 18:00 to 22:00"],
+  dated: ["Gmail · 30 Oct · Karim's swap email", "Calendar · Thu 12 Nov · 18:00 to 22:00"],
 };
 const SHORT: Card = {
   id: "short",
-  title: "Hana · Short replies",
-  lines: ["Keep replies to Hana to two or three lines."],
+  title: "Léa · Short replies",
+  lines: ["Keep replies to Léa to two or three lines."],
   srcs: [],
   dated: [],
 };
 
 const STEPS: Step[] = [
-  { k: "say", who: "ash", text: "Tell Hana I can do the study group, but not Thursday." },
+  { k: "say", who: "ash", text: "Tell Léa I can do the study group, but not Thursday." },
   {
     k: "say",
     who: "pip",
-    text: "Drafted: 'Hi Hana, I'm in for the study group, just not Thursday. I swapped shifts with Dmitri, so I'm working that evening. Tuesday or Wednesday works for me.' It's waiting for your go.",
+    text: "Drafted: 'Hi Léa, I'm in for the study group, just not Thursday. I swapped shifts with Karim, so I'm working that evening. Tuesday or Wednesday works for me.' It's waiting for your go.",
   },
   { k: "add", card: THURSDAY },
   { k: "say", who: "ash", text: "Shorter, please." },
   {
     k: "say",
     who: "pip",
-    text: "Done: 'In for study group, not Thursday. Tue or Wed?' I'll keep Hana's replies this short from now on.",
+    text: "Done: 'In for study group, not Thursday. Tue or Wed?' I'll keep Léa's replies this short from now on.",
   },
   { k: "add", card: SHORT },
   { k: "say", who: "ash", text: "How did you know about Thursday?" },
   {
     k: "say",
     who: "pip",
-    text: "Dmitri's email on 30 Oct about the swap, and it's on your calendar for Thu 12 Nov, 6 to 10pm.",
+    text: "Karim's email on 30 Oct about the swap, and it's on your calendar for Thu 12 Nov, 6 to 10pm.",
   },
   { k: "light" },
 ];
@@ -99,12 +99,12 @@ const rand = ([a, b]: readonly [number, number]) => a + Math.random() * (b - a);
 const memFake = fakeConvex({});
 const noop = () => {};
 
-// The chat is the app's thread view, with the thread's reads answered from the messages on screen. The title is Hana's.
+// The chat is the app's thread view, with the thread's reads answered from the messages on screen. The title is Léa's.
 function memThreadSource(messages: Message[]): ThreadDataSource {
   const session = {
     id: "t-hana",
     startedBy: "ash",
-    text: "Hana",
+    text: "Léa",
     members: ["ash", "pip"],
     names: { ash: "Ash", pip: "Pip" },
     me: "ash",
@@ -231,7 +231,7 @@ export function PembleMemory({ reduce }: { reduce: boolean }) {
                 <li className="lpm-slot">
                   <div className="lpm-card">
                     <div className="lpm-card-top">
-                      <h4 className="lpm-card-title">Hana</h4>
+                      <h4 className="lpm-card-title">Léa</h4>
                     </div>
                     <ul className="lpm-lines">
                       {HANA_LINES.slice(0, story.hanaLines).map((l) => (

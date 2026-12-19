@@ -1,4 +1,4 @@
-/* "Pip on a friend's Mac" (landing-scene-mac.tsx). A tall track with a sticky stage: the chat (the app's bubbles), then Hana's
+/* "Pip on a friend's Mac" (landing-scene-mac.tsx). A tall track with a sticky stage: the chat (the app's bubbles), then Léa's
    MacBook display, drawn to macOS proportions: a 16:10 screen in a thin dark bezel, a menu bar, a wallpaper, a dock, a notification
    banner, and a Finder window. Items fade and rise with transform and opacity only. The agent cursor and the flying file are
    written onto their elements by the TSX. Colours: the landing tokens for Pip and the page; plain values for the Mac. */
@@ -31,7 +31,7 @@
 }
 /* The thread and the display, side by side: the chat is the app's real thread (Job) in a pane of the scene's own width. */
 
-/* Hana's MacBook: an aluminium rim round a thin black bezel, the 16:10 screen, a notch with the camera, and a base with a trackpad.
+/* Léa's MacBook: an aluminium rim round a thin black bezel, the 16:10 screen, a notch with the camera, and a base with a trackpad.
    The top of the display leaves room for Pip to hop on. */
 .lp-b-mac-display { padding-top: 56px; }
 .lp-b-mac-lid {
@@ -467,7 +467,7 @@
   .lp-b-mac-agent, .lp-b-mac-flyer, .lp-b-mac-hop, .lp-b-mac-status, .lp-b-mac-glow { display: none; }
 }
 
-/* Hana's document: a plain window with her own notes, under the request and Pip's Finder. Her cursor rests in its body. */
+/* Léa's document: a plain window with her own notes, under the request and Pip's Finder. Her cursor rests in its body. */
 .lp-b-mac-doc {
   position: absolute;
   left: 56px;
@@ -526,7 +526,7 @@
 
 
 /* Three acts. Ash's window is a large thread in Acts 1 and 3 and a card at the bottom left in Act 2; it moves and scales with
-   transform (and its position). Hana's laptop slides in for Act 2 and dims in Act 3. Pip flies between them. */
+   transform (and its position). Léa's laptop slides in for Act 2 and dims in Act 3. Pip flies between them. */
 .lp-a-win {
   position: absolute;
   left: var(--win-x, calc(50% - 360px));
@@ -618,7 +618,7 @@
   transform-origin: 50% 100%;
   pointer-events: none;
 }
-/* Act 2: Pip fades in beside the "Hana's Mac" tag, rising a few pixels, with no flight across the screen. Act 3: he fades out, so
+/* Act 2: Pip fades in beside the "Léa's Mac" tag, rising a few pixels, with no flight across the screen. Act 3: he fades out, so
    nothing of him is left on the page. */
 .lp-a-pip.is-out { opacity: 1; animation: lp-a-out 700ms var(--lp-ease-out) both; }
 .lp-a-pip.is-gone { opacity: 0; transition: opacity 400ms ease-out; }

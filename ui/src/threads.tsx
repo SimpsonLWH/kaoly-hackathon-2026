@@ -30,6 +30,7 @@ import { when } from "./model";
 import { FADE, usePop } from "./motion";
 import { NewSplitButton } from "./new-menu";
 import { Home } from "./pages";
+import { HomeOverview } from "./team-overview";
 import { plainError } from "./request";
 import { go } from "./router";
 import { archive, deleteJob, rename as renameThread, showProblem, useStore } from "./store";
@@ -154,8 +155,10 @@ export function Threads({ id, blank, inbox }: { id?: string; blank?: boolean; in
         </button>
       )}
       <div className="threads-main">
-        {blank || !open ? (
+        {blank ? (
           <Home />
+        ) : !open ? (
+          <HomeOverview />
         ) : (
           <ThreadBoundary key={open}>
             <Job id={open} sidebar={{ collapsed, toggle: () => setCollapsedFor(!collapsed) }} />
@@ -310,6 +313,7 @@ function ThreadsSidebar({
                     key={f}
                     face={f}
                     size={28}
+                    badge={false}
                     fallback={
                       <img
                         src={mascotUrl(look.slug)}

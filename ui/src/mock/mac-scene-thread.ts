@@ -10,7 +10,7 @@ export function macThreadSource(messages: Message[]): ThreadDataSource {
   const session = {
     id: "t-hana",
     startedBy: "ash",
-    text: "Hana's rubric",
+    text: "Léa's rubric",
     members: ["ash", "pip"],
     names: { ash: "Ash", pip: "Pip" },
     me: "ash",

@@ -7,9 +7,9 @@ import {
   type ReminderRow,
   recentThings,
   SETTINGS_PAGES,
-  searchEverywhere,
   watchReminders,
 } from "./data/search";
+import { brevaneSearch, type Hit } from "./data/brevane-search";
 import { routeEnabled } from "./features";
 import { type GlyphName, TIcon } from "./glyphs";
 import { rowPath } from "./library";
@@ -52,8 +52,6 @@ const SCOPES: { value: SearchScope; label: string }[] = [
   { value: "actions", label: "Actions" },
   { value: "pages", label: "Pages" },
   { value: "people", label: "People" },
-  { value: "content", label: "Content" },
-  { value: "settings", label: "Settings" },
 ];
 
 const KIND_LABEL: Record<string, string> = {
@@ -87,7 +85,10 @@ interface Row {
   route: Route | null;
   /** Shown at the right of the row. */
   meta?: string;
+  run?: () => void;
 }
+
+const HIT_ICON: Record<Hit["group"], GlyphName> = { people: "user", threads: "chat", pages: "book", actions: "bolt" };
 
 const KIND_ICON: Record<string, GlyphName> = { recording: "mic", deck: "chart", doc: "doc", page: "book", file: "doc" };
 
@@ -118,6 +119,7 @@ export function Palette() {
   const [q, setQ] = useState("");
   const [scope, setScope] = useState<SearchScope>("all");
   const [results, setResults] = useState<SearchResults>(EMPTY);
+  const [hits, setHits] = useState<Hit[]>([]);
   // Whether an answer is on its way, or the search could not be made: neither is "nothing matches".
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [active, setActive] = useState(0);
@@ -199,22 +201,22 @@ export function Palette() {
   useEffect(() => {
     const text = q.trim();
     if (!text) {
-      setResults(EMPTY);
+      setHits([]);
       setStatus("idle");
       return;
     }
     let live = true;
     setStatus("loading");
     const t = setTimeout(() => {
-      searchEverywhere(text, scope)
+      brevaneSearch(text)
         .then((r) => {
           if (!live) return;
-          setResults(r);
+          setHits(r);
           setStatus("idle");
         })
         .catch(() => {
           if (!live) return;
-          setResults(EMPTY);
+          setHits([]);
           setStatus("error");
         });
     }, 180);
@@ -252,6 +254,11 @@ export function Palette() {
                 : fileRow(`rf-${r.file.id}`, "recents", r.file),
           ),
         ]),
+    ...hits
+      .filter((h) => scope === "all" || scope === h.group)
+      .map(
+        (h): Row => ({ key: h.key, group: h.group, label: h.label, snippet: h.snippet, icon: HIT_ICON[h.group], route: h.route, run: h.run }),
+      ),
     ...[...results.actions, ...reminders].map((x) => ({
       key: `a-${"id" in x ? x.id : x.title}`,
       group: "actions" as const,
@@ -326,8 +333,9 @@ export function Palette() {
     setActive((a) => Math.max(0, Math.min(a, rows.length - 1)));
   }, [rows.length]);
 
-  const pick = (route: Route | null) => {
+  const pick = (route: Route | null, run?: () => void) => {
     setOpen(false);
+    run?.();
     if (route) go(route);
   };
 
@@ -367,7 +375,7 @@ export function Palette() {
                 onKeyDown={(e) => {
                   if (e.key === "ArrowDown") setActive((a) => Math.min(rows.length - 1, a + 1));
                   else if (e.key === "ArrowUp") setActive((a) => Math.max(0, a - 1));
-                  else if (e.key === "Enter" && rows[active]) pick(rows[active]?.route ?? null);
+                  else if (e.key === "Enter" && rows[active]) pick(rows[active]?.route ?? null, rows[active]?.run);
                 }}
               />
             </div>
@@ -415,7 +423,7 @@ export function Palette() {
                     type="button"
                     className={`palette-row${i === active ? " on" : ""}`}
                     onMouseEnter={() => setActive(i)}
-                    onClick={() => pick(r.route)}
+                    onClick={() => pick(r.route, r.run)}
                   >
                     <span className="palette-icon">
                       <TIcon name={r.icon} size={16} />

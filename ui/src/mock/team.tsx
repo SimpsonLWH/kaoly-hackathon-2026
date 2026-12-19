@@ -366,7 +366,7 @@ export function TeamMock({ params }: { params: URLSearchParams }) {
               <TeamInviteCards invites={incoming as never} />
               <JoinRequestCards requests={asking.map((r) => ({ ...r, teamName: "Northwind sales" })) as never} />
               <div className="home-greeting">
-                <h1 className="home-title">Good morning, Ash</h1>
+                <h1 className="home-title">Good morning</h1>
                 <p className="lead">Say what needs doing.</p>
               </div>
             </div>

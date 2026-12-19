@@ -24,7 +24,7 @@ const NOW = Date.now();
 const DAY = 864e5;
 
 const rows: LibraryRow[] = [
-  { id: "d1", kind: "doc", title: "Boiler service: what Mrs Pathak was told", at: NOW - 2 * DAY, source: "mine" },
+  { id: "d1", kind: "doc", title: "Boiler service: what Mrs Moreau was told", at: NOW - 2 * DAY, source: "mine" },
   { id: "d2", kind: "doc", title: "Lab write-up outline", at: NOW - 3 * DAY, source: "mine", collection: "c-course" },
   {
     id: "k1",
@@ -32,7 +32,7 @@ const rows: LibraryRow[] = [
     title: "Spoke & Sprocket: summer rota",
     at: NOW - 9 * DAY,
     source: "shared",
-    ownerName: "Dmitri",
+    ownerName: "Karim",
   },
   {
     id: "r1",
@@ -57,7 +57,7 @@ const rows: LibraryRow[] = [
     title: "Rota changes October.xlsx",
     at: NOW - 12 * DAY,
     source: "shared",
-    ownerName: "Dmitri",
+    ownerName: "Karim",
     mime: "application/vnd.ms-excel",
   },
   {
@@ -168,7 +168,7 @@ const HITS = [
   {
     kind: "message",
     threadId: "job-boiler",
-    threadTitle: "Boiler, Mrs Pathak",
+    threadTitle: "Boiler, Mrs Moreau",
     archived: false,
     messageId: "m1",
     role: "assistant",
@@ -178,7 +178,7 @@ const HITS = [
   {
     kind: "thread",
     threadId: "job-study",
-    threadTitle: "Study group, Hana",
+    threadTitle: "Study group, Léa",
     archived: false,
     snippet: "",
     at: NOW - 2 * DAY,
@@ -186,13 +186,13 @@ const HITS = [
 ];
 const PEOPLE = [
   {
-    name: "Dmitri",
+    name: "Karim",
     slug: "dmitri",
     description: "Works the Thursday shift at Spoke & Sprocket",
     email: "dmitri@example.com",
     sources: ["wiki"],
   },
-  { name: "Mrs Pathak", slug: "gwen", description: "Landlady, the flat", sources: ["wiki"] },
+  { name: "Mrs Moreau", slug: "gwen", description: "Landlady, the flat", sources: ["wiki"] },
 ];
 
 // A mirror fixture for side-by-sides (dev only): `&fixture=local` reads { recents: [{ kind: "thread" | "doc", title }] }, newest
