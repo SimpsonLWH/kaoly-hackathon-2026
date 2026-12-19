@@ -351,7 +351,7 @@ export function findUnbilledCandidates(raw: Pick<RawData, "interventionsIdf" | "
 export function computeUnbilled(raw: Pick<RawData, "interventionsIdf" | "facturesIdf" | "parc" | "contrats" | "pieces" | "catalogue">): EvidenceFact {
   const { candidates, steps, cutoff } = findUnbilledCandidates(raw);
   const value = sum(candidates.map((c) => c.value_cents));
-  const claimed = 6_358_870;
+  const claimed = 11_971_015;
   return {
     id: "unbilled_63k",
     title: "Older candidate unbilled work after conservative offsets (IDF)",
@@ -381,21 +381,69 @@ export function computeUnbilled(raw: Pick<RawData, "interventionsIdf" | "facture
     snapshot_date: SNAPSHOT_DATE,
     sample_size: candidates.length,
     caveat: "Candidate work only, priced at the 2026 rate card (older visits may have had other prices). Not verified collectible cash and not a guaranteed recovery. Lyon excluded: many Lyon invoices have a blank job link (Réf. bon), so exact matching overstates the gap. Never add to overdue invoices.",
-    claimed: { value: claimed, unit: "eur_cents", text: "~€63.6k (€63,588.70) older candidate unbilled work after conservative offsets" },
-    status: value === claimed ? "reproduced" : "not_reproduced",
+    claimed: { value: claimed, unit: "eur_cents", text: "€119,710.15 excl. VAT across 484 older out-of-contract visits with no invoice after conservative offsets" },
+    status: value === claimed && candidates.length === 484 ? "reproduced" : "not_reproduced",
     status_note:
-      value === claimed
-        ? "Exact match."
-        : `The brief's €63,588.70 does not reproduce. The brief does not define its offsets. This documented method gives €${(value / 100).toFixed(2)} HT over ${candidates.length} visits. Show this value with its method, or do not show the €63.6k figure.`,
+      value === claimed && candidates.length === 484
+        ? `Exact match: €${(value / 100).toFixed(2)} HT over ${candidates.length} visits with the method above.`
+        : `Does not reproduce: method gives €${(value / 100).toFixed(2)} HT over ${candidates.length} visits. Do not show the €119,710.15 amount.`,
     citations: candidates.slice(0, 20).map((c) => ({ file: "interventions/interventions_idf.csv", key: c.intervention_id })),
   };
 }
 
-export const FACT_IDS = ["six_days", "unbilled_63k", "scenario_1_32m", "dv26_01439", "parts_43_15", "visits_547", "overdue_1_94m"] as const;
+// ---------- within_2_days ----------
+export function computeWithin2Days(raw: Pick<RawData, "devis">): EvidenceFact {
+  const sent = raw.devis.filter((r) => r.date_envoi !== "");
+  const within = sent.filter((r) => daysBetween(toIsoDate(r.date_demande)!, toIsoDate(r.date_envoi)!) <= 2).length;
+  const pct1 = Math.round((within / sent.length) * 1000) / 10;
+  return {
+    id: "within_2_days",
+    title: "Sent quotes that went out within 2 days of the request",
+    value: within,
+    unit: "count",
+    details: { sent_quotes: sent.length, share_pct_1dp: pct1 },
+    sources: [{ file: "commerce/devis.csv", columns: ["devis_id", "date_demande", "date_envoi"] }],
+    method: "Rows with non-empty date_envoi. Delay = date_envoi - date_demande in whole calendar days. Count rows with delay <= 2. Share = count / sent rows, one decimal.",
+    snapshot_date: SNAPSHOT_DATE,
+    sample_size: sent.length,
+    caveat: "Whole data period, all sent quotes. Calendar days. The older 19.4% figure covered early requests only; do not use it.",
+    claimed: { value: 834, unit: "count", text: "17.3% (834 of 4,830) sent within 2 days" },
+    status: within === 834 && sent.length === 4830 && pct1 === 17.3 ? "reproduced" : "not_reproduced",
+    status_note: `${within} of ${sent.length} = ${pct1}%.`,
+    citations: [{ file: "commerce/devis.csv", key: "date_envoi - date_demande <= 2" }],
+  };
+}
+
+// ---------- a_envoyer_34 ----------
+export function computeAEnvoyer(raw: Pick<RawData, "devis">): EvidenceFact {
+  const rows = raw.devis.filter((r) => r.statut === "a_envoyer");
+  const value = sum(rows.map((r) => toCents(r.montant_ht)!));
+  return {
+    id: "a_envoyer_34",
+    title: "Drafted quotes never sent (statut a_envoyer), face value",
+    value,
+    unit: "eur_cents",
+    vat_basis: "HT",
+    details: { quotes: rows.length, unsent_with_empty_date_envoi: rows.filter((r) => r.date_envoi === "").length },
+    sources: [{ file: "commerce/devis.csv", columns: ["devis_id", "statut", "montant_ht", "date_envoi"] }],
+    method: "Rows with statut = a_envoyer. Value = sum of montant_ht (HT).",
+    snapshot_date: SNAPSHOT_DATE,
+    sample_size: rows.length,
+    caveat: "Face value of drafted quotes that were never sent. Not cash and not lost revenue.",
+    claimed: { value: 52_764_471, unit: "eur_cents", text: "34 never-sent drafts, €527,644.71 HT face value" },
+    status: value === 52_764_471 && rows.length === 34 ? "reproduced" : "not_reproduced",
+    status_note: `${rows.length} quotes, €${(value / 100).toFixed(2)} HT.`,
+    citations: rows.map((r) => ({ file: "commerce/devis.csv", key: r.devis_id })),
+  };
+}
+
+export const FACT_IDS = ["six_days", "within_2_days", "a_envoyer_34", "unbilled_63k", "scenario_1_32m", "dv26_01439", "parts_43_15", "visits_547", "overdue_1_94m"] as const;
 
 export function computeAllFacts(raw: RawData): EvidenceFact[] {
   return [
     computeSixDays(raw),
+    computeWithin2Days(raw),
+    computeAEnvoyer(raw),
     computeUnbilled(raw),
     computeScenario(raw),
     computeDv2601439(raw),

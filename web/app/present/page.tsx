@@ -142,7 +142,7 @@ function CostPanel() {
 }
 
 function LedgerPanel() {
-  const ids = ["scenario_1_32m", "unbilled_63k", "overdue_1_94m", "dv26_01439"] as const;
+  const ids = ["scenario_1_32m", "a_envoyer_34", "unbilled_63k", "overdue_1_94m", "dv26_01439"] as const;
   const values = useFactValues();
   return (
     <main>
