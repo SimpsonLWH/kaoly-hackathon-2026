@@ -82,11 +82,11 @@ export async function archiveWithUndo(id: string): Promise<boolean> {
   return true;
 }
 
-/** The confirm before a thread is deleted for everyone (its starter only). */
+/** The confirm before a thread leaves this browser's Recents. The case record stays with the team. */
 export function confirmDeleteThread(): Promise<boolean> {
   return askConfirm({
-    title: "Delete this thread for good?",
-    body: "This can't be undone. It deletes the thread and what your AI employee remembered from it. Emails or invites already sent stay sent.",
+    title: "Delete this thread?",
+    body: "It leaves your Recents for good. The team keeps the case record, and anything already sent stays sent.",
     confirmLabel: "Delete",
     danger: true,
   });

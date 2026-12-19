@@ -49,8 +49,9 @@ export function forgetShared(): void {
   shared = new Map();
 }
 
-import { MESSAGES as FIXTURE_MESSAGES, LIVE as FIXTURE_THREADS } from "./fixtures/threads";
-import { run } from "./mock-data";
+import { MESSAGES as FIXTURE_MESSAGES, LIVE as FIXTURE_THREADS, UNREAD as FIXTURE_UNREAD } from "./fixtures/threads";
+import { archivedOnly, PREF_WRITES, prefs, shownInRecents, unreadIds, withPrefs } from "./live-prefs";
+import { answer, run } from "./mock-data";
 import {
   actionLink,
   appLink,
@@ -299,11 +300,21 @@ function rememberedCases(): string[] {
 }
 
 export function rememberCase(id: string): void {
+  // Deleted from this visitor's Recents: an open thread refreshing must not bring it back.
+  if (prefs().removed.includes(id)) return;
   goneCases.delete(id);
   try {
     localStorage.setItem(CASE_KEY, JSON.stringify([id, ...rememberedCases().filter((c) => c !== id)].slice(0, 10)));
   } catch {
     // Private windows can refuse storage; the feed still names the case.
+  }
+}
+
+function unrememberCase(id: string): void {
+  try {
+    localStorage.setItem(CASE_KEY, JSON.stringify(rememberedCases().filter((c) => c !== id)));
+  } catch {
+    // Storage refused: the removed list still hides it.
   }
 }
 
@@ -389,8 +400,11 @@ function markVisited(id: string): void {
   }
 }
 
-/** Recents: this visitor's own threads only (cases, threads typed in this browser, employee threads opened), newest first. */
-async function recentThreads(): Promise<Any[]> {
+/** Recents: this visitor's own threads (minus the ones deleted or archived from the menu), newest first. */
+const recentThreads = async (): Promise<Any[]> => shownInRecents(await visitorThreads());
+
+/** This visitor's own threads only (cases, threads typed in this browser, employee threads opened), newest first. */
+async function visitorThreads(): Promise<Any[]> {
   const seen = visited();
   const opened = FIXTURE_THREADS.filter((t) => seen[t._id]).map((t) => ({ ...t, pinned: false, updatedAt: seen[t._id] }));
   // Only cases this browser opened or created: shared feed cases (other visitors') stay out of Recents.
@@ -548,6 +562,21 @@ async function caseMessages(id: string): Promise<Any[]> {
 
 const isCase = (args: Args) => typeof args.threadId === "string" && args.threadId.startsWith("case_");
 
+/** One thread's record: a case, a thread typed in this browser, or null to let the fixture answer. */
+const threadDoc = (args: Args): Promise<Any | null> | null =>
+  isCase(args)
+    ? caseView(String(args.threadId)).then((v) => (v ? caseThread(v) : null))
+      : isLocalThread(String(args.threadId))
+        ? (() => {
+            const alias = aliasCase(String(args.threadId));
+            const doc = localThreadDoc(String(args.threadId));
+            // A call thread takes its case's title once the case exists.
+            return alias
+              ? caseView(alias).then((v) => (v && doc ? { ...doc, title: caseThread(v).title } : doc))
+              : Promise.resolve(doc);
+          })()
+        : null;
+
 // ---- The registry ----
 
 /** A live query: a promise of its answer, or null to let the fixture answer these arguments. */
@@ -556,6 +585,8 @@ export type LiveFetch = (args: Args) => Promise<unknown> | null;
 export const LIVE_QUERIES: Record<string, LiveFetch> = {
   "threads:list": () => recentThreads(),
   "threads:listPaginated": () => recentThreads(),
+  "threads:listArchived": async () => archivedOnly(await visitorThreads()),
+  "threads:unread": async () => unreadIds(FIXTURE_UNREAD),
   "teams:members": () => members(),
   "teams:membersPage": () => members(),
   "teams:details": async () => {
@@ -592,19 +623,13 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
     claimedAt: Date.now(),
     rows: HOME_ROWS.map(([id, title, reason]) => ({ id, kind: "task", title, reason })),
   }),
-  "threads:get": (args) =>
-    isCase(args)
-      ? caseView(String(args.threadId)).then((v) => (v ? caseThread(v) : null))
-      : isLocalThread(String(args.threadId))
-        ? (() => {
-            const alias = aliasCase(String(args.threadId));
-            const doc = localThreadDoc(String(args.threadId));
-            // A call thread takes its case's title once the case exists.
-            return alias
-              ? caseView(alias).then((v) => (v && doc ? { ...doc, title: caseThread(v).title } : doc))
-              : Promise.resolve(doc);
-          })()
-        : null,
+  "threads:get": (args) => {
+    const got = threadDoc(args);
+    if (got) return got.then((t) => (t ? withPrefs(t) : t));
+    // An employee thread renamed in this browser: the fixture record with the new title.
+    const fixture = prefs().titles[String(args.threadId)] ? answer("threads:get", args) : null;
+    return fixture ? Promise.resolve(withPrefs(fixture)) : null;
+  },
   "messages:list": (args) => {
     const id = String(args.threadId ?? "");
     const alias = aliasCase(id);
@@ -647,6 +672,12 @@ export const LIVE_PREPEND: Record<string, () => Promise<unknown[]>> = {};
 
 /** Live writes. Each answers once the API has, and the caller then refreshes every live query. */
 export const LIVE_WRITES: Record<string, (args: Args) => Promise<unknown>> = {
+  ...PREF_WRITES,
+  // Delete takes the thread out of this visitor's Recents and forgets the case id; the case itself stays on the server.
+  "threads:remove": (args) => {
+    unrememberCase(String(args.threadId ?? ""));
+    return PREF_WRITES["threads:remove"]!(args);
+  },
   "teamsJoin:approveRequest": (args) => decide(args, "approve", {}),
   "teamsJoin:ignoreRequest": (args) => decide(args, "reject", { reason: "Rejected on Home" }),
   "messages:startThread": (args) => {

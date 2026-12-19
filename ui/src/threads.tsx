@@ -1038,8 +1038,6 @@ export function ThreadRowItem({
   // The row's More menu closes on a press outside the row (its scrim also catches that) or on Escape.
   const closeMenu = useCallback(() => setMenu(null), []);
   useDismiss(menu !== null, wrap, closeMenu);
-  const [moving, setMoving] = useState(false);
-  const [collections, setCollections] = useState<ThreadCollection[]>([]);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const place = (rect: DOMRect, width: number, height: number) => ({
@@ -1060,7 +1058,6 @@ export function ThreadRowItem({
   const openMenu = () => {
     const rect = wrap.current?.getBoundingClientRect();
     setCard(null);
-    setMoving(false);
     if (rect)
       setMenu({
         top: Math.min(rect.top + 28, window.innerHeight - 340),
@@ -1108,15 +1105,6 @@ export function ThreadRowItem({
   const archiveThread = async () => {
     if ((await archiveWithUndo(row.id)) && active) go({ name: "home" });
   };
-  const toggleMove = () => {
-    setMoving((m) => !m);
-    if (!moving)
-      threadsApi.collections().then(
-        (r) => setCollections(r.collections),
-        (err: unknown) => onProblem(errorText(err)),
-      );
-  };
-
   return (
     <div ref={wrap} className={`t-row-wrap${active ? " on" : ""}`} onPointerEnter={enter} onPointerLeave={leave}>
       <button
@@ -1201,26 +1189,6 @@ export function ThreadRowItem({
               >
                 Open
               </button>
-              {enabled("collections") && !row.archived && (
-                <>
-                  <button type="button" role="menuitem" className="pop-row" aria-expanded={moving} onClick={toggleMove}>
-                    Move to folder
-                  </button>
-                  {moving &&
-                    collections.map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        role="menuitem"
-                        className="pop-row indent"
-                        onClick={() => void act(() => threadsApi.addToCollection(c.id, row.id))}
-                      >
-                        {c.name}
-                      </button>
-                    ))}
-                  {moving && collections.length === 0 && <p className="t-empty indent">No folders yet.</p>}
-                </>
-              )}
               <button type="button" role="menuitem" className="pop-row" onClick={rename}>
                 Rename
               </button>
