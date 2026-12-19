@@ -8,7 +8,7 @@ const eur = (cents: number) => `${(cents / 100).toFixed(2)} EUR`;
 export function quotePdfLines(v: CaseView): PdfLine[] {
   const q = v.quote;
   const out: PdfLine[] = [
-    { text: "QUOTE, NOT A COMMERCIAL OFFER", size: 16, bold: true },
+    { text: "Repair quote", size: 16, bold: true },
     { text: "Prepared by Tom (AI employee, repair quotes). No work is booked and no payment is taken.", size: 9 },
     { text: `Quote ${q.id}   Reference ${v.meta.case_code}`, size: 12, bold: true, gap: 10 },
     { text: `For: ${v.case.customer_label}` },

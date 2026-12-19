@@ -590,7 +590,7 @@ function ActAnswer({ act, fallback }: { act: Act; fallback: Who }) {
                 {card.rows.slice(0, 5).map((r, i) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: rows come as one fixed list
                   <li key={i}>
-                    <span>{plainText(r.label)}</span>
+                    <span>{noCodes(plainText(r.label)).replace(/\bTechnician E\d+\b/g, "A technician")}</span>
                     <span className="row-detail">{[r.amount, r.date].filter(Boolean).join(" · ")}</span>
                   </li>
                 ))}

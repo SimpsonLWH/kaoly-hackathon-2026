@@ -1,7 +1,7 @@
 // Minimal PDF 1.4 writer for the demo quote attachment. One or more A4 pages, Helvetica, WinAnsi text.
 // The caller passes the lines. This module adds the fixed banner "Demo quote, not a commercial offer" on every page.
 
-export const PDF_BANNER = "Quote, not a commercial offer";
+export const PDF_BANNER = "This quote is not a commercial offer.";
 
 const PAGE_W = 595;
 const PAGE_H = 842;

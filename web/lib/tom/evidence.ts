@@ -2,6 +2,7 @@
 // Pure functions take parsed rows, so the integrator can feed rows from the foundation loader instead.
 import type { Branch, SourceRef } from "../contract";
 import { eurosToCents, median, type Row } from "./csv";
+import { detectMachine, type Basis, type ReplacementStat, type Roster } from "./understand";
 
 export const RATE_FILE = "documents/grille_tarifaire_2026.md";
 
@@ -180,22 +181,8 @@ export function buildProfiles(input: {
   return out;
 }
 
-/** Machine type keywords (French and English). First match wins; order is most specific first. */
-const MACHINE_KEYWORDS: [RegExp, string][] = [
-  [/(cong[ée]l|n[ée]gativ|freezer|cf ?neg|surg[ée]l)/i, "Chambre froide négative"],
-  [/(chambre froide|cold ?room|cf pos)/i, "Chambre froide positive"],
-  [/(vitrine|display)/i, "Vitrine réfrigérée"],
-  [/(gla[çc]on|ice ?machine|ice maker)/i, "Machine à glaçons"],
-  [/(lave[- ]vaisselle|dishwasher)/i, "Lave-vaisselle à capot"],
-  [/(saladette|prep table)/i, "Saladette / table réfrigérée"],
-  [/(cellule|blast chill)/i, "Cellule de refroidissement"],
-  [/(four|oven)/i, "Four mixte"],
-  [/(hotte|hood|extract)/i, "Hotte d'extraction"],
-  [/(armoire|fridge|frigo|r[ée]frig)/i, "Armoire réfrigérée"],
-];
 export function detectMachineType(text: string): string | null {
-  for (const [re, t] of MACHINE_KEYWORDS) if (re.test(text)) return t;
-  return null;
+  return detectMachine(text);
 }
 export function detectBranch(text: string): Branch {
   return /\blyon|v[ée]nissieux|villeurbanne\b/i.test(text) ? "lyon" : "paris";
@@ -207,4 +194,8 @@ export interface TomData {
   profiles: Map<string, EquipmentProfile>;
   /** commerce/devis.csv rows for historical replay. */
   quotes: Row[];
+  /** Per machine type (and machine type + symptom) pricing bases. */
+  bases?: Map<string, Basis>;
+  replacements?: Map<string, ReplacementStat>;
+  roster?: Record<Branch, Roster>;
 }

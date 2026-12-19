@@ -1,7 +1,7 @@
 // Results for the realtime agent's tools. Each one runs the real pipeline of the AI employee who owns it, for the
 // caller's session. The agent model only rephrases "say"; numbers come from here. "employee" names who answered,
 // so the call dialog shows that employee's face and name.
-import { getCaseView, intakeBakery, keys, type CaseView, type TomDeps } from "../tom/machine";
+import { getCaseView, intakeRequest, keys, type CaseView, type TomDeps } from "../tom/machine";
 import { quoteCard, statusText, type Lang } from "./reply";
 import type { ToolName } from "./agent";
 import { askCompany, blockedParts, dispatchStatus, findBottlenecks, hireForBottleneckTurn, hirePartsCoordinator, teamResult, unbilledVisits, type TeamResult } from "./team";
@@ -38,7 +38,7 @@ export async function runTool(deps: TomDeps, sessionId: string, name: ToolName, 
   const fr = lang === "fr";
   switch (name) {
     case "start_repair_quote": {
-      const r = await intakeBakery(deps, sessionId);
+      const r = await intakeRequest(deps, sessionId, String(args.description ?? ""));
       if (!r.ok) return withCase(teamResult("tom", fr ? "Je n'ai pas pu ouvrir le dossier." : "I could not open the case.", lang, false), null, lang);
       return withCase(teamResult("tom", statusText(r.view, lang), lang), r.view, lang);
     }
