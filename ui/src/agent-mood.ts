@@ -132,3 +132,11 @@ export function useMood(key: FaceKey): Mood {
     () => "idle",
   );
 }
+
+/** The employee a thread belongs to: Tom for a quote case, the employee for its own thread (thread_billing); else null. */
+export function faceKeyOfThread(id: string | null | undefined): FaceKey | null {
+  if (!id) return null;
+  if (id.startsWith("case_")) return "tom";
+  const m = /^thread_([a-z]+)$/.exec(id);
+  return m && Object.values(BY_ID).includes(m[1] as FaceKey) ? (m[1] as FaceKey) : null;
+}

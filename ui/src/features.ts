@@ -38,6 +38,7 @@ export function routeFeature(route: Route): Feature {
     case "job":
     case "quotes-waiting":
     case "billing-check":
+    case "work-doc":
     case "notfound":
     // The front door, sign-in and first-run screens ride with Threads, so they are always reachable.
     case "welcome":

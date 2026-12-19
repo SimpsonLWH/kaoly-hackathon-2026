@@ -54,6 +54,8 @@ const SERVER_TOOLS = [
   "dispatch_status",
   "blocked_parts",
   "hire_parts_coordinator",
+  "find_bottlenecks",
+  "hire_for_bottleneck",
 ] as const;
 /** Who works on each tool while it runs, before the result names who answered. */
 const TOOL_OWNER: Record<string, FaceKey> = {
@@ -64,6 +66,8 @@ const TOOL_OWNER: Record<string, FaceKey> = {
   dispatch_status: "dispatch",
   blocked_parts: "parts",
   hire_parts_coordinator: "parts",
+  find_bottlenecks: "tom",
+  hire_for_bottleneck: "collections",
 };
 const MEMBER: Record<FaceKey, { name: string; role: Record<Lang, string> }> = {
   tom: { name: "Tom", role: { en: "Repair quotes", fr: "Devis de réparation" } },
@@ -112,7 +116,7 @@ function TurnCard({ card, face, onOpen }: { card: Card; face: FaceKey; onOpen: (
   return (
     <div className="voice-call-card">
       <div className="voice-call-card-head">
-        <AgentFace face={face} size={28} label={MEMBER[face].name} fallback={<img src={`/faces/${face}.svg`} alt="" width={28} height={28} style={{ display: "block" }} />} />
+        <AgentFace face={face} size={28} label={MEMBER[face].name} fallback={<img src={`/faces/${face}.png`} alt="" width={28} height={28} style={{ display: "block" }} />} />
         <span className="voice-call-card-who">{MEMBER[face].name}</span>
       </div>
       <h3 className="voice-call-card-title">{card.title}</h3>
@@ -232,6 +236,7 @@ function CallDialog({ onClose }: { onClose: () => void }) {
             question: params.question,
             description: params.description,
             confirmed: params.confirmed === true,
+            role: typeof params.role === "string" ? params.role : undefined,
           }),
         }),
       );
@@ -440,7 +445,7 @@ function CallDialog({ onClose }: { onClose: () => void }) {
             face={face}
             size={180}
             label={speaker ? MEMBER[speaker].name : "AI team"}
-            fallback={<img src={`/faces/${face}.svg`} alt="" width={140} height={140} style={{ display: "block", margin: "0 auto", objectFit: "contain" }} />}
+            fallback={<img src={`/faces/${face}.png`} alt="" width={140} height={140} style={{ display: "block", margin: "0 auto", objectFit: "contain" }} />}
           />
         </div>
         <div className="voice-call-head">

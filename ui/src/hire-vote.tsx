@@ -30,7 +30,7 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 
 function Face({ id, size }: { id: string; size: number }) {
   const face = faceKeyOf(id);
-  const img = <img src={mascotUrl(castFor({ character: "bean" }).slug)} alt="" width={size} height={size} />;
+  const img = <img src={face ? `/faces/${face}.png` : mascotUrl(castFor({ character: "bean" }).slug)} alt="" width={size} height={size} />;
   return (
     <span className="chart-face" style={{ width: size, height: size }} aria-hidden="true">
       {face ? <AgentFace face={face} size={size} fallback={img} /> : img}

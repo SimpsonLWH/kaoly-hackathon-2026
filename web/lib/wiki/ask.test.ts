@@ -31,7 +31,8 @@ describe("wiki ask: small talk and no-match questions", () => {
     expect(a.answer).not.toMatch(/No wiki page/);
     expect(a.pages.map((p) => p.slug)).toContain("company");
     expect(a.pages.some((p) => p.slug.startsWith("contradiction-"))).toBe(true);
-    expect(a.suggestions).toHaveLength(3);
+    // Starter questions follow greetings only, never a real question.
+    expect(a.suggestions).toEqual([]);
     process.env.ANTHROPIC_API_KEY = "test";
     let sent = "";
     const spy = (async (_u: unknown, init?: RequestInit) => { sent = String(init?.body); return reply("The wiki does not cover that. I can tell you about unpaid invoices.")(""); }) as typeof fetch;
@@ -39,7 +40,16 @@ describe("wiki ask: small talk and no-match questions", () => {
     delete process.env.ANTHROPIC_API_KEY;
     expect(sent).toContain('slug=\\"company\\"');
     expect(b.mode).toBe("llm");
-    expect(b.answer).toContain("You can ask:");
+    expect(b.answer).not.toContain("You can ask:");
+  });
+  it("the open page comes first with its live figures, and a typo still finds pages", async () => {
+    delete process.env.ANTHROPIC_API_KEY;
+    const a = await askWiki("what is the technical department doing?", { page: "dept-technique" });
+    expect(a.pages[0]!.slug).toBe("dept-technique");
+    expect(a.pages[1]!.slug).toBe("live-dept-technique");
+    expect(a.suggestions).toEqual([]);
+    const b = await askWiki("tehcnical departmen");
+    expect(b.pages.map((p) => p.slug)).toContain("dept-technique");
   });
   it("a normal question answers from matching pages, with no starters", async () => {
     delete process.env.ANTHROPIC_API_KEY;

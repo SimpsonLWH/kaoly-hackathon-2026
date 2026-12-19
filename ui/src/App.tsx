@@ -29,6 +29,7 @@ import { TeamArea } from "./team-frame";
 import { TeamsProvider } from "./teams-context";
 import { TermsGate } from "./terms-gate";
 import { Threads } from "./threads";
+const WorkDocPage = lazy(() => import("./work-doc").then((m) => ({ default: m.WorkDocPage })));
 const HireVote = lazy(() => import("./hire-vote").then((m) => ({ default: m.HireVote })));
 import { AgentLogo } from "./ui";
 
@@ -221,6 +222,7 @@ function Page({ route }: { route: Route }) {
           {route.name === "content" && <ContentPage route={route} />}
           {route.name === "quotes-waiting" && <QuotesWaiting />}
           {route.name === "hire-vote" && <HireVote />}
+          {route.name === "work-doc" && <WorkDocPage id={route.id} />}
           {route.name === "notfound" && <NotFound />}
         </Suspense>
       </PageBoundary>
