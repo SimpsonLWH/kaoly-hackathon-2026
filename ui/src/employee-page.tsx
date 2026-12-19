@@ -64,6 +64,8 @@ const WHO: Record<FaceKey, Who> = {
 interface Reason {
   text: string;
   page: string;
+  /** The evidence link's words; each row names its own page. */
+  link: string;
 }
 
 const eur = (n: number) => `€${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -78,33 +80,33 @@ async function getJson<T>(path: string): Promise<T> {
 async function reasonsFor(face: FaceKey): Promise<Reason[]> {
   if (face === "tom") {
     return [
-      { text: "6 days: the median wait from request to sent quote.", page: "topic-quote-delays" },
-      { text: "17.3% of sent quotes went out within 2 days (834 of 4,830).", page: "contradiction-quote-turnaround" },
-      { text: "€527,644.71 face value sits in 34 drafts never sent, excluding VAT.", page: "topic-quotes" },
+      { text: "6 days: the median wait from request to sent quote.", page: "topic-quote-delays", link: "Quote speed" },
+      { text: "17.3% of sent quotes went out within 2 days (834 of 4,830).", page: "contradiction-quote-turnaround", link: "Claim vs data" },
+      { text: "€527,644.71 face value sits in 34 drafts never sent, excluding VAT.", page: "topic-quotes", link: "Quote pipeline" },
     ];
   }
   if (face === "billing") {
     const b = await getJson<{ totals: { overdue_ttc_cents: number }; counts: { overdue: number } }>("/api/billing/candidates?limit=1");
     const m = (b.totals.overdue_ttc_cents / 1e8).toFixed(2);
     return [
-      { text: `€${m}M overdue on ${b.counts.overdue.toLocaleString("en-US")} invoices that are already billed.`, page: "topic-overdue" },
-      { text: "Some finished visits never get an invoice. Each is checked against its contract before billing.", page: "topic-unbilled-work" },
+      { text: `€${m}M overdue on ${b.counts.overdue.toLocaleString("en-US")} invoices that are already billed.`, page: "topic-overdue", link: "Overdue invoices" },
+      { text: "Some finished visits never get an invoice. Each is checked against its contract before billing.", page: "topic-unbilled-work", link: "Unbilled visits" },
     ];
   }
   if (face === "dispatch") {
     const d = await getJson<{ double_bookings: { groups: number; jobs: number }; handoffs: unknown[] }>("/api/dispatch");
     return [
-      { text: `${d.double_bookings.groups} double bookings in the 1 to 5 December plan, touching ${d.double_bookings.jobs} jobs.`, page: "topic-double-bookings" },
-      { text: "190 jobs planned that week; 131 have a fixed slot.", page: "topic-planning" },
+      { text: `${d.double_bookings.groups} double bookings in the 1 to 5 December plan, touching ${d.double_bookings.jobs} jobs.`, page: "topic-double-bookings", link: "Double bookings" },
+      { text: "190 jobs planned that week; 131 have a fixed slot.", page: "topic-planning", link: "Week plan" },
       ...(d.handoffs.length
-        ? [{ text: `${d.handoffs.length} accepted job${d.handoffs.length === 1 ? "" : "s"} handed over on this visit.`, page: "topic-planning" }]
+        ? [{ text: `${d.handoffs.length} accepted job${d.handoffs.length === 1 ? "" : "s"} handed over on this visit.`, page: "topic-planning", link: "Handoffs" }]
         : []),
     ];
   }
   const p = await getJson<{ awaiting_count: number; in_branch_stock_count: number }>("/api/parts");
   return [
-    { text: `${p.awaiting_count} planned jobs are blocked, waiting for a part.`, page: "topic-blocked-jobs" },
-    { text: `${p.in_branch_stock_count} of those have the part in the building already.`, page: "topic-stock" },
+    { text: `${p.awaiting_count} planned jobs are blocked, waiting for a part.`, page: "topic-blocked-jobs", link: "Blocked jobs" },
+    { text: `${p.in_branch_stock_count} of those have the part in the building already.`, page: "topic-stock", link: "Warehouse stock" },
   ];
 }
 
@@ -224,7 +226,7 @@ function EmployeeBody({ who, id }: { who: Who; id: string }) {
                 <li key={r.text}>
                   <span>{r.text}</span>
                   <button type="button" className="wiki-chat-link" onClick={() => go(openRoute(appSlugOf(r.page)))}>
-                    See the evidence →
+                    {r.link} →
                   </button>
                 </li>
               ))}
@@ -292,7 +294,7 @@ function sourceRoute(slug: string): Route | null {
 
 /** The colleague an answer points to ("That's Billing chaser's job"), if any. */
 function colleagueIn(text: string, self: FaceKey): FaceKey | null {
-  const m = /That's (.+?)'s job/i.exec(text);
+  const m = /That's (?:the )?(.+?)'s job/i.exec(text);
   const face = faceKeyOf(m?.[1]);
   return face && face !== self ? face : null;
 }

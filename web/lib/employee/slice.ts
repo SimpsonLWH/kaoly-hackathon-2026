@@ -23,6 +23,12 @@ export const isEmployeeId = (id: string): id is EmployeeId => id in EMPLOYEES;
 const eur = (cents: number) =>
   `€${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const eurNum = (n: number) => eur(Math.round(n * 100));
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "2026-11-17" -> "17 Nov 2026". */
+const day = (iso: string) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? "");
+  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : iso;
+};
 
 function page(slug: string, title: string, summary: string, employee: string, facts: { text: string; sources: SourceRef[] }[]): WikiPage {
   return {
@@ -48,10 +54,10 @@ function tomPages(): WikiPage[] {
     { text: "Only 17.3% of sent quotes (834 of 4,830) went out within 2 days of the request.", sources: src("date_demande,date_envoi") },
     { text: `${drafts.length} quotes are drafted but were never sent. Their face value is ${eur(draftTotal)} excluding VAT. Face value is not cash or lost revenue.`, sources: src("statut=a_envoyer") },
     ...(showcase
-      ? [{ text: `One draft never sent: a refrigerated cabinet replacement at ${showcase.agence} for ${eurNum(Number(showcase.montant_ht))} excluding VAT, requested on ${showcase.date_demande}, linked to a technician visit.`, sources: src(showcase.devis_id) }]
+      ? [{ text: `One draft never sent: a refrigerated cabinet replacement at ${showcase.agence} for ${eurNum(Number(showcase.montant_ht))} excluding VAT, requested on ${day(showcase.date_demande)}, linked to a technician visit.`, sources: src(showcase.devis_id) }]
       : []),
     ...drafts.slice(0, 12).filter((q) => q.devis_id !== "DV26-01439").map((q) => ({
-      text: `Draft never sent: ${q.objet} at ${q.agence}, ${eurNum(Number(q.montant_ht))} excluding VAT, requested on ${q.date_demande}.`,
+      text: `Draft never sent: ${q.objet} at ${q.agence}, ${eurNum(Number(q.montant_ht))} excluding VAT, requested on ${day(q.date_demande)}.`,
       sources: src(q.devis_id),
     })),
   ];
@@ -81,7 +87,7 @@ function dispatchPages(): WikiPage[] {
     { text: `The plan for 1 to 5 December has ${t.planned.length} jobs: ${count("planifiee")} scheduled, ${count("en_cours")} in progress and ${count("en_attente_piece")} waiting for a part.`, sources: [{ file: "interventions/interventions_planifiees.csv", key: "statut" }] },
     { text: `${doubles.length} times a technician has two or more jobs in the same slot on the same day, covering ${jobs} jobs.`, sources: [{ file: "interventions/interventions_planifiees.csv", key: "technicien,date_prevue,creneau_prevu" }] },
     ...doubles.slice(0, 8).map((d) => ({
-      text: `On ${d.date}, ${d.slot}: one technician has ${d.planif_ids.length} jobs at the same time.`,
+      text: `On ${day(d.date)}, ${d.slot}: one technician has ${d.planif_ids.length} jobs at the same time.`,
       sources: d.sources,
     })),
   ];
@@ -95,7 +101,7 @@ function partsPages(): WikiPage[] {
     { text: `${s.awaiting_count} planned jobs are blocked waiting for a part. For ${s.in_branch_stock_count} of them, the branch warehouse stock list shows that part.`, sources: s.sources },
     { text: `${s.candidate_count} more need a check (the part may be on a van or already given to an earlier job), and ${s.no_stock_count} have no stock found.`, sources: s.sources },
     ...s.matches.filter((m) => m.status === "in_branch_stock").slice(0, 10).map((m) => ({
-      text: `Job on ${m.job.date} at ${m.job.agence} waits for ${m.part_label ?? "a part"}; the warehouse stock list shows ${m.warehouse_qty} in stock. Check the shelf before pickup.`,
+      text: `Job on ${day(m.job.date)} at ${m.job.agence} waits for ${m.part_label ?? "a part"}; the warehouse stock list shows ${m.warehouse_qty} in stock. Check the shelf before pickup.`,
       sources: m.sources,
     })),
   ];
@@ -118,7 +124,7 @@ export function feedPage(id: EmployeeId, events: FeedEvent[]): WikiPage | null {
     "Recent work",
     `What ${EMPLOYEES[id].name} did lately.`,
     id,
-    mine.map((e) => ({ text: `${e.ts.slice(0, 10)}: ${plainText(e.label)}`, sources: e.sources?.length ? e.sources : [{ file: "feed", key: e.kind }] })),
+    mine.map((e) => ({ text: `${day(e.ts)}: ${plainText(e.label)}`, sources: e.sources?.length ? e.sources : [{ file: "feed", key: e.kind }] })),
   );
 }
 
