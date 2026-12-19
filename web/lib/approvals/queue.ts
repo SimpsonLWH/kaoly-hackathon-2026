@@ -8,6 +8,7 @@ import { approve as billingApprove, listItems, reject as billingReject } from ".
 import { approve as tomApprove, reject as tomReject, keys as tomKeys } from "../tom/machine";
 import { getTomDeps } from "../tom/server";
 import { runDispatch } from "../dispatch/run";
+import { approvePlan } from "../askhire/service";
 
 export interface QueueOptions { billingLimit?: number; overdueLimit?: number; state?: string | null }
 
@@ -35,6 +36,10 @@ export async function decide(id: string, action: "approve" | "reject", sid: stri
     const deps = getTomDeps();
     const r = action === "approve" ? await tomApprove(deps, q.case_id, "visitor") : await tomReject(deps, q.case_id, "visitor", reason);
     return { status: r.status, body: r as unknown as Record<string, unknown> };
+  }
+  if (stored?.kind === "plan") {
+    const item = await approvePlan(store, id, action);
+    return item ? { status: 200, body: { ok: true, item } } : { status: 404, body: { ok: false, error: "not found" } };
   }
   const a = getBillingAnalysis();
   const r = action === "approve"

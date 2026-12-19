@@ -82,7 +82,7 @@ export async function hireFromEvidence(store: Store, point: ChokePoint, o: HireO
 
   const ev: FeedEvent = {
     id: `evt_hire_${spec.employee_id}`, ts: o.now, actor: spec.employee_id, to: [], kind: "hired",
-    label: `${spec.name} hired: ${spec.why}`, ref: {}, simulated: false, mode: "live_on_synthetic_data",
+    label: `New hire: ${spec.name} · ${point.headline}`, ref: {}, simulated: false, mode: "live_on_synthetic_data",
     correlation_id: `hire:${spec.employee_id}`, session_id: null, sources: point.sources.slice(0, 20),
   };
   await appendFeed(store, ev);

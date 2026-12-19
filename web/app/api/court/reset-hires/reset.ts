@@ -1,5 +1,5 @@
 // Reset hires for the stage: put the Parts coordinator back to "The next hire" and clear the hire vote.
-// Deletes ONLY hire keys. Quotes, approvals, ledger, counters, email, handoffs and calendar stay untouched.
+// Deletes ONLY hire keys (plus the docs and plan approvals an asked hire writes as its first task). Quotes, approvals, ledger, counters, email, handoffs and calendar stay untouched.
 
 import { Redis } from "@upstash/redis";
 import type { Employee, FeedEvent } from "@/lib/contract";
@@ -8,6 +8,10 @@ import { MemoryStore } from "@/lib/store/memory";
 import { K } from "@/lib/store/keys";
 import { PARTS_ID } from "@/lib/dispatch/events";
 import { HK } from "@/lib/hire/engine";
+
+/** Ask-and-hire flow (lib/askhire): doc feed events are evt_doc_wd_*, plan approvals apr_wd_*, docs askdoc:*. */
+const DOC_EVENT_PREFIX = "evt_doc_wd_";
+const PLAN_APPROVAL_PREFIX = "apr_wd_";
 
 /** The few raw operations a reset needs, over Redis or the in-process store. Keys are unprefixed. */
 export interface RawKV {
@@ -113,14 +117,28 @@ export async function resetHires(kv: RawKV): Promise<ResetReport> {
       } catch {
         continue;
       }
-      if (ev.kind !== "hired" || !hiredIds.has(ev.actor)) continue;
+      const hireEvent = ev.kind === "hired" && hiredIds.has(ev.actor);
+      const firstDoc = ev.id.startsWith(DOC_EVENT_PREFIX); // first-task doc written after an asked hire
+      if (!hireEvent && !firstDoc) continue;
       await kv.lrem(f, raw);
       onceKeys.push(K.once(`feed:${ev.id}`));
       removed += 1;
     }
   }
 
-  // 3. Hire records, hire list, job specs, engine roster and vote keys.
+  // 3. First-task docs and their "Review the plan" approvals (ids and decision guards), from the ask-and-hire flow.
+  const planIds = (await kv.keys(`approval:${PLAN_APPROVAL_PREFIX}*`)).map((k) => k.slice("approval:".length));
+  for (const raw of await kv.list(K.approvals)) {
+    let id: unknown;
+    try {
+      id = JSON.parse(raw);
+    } catch {
+      continue;
+    }
+    if (typeof id === "string" && id.startsWith(PLAN_APPROVAL_PREFIX)) await kv.lrem(K.approvals, raw);
+  }
+
+  // 4. Hire records, hire list, job specs, engine roster and vote keys.
   const keys = [
     ...(await kv.keys(`hire:*:${PARTS_ID}`)),
     ...(await kv.keys("hire:spec:*")),
@@ -128,11 +146,14 @@ export async function resetHires(kv: RawKV): Promise<ResetReport> {
     HK.employees,
     K.hires,
     ...onceKeys,
+    ...(await kv.keys("askdoc:*")),
+    ...planIds.map((id) => K.approval(id)),
+    ...planIds.map((id) => K.once(`approval-decision:${id}`)),
   ];
   const unique = [...new Set(keys)];
   await kv.del(unique);
 
-  // 4. Hire fields on the Parts coordinator's override (and any engine hire's), so the seed "not hired" shows again.
+  // 5. Hire fields on the Parts coordinator's override (and any engine hire's), so the seed "not hired" shows again.
   const overrides = (await kv.get<Record<string, Partial<Employee>>>(K.employeeOverrides)) ?? {};
   let cleared = false;
   for (const id of hiredIds) {
