@@ -123,7 +123,8 @@ export const STATES = SEEDS.filter((s) => s.working || s.waiting).map((s) => ({
 }));
 
 export const FOLDERS = {
-  collections: [{ id: "folder_work", name: "AI employees", threadIds: ["thread_billing", "thread_dispatch", "thread_parts"] }],
+  // The sidebar lists the AI employees in its own section (threads.tsx), so no folder repeats them.
+  collections: [] as { id: string; name: string; threadIds: string[] }[],
 };
 
 export const LIVE = THREADS.filter((t) => !t.archived);

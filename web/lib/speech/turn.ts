@@ -100,8 +100,9 @@ export async function runTurn(deps: TomDeps, sessionId: string, rawText: string,
   const intent = extracted.intent;
 
   const describesRepair = intent === "new_request" || PROBLEM.test(transcript) || Boolean(extracted.machine_hint);
-  // A new description (not a short follow-up like "I accept") opens a new case priced from what was said.
-  if (describesRepair && (!existing || (!short && intent !== "accept_quote" && detectMachine(transcript)))) {
+  // A composer send (own request id) that describes a breakdown, or a new description naming a machine, opens a new
+  // case priced from what was said. Short follow-ups ("I accept") stay on the open case.
+  if (describesRepair && (!existing || (intent !== "accept_quote" && detectMachine(transcript) && (requestId || !short)))) {
     const r = await intakeRequest(deps, sessionId, transcript, { requestId });
     return done(r.ok ? "opened" : "need_more", intent, r.ok ? r.view : null);
   }

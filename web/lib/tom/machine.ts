@@ -204,9 +204,22 @@ async function viewOrThrow(store: Store, caseId: string): Promise<CaseView> {
 // ---------- intake ----------
 
 /** Bakery button. One case per visitor session: a second click returns the same case. */
-export async function intakeBakery(deps: TomDeps, sessionId: string): Promise<Result> {
+export async function intakeBakery(deps: TomDeps, sessionId: string, requestId?: string | null): Promise<Result> {
   const { store } = ctx(deps);
   const caseId = `case_${crypto.randomUUID()}`;
+  // One send from the composer is one new case: the same request id (a retry) returns it, a new id opens another.
+  if (requestId) {
+    const key = `tom:request_case:${sessionId}:${requestId}`;
+    const won = await store.setIfAbsent(key, caseId);
+    const id = won ? caseId : ((await store.get<string>(key)) ?? caseId);
+    if (!won) {
+      const v = await getCaseView(store, id);
+      if (v) return { ok: true, status: 200, already: true, view: v };
+    }
+    // Follow-up words without a case in hand go to the newest case.
+    await store.set(keys.sessionCase(sessionId), id);
+    return createCase(deps, { caseId: id, sessionId, origin: "bakery", text: BAKERY_REQUEST });
+  }
   const won = await store.setIfAbsent(keys.sessionCase(sessionId), caseId);
   if (!won) {
     const existing = await store.get<string>(keys.sessionCase(sessionId));

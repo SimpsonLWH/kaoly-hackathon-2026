@@ -132,6 +132,15 @@ export function onLocalChange(fn: (threadId: string) => void): () => void {
 const changedLocal = (threadId: string) => {
   for (const fn of localListeners) fn(threadId);
 };
+/** Asks whoever shows this thread to read its messages again (a case revealing its steps one by one). */
+export const pingThread = (threadId: string) => changedLocal(threadId);
+
+// Cases opened from this tab, and when: their steps show one by one as the thread opens, then the quote card.
+const revealFrom = new Map<string, number>();
+/** When this tab opened the case, for its step-by-step reveal; null for any other case. */
+export function revealStart(caseId: string): number | null {
+  return revealFrom.get(caseId) ?? null;
+}
 
 /** A reply that is still being written: empty at first, its text replaced as it grows, then final. */
 function sayLive(threadId: string, agentLabel: string) {
@@ -193,10 +202,32 @@ async function askCompany(question: string, employee: string | undefined, onText
 }
 
 /** Tom, as a typed turn. The case id when the words opened or continued a case. */
-async function tomTurn(text: string): Promise<{ reply: string; case_id?: string }> {
+// The words a visitor typed to open each case, shown as the case thread's first message. Kept in this browser.
+const WORDS_KEY = "kaoly-case-words";
+function readWords(): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(WORDS_KEY) ?? "{}") as Record<string, string>;
+  } catch {
+    return {};
+  }
+}
+/** The words that opened this case, when this browser sent them. */
+export function caseWords(caseId: string): string | null {
+  return readWords()[caseId] ?? null;
+}
+function rememberWords(caseId: string, text: string): void {
+  try {
+    localStorage.setItem(WORDS_KEY, JSON.stringify({ ...readWords(), [caseId]: text.slice(0, 2000) }));
+  } catch {
+    // Storage refused: the case still opens, without the visitor's words on top.
+  }
+}
+
+async function tomTurn(text: string, requestId?: string): Promise<{ reply: string; case_id?: string }> {
   const form = new FormData();
   form.append("text", text);
   form.append("speak", "0");
+  if (requestId) form.append("request_id", requestId);
   const res = await fetch("/api/speech/turn", { method: "POST", credentials: "include", body: form });
   const json = await res.json().catch(() => ({}));
   if (!res.ok || json?.ok === false) throw new Error(json?.error ?? `/api/speech/turn: ${res.status}`);
@@ -257,8 +288,11 @@ export async function startRouted(text: string, rememberCase: (id: string) => vo
   }
   const who = routeRequest(text);
   if (who === "tom") {
-    const turn = await tomTurn(text);
+    // Each send is its own request: the same words sent twice open two cases.
+    const turn = await tomTurn(text, crypto.randomUUID());
     if (turn.case_id) {
+      revealFrom.set(turn.case_id, Date.now());
+      rememberWords(turn.case_id, text);
       rememberCase(turn.case_id);
       return { threadId: turn.case_id };
     }
