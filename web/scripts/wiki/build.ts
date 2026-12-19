@@ -218,10 +218,10 @@ const srcPage = (file: string) => pages.get(srcSlugByFile.get(file)!)!;
 
 // ---------- documents & interviews ----------
 const DOC_EMP: [RegExp, string][] = [
-  [/quote|devis|rate card|price|sales/i, TOM],
-  [/invoice|billing|receivable|DSO|collection|contract|payment|cash/i, BILL],
-  [/schedul|dispatch|technician|P1|return visit|repeat visit/i, DISP],
-  [/part|kit|stock|warehouse|warrant|vehicle/i, PARTS],
+  [/\bquotes?\b|devis|rate card|\bprices?\b|sales admin/i, TOM],
+  [/invoic|billing|receivable|\bDSO\b|collections|payment follow/i, BILL],
+  [/schedul|dispatch|\bP1\b|return visit|repeat visit/i, DISP],
+  [/\bparts?\b|\bkit\b|\bstock\b|warehouse|warrant/i, PARTS],
 ];
 function docPages(dir: "documents" | "entretiens", type: WikiPageType) {
   for (const name of fs.readdirSync(path.join(DATA, "context-en", dir)).sort()) {

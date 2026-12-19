@@ -39,7 +39,7 @@ export class WikiSearch {
     const hits: WikiSearchHit[] = [];
     for (const d of this.docs) {
       if (opts.employee && !d.page.employees.includes(opts.employee)) continue;
-      if (opts.type && d.page.type !== opts.type) continue;
+      if (opts.type ? d.page.type !== opts.type : d.page.type === "employee") continue; // employee pages repeat topic facts
       let score = 0;
       for (const t of qt) {
         const f = d.tf.get(t);
