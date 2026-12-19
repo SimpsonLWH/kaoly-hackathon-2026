@@ -2,6 +2,6 @@
    on the head, square and uncropped. */
 .t-side .agent-avatar:has(.agent-face), .agent-avatar:has(.agent-face) { width: 56px; height: 56px; padding: 0; align-self: center; border-radius: 0; overflow: visible; background: none; }
 .threads-main .job .agent-mark:has(.agent-face) { width: 44px; height: 44px; border-radius: 0; overflow: visible; background: none; }
-.team-person-face:has(.agent-face) { right: 4px; bottom: 4px; width: 120px; height: 120px; }
+.team-person-face:has(.agent-face) { right: 10px; bottom: 10px; width: 56px; height: 56px; }
 /* The sidebar header grows from 44px to 60px so the 56px face is not clipped. */
 .t-side .agent-card:has(.agent-face) { height: 60px; }

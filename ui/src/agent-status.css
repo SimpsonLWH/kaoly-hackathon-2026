@@ -155,7 +155,8 @@ button.agent-strip-row:hover { background: color-mix(in srgb, var(--t-text) 5%, 
 .agent-role-badge[data-agent-mood="working"] { animation: agent-role-work 1.2s ease-in-out infinite; }
 .team-person-face { position: absolute; }
 .team-person-face .agent-role-badge { right: -2px; bottom: -2px; }
-.team-person-ai .team-person-text { max-width: calc(100% - 64px); }
+.team-person.team-person-ai { padding-right: 84px; }
+.team-person-ai .agent-status--bubble { max-width: 100%; }
 .team-person-ai .agent-status--bubble[data-state="needs"]::before { left: auto; right: -4px; }
 .team-person-ai .agent-status--bubble[data-state="working"]::before { left: auto; right: -7px; }
 .team-person-ai .agent-status--bubble[data-state="working"]::after { left: auto; right: -12px; }
