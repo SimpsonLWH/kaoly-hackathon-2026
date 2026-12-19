@@ -1,11 +1,9 @@
-// Store used by the billing routes. The integrator calls setBillingStore(sharedStore) at startup
-// (or replaces this module) so billing writes land in the shared event store.
+// Store used by the billing routes: the shared foundation store. Tests can inject another one.
 import type { Store } from "../contract";
-import { createMemoryStore } from "./memoryStore";
+import { getStore } from "../store";
 
 let current: Store | null = null;
-export function setBillingStore(s: Store): void { current = s; }
+export function setBillingStore(s: Store | null): void { current = s; }
 export function getBillingStore(): Store {
-  if (!current) current = createMemoryStore();
-  return current;
+  return current ?? getStore();
 }

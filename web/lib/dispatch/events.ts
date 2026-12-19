@@ -1,6 +1,8 @@
 // Store keys and write helpers shared by Parts and Dispatch.
 // Every effectful write is guarded by setIfAbsent so a repeat is a no-op.
 import type { FeedEvent, Handoff, Store } from "../contract";
+import { K as SK } from "../store/keys";
+import { appendFeed } from "../store/events";
 
 export const PARTS_ID = "emp_parts_01";
 export const DISPATCH_ID = "emp_dispatch_01";
@@ -8,11 +10,10 @@ export const TOM_ID = "emp_tom_01";
 
 /** Store keys. Integrator: align with the foundation store conventions if they differ. */
 export const K = {
-  feed: "feed", // list<FeedEvent> (shared + per-session events; filter on session_id)
-  feedEvent: (id: string) => `feed_event:${id}`,
-  employee: (id: string) => `employee:${id}`,
+  feedPublic: SK.feedPublic, // foundation feed lists
+  feedSession: SK.feedSession,
   hire: (employeeId: string, sessionId: string | null) => `hire:${sessionId ?? "shared"}:${employeeId}`,
-  hires: "hires", // list<Hire>
+  hires: SK.hires, // list<Hire>
   handoff: (id: string) => `handoff:${id}`,
   handoffQueue: (to: string) => `handoffs:${to}`, // list<string> of handoff ids
   handoffClaim: (id: string) => `handoff_claim:${id}`,
@@ -22,9 +23,7 @@ export const K = {
 
 /** Append a feed event once. Returns false if an event with the same id already exists. */
 export async function appendFeedOnce(store: Store, ev: FeedEvent): Promise<boolean> {
-  const won = await store.setIfAbsent(K.feedEvent(ev.id), ev);
-  if (won) await store.push(K.feed, ev);
-  return won;
+  return appendFeed(store, ev);
 }
 
 /** Persist a handoff and queue it for its recipient, once per handoff id. */

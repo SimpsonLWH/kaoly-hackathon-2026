@@ -1,5 +1,4 @@
 // Server runtime glue for the parts/dispatch route handlers.
-// Integrator: point getStore at the foundation store (web/lib/store/**).
 import type { Store } from "../contract";
 import { getStore as foundationStore } from "@/lib/store";
 import { loadTables } from "./data";
@@ -13,7 +12,8 @@ export { loadTables };
 /** Session id from header or body. null = shared/public. */
 export function sessionFrom(req: Request, body?: { session_id?: unknown }): string | null {
   const h = req.headers.get("x-session-id");
-  const v = typeof body?.session_id === "string" ? body.session_id : h;
+  const cookie = /(?:^|;\s*)kaoly_sid=([A-Za-z0-9_-]{1,64})/.exec(req.headers.get("cookie") ?? "")?.[1];
+  const v = typeof body?.session_id === "string" ? body.session_id : (h ?? cookie ?? null);
   return v && /^[A-Za-z0-9_-]{1,64}$/.test(v) ? v : null;
 }
 

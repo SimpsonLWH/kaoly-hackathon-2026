@@ -21,7 +21,7 @@ describe("hire emp_parts_01", () => {
     expect(c.created).toBe(false);
     expect(c.hire.ts).toBe(NOW);
     expect(await store.range(K.hires, 0, -1)).toHaveLength(1);
-    const feed = await store.range<FeedEvent>(K.feed, 0, -1);
+    const feed = await store.range<FeedEvent>(K.feedPublic, 0, -1);
     expect(feed.filter((e) => e.kind === "hired")).toHaveLength(1);
     expect(feed.filter((e) => e.kind === "handoff")).toHaveLength(1);
     expect(await store.range(K.handoffQueue(DISPATCH_ID), 0, -1)).toHaveLength(1);

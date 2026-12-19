@@ -2,6 +2,7 @@
 // store from web/lib/store. Until then, an in-memory store keeps the routes working.
 
 import type { Store } from "../contract";
+import { getStore } from "../store";
 import { decideCost, type CostAssumption, type CostDecision } from "./cost";
 
 export function memoryStore(): Store {
@@ -21,8 +22,9 @@ export function memoryStore(): Store {
 }
 
 let current: Store | null = null;
-export function setCourtStore(s: Store) { current = s; }
-export function getCourtStore(): Store { return (current ??= memoryStore()); }
+export function setCourtStore(s: Store | null) { current = s; }
+/** The shared foundation store unless a test injects one. */
+export function getCourtStore(): Store { return current ?? getStore(); }
 
 const roundKey = (deck: string) => `court:cost_round:${deck}`;
 async function costDecisionKey(store: Store, deck: string) {

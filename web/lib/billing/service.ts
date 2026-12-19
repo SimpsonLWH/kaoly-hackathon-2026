@@ -2,17 +2,19 @@
 // a repeat approve re-checks the same keys and writes nothing new.
 import type { ApprovalItem, FeedEvent, Handoff, LedgerEvent, Mode, SourceRef, Store } from "../contract";
 import type { BillingAnalysis } from "./detect";
+import { K as SK } from "../store/keys";
+import { appendFeed, recordLedger } from "../store/events";
 import { BILLING_OWNER, TOM, findRow, rowToItem, type BillingRow, type Trace } from "./items";
 
 export const KEYS = {
   decision: (rowId: string) => `billing:decision:${rowId}`,
   approval: (itemId: string) => `approval:${itemId}`,
-  ledgerIdem: (k: string) => `ledger:idem:${k}`,
-  ledgerTotal: (cat: string) => `ledger:total:${cat}`,
-  feedIdem: (id: string) => `feed:id:${id}`,
+  ledgerIdem: (k: string) => `billing:ledger:${k}`, // copy of the ledger event body, for read-back
+  ledgerTotal: (cat: string) => SK.counter(cat), // global counter (foundation recordLedger)
   handoff: (id: string) => `handoff:${id}`,
-  LEDGER: "ledger",
-  FEED: "feed",
+  LEDGER: SK.ledger,
+  FEED_PUBLIC: SK.feedPublic,
+  feedSession: SK.feedSession,
   HANDOFFS: "handoffs",
   handoffsTo: (emp: string) => `handoffs:to:${emp}`,
 } as const;
@@ -32,15 +34,13 @@ export interface ActionResult {
 }
 
 export async function recordLedgerOnce(store: Store, ev: LedgerEvent): Promise<boolean> {
-  const won = await store.setIfAbsent(KEYS.ledgerIdem(ev.idempotency_key), ev);
-  if (!won) return false;
-  await store.push(KEYS.LEDGER, ev);
-  await store.incrBy(KEYS.ledgerTotal(ev.category), ev.amount_cents);
-  return true;
+  const won = await recordLedger(store, ev);
+  if (won) await store.set(KEYS.ledgerIdem(ev.idempotency_key), ev);
+  return won;
 }
 
 async function emitOnce(store: Store, ev: FeedEvent): Promise<void> {
-  if (await store.setIfAbsent(KEYS.feedIdem(ev.id), true)) await store.push(KEYS.FEED, ev);
+  await appendFeed(store, ev);
 }
 
 export function cashRiskNote(a: BillingAnalysis, client: string) {

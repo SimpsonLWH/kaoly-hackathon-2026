@@ -1,5 +1,6 @@
 // Feed events for the email rail. Labels never contain addresses, names or body text.
 import type { FeedEvent, FeedKind, Store } from "../contract";
+import { appendFeed } from "../store/events";
 
 export const TOM_ID = "emp_tom_01";
 export const FEED_LIST = "feed:events";
@@ -33,7 +34,7 @@ export function emailEvent(args: {
 
 export type Emit = (event: FeedEvent) => Promise<void>;
 
-/** Default emitter: append to the shared feed list. The integrator can swap in the foundation feed writer. */
-export function storeEmitter(store: Store, list = FEED_LIST): Emit {
-  return (event) => store.push(list, event);
+/** Default emitter: the foundation feed writer (feed:public / feed:session:<sid>, once per event id). */
+export function storeEmitter(store: Store): Emit {
+  return async (event) => { await appendFeed(store, event); };
 }

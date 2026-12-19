@@ -2,6 +2,7 @@
 // Steps, in order: compute trigger evidence from raw rows -> persist Hire once ->
 // activate the employee -> feed event -> one stock_candidate Handoff to Dispatch.
 import type { Employee, FeedEvent, Handoff, Hire, Mode, Store } from "../contract";
+import { patchEmployee } from "../seed/employees";
 import { appendFeedOnce, DISPATCH_ID, emitHandoff, K, PARTS_ID } from "../dispatch/events";
 import type { Row } from "./csv";
 import { summarize, type StockMatch, type StockTables } from "./match";
@@ -68,14 +69,7 @@ export async function hireParts(store: Store, input: HireInput): Promise<HireRes
   }
   await store.push(K.hires, hire);
 
-  const empKey = K.employee(PARTS_ID);
-  const emp = (await store.get<Employee>(empKey)) ?? {
-    id: PARTS_ID,
-    kind: "ai" as const,
-    name: "Parts coordinator",
-    role: "Parts coordinator",
-  };
-  await store.set<Employee>(empKey, { ...emp, status: "active", hired_at: input.now, origin_story: hire.story });
+  await patchEmployee(store, PARTS_ID, { status: "active", hired_at: input.now, origin_story: hire.story });
 
   const scope = session_id ?? "shared";
   const correlation_id = `parts-hire:${scope}`;

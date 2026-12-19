@@ -8,6 +8,8 @@
 import type {
   ApprovalItem, Branch, Case, FeedEvent, Handoff, LedgerEvent, Mode, Quote, QuoteLine, SourceRef, Store,
 } from "../contract";
+import { K as SK } from "../store/keys";
+import { addApproval, recordLedger } from "../store/events";
 import { emit, feedKeys, DISPATCH, TOM } from "./feed";
 import { detectBranch, detectMachineType, type EquipmentProfile, type TomData } from "./evidence";
 import type { Llm } from "./llm";
@@ -109,8 +111,7 @@ export const keys = {
   case: (id: string) => `tom:case:${id}`,
   quote: (id: string) => `tom:quote:${id}`,
   meta: (caseId: string) => `tom:meta:${caseId}`,
-  approval: (id: string) => `tom:approval:${id}`,
-  approvals: "approvals",
+  approval: (id: string) => SK.approval(id), // shared approval queue (foundation keys)
   sessionCase: (sid: string) => `tom:session_case:${sid}`,
   code: (code: string) => `tom:code:${code.toUpperCase()}`,
   msgid: (mid: string) => `tom:msgid:${mid.trim().toLowerCase()}`,
@@ -120,9 +121,7 @@ export const keys = {
   send: (qid: string, gen: number | "sandbox") => `action:quote:${qid}:send:${gen}`,
   handoff: (id: string) => `handoff:${id}`,
   handoffs: (to: string) => `handoffs:${to}`,
-  ledgerKey: (k: string) => `ledger:key:${k}`,
-  ledger: "ledger",
-  ledgerTotal: (cat: string) => `ledger:total:${cat}`,
+  ledgerTotal: (cat: string) => SK.counter(cat), // global counter (foundation recordLedger)
   quoteSeq: "tom:quote_seq",
 };
 
@@ -476,7 +475,7 @@ async function draft(deps: TomDeps, caseId: string, profile: EquipmentProfile): 
       : "Sandbox send: the quote is marked sent (simulated). No email leaves the system.",
     state: "pending", session_id: c.session_id, ref: { quote_id: q.id },
   };
-  if (await store.setIfAbsent(keys.approval(approvalId), item)) await store.push(keys.approvals, approvalId);
+  await addApproval(store, item);
   m.approval_id = approvalId;
   await store.set(keys.meta(c.id), m);
   await emit(store, {
@@ -535,9 +534,7 @@ export async function approve(deps: TomDeps, caseId: string, by = "operator"): P
 }
 
 async function ledgerOnce(store: Store, e: Omit<LedgerEvent, "id">) {
-  if (!(await store.setIfAbsent(keys.ledgerKey(e.idempotency_key), true))) return;
-  await store.push(keys.ledger, { id: `led_${crypto.randomUUID()}`, ...e });
-  await store.incrBy(keys.ledgerTotal(e.category), e.amount_cents);
+  await recordLedger(store, { id: `led_${e.idempotency_key}`, ...e });
 }
 
 export async function reject(deps: TomDeps, caseId: string, by = "operator", reason = ""): Promise<Result> {

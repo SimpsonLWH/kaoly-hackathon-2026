@@ -3,12 +3,12 @@ import type { Store } from "../contract";
 import { loadTomData } from "./data";
 import { defaultLlm } from "./llm";
 import type { CaseView, EmailAdapter, TomDeps } from "./machine";
-import { memoryStore } from "./memoryStore";
+import { getStore } from "@/lib/store";
 
 const g = globalThis as unknown as { __tomStore?: Store; __tomEmail?: EmailAdapter };
 
 export function getTomStore(): Store {
-  return (g.__tomStore ??= memoryStore());
+  return g.__tomStore ?? getStore();
 }
 /** Inject a real email adapter (for example from the email rail worker). Without one, every send is a sandbox send. */
 export function setTomEmailAdapter(a: EmailAdapter | undefined) {
@@ -27,7 +27,7 @@ export function readSession(req: Request): string | null {
   return m ? m[1] : null;
 }
 export function newSessionId(): string {
-  return `s_${crypto.randomUUID().replace(/-/g, "")}`;
+  return crypto.randomUUID(); // same format as the foundation kaoly_sid cookie
 }
 export function sessionCookie(sid: string): string {
   return `${SESSION_COOKIE}=${sid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400${process.env.NODE_ENV === "production" ? "; Secure" : ""}`;

@@ -8,7 +8,8 @@ export { RedisStore } from "./redis";
 
 export type StoreKind = "redis" | "memory";
 
-let cached: { store: Store; kind: StoreKind } | null = null;
+// Cache on globalThis so every route module in one process shares the same store.
+const g = globalThis as unknown as { __kaolyStore?: { store: Store; kind: StoreKind } | null };
 
 function redisEnv(): { url: string; token: string } | null {
   const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
@@ -22,15 +23,15 @@ export function getStore(): Store {
 }
 
 export function getStoreInfo(): { store: Store; kind: StoreKind } {
-  if (cached) return cached;
+  if (g.__kaolyStore) return g.__kaolyStore;
   const env = redisEnv();
-  cached = env
+  g.__kaolyStore = env
     ? { store: new RedisStore(new Redis({ url: env.url, token: env.token })), kind: "redis" }
     : { store: new MemoryStore(), kind: "memory" };
-  return cached;
+  return g.__kaolyStore;
 }
 
 /** Test hook: replace the shared store. */
 export function setStoreForTests(store: Store | null): void {
-  cached = store ? { store, kind: "memory" } : null;
+  g.__kaolyStore = store ? { store, kind: "memory" } : null;
 }

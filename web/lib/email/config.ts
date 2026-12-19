@@ -11,7 +11,7 @@
 //   EMAIL_ALLOW_NEW_CASES   "true" to open a new case for mail with no code and no thread
 //   EMAIL_OPERATOR_TOKEN    Bearer token for the operator routes (send, code)
 import type { Store } from "../contract";
-import { memoryStore } from "./memoryStore";
+import { getStore } from "../store";
 import type { OutboundConfig } from "./outbound";
 import { mockProvider } from "./providers/mock";
 import { resendProvider } from "./providers/resend";
@@ -58,12 +58,11 @@ export function emailStatus(env: Env) {
 }
 
 let current: Store | null = null;
-/** Store used by the email routes. The integrator calls setEmailStore(foundationStore) at startup. */
+/** Store used by the email routes: the shared foundation store unless a test injects one. */
 export function emailStore(): Store {
-  current ??= memoryStore();
-  return current;
+  return current ?? getStore();
 }
-export function setEmailStore(store: Store): void {
+export function setEmailStore(store: Store | null): void {
   current = store;
 }
 

@@ -112,7 +112,7 @@ describe("approval", () => {
     expect(await ledgerTotals(store)).toEqual({ billable_candidate: 24250, overdue_cash: 0, cash_collected_cents: 0 });
     expect(await store.range(KEYS.handoffsTo("emp_tom_01"), 0, -1)).toHaveLength(1);
     expect(r1.handoff?.kind).toBe("cash_risk_note");
-    const feed = await store.range<FeedEvent>(KEYS.FEED, 0, -1);
+    const feed = await store.range<FeedEvent>(KEYS.feedSession("s1"), 0, -1);
     expect(feed.map((f) => f.kind)).toEqual(["approved", "invoice_drafted", "handoff"]);
     expect(feed.every((f) => typeof f.simulated === "boolean" && f.mode)).toBe(true);
   });
