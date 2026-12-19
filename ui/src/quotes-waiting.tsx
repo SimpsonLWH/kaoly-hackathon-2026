@@ -86,8 +86,8 @@ export function QuotesWaiting() {
             : "Quotes waiting"}
         </h1>
         <p className="team-lede">
-          Face value is the drafted price before VAT, not money in the bank. Pick one and Tom checks the prices, asks
-          for what is missing and gets it ready for your review.
+          Face value is the drafted price before VAT, not money in the bank. Pick one: Tom reviews it, lists what is
+          missing and puts it in your approvals at its original price.
         </p>
         {problem && (
           <p className="problem" role="alert">

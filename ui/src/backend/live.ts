@@ -347,7 +347,7 @@ async function caseMessages(id: string): Promise<Any[]> {
   const q = view.quote;
   if (q) {
     const rows = (q.lines ?? [])
-      .map((l: Any) => `| ${plainText(l.label)} | ${l.qty} | ${eur(l.unit_cents)} | ${sourceLabel(l.source?.file)} |`)
+      .map((l: Any) => `| ${plainText(l.label)} | ${l.qty} | ${eur(l.unit_cents)} | ${l.source_label ?? sourceLabel(l.source?.file)} |`)
       .join("\n");
     const state = view.approval?.state ?? q.state;
     const next =
