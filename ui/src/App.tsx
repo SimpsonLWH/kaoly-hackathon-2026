@@ -10,6 +10,7 @@ import { useMe } from "./data/hooks";
 import { usePresenceBeat } from "./data/presence";
 import { useSaveTimeZone } from "./data/timezone";
 import { DialogHost } from "./dialogs";
+import { VoiceCallHost } from "./voice-call";
 import { DocSharingFlag } from "./doc-sharing-flag";
 import { claimDrafts } from "./drafts";
 import { enabled } from "./features";
@@ -134,6 +135,7 @@ function SignedIn() {
               </Suspense>
             )}
             <DialogHost />
+            <VoiceCallHost />
             {enabled("feedback") && <FeedbackHost />}
             <AnimatePresence>
               {problem && (

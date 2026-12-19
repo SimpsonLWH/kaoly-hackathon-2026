@@ -21,7 +21,7 @@ const LOOKS: Record<FaceKey, Look> = {
 
 // The feeling each mood shows, and the turn visi's activity for that mood gives the colours (listening +40, thinking
 // -40, speaking -20 degrees). Each feeling's colours are turned back by that much first, so the face keeps its colour.
-const MOOD_FEELING = { idle: "neutral", happy: "delighted", working: "curious", waiting: "calm", talking: "warm" } as const;
+const MOOD_FEELING = { idle: "neutral", happy: "delighted", working: "curious", waiting: "calm", talking: "warm", listening: "calm" } as const;
 const ACTIVITY_TURN: Record<(typeof MOOD_FEELING)[Mood], number> = {
   neutral: 0,
   delighted: 0,
@@ -85,7 +85,7 @@ function apply(v: VisiStore, mood: Mood): void {
   const feeling = MOOD_FEELING[mood];
   if (mood === "talking") v.speak();
   else if (mood === "working") v.think();
-  else if (mood === "waiting") v.listen();
+  else if (mood === "waiting" || mood === "listening") v.listen();
   else v.idle();
   if (mood === "idle") v.feel(null);
   else if (mood === "happy") v.feel(feeling, { hold: 2.5 });
