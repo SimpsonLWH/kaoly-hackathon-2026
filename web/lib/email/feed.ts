@@ -28,7 +28,8 @@ export function emailEvent(args: {
     simulated: args.simulated,
     mode: args.simulated ? "sandbox" : "live_email",
     correlation_id: args.correlation_id,
-    session_id: args.session_id,
+    // Email-origin sessions are the operator's live threads: shared feed.
+    session_id: args.session_id?.startsWith("email") ? null : args.session_id,
   };
 }
 

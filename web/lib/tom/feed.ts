@@ -19,6 +19,8 @@ export type NewEvent = Omit<FeedEvent, "id" | "ts"> & { ts?: string };
 
 export async function emit(store: Store, e: NewEvent, now: () => Date): Promise<FeedEvent> {
   const ev: FeedEvent = labelSimulated({ id: `evt_${crypto.randomUUID()}`, ts: e.ts ?? now().toISOString(), ...e } as FeedEvent);
+  // Live email threads are the operator's stage cases: their events go to the shared feed, not a visitor session.
+  if (ev.session_id?.startsWith("email")) ev.session_id = null;
   await store.push(feedKeys.all, ev);
   await store.push(ev.session_id ? feedKeys.session(ev.session_id) : feedKeys.public, ev);
   if (ev.ref.case_id) await store.push(feedKeys.case(ev.ref.case_id), ev);

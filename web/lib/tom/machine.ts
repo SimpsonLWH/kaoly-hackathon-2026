@@ -488,7 +488,8 @@ async function draft(deps: TomDeps, caseId: string, profile: EquipmentProfile): 
     on_approve: c.origin === "email" && deps.email
       ? "Tom emails the PDF quote to the original requester on the same thread. Nothing else is sent."
       : "Sandbox send: the quote is marked sent (simulated). No email leaves the system.",
-    state: "pending", session_id: c.session_id, ref: { quote_id: q.id },
+    // Live email cases belong to the operator, not a visitor session: the card goes to the shared queue.
+    state: "pending", session_id: c.origin === "email" ? null : c.session_id, ref: { quote_id: q.id },
   };
   await addApproval(store, item);
   m.approval_id = approvalId;
