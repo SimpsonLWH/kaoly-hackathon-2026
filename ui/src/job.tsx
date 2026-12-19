@@ -34,7 +34,8 @@ import { AttachmentChip, Avatar, Composer, SPRING } from "./ui";
 import "./composer.css";
 import { mascotUrl } from "./agent-accent";
 import { AgentFace } from "./agent-face";
-import { faceKeyOfText } from "./agent-mood";
+import { faceKeyOf, faceKeyOfText } from "./agent-mood";
+import { useReveal } from "./use-reveal";
 import { type MentionRoutine, routineIcon } from "./composer-mentions";
 import { TIcon } from "./glyphs";
 import { useGroup } from "./group-chat";
@@ -699,11 +700,19 @@ export function Bubble({
   }
   // The agent's answer: its name in small caps, then the time. A finished answer carries Branch, Share
   // and Copy under it (`actions`, from thread-tools); a draft is still being written, so it has none.
+  return <AgentBubble message={message} agent={agent} mascot={mascot} actions={actions} />;
+}
+
+/** The agent's answer. While it is written it shows at a reading pace; before its first words, the employee's face
+ * thinks beside a "Thinking" line. */
+function AgentBubble({ message, agent, mascot, actions }: { message: Message; agent: string; mascot: string; actions?: ReactNode }) {
+  const text = useReveal(message.text, !!message.draft);
+  const thinking = !!message.draft && !message.text && !message.unfinished;
   return (
     <div className="bubble-row agent-row">
       <span className="agent-mark">
         <AgentFace
-          face={faceKeyOfText(message.text)}
+          face={faceKeyOf(message.agentLabel) ?? faceKeyOfText(message.text)}
           size={44}
           fallback={<img src={mascot} alt="" width={32} height={32} />}
         />
@@ -714,9 +723,12 @@ export function Bubble({
             <span className="bubble-author agent-tag">{message.agentLabel ?? agent}</span>
             {message.at && <span className="bubble-time">{clockTime(message.at)}</span>}
           </span>
-          {message.text && (
-            <Prose text={message.text} pictures={message.draft ? undefined : { messageId: message.id }} />
+          {thinking && (
+            <p className="shimmer-text" role="status">
+              Thinking…
+            </p>
           )}
+          {text && <Prose text={text} pictures={message.draft ? undefined : { messageId: message.id }} />}
         </div>
         {/* A reply that stopped or failed keeps what it got to; this line says it isn't the whole answer. */}
         {message.unfinished && (

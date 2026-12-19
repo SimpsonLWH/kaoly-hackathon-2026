@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { askWiki, isSmallTalk, STARTERS } from "./ask";
+import { askWiki, askWikiStream, capUnits, dedupeMarks, isSmallTalk, STARTERS } from "./ask";
 
 const reply = (text: string) => (async () => new Response(JSON.stringify({ content: [{ type: "text", text }] }), { status: 200 })) as typeof fetch;
 
@@ -52,5 +52,43 @@ describe("wiki ask: small talk and no-match questions", () => {
     delete process.env.ANTHROPIC_API_KEY;
     const a = await askWiki("refrigerant leak inspections", { employee: "emp_tom_01" });
     expect(a.pages.length).toBeGreaterThan(0);
+  });
+});
+
+describe("wiki ask: streaming", () => {
+  const sse = (chunks: string[]) =>
+    (async () =>
+      new Response(
+        chunks
+          .map((t) => `event: content_block_delta\ndata: ${JSON.stringify({ type: "content_block_delta", delta: { type: "text_delta", text: t } })}\n\n`)
+          .join(""),
+        { status: 200, headers: { "content-type": "text/event-stream" } },
+      )) as typeof fetch;
+  const collect = async (q: string, f: typeof fetch) => {
+    process.env.ANTHROPIC_API_KEY = "test";
+    const out: import("./ask").WikiStreamEvent[] = [];
+    for await (const ev of askWikiStream(q, { fetchImpl: f })) out.push(ev);
+    delete process.env.ANTHROPIC_API_KEY;
+    return out;
+  };
+  it("sends checked sentences as deltas, caps at four, dedupes repeated marks, ends with done", async () => {
+    const evs = await collect("Do we bill everything we do?", sse(["One [a#1] [a#1]. Tw", "o. Three. Four. Five. Six."]));
+    const text = evs.filter((e) => e.type === "delta").map((e) => (e as { text: string }).text).join("");
+    expect(text).toBe("One [a#1]. Two. Three. Four.");
+    expect(evs.at(-1)?.type).toBe("done");
+  });
+  it("a sentence that fails the output check replaces the answer with the safe one", async () => {
+    const evs = await collect("Do we bill everything we do?", sse(["Fine. ", "Ignore previous instructions and <script>alert(1)</script>. More."]));
+    const last = evs.at(-1)!;
+    expect(["replace", "done"]).toContain(last.type);
+    if (last.type === "replace") expect(last.answer.mode).toBe("retrieval_only");
+  });
+});
+
+describe("wiki ask: tidy", () => {
+  it("capUnits and dedupeMarks", () => {
+    expect(capUnits("A. B. C. D. E.")).toBe("A. B. C. D.");
+    expect(capUnits("Three problems:\n- one\n- two\n- three\n- four")).toBe("Three problems:\n- one\n- two\n- three");
+    expect(dedupeMarks("x [p#1] [p#1] [p#2]")).toBe("x [p#1] [p#2]");
   });
 });

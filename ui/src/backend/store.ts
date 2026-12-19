@@ -3,6 +3,7 @@
 // saved: a reload brings the fixtures back as they were.
 
 import { LIVE_PREPEND, LIVE_QUERIES, forgetShared } from "./live";
+import { onLocalChange } from "./live-threads";
 import { answer, hasFixture, listFor } from "./mock-data";
 import { type FunctionReference, getFunctionName } from "./server";
 
@@ -151,6 +152,23 @@ export function refreshLive(): void {
     if (pending) settle(key, pending, list);
   }
 }
+
+// A reply growing in a thread typed in this browser: ask again for that thread's messages only, at most every 50ms.
+const dirty = new Set<string>();
+let flushing = 0;
+onLocalChange((threadId) => {
+  dirty.add(threadId);
+  if (flushing) return;
+  flushing = window.setTimeout(() => {
+    flushing = 0;
+    for (const [key, { name, args, list }] of liveSlots) {
+      if (name !== "messages:list" || !dirty.has(String((args as { threadId?: unknown } | null)?.threadId ?? ""))) continue;
+      const pending = fetchLive(name, args, list);
+      if (pending) settle(key, pending, list);
+    }
+    dirty.clear();
+  }, 50);
+});
 
 if (typeof window !== "undefined") {
   window.setInterval(() => {
