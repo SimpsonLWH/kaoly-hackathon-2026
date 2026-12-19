@@ -8,6 +8,7 @@ Keep future research findings, reproducible calculations, assumptions, and produ
 
 - [Conversation archive](conversation.md): user requests, assistant replies, and progress updates through the request to publish all chats.
 - [Decisions, ideas, and open questions](decisions-and-ideas.md): confirmed instructions, proposed product directions, corrections, and remaining choices.
+- [Company agents and small ML](company-agents-and-small-ml.md): candidate predictions, virtual-worker responsibilities, and the limits of ranking company-wide ROI.
 
 The owner reports that Ash has been added to the repository. The shared quote desk and ML model remain proposals; no final product choice or implementation has been approved in the discussion so far.
 

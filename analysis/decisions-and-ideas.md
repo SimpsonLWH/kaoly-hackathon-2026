@@ -1,6 +1,6 @@
 # Decisions, ideas, and open questions
 
-This is the current state of the discussion, through the owner's request to publish all chats. See [the conversation](conversation.md) for the sequence and [the research overview](README.md) for evidence. Recommendations are not automatically owner-approved decisions.
+This is the current state of the discussion, including the owner's question about small ML models and virtual employees. See [the conversation](conversation.md) for the sequence and [the research overview](README.md) for evidence. Recommendations are not automatically owner-approved decisions.
 
 ## Confirmed owner instructions and updates
 
@@ -15,6 +15,7 @@ This is the current state of the discussion, through the owner's request to publ
 1. **A multiplayer agent with a shared company brain.** Shared context across roles and agents rather than an isolated assistant for each employee.
 2. **A small ML model to prioritize quote opportunities.** Decide where limited staff time is most likely to produce revenue; initially framed as avoiding low-probability onsite quote visits.
 3. **An agent CC'd into customer email.** Assist follow-up and maintain CRM/pipeline state using company context and prioritization.
+4. **Virtual employees for uncovered tasks.** Create task-specific agents that help the existing staff and direct human effort toward the best next return on time. This is a product idea, not an instruction to start delegating the current research.
 
 ## Recommendations and how they evolved
 
@@ -25,6 +26,9 @@ This is the current state of the discussion, through the owner's request to publ
 | Revenue analysis | Investigate stalled quoting as a larger direct sales opportunity | Current research hypothesis; not proven largest loss |
 | Quote workflow discussion | Shared quote desk: capture request → retrieve context → draft → review → send → resolve blockers/follow up → update pipeline | Current proposed product scope; owner has not finalized it |
 | ML discussion | Test a small model against simple baselines; prioritize useful next actions rather than score customers as inherently valuable/wasteful | Proposed evaluation; no model trained |
+| Virtual employees discussion | Shared quote workspace, small acceptance model, quote-preparation and follow-up virtual roles; consider collections-risk and repair-outcome models later | Current proposal; not owner-approved implementation |
+
+See [Company agents and small ML](company-agents-and-small-ml.md) for the proposed division of responsibilities. A company-wide ROI optimizer is not supported by the current task-level effort/margin/intervention data. Start with transparent prioritization and collect actions, effort, and outcomes for future learning. Software agents support the no-hiring goal but do not add physical repair capacity.
 
 ## Important corrections retained
 
