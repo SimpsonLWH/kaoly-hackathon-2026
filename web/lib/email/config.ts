@@ -3,8 +3,10 @@
 //   CF_EMAIL_WEBHOOK_SECRET "whsec_..." secret the Cloudflare Email Worker signs inbound events with (cloudflare mode)
 //   CF_EMAIL_SEND_URL       Worker send endpoint, e.g. "https://brevane-email.<sub>.workers.dev/send" (cloudflare mode)
 //   CF_EMAIL_SEND_TOKEN     Bearer token for the Worker send endpoint (cloudflare mode)
-//   EMAIL_OUTBOUND_ALLOWLIST Comma-separated recipients that outbound may reach. Unset = any verified thread sender
-//   RESEND_API_KEY          Resend API key (resend mode)
+//   EMAIL_OPERATOR_CC       Fixed operator address copied on every thread reply (e.g. the owner). Optional
+//   EMAIL_OUTBOUND_ALLOWLIST Comma-separated recipients that outbound may reach. Unset or "*" = thread participants only
+//   RESEND_API_KEY          Resend API key (resend mode, or outbound when EMAIL_PROVIDER_OUTBOUND=resend)
+//   EMAIL_PROVIDER_OUTBOUND "resend" to send through Resend while inbound stays on EMAIL_PROVIDER. Unset = EMAIL_PROVIDER
 //   RESEND_WEBHOOK_SECRET   "whsec_..." signing secret of the Resend webhook (resend mode)
 //   EMAIL_MOCK_SECRET       HMAC secret for signed mock webhooks (mock mode). Unset = mock inbound off.
 //   EMAIL_FROM              Rail sender, e.g. "tom@<verified domain>"
@@ -32,7 +34,9 @@ export function outboundConfig(env: Env): OutboundConfig {
     from,
     fromName: env.EMAIL_FROM_NAME ?? "Tom at Brévane (demo)",
     domain: (env.EMAIL_DOMAIN ?? from.split("@")[1] ?? "").toLowerCase(),
-    allowlist: env.EMAIL_OUTBOUND_ALLOWLIST?.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean),
+    operatorCc: env.EMAIL_OPERATOR_CC?.trim().toLowerCase() || undefined,
+    // "*" = no global fence: the per-thread participant list is the only recipient control.
+    allowlist: env.EMAIL_OUTBOUND_ALLOWLIST?.split(",").map((s) => s.trim().toLowerCase()).filter((s) => s && s !== "*"),
   };
 }
 
@@ -53,6 +57,16 @@ export function providerFromEnv(env: Env, sdkVerifier?: (secret: string) => Svix
   return null;
 }
 
+/** Provider used for outbound sends. EMAIL_PROVIDER_OUTBOUND=resend sends through Resend; inbound is unchanged. */
+export function outboundProviderFromEnv(env: Env): EmailProvider | null {
+  if (env.EMAIL_PROVIDER_OUTBOUND === "resend") {
+    if (!env.RESEND_API_KEY) return null;
+    // Outbound only: verify/toInbound are never called on this instance.
+    return resendProvider({ apiKey: env.RESEND_API_KEY, verifier: async () => { throw new Error("outbound only"); } });
+  }
+  return providerFromEnv(env);
+}
+
 export function emailStatus(env: Env) {
   const out = outboundConfig(env);
   const provider = env.EMAIL_PROVIDER ?? "mock";
@@ -63,8 +77,9 @@ export function emailStatus(env: Env) {
     : !!env.EMAIL_MOCK_SECRET;
   return {
     provider,
+    outbound_provider: env.EMAIL_PROVIDER_OUTBOUND === "resend" ? "resend" : provider,
     inbound_ready: inboundReady,
-    outbound_enabled: out.enabled && real && inboundReady && !!out.from,
+    outbound_enabled: out.enabled && real && inboundReady && !!out.from && !!outboundProviderFromEnv(env),
     kill_switch: !out.enabled,
     domain_configured: !!out.domain,
     /** Live email is real only when a real provider, domain and switch are all set. */

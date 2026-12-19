@@ -150,7 +150,7 @@ function FeedbackCard({ onClose }: { onClose: () => void }) {
             </button>
           )}
         </div>
-        <p className="feedback-note">Sent with the name of the page you are on, and nothing else.</p>
+        <p className="feedback-note">This demo keeps feedback in this browser only. Nothing is sent.</p>
         {problem && (
           <p className="problem" role="alert">
             {problem}

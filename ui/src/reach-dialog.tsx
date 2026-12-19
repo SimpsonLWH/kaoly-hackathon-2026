@@ -164,7 +164,7 @@ export function ReachDialog(props: {
           </Row>
 
           <Row icon="imessage" title="Text Messaging" detail={textDetail(agentName, status)} last>
-            {status && !status.text && <p className="reach-caption">Not available on Kaoly yet.</p>}
+            {status && !status.text && <p className="reach-caption">Not available in this demo.</p>}
           </Row>
         </div>
       </motion.div>
@@ -175,7 +175,7 @@ export function ReachDialog(props: {
 /** The Text Messaging line: the number to text, or that your phone is already connected. */
 function textDetail(agentName: string, status: ReachStatus | null): string {
   const text = status?.text;
-  if (!text) return `Text ${agentName} from your phone.`;
+  if (!text) return "";
   return text.connected
     ? `Your phone is connected. Text ${agentName} at ${text.number}.`
     : `Text ${agentName} at ${text.number} from your phone.`;

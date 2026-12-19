@@ -26,7 +26,19 @@ type SourceRef = { file: string; key: string; note?: string };
 type ApiFact = { id: string; text: string; sources: SourceRef[] };
 type ApiRow = { slug: string; type: PageType; title: string; summary: string; employees: string[]; fact_count: number };
 type ApiIndex = { built_at: string; export_date: string; count: number; pages: ApiRow[] };
+type ProseLine = { text: string; facts: string[] };
+type ApiProse = {
+  headline: string;
+  bullets: ProseLine[];
+  why: string;
+  said?: ProseLine;
+  data?: ProseLine;
+  verdict?: string;
+  links?: string[];
+};
 type ApiPage = ApiRow & {
+  source_title?: string;
+  prose?: ApiProse;
   facts: ApiFact[];
   related: string[];
   tags: string[];
@@ -218,7 +230,40 @@ function pageOf(p: ApiPage, index: ApiIndex): WikiPage {
   const cite = new Citer();
   const sections: WikiSection[] = [];
   const c = p.contradiction;
-  if (c) {
+  const pr = p.prose;
+  const byId = new Map(p.facts.map((f) => [f.id, f]));
+  const known = new Set(index.pages.map((r) => r.slug));
+  // A plain line, with the citation marks of the facts it rests on: one mark per source file, at most three, so the
+  // line stays readable. Every source of every fact stays cited under "All facts and sources".
+  const line = (l: { text: string; facts: string[] }) => {
+    const refs = l.facts.flatMap((id) => byId.get(id)?.sources ?? []);
+    const byFile = [...new Map(refs.map((r) => [r.file, r] as const)).values()].slice(0, 3);
+    return `${plain(l.text)} ${cite.marks(byFile)}`.trim();
+  };
+  if (pr) {
+    if (pr.said && pr.data)
+      sections.push({
+        id: "said",
+        heading: "",
+        markdown: [`**Said:** ${line(pr.said)}`, `**Data:** ${line(pr.data)}`, pr.verdict ? `**Verdict:** ${plain(pr.verdict)}` : ""]
+          .filter(Boolean)
+          .join("\n\n"),
+        sources: [],
+        manual: false,
+      });
+    if (pr.bullets.length)
+      sections.push({ id: "key", heading: "", markdown: pr.bullets.map((b) => `- ${line(b)}`).join("\n"), sources: [], manual: false });
+    if (pr.why) sections.push({ id: "why", heading: "Why it matters", markdown: plain(pr.why), sources: [], manual: false });
+    const links = (pr.links ?? []).filter((r) => known.has(r));
+    if (links.length)
+      sections.push({
+        id: "disagree",
+        heading: "Where people and data disagree",
+        markdown: links.map((r) => `- [[${toApp(r)}]]`).join("\n"),
+        sources: [],
+        manual: false,
+      });
+  } else if (c) {
     sections.push({
       id: "claim",
       heading: "What was said",
@@ -234,12 +279,21 @@ function pageOf(p: ApiPage, index: ApiIndex): WikiPage {
       manual: false,
     });
   }
+  // The raw facts: the main text when there is no prose, folded at the bottom when there is.
+  const raw = [
+    ...(pr && p.source_title && p.type === "source" ? [`- File: ${plain(p.source_title)}`] : []),
+    ...(pr && c
+      ? [`- Said by ${plain(c.claimed_by)}: ${plain(c.claim)} ${cite.marks(c.claim_sources)}`, `- Data: ${plain(c.finding)} ${cite.marks(c.finding_sources)}`]
+      : []),
+    ...p.facts.map((f) => `- ${plain(f.text)} ${cite.marks(f.sources)}`),
+  ].join("\n");
   sections.push({
     id: "facts",
-    heading: c ? "Facts" : "",
-    markdown: p.facts.map((f) => `- ${plain(f.text)} ${cite.marks(f.sources)}`).join("\n"),
+    heading: pr ? (p.type === "source" ? "Technical details" : "All facts and sources") : c ? "Facts" : "",
+    markdown: raw,
     sources: [],
     manual: false,
+    ...(pr ? { collapsed: true } : {}),
   });
   // Every section numbers into the page's one source list.
   for (const s of sections) s.sources = cite.sources;
@@ -250,7 +304,6 @@ function pageOf(p: ApiPage, index: ApiIndex): WikiPage {
     { key: "Built", value: new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) },
   ];
   if (c) facts.splice(1, 0, { key: "Verdict", value: VERDICT[c.verdict] ?? c.verdict });
-  const known = new Set(index.pages.map((r) => r.slug));
   const group = groupOf(p.type);
   return {
     slug: toApp(p.slug),

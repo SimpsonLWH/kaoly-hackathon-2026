@@ -32,7 +32,7 @@ const BASE_QUERIES: Record<string, Answer> = {
   }),
   "yourPemble:get": () => ({
     character: "bean",
-    pembleAddress: "tom@brevane.fr",
+    pembleAddress: "tom@brevane.pemblo.com",
     ownAddresses: [OWNER.email],
     createdAt: Date.parse("2026-09-02T09:20:00Z"),
   }),
@@ -74,7 +74,7 @@ const BASE_QUERIES: Record<string, Answer> = {
   "attachments:forThread": () => [],
 
   // The team.
-  "teams:mine": () => [{ teamId: TEAM._id, name: TEAM.name, role: "owner" }],
+  "teams:mine": () => [{ teamId: TEAM._id, name: TEAM.name, role: "member" }],
   "teams:get": () => TEAM,
   "teams:members": () => TEAMMATES,
   "teamContacts:list": () => CONTACTS,

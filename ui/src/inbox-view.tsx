@@ -36,6 +36,7 @@ export type InboxViewProps = {
   onChange?: () => void;
   onContinue?: (id: string) => void;
   onOpenMail?: (mailId: string) => void;
+  onOpenThread?: (threadId: string) => void;
   /** Contact requests and tasks waiting on you: listed under Needs action with a way to Contacts, where they are answered. */
   contactsWaiting?: number;
   onOpenContacts?: () => void;
@@ -166,6 +167,7 @@ export function InboxView(props: InboxViewProps) {
     onChange,
     onContinue,
     onOpenMail,
+    onOpenThread,
     onOpenContacts,
     needs,
   } = props;
@@ -369,6 +371,7 @@ export function InboxView(props: InboxViewProps) {
                   (onContinue && row.question) ||
                   (onOpenContacts && row.page === "contacts") ||
                   (onOpenMail && row.mailId) ||
+                  (onOpenThread && row.threadId) ||
                   (open === row.id && (onSnooze || mailNudge));
                 if (!hasMore) return null;
                 return (
@@ -381,6 +384,11 @@ export function InboxView(props: InboxViewProps) {
                     {onOpenContacts && row.page === "contacts" && (
                       <button type="button" className="inbox-chip" onClick={onOpenContacts}>
                         Open Contacts
+                      </button>
+                    )}
+                    {onOpenThread && row.threadId && (
+                      <button type="button" className="inbox-chip" onClick={() => row.threadId && onOpenThread(row.threadId)}>
+                        Open thread
                       </button>
                     )}
                     {onOpenMail && row.mailId && (

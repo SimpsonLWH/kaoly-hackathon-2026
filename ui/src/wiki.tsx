@@ -975,6 +975,17 @@ function SectionView({
     setMode("read");
   };
   const hasText = section.markdown.trim().length > 0;
+  if (section.collapsed && hasText)
+    return (
+      <section className="wiki-section">
+        <details className="topic-hidden">
+          <summary>{section.heading}</summary>
+          <div className="wiki-prose">
+            <Prose text={section.markdown} wiki={links} />
+          </div>
+        </details>
+      </section>
+    );
   return (
     <section className="wiki-section" aria-labelledby={`wiki-${section.id}`}>
       <div className="wiki-section-head">

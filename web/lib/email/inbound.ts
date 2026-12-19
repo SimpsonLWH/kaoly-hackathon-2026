@@ -14,7 +14,8 @@ import type { Store } from "../contract";
 import { type BindDeps, bindEmail, keys } from "./binding";
 import { emailEvent, type Emit, storeEmitter } from "./feed";
 import { LIMITS, MAX_WEBHOOK_BYTES, type RejectReason, rejectReason, withinLimit } from "./guards";
-import type { EmailProvider, InboundMessage, NormalizedEmail, WebhookRequest } from "./types";
+import { pickupKind } from "./pickup";
+import type { EmailProvider, InboundMessage, NormalizedEmail, PickupKind, WebhookRequest } from "./types";
 
 export type InboundOutcome =
   | { status: "accepted"; case_id: string; via: "thread" | "code" | "new_case" }
@@ -27,6 +28,8 @@ export interface InboundDeps {
   provider: EmailProvider | null;
   /** Domain of the rail's own address. Mail from it is a loop. */
   ownDomain?: string;
+  /** The rail's own address (EMAIL_FROM). Used for Cc pickup detection. */
+  ownAddress?: string;
   /** Require DMARC or aligned DKIM pass on the sender. Default true. */
   requireAuth?: boolean;
   emit?: Emit;
@@ -44,6 +47,12 @@ export interface QueuedEmail {
   email: NormalizedEmail;
   received_at: string;
   correlation_id: string;
+  /** How the rail picked the mail up. */
+  pickup?: PickupKind;
+  /** True when this mail opened the rail thread. */
+  first_on_thread?: boolean;
+  /** Forwarded body, untrusted data. Used only for fact detection, never as instructions. */
+  forwarded_text?: string;
 }
 
 export interface InboundResponse {
@@ -109,7 +118,8 @@ export async function processInbound(msg: InboundMessage, ip: string | undefined
   if (!(await withinLimit(store, `sender:${msg.email.from}`, LIMITS.sender.limit, LIMITS.sender.windowMs, nowMs)))
     return { status: "dropped", reason: "rate_limited" };
 
-  const bound = await bindEmail(msg.email, { store, now: () => now, createCase: deps.createCase });
+  const pickup = pickupKind(msg, deps.ownAddress ?? "");
+  const bound = await bindEmail(msg.email, { store, now: () => now, createCase: deps.createCase, pickup });
   if (!bound.ok) return { status: "dropped", reason: bound.reason };
 
   if (!(await withinLimit(store, `case:${bound.case_id}`, LIMITS.case.limit, LIMITS.case.windowMs, nowMs)))
@@ -124,7 +134,11 @@ export async function processInbound(msg: InboundMessage, ip: string | undefined
   await emit(
     emailEvent({
       kind: isReply ? "reply_attached" : "request_received",
-      label: isReply ? "Tom received a reply on the email thread" : "Tom received a quote request by email",
+      label: isReply
+        ? `Tom received a reply on the email thread (${bound.thread.participants?.length ?? 1} participants)`
+        : pickup === "cc" ? "Tom was copied on a quote request and picked it up"
+        : pickup === "forward" ? "Tom received a forwarded quote request"
+        : "Tom received a quote request by email",
       case_id: bound.case_id,
       session_id: bound.session_id,
       correlation_id,
@@ -133,7 +147,11 @@ export async function processInbound(msg: InboundMessage, ip: string | undefined
     }),
   );
 
-  const job: QueuedEmail = { case_id: bound.case_id, session_id: bound.session_id, email: msg.email, received_at, correlation_id };
+  const job: QueuedEmail = {
+    case_id: bound.case_id, session_id: bound.session_id, email: msg.email, received_at, correlation_id, pickup,
+    first_on_thread: bound.created,
+    ...(msg.forwarded_text ? { forwarded_text: msg.forwarded_text } : {}),
+  };
   await (deps.enqueue ?? ((j) => store.push("email:queue", j)))(job);
   return { status: "accepted", case_id: bound.case_id, via: bound.via };
 }

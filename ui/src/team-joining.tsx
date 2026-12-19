@@ -326,6 +326,8 @@ const ACTIVITY_WORDS: Record<string, Words> = {
   domain_added: (who) => `${who} added a work email domain`,
   team_account_used: (who) => `${who} used a team account`,
   domain_removed: (who) => `${who} removed a work email domain`,
+  // A line of the Brévane feed (/api/feed): the feed's own label, after who did it.
+  feed: (who, _to, _role, _named, detail) => (detail ? (detail.startsWith(who) ? detail : `${who}: ${detail}`) : who),
   pemble_updated: (who, _to, _role, _named, detail) => `${who} updated their AI employee: ${detail || "AI employee"}`,
 };
 
