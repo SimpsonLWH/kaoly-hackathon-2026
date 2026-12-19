@@ -45,12 +45,6 @@ export function screenOf(route: Route): Screen | null {
       return "settings";
     case "wiki":
       return "wiki";
-    case "powers":
-    case "routine":
-    case "routine-tools":
-    case "routine-advanced":
-    case "routine-help":
-      return "routines";
     default:
       return null;
   }

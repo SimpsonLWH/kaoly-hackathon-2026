@@ -41,11 +41,6 @@ const ToolPermissionsPage = lazy(() =>
 );
 const InboxPage = lazy(() => import("./inbox-page").then((m) => ({ default: m.InboxPage })));
 const Wiki = lazy(() => import("./wiki").then((m) => ({ default: m.Wiki })));
-const Powers = lazy(() => import("./powers").then((m) => ({ default: m.Powers })));
-const RoutineToolsPage = lazy(() => import("./routine-tools-page").then((m) => ({ default: m.RoutineToolsPage })));
-const RoutineHelp = lazy(() => import("./routine-help").then((m) => ({ default: m.RoutineHelp })));
-const RoutineAdvanced = lazy(() => import("./routine-advanced").then((m) => ({ default: m.RoutineAdvanced })));
-const RoutineDetail = lazy(() => import("./routine-page").then((m) => ({ default: m.RoutineDetail })));
 const Palette = lazy(() => import("./palette").then((m) => ({ default: m.Palette })));
 const PresenceOverlay = lazy(() => import("./presence-overlay").then((m) => ({ default: m.PresenceOverlay })));
 const SetupGate = lazy(() => import("./onboarding/short-flow").then((m) => ({ default: m.SetupGate })));
@@ -197,14 +192,7 @@ function Page({ route }: { route: Route }) {
       </div>
     );
   }
-  const key =
-    route.name === "routine" ||
-    route.name === "routine-tools" ||
-    route.name === "routine-advanced"
-      ? `${route.name}-${route.id}`
-      : route.name === "content"
-        ? `content-${route.section}-${route.id ?? ""}`
-        : route.name;
+  const key = route.name === "content" ? `content-${route.section}-${route.id ?? ""}` : route.name;
   return (
     // Pages change without a content animation, so the page appears at once.
     <div key={key} className="page-frame">
@@ -223,11 +211,6 @@ function Page({ route }: { route: Route }) {
             ))}
           {route.name === "you" && <Settings section="you" />}
           {route.name === "wiki" && <Wiki slug={route.slug} />}
-          {route.name === "powers" && <Powers tab={route.tab} />}
-          {route.name === "routine" && <RoutineDetail id={route.id} />}
-          {route.name === "routine-tools" && <RoutineToolsPage id={route.id} />}
-          {route.name === "routine-advanced" && <RoutineAdvanced id={route.id} />}
-          {route.name === "routine-help" && <RoutineHelp />}
           {route.name === "content" && <ContentPage route={route} />}
           {route.name === "notfound" && <NotFound />}
         </Suspense>

@@ -9,8 +9,6 @@ import { DialogHost } from "../dialogs";
 import { switchOnHere } from "../features";
 import { Library } from "../library";
 import { Palette } from "../palette";
-import { Powers } from "../powers";
-import type { PowersTab } from "../powers-types";
 import { ApiError } from "../request";
 import { openPalette } from "../shell";
 import { openGetHelp, ShellDialogs } from "../shell-menus";
@@ -18,9 +16,9 @@ import { applyTheme } from "../team-settings-model";
 import { serveForYou } from "./foryou-data";
 import { AppFrame } from "./shell";
 
-// ?mock=library, powers, search and help: the real Library, Powers, search window and Get help dialog over fixed data for Ash, with
+// ?mock=library, search and help: the real Library, search window and Get help dialog over fixed data for Ash, with
 // nothing sent anywhere. &theme=light|dark picks the theme. library takes &q= (typed into the search box by hand), &view=grid;
-// powers takes &tab=mine|routines|skills|integrations|shared|explore; search takes &q= and opens the window; help takes &menu=1 to
+// search takes &q= and opens the window; help takes &menu=1 to
 // open the ? menu instead of the dialog.
 
 const NOW = Date.now();
@@ -308,7 +306,6 @@ export function ContentMock({ params }: { params: URLSearchParams }) {
         <DialogHost />
         <ShellDialogs />
         {mock === "library" && <Library />}
-        {mock === "powers" && <Powers tab={(params.get("tab") ?? "mine") as PowersTab} />}
         {mock === "search" && <Palette />}
         {mock === "help" && null}
       </AppFrame>

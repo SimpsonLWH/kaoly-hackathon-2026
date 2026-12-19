@@ -38,10 +38,10 @@ const BACK: Record<ItemKind, Route> = {
   recording: { name: "content", section: "recordings" },
   person: { name: "content", section: "people" },
   collection: { name: "content", section: "library" },
-  routine: { name: "powers", tab: "routines" },
+  routine: { name: "home" },
   briefing: { name: "home" },
   page: { name: "wiki" },
-  skill: { name: "powers", tab: "skills" },
+  skill: { name: "home" },
   note: { name: "wiki" },
 };
 

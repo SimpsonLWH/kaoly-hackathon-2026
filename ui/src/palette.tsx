@@ -53,7 +53,6 @@ const SCOPES: { value: SearchScope; label: string }[] = [
   { value: "pages", label: "Pages" },
   { value: "people", label: "People" },
   { value: "content", label: "Content" },
-  { value: "routines", label: "Routines" },
   { value: "settings", label: "Settings" },
 ];
 
@@ -67,7 +66,6 @@ const KIND_LABEL: Record<string, string> = {
 
 // The pages the palette lists before you type: the main pages, every content page Split has, and Team.
 const PLACES: { label: string; icon: GlyphName; route: Route }[] = [
-  { label: "Powers", icon: "bolt", route: { name: "powers", tab: "routines" } },
   { label: "Your story", icon: "book", route: { name: "wiki" } },
   { label: "Inbox", icon: "inbox", route: { name: "inbox" } },
   { label: "Settings", icon: "settings", route: { name: "settings" } },
@@ -303,14 +301,6 @@ export function Palette() {
       route: { name: "wiki" as const, slug: "notes" },
     })),
     ...results.items.map((i) => fileRow(`i-${i.id}`, "content", i)),
-    ...results.routines.map((r) => ({
-      key: `r-${r.id}`,
-      group: "routines" as const,
-      label: r.name,
-      snippet: "",
-      icon: "loop" as const,
-      route: { name: "routine" as const, id: r.id },
-    })),
     ...results.settings.map((x) => ({
       key: `s-${x.title}`,
       group: "settings" as const,

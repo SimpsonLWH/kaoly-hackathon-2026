@@ -42,13 +42,6 @@ export function routeFeature(route: Route): Feature {
     case "sign-in":
     case "onboarding":
       return "threads";
-    case "powers":
-    case "routine":
-    case "routine-advanced":
-    case "routine-help":
-      return "powers";
-    case "routine-tools":
-      return "routine-tools";
     case "wiki":
       return "wiki";
     case "team":
@@ -96,10 +89,6 @@ export function extrasHidden(): boolean {
 export function extraRedirect(route: Route): Route | null {
   if (!extrasHidden()) return null;
   switch (route.name) {
-    case "powers":
-      return route.tab === "bundles" ? { name: "powers", tab: "mine" } : null;
-    case "routine-help":
-      return { name: "powers", tab: "routines" };
     case "team":
       return route.tab === "chats" || route.tab === "files" ? { name: "team" } : null;
     case "team-account":
