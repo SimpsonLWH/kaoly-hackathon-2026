@@ -5,6 +5,8 @@
 // Without ANTHROPIC_API_KEY, or on any error, deterministic fallbacks run. Decisions (state, money, recipients) never come from the model.
 import type { Branch } from "../contract";
 import { detectBranch, detectMachineType } from "./evidence";
+import { applyTemplateVoice, keepsFacts, voicePrompt } from "../voice/apply";
+import type { VoiceStyle } from "../voice/profile";
 
 export const TOM_MODEL = "claude-sonnet-5-5";
 
@@ -18,7 +20,7 @@ export interface ExtractedIntent {
 
 export interface Llm {
   extractIntent(subject: string, text: string): Promise<ExtractedIntent>;
-  phrase(kind: "chase" | "cover_note", facts: Record<string, string | number>, fallback: string): Promise<string>;
+  phrase(kind: "chase" | "cover_note", facts: Record<string, string | number>, fallback: string, voice?: VoiceStyle | null): Promise<string>;
 }
 
 const INTENTS: EmailIntent[] = ["new_request", "answer_missing_info", "accept_quote", "decline_quote", "other"];
@@ -103,14 +105,14 @@ export function anthropicLlm(apiKey: string): Llm {
         return rules;
       }
     },
-    async phrase(kind, facts, fallback) {
+    async phrase(kind, facts, fallback, voice) {
       try {
         const out = await callMessages(apiKey, {
           max_tokens: 1500,
           output_config: { effort: "low" },
           system:
             "You write one short, plain, polite message (max 70 words) for a refrigeration repair company's quote desk. " +
-            "Use only the facts given. Do not add prices, dates, names, addresses or promises that are not in the facts. No sign-off.",
+            "Use only the facts given. Do not add prices, dates, names, addresses or promises that are not in the facts." + (voice ? "" : " No sign-off.") + voicePrompt(voice),
           messages: [
             {
               role: "user",
@@ -119,9 +121,9 @@ export function anthropicLlm(apiKey: string): Llm {
           ],
         });
         const t = out?.trim();
-        return t && t.length <= 700 ? t : fallback;
+        return t && t.length <= 700 && keepsFacts(t, facts) ? t : applyTemplateVoice(fallback, voice);
       } catch {
-        return fallback;
+        return applyTemplateVoice(fallback, voice);
       }
     },
   };
@@ -129,7 +131,7 @@ export function anthropicLlm(apiKey: string): Llm {
 
 export const ruleLlm: Llm = {
   extractIntent: async (subject, text) => ruleIntent(subject, text),
-  phrase: async (_kind, _facts, fallback) => fallback,
+  phrase: async (_kind, _facts, fallback, voice) => applyTemplateVoice(fallback, voice),
 };
 
 export function defaultLlm(): Llm {
