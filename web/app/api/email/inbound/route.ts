@@ -12,12 +12,15 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 // Official svix SDK verifier (Resend signs webhooks with Svix). It throws on a bad signature or stale timestamp.
-const sdkVerifier = (secret: string) => async (body: string, headers: Record<string, string>) =>
+// This svix version returns undefined from verify(), so the body is parsed here after the check passes.
+const sdkVerifier = (secret: string) => async (body: string, headers: Record<string, string>) => {
   new Webhook(secret).verify(body, {
     "svix-id": headers["svix-id"] ?? "",
     "svix-timestamp": headers["svix-timestamp"] ?? "",
     "svix-signature": headers["svix-signature"] ?? "",
   });
+  return JSON.parse(body) as unknown;
+};
 
 export async function POST(request: Request) {
   const declared = Number(request.headers.get("content-length") ?? "0");

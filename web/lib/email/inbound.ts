@@ -78,7 +78,13 @@ export async function handleInbound(req: WebhookRequest & { ip?: string }, deps:
     log("email_inbound_fetch_failed", { error: String((e as Error)?.message ?? e).slice(0, 120) });
     return res(502);
   }
-  if (!msg) return res(200, { status: "ignored" });
+  if (!msg) {
+    const t = (verified.event as { type?: unknown })?.type;
+    log("email_inbound_ignored", { provider: deps.provider.name, type: typeof t === "string" ? t.slice(0, 40) : typeof t });
+    const r = res(200, { status: "ignored" });
+    r.body.reason = `dbg:${deps.provider.name}:${typeof t === "string" ? t.slice(0, 40) : typeof t}`;
+    return r;
+  }
 
   try {
     const outcome = await processInbound(msg, req.ip, deps);
