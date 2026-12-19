@@ -618,6 +618,12 @@ export function TeamChart() {
   const order = layout ? [...layout.boxes].sort((a, b) => a.depth - b.depth || a.x - b.x || a.y - b.y) : [];
   const onKey = (e: ReactKeyboardEvent) => {
     if (!layout || !tree.root) return;
+    if (e.key === "Escape") {
+      setOpenId(null);
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    if (target?.closest(".chart-panel, button:not(.chart-card)")) return;
     const cur = tree.byId.get(cursor ?? tree.root.id) ?? tree.root;
     const box = order.find((b) => b.node.id === cur.id);
     let next: TNode | undefined;
@@ -632,9 +638,6 @@ export function TeamChart() {
     else if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       ctx.setOpen(cur.id);
-      return;
-    } else if (e.key === "Escape") {
-      setOpenId(null);
       return;
     } else return;
     e.preventDefault();
