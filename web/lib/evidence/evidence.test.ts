@@ -115,7 +115,7 @@ describe("rankQuoteRisk", () => {
 describe("committed manifest", () => {
   it("contains all seven fact ids with sources, caveat and integer money", () => {
     const m = getManifest();
-    expect(m.facts.map((f) => f.id).sort()).toEqual(["dv26_01439", "overdue_1_94m", "parts_43_15", "scenario_1_32m", "six_days", "unbilled_63k", "visits_547"]);
+    expect(m.facts.map((f) => f.id).sort()).toEqual(["a_envoyer_34", "dv26_01439", "overdue_1_94m", "parts_43_15", "scenario_1_32m", "six_days", "unbilled_63k", "visits_547", "within_2_days"]);
     for (const f of m.facts) {
       expect(f.sources.length).toBeGreaterThan(0);
       expect(f.caveat.length).toBeGreaterThan(0);

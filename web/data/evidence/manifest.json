@@ -47,6 +47,214 @@
       ]
     },
     {
+      "id": "within_2_days",
+      "title": "Sent quotes that went out within 2 days of the request",
+      "value": 834,
+      "unit": "count",
+      "details": {
+        "sent_quotes": 4830,
+        "share_pct_1dp": 17.3
+      },
+      "sources": [
+        {
+          "file": "commerce/devis.csv",
+          "columns": [
+            "devis_id",
+            "date_demande",
+            "date_envoi"
+          ]
+        }
+      ],
+      "method": "Rows with non-empty date_envoi. Delay = date_envoi - date_demande in whole calendar days. Count rows with delay <= 2. Share = count / sent rows, one decimal.",
+      "snapshot_date": "2026-12-01",
+      "sample_size": 4830,
+      "caveat": "Whole data period, all sent quotes. Calendar days. The older 19.4% figure covered early requests only; do not use it.",
+      "claimed": {
+        "value": 834,
+        "unit": "count",
+        "text": "17.3% (834 of 4,830) sent within 2 days"
+      },
+      "status": "reproduced",
+      "status_note": "834 of 4830 = 17.3%.",
+      "citations": [
+        {
+          "file": "commerce/devis.csv",
+          "key": "date_envoi - date_demande <= 2"
+        }
+      ]
+    },
+    {
+      "id": "a_envoyer_34",
+      "title": "Drafted quotes never sent (statut a_envoyer), face value",
+      "value": 52764471,
+      "unit": "eur_cents",
+      "vat_basis": "HT",
+      "details": {
+        "quotes": 34,
+        "unsent_with_empty_date_envoi": 34
+      },
+      "sources": [
+        {
+          "file": "commerce/devis.csv",
+          "columns": [
+            "devis_id",
+            "statut",
+            "montant_ht",
+            "date_envoi"
+          ]
+        }
+      ],
+      "method": "Rows with statut = a_envoyer. Value = sum of montant_ht (HT).",
+      "snapshot_date": "2026-12-01",
+      "sample_size": 34,
+      "caveat": "Face value of drafted quotes that were never sent. Not cash and not lost revenue.",
+      "claimed": {
+        "value": 52764471,
+        "unit": "eur_cents",
+        "text": "34 never-sent drafts, €527,644.71 HT face value"
+      },
+      "status": "reproduced",
+      "status_note": "34 quotes, €527644.71 HT.",
+      "citations": [
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01439"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01600"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01619"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01631"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01673"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01686"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01690"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01701"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01706"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01714"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01717"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01718"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01719"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01720"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01721"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01722"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DLY-260497"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01723"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01724"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01726"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01727"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01729"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01731"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01732"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01733"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01734"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01735"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DLY-260498"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01736"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01738"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01740"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01741"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01742"
+        },
+        {
+          "file": "commerce/devis.csv",
+          "key": "DLY-260499"
+        }
+      ]
+    },
+    {
       "id": "unbilled_63k",
       "title": "Older candidate unbilled work after conservative offsets (IDF)",
       "value": 11971015,
@@ -65,8 +273,8 @@
         "depannage_cents": 7990580,
         "revisite_cents": 3661435,
         "leak_check_cents": 319000,
-        "claimed_cents": 6358870,
-        "difference_cents": 5612145
+        "claimed_cents": 11971015,
+        "difference_cents": 0
       },
       "sources": [
         {
@@ -128,12 +336,12 @@
       "sample_size": 484,
       "caveat": "Candidate work only, priced at the 2026 rate card (older visits may have had other prices). Not verified collectible cash and not a guaranteed recovery. Lyon excluded: many Lyon invoices have a blank job link (Réf. bon), so exact matching overstates the gap. Never add to overdue invoices.",
       "claimed": {
-        "value": 6358870,
+        "value": 11971015,
         "unit": "eur_cents",
-        "text": "~€63.6k (€63,588.70) older candidate unbilled work after conservative offsets"
+        "text": "€119,710.15 excl. VAT across 484 older out-of-contract visits with no invoice after conservative offsets"
       },
-      "status": "not_reproduced",
-      "status_note": "The brief's €63,588.70 does not reproduce. The brief does not define its offsets. This documented method gives €119710.15 HT over 484 visits. Show this value with its method, or do not show the €63.6k figure.",
+      "status": "reproduced",
+      "status_note": "Exact match: €119710.15 HT over 484 visits with the method above.",
       "citations": [
         {
           "file": "interventions/interventions_idf.csv",

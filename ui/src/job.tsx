@@ -35,7 +35,7 @@ import "./composer.css";
 import { mascotUrl } from "./agent-accent";
 import { AgentFace } from "./agent-face";
 import { faceKeyOf, faceKeyOfText } from "./agent-mood";
-import { openEmployee } from "./employee-link";
+import { openEmployee, pageFace } from "./employee-link";
 import { useReveal } from "./use-reveal";
 import { type MentionRoutine, routineIcon } from "./composer-mentions";
 import { TIcon } from "./glyphs";
@@ -731,8 +731,8 @@ function AgentBubble({
       <div className="bubble-stack">
         <div className={`host${message.kind === "result" ? " result" : ""}${message.draft ? " draft" : ""}`}>
           <span className="bubble-head">
-            {faceKeyOf(message.agentLabel) ? (
-              <button type="button" className="bubble-author agent-tag emp-author" onClick={() => openEmployee(faceKeyOf(message.agentLabel)!)}>
+            {pageFace(message.agentLabel) ? (
+              <button type="button" className="bubble-author agent-tag emp-author" onClick={() => openEmployee(pageFace(message.agentLabel)!)}>
                 {message.agentLabel}
               </button>
             ) : (

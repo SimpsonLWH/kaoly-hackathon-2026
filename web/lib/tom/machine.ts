@@ -211,6 +211,27 @@ export async function intakeBakery(deps: TomDeps, sessionId: string): Promise<Re
   return createCase(deps, { caseId, sessionId, origin: "bakery", text: BAKERY_REQUEST });
 }
 
+/** A judge picks a real quote that was drafted and never sent. One case per visitor per quote: a second click returns it. */
+export async function intakeWaitingQuote(
+  deps: TomDeps,
+  sessionId: string,
+  w: { quoteId: string; text: string; branch: Branch; machineHint: string | null; label: string },
+): Promise<Result> {
+  const { store } = ctx(deps);
+  const caseId = `case_${crypto.randomUUID()}`;
+  const key = `tom:waiting_case:${sessionId}:${w.quoteId}`;
+  const won = await store.setIfAbsent(key, caseId);
+  const id = won ? caseId : ((await store.get<string>(key)) ?? caseId);
+  if (!won) {
+    const v = await getCaseView(store, id);
+    if (v) return { ok: true, status: 200, already: true, view: v };
+  }
+  return createCase(deps, {
+    caseId: id, sessionId, origin: "manual", text: w.text, branchHint: w.branch, machineHint: w.machineHint,
+    customerLabel: w.label, receivedLabel: "Tom picked up a quote that was drafted and never sent",
+  });
+}
+
 const AUTO_SENDER = /^(mailer-daemon|postmaster|no-?reply|do-?not-?reply|bounce)/i;
 
 export type EmailOutcome =
@@ -317,6 +338,7 @@ async function createCase(
   o: {
     caseId: string; sessionId: string; origin: Case["origin"]; text: string; customerEmail?: string;
     inboundMessageId?: string; machineHint?: string | null; branchHint?: Branch | null;
+    customerLabel?: string; receivedLabel?: string;
   },
 ): Promise<Result> {
   const { store, now } = ctx(deps);
@@ -328,7 +350,7 @@ async function createCase(
   const quoteId = `Q-2026-L${String(seq).padStart(4, "0")}`;
   const c: Case = {
     id: o.caseId, session_id: o.sessionId, origin: o.origin, created_at: ts,
-    customer_label: o.origin === "bakery" ? `Bakery visitor ${code.slice(4)}` : `Email requester ${code.slice(4)}`,
+    customer_label: o.customerLabel ?? (o.origin === "bakery" ? `Bakery visitor ${code.slice(4)}` : `Email requester ${code.slice(4)}`),
     quote_id: quoteId, thread_id: o.inboundMessageId,
   };
   const q: Quote = {
@@ -349,7 +371,7 @@ async function createCase(
   const base = { actor: TOM, to: [] as string[], simulated: false, mode, correlation_id: c.id, session_id: c.session_id };
   await emit(store, {
     ...base, kind: "request_received",
-    label: o.origin === "bakery" ? "Tom received a bakery request: freezer down" : "Tom received a repair request by email",
+    label: o.receivedLabel ?? (o.origin === "bakery" ? "Tom received a bakery request: freezer down" : "Tom received a repair request by email"),
     ref: { case_id: c.id, quote_id: q.id },
   }, now);
   await emit(store, { ...base, kind: "record_created", label: `Tom opened case ${code} and quote ${quoteId}`, ref: { case_id: c.id, quote_id: q.id } }, now);

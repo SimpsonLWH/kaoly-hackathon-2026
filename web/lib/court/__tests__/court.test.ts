@@ -49,7 +49,7 @@ describe("court steps", () => {
   });
   it("verdict and closing lines are exact", () => {
     expect(VERDICT_LINE).toBe("The plan was due 30 June 2027. In this scenario, Brévane submits it six months early, and the workflows are already running in Kaoly.");
-    expect(CLOSING_LINE).toBe("Kaoly finds the job the company keeps dropping. The company hires that capability, without asking the humans to adopt another app.");
+    expect(CLOSING_LINE).toBe("Brévane can't hire anyone, so it hires software. Kaoly finds the job the company keeps dropping. The company hires that capability, without asking the humans to adopt another app.");
     expect(COURT_STEPS.at(-2)!.claim).toBe(VERDICT_LINE);
     expect(COURT_STEPS.at(-1)!.claim).toBe(CLOSING_LINE);
   });

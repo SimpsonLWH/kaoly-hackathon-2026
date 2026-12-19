@@ -6,6 +6,7 @@
 import type { Employee, Store } from "../contract";
 import type { StaffRec } from "../data/types";
 import { K } from "../store/keys";
+import { hiredEmployees } from "../hire/engine";
 
 export const AI_EMPLOYEES: Employee[] = [
   {
@@ -48,7 +49,11 @@ export function seedRoster(staff: StaffRec[]): Employee[] {
 /** Roster with live overrides from the Store (hires, pauses, stats) applied. */
 export async function listEmployees(store: Store, staff: StaffRec[]): Promise<Employee[]> {
   const overrides = (await store.get<Record<string, Partial<Employee>>>(K.employeeOverrides)) ?? {};
-  return seedRoster(staff).map((e) => (overrides[e.id] ? { ...e, ...overrides[e.id], id: e.id, kind: e.kind } : e));
+  const roster = seedRoster(staff).map((e) => (overrides[e.id] ? { ...e, ...overrides[e.id], id: e.id, kind: e.kind } : e));
+  // Roles hired by the vote that are not in the seed roster join after the AI employees.
+  const known = new Set(roster.map((e) => e.id));
+  const hired = (await hiredEmployees(store)).filter((e) => !known.has(e.id));
+  return [...roster.filter((e) => e.kind === "ai"), ...hired, ...roster.filter((e) => e.kind === "human")];
 }
 
 /** Patch one employee (e.g. hire emp_parts_01). Read-modify-write on one key; fine for demo traffic. */

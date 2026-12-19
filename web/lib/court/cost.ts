@@ -36,19 +36,21 @@ export interface CostEvaluation {
   labels: string[];
 }
 
+// Pricing: €250 a month per software subscription, three subscriptions (Tom, Billing chaser, Dispatch).
+// 3 x €250 x 12 months = €9,000 a year. The Parts coordinator is the next hire and is not in this total.
+export const SUBSCRIPTION_MONTHLY_CENTS = 25_000;
+
 export const DEFAULT_COST: CostAssumption = {
-  project: "Kaoly software roles (Tom, Billing, Parts, Dispatch)",
+  project: "Kaoly software subscriptions (Tom, Billing chaser, Dispatch)",
   term_months: 12,
   vat_basis: "HT",
   lines: [
-    { id: "llm_api", label: "Model API usage", kind: "monthly", amount_cents: 40_000, estimate: true,
-      basis: "Team estimate from current traffic. Not a vendor quote." },
-    { id: "hosting", label: "App hosting and store", kind: "monthly", amount_cents: 5_000, estimate: true,
-      basis: "Team estimate. Not a vendor quote." },
-    { id: "email", label: "Email sending and inbound", kind: "monthly", amount_cents: 2_000, estimate: true,
-      basis: "Team estimate. Not a vendor quote." },
-    { id: "setup", label: "Setup and connection to existing tools", kind: "one_off", amount_cents: 300_000, estimate: true,
-      basis: "Team estimate of setup days. Not a signed offer." },
+    { id: "sub_tom", label: "Tom · Repair quotes subscription", kind: "monthly", amount_cents: SUBSCRIPTION_MONTHLY_CENTS, estimate: true,
+      basis: "€250 a month per software subscription. Team price, not a signed offer." },
+    { id: "sub_billing", label: "Billing chaser subscription", kind: "monthly", amount_cents: SUBSCRIPTION_MONTHLY_CENTS, estimate: true,
+      basis: "€250 a month per software subscription. Team price, not a signed offer." },
+    { id: "sub_dispatch", label: "Dispatch subscription", kind: "monthly", amount_cents: SUBSCRIPTION_MONTHLY_CENTS, estimate: true,
+      basis: "€250 a month per software subscription. Team price, not a signed offer." },
   ],
 };
 
@@ -77,7 +79,7 @@ export function evaluateCost(c: CostAssumption): CostEvaluation {
       `Total exposure over ${c.term_months} months, all lines summed. Spend is not split.`,
       over_threshold
         ? "Above €10k: needs the judicial administrator's approval."
-        : "At or below €10k on these estimates. Escalation stays available.",
+        : "Fits under the scenario's €10k figure. Escalation stays available.",
       "No approval from the administrator or the court is claimed.",
     ],
   };
@@ -96,7 +98,7 @@ export function decideCost(c: CostAssumption, action: "approve" | "escalate"): C
   }
   if (action === "approve") {
     return { state: "approved_internal", total_exposure_cents: e.total_exposure_cents,
-      message: "Approved internally on estimates. Below the €10k rule." };
+      message: "Approved internally on estimates. Fits under the scenario's €10k figure." };
   }
   return { state: "escalated_to_administrator", total_exposure_cents: e.total_exposure_cents,
     message: "Sent for the judicial administrator's approval. Not approved yet." };

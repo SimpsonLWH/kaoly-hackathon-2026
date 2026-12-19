@@ -6,7 +6,7 @@ import { hireParts, partsHire } from "./backend/live-team";
 import { plainText } from "./backend/plain";
 import { streamEmployee, tidyAnswer } from "./data/answer-stream";
 import { appSlugOf, type BrainAnswer } from "./data/wiki";
-import { openEmployee } from "./employee-link";
+import { openEmployee, pageFace } from "./employee-link";
 import { TIcon } from "./glyphs";
 import { Prose } from "./markdown";
 import { go, type Route } from "./router";
@@ -30,7 +30,7 @@ interface Who {
   placeholder: string;
 }
 
-const WHO: Record<FaceKey, Who> = {
+const WHO: Partial<Record<FaceKey, Who>> = {
   tom: {
     face: "tom",
     name: "Tom",
@@ -136,14 +136,15 @@ function useAsync<T>(make: () => Promise<T>, key: string): T | null | undefined 
 
 export function EmployeePage({ id }: { id: string }) {
   const face = faceKeyOf(id);
-  if (!face) {
+  const who = face ? WHO[face] : undefined;
+  if (!who) {
     return (
       <Section title="Team" bare>
         <p className="empty">There is no AI employee here.</p>
       </Section>
     );
   }
-  return <EmployeeBody key={face} who={WHO[face]} id={id} />;
+  return <EmployeeBody key={who.face} who={who} id={id} />;
 }
 
 function EmployeeBody({ who, id }: { who: Who; id: string }) {
@@ -295,7 +296,7 @@ function sourceRoute(slug: string): Route | null {
 /** The colleague an answer points to ("That's Billing chaser's job"), if any. */
 function colleagueIn(text: string, self: FaceKey): FaceKey | null {
   const m = /That's (?:the )?(.+?)'s job/i.exec(text);
-  const face = faceKeyOf(m?.[1]);
+  const face = pageFace(m?.[1]);
   return face && face !== self ? face : null;
 }
 
@@ -424,7 +425,7 @@ function EmployeeAnswer({ who, live, answer }: { who: Who; live: string; answer:
         )}
         {colleague && (
           <button type="button" className="wiki-chat-link" onClick={() => openEmployee(colleague)}>
-            Ask {WHO[colleague].name} →
+            Ask {WHO[colleague]?.name} →
           </button>
         )}
       </div>

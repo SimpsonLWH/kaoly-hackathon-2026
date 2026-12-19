@@ -28,8 +28,10 @@ export interface CourtStep {
 export const VERDICT_LINE =
   "The plan was due 30 June 2027. In this scenario, Brévane submits it six months early, and the workflows are already running in Kaoly.";
 
+export const PITCH_LINE = "Brévane can't hire anyone, so it hires software.";
+
 export const CLOSING_LINE =
-  "Kaoly finds the job the company keeps dropping. The company hires that capability, without asking the humans to adopt another app.";
+  "Brévane can't hire anyone, so it hires software. Kaoly finds the job the company keeps dropping. The company hires that capability, without asking the humans to adopt another app.";
 
 const STAGING = "Theatrical staging of the observation period. Not real production history.";
 
@@ -70,7 +72,7 @@ export const COURT_STEPS: CourtStep[] = [
     title: "Cash as early as the first half",
     claim: "Tom handles a live request with two separate clocks. Billing finds a real candidate and drafts an invoice.",
     quotes: [QUOTES.cash_first_half, QUOTES.invoice_everything],
-    facts: ["six_days", "unbilled_63k"],
+    facts: ["six_days", "within_2_days", "unbilled_63k"],
     opens: [
       { route: "/", method: "GET", label: "Home: ask Tom for a quote" },
       { route: "/job/thread_billing", method: "GET", label: "Billing chaser: unbilled visits and draft invoice" },
@@ -78,6 +80,7 @@ export const COURT_STEPS: CourtStep[] = [
     ],
     labels: [
       "6 days is the historical median request-to-send, not acceptance time.",
+      "17.3% of sent quotes (834 of 4,830) went out within 2 days.",
       "An invoice draft is not cash collected.",
     ],
     cast: ["Tom", "Billing chaser"],
@@ -104,17 +107,17 @@ export const COURT_STEPS: CourtStep[] = [
     facts: [],
     opens: [{ route: "/present?panel=cost", method: "GET", label: "Cost assumptions" }],
     labels: [
-      "All amounts are team estimates.",
-      "Total exposure over the term, not a monthly figure.",
+      "€250 a month per software subscription. €9,000 a year for three.",
+      "Fits under the scenario's €10k figure. Total exposure over the term, not a monthly figure.",
       "Spend is not split. No administrator or court approval is claimed.",
     ],
   },
   {
     id: "beat5_stop_losing", kind: "beat", beat: 5,
     title: "Stop losing the money we already earn",
-    claim: "A dormant quote, candidate unbilled work, already-billed overdue invoices, and the Parts hire with a real handoff.",
+    claim: "34 drafted quotes never sent, candidate unbilled work, already-billed overdue invoices, and the Parts hire with a real handoff.",
     quotes: [QUOTES.stop_losing, QUOTES.invoice_everything],
-    facts: ["dv26_01439", "unbilled_63k", "overdue_1_94m", "parts_43_15"],
+    facts: ["dv26_01439", "a_envoyer_34", "unbilled_63k", "overdue_1_94m", "parts_43_15"],
     opens: [
       { route: "/job/thread_billing", method: "GET", label: "Billing chaser" },
       { route: "/job/thread_dispatch", method: "GET", label: "Dispatch" },
@@ -123,7 +126,7 @@ export const COURT_STEPS: CourtStep[] = [
     ],
     labels: [
       "The CEO's instruction, not a judicial order.",
-      "Unbilled candidates and billed overdue amounts are separate. No double count.",
+      "Never-sent drafts are face value, not cash. Unbilled candidates and billed overdue amounts are separate. No double count.",
       "Trial changes. Production needs validation first.",
     ],
     cast: ["Parts", "Dispatch"],

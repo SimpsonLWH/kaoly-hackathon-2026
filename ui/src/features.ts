@@ -36,6 +36,8 @@ export function routeFeature(route: Route): Feature {
     case "home":
     case "new":
     case "job":
+    case "quotes-waiting":
+    case "billing-check":
     case "notfound":
     // The front door, sign-in and first-run screens ride with Threads, so they are always reachable.
     case "welcome":
@@ -48,6 +50,7 @@ export function routeFeature(route: Route): Feature {
     case "team-account":
     case "team-activity":
     case "team-employee":
+    case "hire-vote":
       return "team";
     case "inbox":
       return "inbox";

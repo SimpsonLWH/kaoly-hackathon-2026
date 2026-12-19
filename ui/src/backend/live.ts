@@ -307,7 +307,7 @@ function caseThread(view: Any) {
   return {
     _id: view.case.id,
     _creationTime: created,
-    title: view.case.origin === "email" ? "Repair quote by email" : "Freezer repair quote",
+    title: view.case.origin === "email" ? "Repair quote by email" : view.case.origin === "manual" ? `Quote never sent: ${view.case.customer_label}` : "Freezer repair quote",
     archived: false,
     pinned: true,
     updatedAt: last,
