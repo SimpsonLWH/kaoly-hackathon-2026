@@ -1,12 +1,13 @@
 import { expect, it } from "vitest";
 import { CASES } from "../../../../../ui/src/court-cases";
-import { applyStage, EMPTY } from "./stage";
+import { applyStage, CASE_STEPS, EMPTY } from "./stage";
 
 it("has one launchable flow per piece, in order", () => {
   expect(CASES.map((c) => c.n)).toEqual([1, 2, 3, 4, 5]);
   for (const c of CASES) {
     expect(c.page).toMatch(/^\//);
     expect(c.steps[0]?.label).toBeTruthy();
+    expect(CASE_STEPS[c.n], `steps in case ${c.n}`).toBe(c.steps.length);
   }
 });
 
