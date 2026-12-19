@@ -1,0 +1,122 @@
+{
+ "film_offset_s": 30.923,
+ "zoom": 1.25,
+ "note": "Boxes are 1920x1080 film pixels: live DOM getBoundingClientRect x1.25 (1536x864 viewport scaled to 1080p).",
+ "customer_bubble": {
+  "selector": ".bubble-row:has-text('Customer to Tom')",
+  "file": "assets/crop_customer.png",
+  "text": "B\nBrévane\n04:17 PM\n\nCustomer to Tom\n\nOur bakery freezer died."
+ },
+ "l03a_label": {
+  "selector": ".bubble-row p 'Internal question'",
+  "box": [
+   765.0,
+   102.2,
+   892.5,
+   30.5
+  ],
+  "text": "Tom to Mélanie Dufour · Internal question"
+ },
+ "l03b_label": {
+  "selector": ".bubble-row p 'Reply from'",
+  "box": [
+   765.0,
+   287.8,
+   892.5,
+   30.5
+  ],
+  "text": "Mélanie Dufour to Tom · Reply from Mélanie (technician)"
+ },
+ "rate_card_1": {
+  "selector": ".table-scroll td (row 1, Source)",
+  "box": [
+   1323.7,
+   307.7,
+   332.5,
+   41.2
+  ]
+ },
+ "rate_card_2": {
+  "selector": ".table-scroll td (row 2, Source)",
+  "box": [
+   1323.7,
+   348.9,
+   332.5,
+   91.2
+  ]
+ },
+ "visits": {
+  "selector": ".table-scroll td text range",
+  "text": "over 532 similar visits",
+  "rects": [
+   [
+    1078.5,
+    358.3,
+    71.3,
+    21.2
+   ],
+   [
+    781.2,
+    383.3,
+    96.8,
+    21.2
+   ]
+  ]
+ },
+ "parts": {
+  "selector": ".table-scroll td (row 3, Source)",
+  "box": [
+   1323.7,
+   440.2,
+   332.5,
+   65.6
+  ]
+ },
+ "clk1": {
+  "selector": "button 'Try a repair quote'",
+  "box": [
+   1093.7,
+   507.5,
+   182.6,
+   55.0
+  ]
+ },
+ "clk2": {
+  "selector": "button 'Approve the quote'",
+  "box": [
+   1022.5,
+   150.3,
+   187.6,
+   55.0
+  ]
+ },
+ "approval_line": {
+  "selector": ".bubble-row p 'Approval:' after approve",
+  "box": [
+   765.0,
+   145.3,
+   892.5,
+   65.0
+  ]
+ },
+ "approval_line_reload": {
+  "selector": "same after reload",
+  "box": [
+   765.0,
+   145.3,
+   892.5,
+   65.0
+  ]
+ },
+ "events_film_s": {
+  "clk1": 39.6,
+  "ready": 48.72,
+  "scroll1_done": 51.38,
+  "scroll2_done": 59.31,
+  "clk2": 75.61,
+  "approved": 78.12,
+  "reload": 83.4,
+  "returned": 87.79,
+  "end": 93.2
+ }
+}

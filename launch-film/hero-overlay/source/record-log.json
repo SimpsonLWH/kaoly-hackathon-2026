@@ -1,0 +1,207 @@
+{
+ "zoom": 1.25,
+ "events": {
+  "clk1": 8.676651000976562,
+  "ready": 17.79313373565674,
+  "scroll1_done": 20.45783495903015,
+  "scroll2_done": 28.38308882713318,
+  "clk2": 44.68771195411682,
+  "approved": 47.19371795654297,
+  "reload": 52.47699189186096,
+  "returned": 56.861793756484985,
+  "end": 62.27687883377075
+ },
+ "boxes": {
+  "clk1": [
+   1093.7,
+   507.5,
+   182.6,
+   55.0
+  ],
+  "l03a": [
+   765.0,
+   102.2,
+   892.5,
+   30.5
+  ],
+  "l03b": [
+   765.0,
+   287.8,
+   892.5,
+   30.5
+  ],
+  "part_code": [
+   765.0,
+   287.8,
+   892.5,
+   30.5
+  ],
+  "cells": [
+   [
+    "Travel (flat fee, Île-de-France)",
+    766.2,
+    307.7,
+    404.2,
+    41.2
+   ],
+   [
+    "1",
+    1170.4,
+    307.7,
+    58.7,
+    41.2
+   ],
+   [
+    "€79.00",
+    1229.2,
+    307.7,
+    94.6,
+    41.2
+   ],
+   [
+    "2026 rate card",
+    1323.7,
+    307.7,
+    332.5,
+    41.2
+   ],
+   [
+    "Labour, 1.5 h (median 73 min on site over 532 similar visits; billed per half-hour started, 1 h minimum)",
+    766.2,
+    348.9,
+    404.2,
+    91.2
+   ],
+   [
+    "1.5",
+    1170.4,
+    348.9,
+    58.7,
+    91.2
+   ],
+   [
+    "€92.00",
+    1229.2,
+    348.9,
+    94.6,
+    91.2
+   ],
+   [
+    "2026 rate card (Île-de-France); hours from 532 past visits on this machine type",
+    1323.7,
+    348.9,
+    332.5,
+    91.2
+   ],
+   [
+    "Recharge fluide frigorigène (kg) (FLUID-UNI-100)",
+    766.2,
+    440.2,
+    404.2,
+    65.6
+   ],
+   [
+    "1",
+    1170.4,
+    440.2,
+    58.7,
+    65.6
+   ],
+   [
+    "€86.62",
+    1229.2,
+    440.2,
+    94.6,
+    65.6
+   ],
+   [
+    "Parts catalogue; fitted on 29 of 532 past visits",
+    1323.7,
+    440.2,
+    332.5,
+    65.6
+   ]
+  ],
+  "visits_rects": [
+   [
+    1078.5,
+    358.3,
+    71.3,
+    21.2
+   ],
+   [
+    781.2,
+    383.3,
+    96.8,
+    21.2
+   ]
+  ],
+  "head_amount": [
+   765.0,
+   102.3,
+   892.5,
+   30.5
+  ],
+  "clk2": [
+   1022.5,
+   150.3,
+   187.6,
+   55.0
+  ],
+  "approval_line": [
+   765.0,
+   145.3,
+   892.5,
+   65.0
+  ],
+  "approval_line_reload": [
+   765.0,
+   145.3,
+   892.5,
+   65.0
+  ]
+ },
+ "text": {
+  "customer": "B\nBrévane\n04:17 PM\n\nCustomer to Tom\n\nOur bakery freezer died.",
+  "l03a": [
+   "B\nBrévane\n04:17 PM\n\nCustomer to Tom\n\nOur bakery freezer died.",
+   "TOM\n04:17 PM\n\nTom to Mélanie Dufour · Internal question\n\nHi Mélanie, I have a question about a walk-in freezer that is not cooling. Can you tell me which part usually fails when this machine stops cooling? Your experience would help me prepare the repair quote. Thank you very much for your help.",
+   "MÉLANIE DUFOUR\n04:17 PM\n\nMélanie Dufour to Tom · Reply from Mélanie (technician)\n\nUsually Recharge fluide frigorigène (kg) (FLUID-UNI-100). It was fitted on 29 of 532 past visits like this one.",
+   "TOM\n04:17 PM\n\nTom to Customer · Draft, awaiting review\n\nHere is a quote for your walk-in freezer, not cooling: €303.62 excl. VAT (travel, 1.5 h labour and the usual part). To confirm the part, please send the brand and model on the machine's plate. Reply \"I accept\" to go ahead. This quote is not a commercial offer.\n\n👍\n✅\n🎉",
+   "TOM\n04:17 PM\n\nQuote · ready for your OK · €303.62 excl. VAT\n\nApproval: waiting for your OK. Approve the quote · Reject it\n\nHistorical median: 6 days from request to send.\n\nLine\tQty\tUnit\tSource\nTravel (flat fee, Île-de-France)\t1\t€79.00\t2026 rate card\nLabour, 1.5 h (median 73 min on site over 532 similar visits; billed per half-hour started, 1 h minimum)\t1.5\t€92.00\t2026 rate card (Île-de-France); hours from 532 past visits on this machine type\nRecharge fluide frigorigène (kg) (FLUID-UNI-100)\t1\t€86.62\tParts catalogue; fitted on 29 of 532 past visits\n\nOpen the quote PDF",
+   "BRÉVANE AI TEAM\n04:17 PM\n\nTimeline\n\n16:17 Tom got a repair request in chat: walk-in freezer\n16:17 Tom opened a new repair case\n16:17 Tom checked the price list and 532 past visits\n16:17 Tom needs one detail: the brand and model on the machine's plate\n16:17 Tom asked Mélanie (Technicien frigoriste) which part usually fails when this machine stops cooling\n16:17 Mélanie Dufour confirmed which part fits\n16:17 Tom drafted a quote: €303.62 · waiting for your OK"
+  ],
+  "table": [
+   [
+    "Line",
+    "Qty",
+    "Unit",
+    "Source"
+   ],
+   [
+    "Travel (flat fee, Île-de-France)",
+    "1",
+    "€79.00",
+    "2026 rate card"
+   ],
+   [
+    "Labour, 1.5 h (median 73 min on site over 532 similar visits; billed per half-hour started, 1 h minimum)",
+    "1.5",
+    "€92.00",
+    "2026 rate card (Île-de-France); hours from 532 past visits on this machine type"
+   ],
+   [
+    "Recharge fluide frigorigène (kg) (FLUID-UNI-100)",
+    "1",
+    "€86.62",
+    "Parts catalogue; fitted on 29 of 532 past visits"
+   ]
+  ],
+  "quote_head": "TOM\n04:17 PM\n\nQuote · ready for your OK · €303.62 excl. VAT\n\nApproval: waiting for your OK. Approve the quote · Reject it\n\nHistorical median: 6 days from request to send.\n\nLine\tQty\tUnit\tSource\nTravel (flat fee, Île-de-France)\t1\t€79.00\t2026 rate card\nLabour, 1.5 h (median 73 min on site over 532 similar visits; billed per half-hour started, 1 h minimum)\t1.5\t€92.00\t2026 rate card (Île-de-France); hours from 532 past visits on this machine type\nRecharge fluide frigorigène (kg) (FLUID-UNI-100)\t1\t€86.62\tParts catalogue; fitted on 29 of 532 past visits\n\nOpen the quote PDF\n\n👍\n✅\n🎉",
+  "visits": "over 532 similar visits",
+  "after_approve": "TOM\n04:17 PM\n\nQuote · ready for your OK · €303.62 excl. VAT\n\nApproval: waiting for your OK. Working… · Reject it\n\nHistorical median: 6 days from request to send.\n\nLine\tQty\tUnit\tSource\nTravel (flat fee, Île-de-France)\t1\t€79.00\t2026 rate card\nLabour, 1.5 h (median 73 min on site over 532 similar visits; billed per half-hour started, 1 h minimum)\t1.5\t€92.00\t2026 rate card (Île-de-France); hours from 532 past visits on this machine type\nRecharge fluide frigorigène (kg) (FLUID-UNI-100)\t1\t€86.62\tParts catalogue; fitted on 29 of 532 past visits\n\nOpen the quote PDF\n\n👍\n✅\n🎉",
+  "timeline": "\n\n16:17 Tom got a repair request in chat: walk-in freezer\n16:17 Tom opened a new repair case\n16:17 Tom checked the price list and 532 past visits\n16:17 Tom needs one detail: the brand and model on the machine's plate\n16:17 Tom asked Mélanie (Technicien frigoriste) which part usually fails when this machine stops cooling\n16:17 Mélanie Dufour confirmed which part fits\n16:17 Tom drafted a quote: €303.62 · waiting for your OK",
+  "after_reload": "TOM\n04:17 PM\n\nQuote · sent · €303.62 excl. VAT\n\nApproval: approved. When the customer says yes: Record the customer's yes\n\nHistorical median: 6 days from request to send.\n\nLine\tQty\tUnit\tSource\nTravel (flat fee, Île-de-France)\t1\t€79.00\t2026 rate card\nLabour, 1.5 h (median 73 min on site over 532 similar visits; billed per half-hour started, 1 h minimum)\t1.5\t€92.00\t2026 rate card (Île-de-France); hours from 532 past visits on this machine type\nRecharge fluide frigorigène (kg) (FLUID-UNI-100)\t1\t€86.62\tParts catalogue; fitted on 29 of 532 past visits\n\nOpen the quote PDF\n\n👍\n✅\n🎉"
+ },
+ "url": "https://kaoly-brevane.vercel.app/job/case_85957e72-0450-4562-9509-0d306814721b"
+}
