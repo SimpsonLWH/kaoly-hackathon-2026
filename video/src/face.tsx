@@ -33,22 +33,38 @@ const ICON: Record<FaceKey, ReactNode> = {
   ),
 };
 
-export function RoleBadge({ face, size, spin = 0 }: { face: FaceKey; size: number; spin?: number }) {
+// The idle move of each badge icon (agent-face.css keyframes), as a transform for time t in seconds. One beat per `period`.
+export function badgeMove(face: FaceKey, t: number, period = 1.6): string {
+  const p = (t % period) / period;
+  const seg = (a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)));
+  if (face === "tom") {
+    const k = [0, -22, 18, -10, 0];
+    const i = Math.min(3, Math.floor(seg(0.7, 0.94) * 4));
+    const f = seg(0.7, 0.94) * 4 - i;
+    return `rotate(${p < 0.7 ? 0 : k[i] + (k[i + 1] - k[i]) * f}deg)`;
+  }
+  if (face === "billing") return `rotateY(${360 * seg(0.6, 1)}deg)`;
+  if (face === "dispatch") return `rotateX(${80 * Math.sin(Math.PI * seg(0.6, 0.95))}deg)`;
+  return `rotate(${180 * seg(0.5, 1)}deg)`;
+}
+
+export function RoleBadge({ face, size, spin = 0, move }: { face: FaceKey; size: number; spin?: number; move?: string }) {
   const d = Math.max(14, Math.round(size * 0.34));
   return (
     <span className="agent-badge" style={{ width: d, height: d, background: FACE_COLOR[face] }}>
-      <svg viewBox="0 0 24 24" width={Math.round(d * 0.62)} height={Math.round(d * 0.62)} fill="none" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" style={{ transform: `rotate(${spin}deg)` }}>
+      <svg viewBox="0 0 24 24" width={Math.round(d * 0.62)} height={Math.round(d * 0.62)} fill="none" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" style={{ transform: move ?? `rotate(${spin}deg)`, transformOrigin: face === "dispatch" ? "50% 20%" : "50% 50%" }}>
         {ICON[face]}
       </svg>
     </span>
   );
 }
 
-export function StillFace({ face, size, spin }: { face: FaceKey; size: number; spin?: number }) {
+export function StillFace({ face, size, spin, t }: { face: FaceKey; size: number; spin?: number; t?: number }) {
+  const bob = t === undefined ? 0 : Math.sin(t * 2.4 + face.length) * size * 0.04;
   return (
-    <span style={{ position: "relative", display: "inline-block", width: size, height: size, flex: "none" }}>
-      <Img src={staticFile(`faces/${face}.png`)} width={size} height={size} style={{ display: "block", objectFit: "contain" }} />
-      <RoleBadge face={face} size={size * 1.4} spin={spin} />
+    <span style={{ position: "relative", display: "inline-block", width: size, height: size, flex: "none", perspective: 60 }}>
+      <Img src={staticFile(`faces/${face}.png`)} width={size} height={size} style={{ display: "block", objectFit: "contain", transform: `translateY(${bob}px)` }} />
+      <RoleBadge face={face} size={size * 1.4} spin={spin} move={t === undefined ? undefined : badgeMove(face, t)} />
     </span>
   );
 }

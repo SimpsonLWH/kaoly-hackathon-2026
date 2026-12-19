@@ -42,3 +42,7 @@ export const eur = (cents: number) =>
   "€" + (cents / 100).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export const n = (v: number) => v.toLocaleString("en-GB");
+
+export const counter = { pipelineCents: api.counter.all.pipeline as number };
+export const ceo = humans.find((h) => !("manager_id" in h) || !(h as { manager_id?: string }).manager_id)!;
+export const tomVisits = Number(/over (\d+) similar visits/.exec(quote.lines.map((l) => l.label).join(" "))?.[1] ?? 0);

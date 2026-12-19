@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import { AbsoluteFill, Composition, Still, useCurrentFrame } from "remotion";
 import "./fonts";
 import "./ui.css";
+import { Preview, PREVIEW_FRAMES } from "./preview";
 import { ApprovalCard, Bottlenecks, CourtSet, EmailThread, OrgChart, QuoteCard, TeamCards, WikiCard } from "./cards";
 
 // One still per product card, at 1920x1080 on the app's page colour. These feed the print stack of the preview edit.
@@ -39,6 +40,7 @@ export function Root() {
       {STILLS.map(([id, C, scale]) => (
         <Still key={id} id={`still-${id}`} component={() => <Board C={C} scale={scale} />} width={1920} height={1080} />
       ))}
+      <Composition id="Preview" component={Preview} durationInFrames={PREVIEW_FRAMES} fps={30} width={1920} height={1080} />
       <Composition id="StillSheet" component={StillSheet} durationInFrames={STILLS.length} fps={30} width={1920} height={1080} />
     </>
   );
