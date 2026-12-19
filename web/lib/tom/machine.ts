@@ -628,6 +628,10 @@ export async function accept(deps: TomDeps, caseId: string, o: { via: "button" |
     if (q.state === "accepted" || q.state === "booked") return { ok: true, status: 200, already: true, view: await viewOrThrow(store, caseId) };
     return { ok: false, status: 409, error: `quote is ${q.state}, not sent`, view: await viewOrThrow(store, caseId) };
   }
+  // Server-side gate: only a quote a person approved (decision record) and that was sent can be accepted.
+  if ((await store.get<Decision>(keys.decision(q.id)))?.decision !== "approved") {
+    return { ok: false, status: 409, error: "quote has no human approval", view: await viewOrThrow(store, caseId) };
+  }
   if (!(await store.setIfAbsent(keys.accept(q.id), now().toISOString()))) return { ok: true, status: 200, already: true, view: await viewOrThrow(store, caseId) };
   q.state = "accepted";
   await store.set(keys.quote(q.id), q);
