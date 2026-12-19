@@ -430,14 +430,14 @@ async function caseMessages(id: string): Promise<Any[]> {
   const out: Any[] = [];
   // The visitor's own words open the thread, above Tom's steps.
   const words = caseWords(id);
-  if (words) out.push(message(id, `words_${id}`, "user", words, at(view.case.created_at) - 1));
+  if (words) out.push(message(id, `words_${id}`, "user", words, at(view.case?.created_at ?? view.quote?.requested_at) - 1));
   for (const m of view.meta?.thread ?? []) {
     const from = nameOf(list, m.from);
     const to = (m.to ?? []).map((t: string) => nameOf(list, t)).join(", ");
     const tag = plainText(m.label ?? "");
-    const byMail = view.case.origin === "email" && (m.kind === "inbound" || /sent by email/i.test(String(m.label ?? "")));
+    const byMail = view.case?.origin === "email" && (m.kind === "inbound" || /sent by email/i.test(String(m.label ?? "")));
     const head =
-      view.case.origin === "email" && m.kind === "inbound"
+      view.case?.origin === "email" && m.kind === "inbound"
         ? `**✉ ${from} · email to Tom**`
         : `**${to ? `${from} to ${to}` : from}**${tag ? ` · ${tag}` : ""}${byMail && !/email/i.test(tag) ? " · Sent by email" : ""}`;
     out.push({
@@ -461,7 +461,7 @@ async function caseMessages(id: string): Promise<Any[]> {
       .map((l: Any) => `| ${plainText(l.label)} | ${l.qty} | ${eur(l.unit_cents)} | ${l.source_label ?? sourceLabel(l.source?.file)} |`)
       .join("\n");
     const state = view.approval?.state ?? q.state;
-    const email = view.case.origin === "email";
+    const email = view.case?.origin === "email";
     const hhmm = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
     const next =
       state === "pending" || q.state === "ready_for_review"
