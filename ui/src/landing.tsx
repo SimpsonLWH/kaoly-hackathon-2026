@@ -1,4 +1,5 @@
 import { ConvexProvider } from "./backend/react";
+import { askTom } from "./backend/live";
 import Lenis from "lenis";
 import {
   AnimatePresence,
@@ -161,8 +162,8 @@ export function Landing({ join }: { join: (email: string) => Promise<string> }) 
             <img className="lp-mark-bean" src="/landing/logo-bean.webp" width={28} height={28} alt="" />
             Pemblo
           </span>
-          <button type="button" className="lp-btn" onClick={goToWaitlist}>
-            Join the waitlist
+          <button type="button" className="lp-btn" onClick={() => void openTomCase()}>
+            Your bakery freezer died. Ask Tom.
           </button>
         </div>
       </header>
@@ -261,6 +262,16 @@ export function Landing({ join }: { join: (email: string) => Promise<string> }) 
 /** The nav's and the phone hero's "Join the waitlist": the page glides to the end of the close section, where its words and
  * form have fully come in (they come in as the section scrolls, so its first frame is empty). The email field takes focus
  * without a second jump. */
+/** The welcome's primary action: POST /api/bakery opens (or returns) this visitor's case, then the app opens its thread. */
+async function openTomCase(): Promise<void> {
+  try {
+    const id = await askTom();
+    location.assign(`/job/${id}`);
+  } catch {
+    goToWaitlist();
+  }
+}
+
 function goToWaitlist(): void {
   const close = document.getElementById("waitlist");
   if (!close) return;

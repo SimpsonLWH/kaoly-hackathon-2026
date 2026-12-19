@@ -39,15 +39,8 @@ export function LandingEntry() {
   if (import.meta.env.DEV && new URLSearchParams(location.search).get("waitlist-stub") === "1") {
     return <Landing join={async () => "You're on the list. Your Pemble will be in touch when there is a place."} />;
   }
-  return (
-    <Landing
-      join={async (email) => {
-        const message = await joinWaitlist(email);
-        noteEvent("waitlist_join");
-        return message;
-      }}
-    />
-  );
+  // This hackathon build has no waitlist service, so the form stores nothing and says so.
+  return <Landing join={async () => "Thanks. This is the Kaoly demo for Brévane: nothing was stored and no email will be sent."} />;
 }
 
 

@@ -10,6 +10,9 @@ import {
   useState,
 } from "react";
 import { useAgentLook } from "./agent-look";
+import { api } from "./backend/api";
+import { eur } from "./backend/live";
+import { useQuery } from "./backend/react";
 import { useAuthActions } from "./auth-actions";
 import { BrandIcon } from "./brand-icon";
 import { type MentionRoutine, routineIcon } from "./composer-mentions";
@@ -246,6 +249,15 @@ function HomeTeamInvites() {
   );
 }
 
+type Totals = { pipeline: number; billable_candidate: number; overdue_cash: number; scenario: number };
+
+/** The ledger counters from /api/counter, this visitor's session, in one line. Null until they arrive. */
+function counterLine(counter: { session?: Totals } | null | undefined): string | null {
+  const t = counter?.session;
+  if (!t) return null;
+  return `This session, excl. VAT: pipeline ${eur(t.pipeline)}, billable ${eur(t.billable_candidate)}, overdue cash ${eur(t.overdue_cash)}, scenario ${eur(t.scenario)}.`;
+}
+
 export function Home() {
   const homeLead = useContext(HomeLeadContext);
   // Inside the landing demo the greeting is a paragraph, so the page keeps one h1.
@@ -256,6 +268,7 @@ export function Home() {
   const pembleName = useStore((s) => s.dashboard?.names?.[AGENT]) ?? AGENT_NAME;
   const [prefill] = useState(takePrefill);
   const slug = useAgentSlug();
+  const counter = useQuery(api.kaoly.counter, homeLead ? "skip" : {});
   return (
     <main className="home">
       {enabled("team-sharing") && <TeamRequests />}
@@ -267,9 +280,7 @@ export function Home() {
             {partOfDay()}, {firstName(me)}
           </Title>
           {homeLead}
-          <p className="lead">
-            Say what needs doing. {pembleName} works out who to bring in, and you check before anyone is asked.
-          </p>
+          <p className="lead">{counterLine(counter) ?? `Say what needs doing. ${pembleName} works out who to bring in, and you check before anyone is asked.`}</p>
         </div>
         {!homeLead && <HomeDaily />}
       </div>

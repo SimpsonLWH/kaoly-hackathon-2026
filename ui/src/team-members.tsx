@@ -175,7 +175,7 @@ export function TeamMembers(props: { team: MyTeam }) {
                   <td>
                     <span className="team-role">
                       {m.role === "owner" && <TIcon name="crown" size={12} />}
-                      {ROLE_LABEL[m.role]}
+                      {(m as TeamMember & { roleLabel?: string }).roleLabel ?? ROLE_LABEL[m.role]}
                     </span>
                   </td>
                   <td className="team-actions">

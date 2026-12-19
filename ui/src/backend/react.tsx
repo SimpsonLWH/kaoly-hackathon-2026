@@ -6,7 +6,19 @@ import { type ReactNode, useCallback, useMemo, useRef, useState, useSyncExternal
 import type { OptimisticLocalStore, OptimisticUpdate } from "./browser";
 import { run } from "./mock-data";
 import { type FunctionReference, type FunctionReturnType, getFunctionName } from "./server";
-import { read, readList, subscribe, updateEvery, write } from "./store";
+import { LIVE_WRITES } from "./live";
+import { read, readList, refreshLive, subscribe, updateEvery, write } from "./store";
+
+/** A write: the live API for the names ./live covers (then every live query refreshes), else the fixtures. */
+async function runAny(name: string, args: Record<string, unknown>): Promise<Any> {
+  const live = LIVE_WRITES[name];
+  if (!live) return run(name, args);
+  try {
+    return await live(args);
+  } finally {
+    refreshLive();
+  }
+}
 
 /** Passed in place of arguments to hold a query back until the screen has what it needs. */
 type Skip = "skip";
@@ -108,7 +120,7 @@ function mutationFor<Ref extends FunctionReference<"mutation">>(
   const call = async (args?: Ref["_args"]) => {
     const given = (args ?? {}) as Record<string, unknown>;
     update?.(localStore, given as Any);
-    return run(getFunctionName(ref), given) as FunctionReturnType<Ref>;
+    return runAny(getFunctionName(ref), given) as FunctionReturnType<Ref>;
   };
   const mutation = call as Mutation<Ref>;
   mutation.withOptimisticUpdate = (next) => mutationFor(ref, next);
@@ -125,7 +137,7 @@ export function useAction<Ref extends FunctionReference<"action">>(
   ref: Ref,
 ): (args?: Ref["_args"]) => Promise<FunctionReturnType<Ref>> {
   return useMemo(
-    () => async (args?: Ref["_args"]) => run(getFunctionName(ref), (args ?? {}) as Record<string, unknown>) as Any,
+    () => async (args?: Ref["_args"]) => runAny(getFunctionName(ref), (args ?? {}) as Record<string, unknown>) as Any,
     [ref],
   );
 }
@@ -170,11 +182,11 @@ export class ConvexReactClient {
   }
 
   async mutation(ref: FunctionReference<"mutation">, args?: Any): Promise<Any> {
-    return run(getFunctionName(ref), (args ?? {}) as Record<string, unknown>);
+    return runAny(getFunctionName(ref), (args ?? {}) as Record<string, unknown>);
   }
 
   async action(ref: FunctionReference<"action">, args?: Any): Promise<Any> {
-    return run(getFunctionName(ref), (args ?? {}) as Record<string, unknown>);
+    return runAny(getFunctionName(ref), (args ?? {}) as Record<string, unknown>);
   }
 
   connectionState() {

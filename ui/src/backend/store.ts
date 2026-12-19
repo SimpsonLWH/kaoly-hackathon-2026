@@ -2,6 +2,7 @@
 // kept, so every screen reading it sees the same records and a write moves them all at once. Nothing is
 // saved: a reload brings the fixtures back as they were.
 
+import { LIVE_PREPEND, LIVE_QUERIES, forgetShared } from "./live";
 import { answer, hasFixture, listFor } from "./mock-data";
 import { type FunctionReference, getFunctionName } from "./server";
 
@@ -50,6 +51,7 @@ export function read(ref: FunctionReference | string, args: unknown): Any {
   const name = getFunctionName(ref);
   const key = slot(name, args);
   if (values.has(key)) return values.get(key);
+  if (startLive(key, name, args, false)) return values.get(key);
   const value = answer(name, (args ?? {}) as Record<string, unknown>);
   if (!hasFixture(name)) unanswered.add(name);
   values.set(key, value);
@@ -62,6 +64,7 @@ export function readList(ref: FunctionReference | string, args: unknown): Any[] 
   const key = `${slot(name, args)}|list`;
   const kept = values.get(key);
   if (Array.isArray(kept)) return kept;
+  if (startLive(key, name, args, true)) return values.get(key) as Any[];
   const made = listFor(name, (args ?? {}) as Record<string, unknown>);
   if (!hasFixture(name)) unanswered.add(name);
   const list = made ?? [];
@@ -87,4 +90,65 @@ export function updateEvery(name: string, change: (value: unknown) => unknown): 
     if (key.startsWith(`${name}|`)) values.set(key, change(value));
   }
   announce();
+}
+
+// ---- Live queries (./live) ----
+
+// Every slot a live query fills, so a refresh can ask again for each.
+const liveSlots = new Map<string, { name: string; args: unknown; list: boolean }>();
+
+const fixtureList = (name: string, args: unknown): unknown[] =>
+  listFor(name, (args ?? {}) as Record<string, unknown>) ?? [];
+
+/** Starts a live query for this slot. False when no live fetcher covers it, so the fixture answers. */
+function startLive(key: string, name: string, args: unknown, list: boolean): boolean {
+  const pending = fetchLive(name, args, list);
+  if (!pending) return false;
+  liveSlots.set(key, { name, args, list });
+  // Until the API answers: a list starts as the fixture list (empty for a replaced list), a single record as undefined.
+  values.set(key, list ? (name in LIVE_PREPEND ? fixtureList(name, args) : []) : undefined);
+  settle(key, pending, list);
+  return true;
+}
+
+function fetchLive(name: string, args: unknown, list: boolean): Promise<unknown> | null {
+  const given = (args ?? {}) as Record<string, unknown>;
+  const prepend = LIVE_PREPEND[name];
+  if (prepend) {
+    const rest = list ? fixtureList(name, args) : answer(name, given);
+    return prepend()
+      .catch(() => [])
+      .then((live) => (Array.isArray(rest) ? [...live, ...rest] : rest));
+  }
+  const fetcher = LIVE_QUERIES[name];
+  return fetcher ? fetcher(given) : null;
+}
+
+function settle(key: string, pending: Promise<unknown>, list: boolean): void {
+  pending.then(
+    (value) => {
+      values.set(key, list && !Array.isArray(value) ? [] : value);
+      announce();
+    },
+    () => {
+      // The API did not answer: an empty answer, never a fixture that would claim something ran.
+      if (values.get(key) === undefined) values.set(key, list ? [] : null);
+      announce();
+    },
+  );
+}
+
+/** Asks the API again for every live slot. The old answer stays on screen until the new one arrives. */
+export function refreshLive(): void {
+  forgetShared();
+  for (const [key, { name, args, list }] of liveSlots) {
+    const pending = fetchLive(name, args, list);
+    if (pending) settle(key, pending, list);
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.setInterval(() => {
+    if (document.visibilityState === "visible") refreshLive();
+  }, 8000);
 }

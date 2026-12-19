@@ -89,6 +89,8 @@ function RequestCard({ request }: { request: ReviewRequest }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const who = request.name ?? request.email ?? "Someone";
+  // A live approval from the Brévane queue (src/backend/live.ts) carries its own words.
+  const live = (request as ReviewRequest & { approval?: { title: string; detail: string; note: string } }).approval;
   const act = async (go: () => Promise<unknown>) => {
     setBusy(true);
     setProblem(null);
@@ -108,20 +110,24 @@ function RequestCard({ request }: { request: ReviewRequest }) {
       exit={{ opacity: 0, height: 0 }}
       transition={SPRING}
     >
-      <h3>
-        Let {who} join {request.teamName}?
-      </h3>
+      <h3>{live ? live.title : `Let ${who} join ${request.teamName}?`}</h3>
       <p className="card-detail">
-        {who}
-        {request.name && request.email ? ` (${request.email})` : ""} asked to join the team {request.teamName}.
+        {live ? (
+          live.detail
+        ) : (
+          <>
+            {who}
+            {request.name && request.email ? ` (${request.email})` : ""} asked to join the team {request.teamName}.
+          </>
+        )}
       </p>
-      <p className="card-note">They'll see what the team knows once you say yes.</p>
+      <p className="card-note">{live ? live.note : "They'll see what the team knows once you say yes."}</p>
       <div className="card-actions">
         <Button kind="primary" disabled={busy} onClick={() => void act(() => actions.approve(request.requestId))}>
-          Let them in
+          {live ? "Approve" : "Let them in"}
         </Button>
         <Button kind="secondary" disabled={busy} onClick={() => void act(() => actions.ignore(request.requestId))}>
-          Not now
+          {live ? "Reject" : "Not now"}
         </Button>
       </div>
       {problem && (
