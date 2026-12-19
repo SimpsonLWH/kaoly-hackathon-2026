@@ -290,7 +290,7 @@ function ChatAnswer({ face, live, answer }: { face: FaceKey; live: string; answe
             Thinking…
           </p>
         ) : (
-          <div className={`wiki-prose${done ? "" : " host draft"}`}>
+          <div className={`wiki-prose${done ? "" : " wiki-stream"}`}>
             <Prose
               text={shown}
               wiki={{

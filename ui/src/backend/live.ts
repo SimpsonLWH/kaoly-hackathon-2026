@@ -267,7 +267,7 @@ const GONE_KEY = "kaoly-cases-gone";
 const goneCases = new Set<string>(
   (() => {
     try {
-      return JSON.parse(sessionStorage.getItem(GONE_KEY) ?? "[]") as string[];
+      return JSON.parse(localStorage.getItem(GONE_KEY) ?? "[]") as string[];
     } catch {
       return [];
     }
@@ -276,7 +276,7 @@ const goneCases = new Set<string>(
 function forgetCase(id: string): void {
   goneCases.add(id);
   try {
-    sessionStorage.setItem(GONE_KEY, JSON.stringify([...goneCases].slice(-50)));
+    localStorage.setItem(GONE_KEY, JSON.stringify([...goneCases].slice(-50)));
     localStorage.setItem(CASE_KEY, JSON.stringify(rememberedCases().filter((c) => c !== id)));
   } catch {
     // Storage refused: the set in memory still stops the polling for this page.
