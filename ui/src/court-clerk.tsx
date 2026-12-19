@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CASES, type StageState as Stage, type StageAction as Action } from "./court-cases";
 import "./court.css";
 
 const wide = matchMedia("(min-width: 980px)");
+const PREVIEW_WIDTH = 1440;
 
 type HireResult = { hire?: { trigger?: { evidence?: { count?: number; in_building?: number } } } };
 
@@ -19,6 +20,8 @@ export function CourtClerk() {
   const [stage, setStage] = useState<Stage | null>(null);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState(wide.matches);
+  const previewRef = useRef<HTMLElement>(null);
+  const [scale, setScale] = useState(1);
   const [choosing, setChoosing] = useState(false);
   const [path, setPath] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -40,6 +43,16 @@ export function CourtClerk() {
     wide.addEventListener("change", update);
     return () => wide.removeEventListener("change", update);
   }, []);
+
+  useEffect(() => {
+    const aside = previewRef.current;
+    if (!preview || !aside) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setScale(entry.contentRect.width / PREVIEW_WIDTH);
+    });
+    observer.observe(aside);
+    return () => observer.disconnect();
+  }, [preview]);
 
   useEffect(() => {
     try {
@@ -243,8 +256,18 @@ export function CourtClerk() {
           <p className="clerk-help">Reset scene changes only the court screen. Reset hires removes hires and votes, nothing else.</p>
         </details>
       </main>
-      <aside className="clerk-preview">
-        {preview && <iframe key={ready ? code : ""} data-clerk-code={ready ? code : undefined} src="/court?preview=1" title="Court preview" />}
+      <aside className="clerk-preview" ref={previewRef}>
+        {preview && (
+          <div className="clerk-preview-box">
+            <iframe
+              key={ready ? code : ""}
+              data-clerk-code={ready ? code : undefined}
+              src="/court?preview=1"
+              title="Court preview"
+              style={{ width: PREVIEW_WIDTH, height: 900, transform: `scale(${scale})`, transformOrigin: "top left", border: 0 }}
+            />
+          </div>
+        )}
       </aside>
     </div>
   );
