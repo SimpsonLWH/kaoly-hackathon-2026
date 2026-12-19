@@ -1,0 +1,15 @@
+{
+  "built_from": "data/ (see data/SCHEMA.json)",
+  "counts": {
+    "quotes": 4864,
+    "interventions": 54219,
+    "interventions_planned": 190,
+    "planning": 262,
+    "invoices": 41324,
+    "parts": 571,
+    "vehicle_stock": 2480,
+    "customers": 5381,
+    "staff": 160,
+    "contracts": 1675
+  }
+}
