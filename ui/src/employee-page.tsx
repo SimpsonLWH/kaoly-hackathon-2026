@@ -320,6 +320,7 @@ function noCodes(text: string): string {
     .replace(/\s*\(\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}\)/g, "")
     .replace(/\s*\((?:[A-Z0-9]+-)+[A-Z0-9]+\)/g, "")
     .replace(/\bPLAN-\d{4}-\d+\b/g, "a job")
+    .replace(/^Reply from ([^(:]+?)\s*\(technician\):\s*(?:[A-Z0-9]+-)+[A-Z0-9]+\.?$/, "$1 confirmed the part")
     .replace(/\b(\d+) x (?:[A-Z0-9]+-)+[A-Z0-9]+ at\b/g, "$1 in stock at")
     .replace(/\s{2,}/g, " ")
     .trim();
@@ -373,9 +374,9 @@ interface Act {
 
 // On each page, the words that ask the employee to do their job rather than answer a question.
 const ACT_RE: Partial<Record<FaceKey, RegExp>> = {
-  billing: /(was (this|it|that) (billed|invoiced)|chase|unbilled|not (been )?(billed|invoiced)|never invoiced|remind)/i,
-  dispatch: /(book|booking|bookings|booked|calendar|double.?book)/i,
-  parts: /(blocked|stuck|waiting for (a )?part|in stock|hire)/i,
+  billing: /\b(was (this|it|that) (billed|invoiced)|chase|unbilled|not (been )?(billed|invoiced)|never invoiced|remind)/i,
+  dispatch: /\b(book|booking|bookings|booked|calendar|double.?book)/i,
+  parts: /\b(blocked|stuck|waiting for (a )?part|in stock|hire)\b/i,
 };
 const YES = /^\s*(yes|yeah|yep|sure|ok|okay|confirm|go ahead|do it|oui)\b/i;
 
@@ -559,6 +560,14 @@ function EmployeeAnswer({ who, live, answer }: { who: Who; live: string; answer:
 function ActAnswer({ act, fallback }: { act: Act; fallback: Who }) {
   const actor = WHO[pageFace(act.employee_name) ?? fallback.face] ?? fallback;
   const card = act.card;
+  // A new repair case gets Tom's own short line; every other reply is the team's text as written.
+  const amount = card?.title.match(/€[\d,.]+/)?.[0];
+  const reply =
+    act.case_id && act.action === "opened" && amount
+      ? `On it. I've opened a repair case and drafted a quote: ${amount}. It's waiting for your OK.`
+      : act.case_id && amount
+        ? `Your repair case is open. The quote is ${amount} and waits for your OK.`
+        : act.reply;
   const open: { label: string; route: Route } | null = act.case_id
     ? { label: "Open the case", route: { name: "job", id: act.case_id } }
     : card?.action
@@ -571,7 +580,7 @@ function ActAnswer({ act, fallback }: { act: Act; fallback: Who }) {
       </span>
       <div className="bubble-stack">
         <div className="wiki-prose">
-          <Prose text={plainText(act.reply)} />
+          <Prose text={plainText(reply)} />
         </div>
         {card && (
           <div className="emp-act-card">
