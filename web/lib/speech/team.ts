@@ -33,7 +33,7 @@ export const TEAM: Record<Member, { id: string; name: string; role: { en: string
 };
 
 /** Bottleneck questions ("what's slowing us down?"). Same words as BOTTLENECK_RE in ui/src/backend/live-threads.ts. */
-export const BOTTLENECK_RE = /\b(slow(ing)? us down|bottleneck|choke ?point|losing money|lose money|who should we hire|hire (next|someone)|what('?s| is) stuck)\b/i;
+export const BOTTLENECK_RE = /\b(slow(ing)? us down|bottlenecks?|choke ?points?|losing money|lose money|who should we hire|hire (next|someone)|what('?s| is) stuck|(biggest|main|top) (problems?|issues?))\b/i;
 
 // Same order and words as RULES in ui/src/backend/live-threads.ts. Keep the two lists equal.
 const RULES: [Who, RegExp][] = [

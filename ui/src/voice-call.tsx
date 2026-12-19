@@ -54,6 +54,8 @@ const SERVER_TOOLS = [
   "dispatch_status",
   "blocked_parts",
   "hire_parts_coordinator",
+  "find_bottlenecks",
+  "hire_for_bottleneck",
 ] as const;
 /** Who works on each tool while it runs, before the result names who answered. */
 const TOOL_OWNER: Record<string, FaceKey> = {
@@ -64,6 +66,8 @@ const TOOL_OWNER: Record<string, FaceKey> = {
   dispatch_status: "dispatch",
   blocked_parts: "parts",
   hire_parts_coordinator: "parts",
+  find_bottlenecks: "tom",
+  hire_for_bottleneck: "collections",
 };
 const MEMBER: Record<FaceKey, { name: string; role: Record<Lang, string> }> = {
   tom: { name: "Tom", role: { en: "Repair quotes", fr: "Devis de réparation" } },
@@ -232,6 +236,7 @@ function CallDialog({ onClose }: { onClose: () => void }) {
             question: params.question,
             description: params.description,
             confirmed: params.confirmed === true,
+            role: typeof params.role === "string" ? params.role : undefined,
           }),
         }),
       );

@@ -90,7 +90,7 @@ const RULES: [Employee, RegExp][] = [
 /** "What's slowing us down?", "Where are we losing money?", "Who should we hire?": the bottleneck cards answer, before
  * any employee's keywords. Same rule as the server router (web/lib/speech/team.ts). */
 export const BOTTLENECK_RE =
-  /\b(slow(ing)? us down|bottlenecks?|choke ?points?|losing money|lose money|who should we hire|hire (next|someone)|what('?s| is) stuck)\b/i;
+  /\b(slow(ing)? us down|bottlenecks?|choke ?points?|losing money|lose money|who should we hire|hire (next|someone)|what('?s| is) stuck|(biggest|main|top) (problems?|issues?))\b/i;
 export const isBottleneckAsk = (text: string) => BOTTLENECK_RE.test(text);
 
 /** The AI employee a typed request goes to. Nothing matched: Ask the company. */
@@ -217,7 +217,7 @@ export function bottleneckCards(list: Bottleneck[]): string {
       : `[Hire for this](${actionLink(`askhire:${b.key}`)})`;
     return `**${b.number}** · ${b.role}\n\n${b.line}\n\n${act}`;
   });
-  return `Three choke points in the records, biggest first by what they hold up.\n\n${cards.join("\n\n---\n\n")}`;
+  return `Three places where work is stuck, from the records.\n\n${cards.join("\n\n---\n\n")}`;
 }
 
 type HireAnswer = { hired: boolean; already_on_team: boolean; role: string; doc: { id: string; title: string; summary: string; approval_id: string; on_approve: string } };
