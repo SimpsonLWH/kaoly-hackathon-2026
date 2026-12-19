@@ -60,7 +60,7 @@ export function classify(text: string): Niche {
 }
 
 export function isFrench(text: string): boolean {
-  return /\b(le|la|les|des|qui|quel|quelle|quels|combien|est-ce|avons|pour|nous|sont|pas|une|du|jeudi|vendredi|matin|factur|pi[èe]ce)\b/i.test(text);
+  return /\b(que|tu|vous|bonjour|salut|aide|le|la|les|des|qui|quel|quelle|quels|combien|est-ce|avons|pour|nous|sont|pas|une|du|jeudi|vendredi|matin|factur|pi[èe]ce)\b/i.test(text);
 }
 
 /** The one-sentence hand-off to the colleague whose niche the words name. */
@@ -181,3 +181,15 @@ export interface NicheAnswer {
   sources: { file: string; key: string }[];
   handoff?: Niche;
 }
+
+/** Greetings, "help", "who are you", "what do you do" and other vague asks: the employee introduces itself. */
+export const INTRO_RE =
+  /^\s*(hi|hello|hey|yo|bonjour|salut|coucou|help|aide|\?+|what (do|can|could) you do|what('?s| is) your (job|role)|who are you|what are you|how (can|could) you help|what can i ask|qu(e|'est-ce que) (fais|faites)[- ](tu|vous)|tu fais quoi|vous faites quoi|qui es[- ]tu|qui [êe]tes[- ]vous|que peux[- ]tu faire|aide[- ]moi)\b/i;
+
+export function isIntro(text: string): boolean {
+  const t = text.trim();
+  return INTRO_RE.test(t) || t.length === 0;
+}
+
+/** A suggested question, as a chip the screen renders: clicking it asks that employee. */
+export const chip = (niche: Exclude<Niche, "ask">, text: string) => `[${text}](/home#act=${encodeURIComponent(`ask:${niche}:${text}`)})`;

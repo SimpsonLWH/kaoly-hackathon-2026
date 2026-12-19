@@ -15,7 +15,8 @@ function webUrl(address: string | undefined): URL | null {
   if (!address) return null;
   let url: URL;
   try {
-    url = new URL(address);
+    // An app path ("/team/employee/…", "/home#act=…") is an address on this site.
+    url = address.startsWith("/") && typeof location !== "undefined" ? new URL(address, location.origin) : new URL(address);
   } catch {
     return null;
   }
@@ -90,6 +91,14 @@ const BUTTON_ACTIONS = ["case-approve:", "case-accept:"];
 function ActionLink({ action, children }: { action: string; children?: ReactNode }) {
   const [said, setSaid] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // A suggested question: a chip that asks it, and stays.
+  if (action.startsWith("ask:")) {
+    return (
+      <button type="button" className="chip-toggle" onClick={() => void runAction(action)}>
+        {children}
+      </button>
+    );
+  }
   if (said !== null) return <>{said}</>;
   const run = async () => {
     if (busy) return;
