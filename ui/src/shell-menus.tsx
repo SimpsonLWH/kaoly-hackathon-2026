@@ -569,8 +569,8 @@ function GetHelpDialog({ agent, onClose }: { agent: string | null; onClose: () =
           Ask for help
         </h2>
         <p className="help-lead">
-          Ask your question below. {agent ?? "Your AI employee"} answers it in a new thread, and checks with you before
-          anything is sent or changed.
+          Ask your question below. It goes to the right AI employee, or to the company wiki, and the answer opens in a new
+          thread.
         </p>
         <textarea
           ref={field}
@@ -590,7 +590,7 @@ function GetHelpDialog({ agent, onClose }: { agent: string | null; onClose: () =
         />
         <div className="help-actions">
           <button type="submit" className="help-primary" disabled={!text.trim() || busy}>
-            {busy ? "Asking…" : `Ask ${agent ?? "my AI employee"}`}
+            {busy ? "Asking…" : "Ask"}
           </button>
         </div>
       </motion.form>

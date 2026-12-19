@@ -7,7 +7,7 @@ import { knownToolLabel } from "./powers-logic";
 import { activityLine } from "./team-joining";
 import { Button } from "./ui";
 
-// The Team logs page: every line of the team's trail, newest first, for people who may read it (convex/teamsAudit.ts).
+// The Team logs page: every line of this visitor's Brévane feed (/api/feed), newest first.
 
 export function TeamLogs(props: { team: MyTeam }) {
   return (
@@ -19,22 +19,23 @@ export function TeamLogs(props: { team: MyTeam }) {
 
 // The kinds of line the trail holds, in the words the team sees; choosing one asks the server for just those lines.
 const KINDS: [string, string][] = [
-  ["joined", "People joining"],
-  ["invited", "Invitations"],
-  ["left", "People leaving"],
-  ["removed", "People removed"],
-  ["role_changed", "Role changes"],
-  ["join_requested", "Requests to join"],
-  ["join_policy_changed", "Who can join"],
-  ["rule_changed", "Access rules"],
-  ["connection_added", "Accounts added"],
-  ["connection_removed", "Accounts removed"],
-  ["team_account_used", "Team account used"],
-  ["routine_created", "Routines created"],
-  ["routine_edited", "Routines edited"],
-  ["routine_deleted", "Routines deleted"],
-  ["thread_created", "Chats started"],
-  ["thread_deleted", "Chats deleted"],
+  ["request_received", "Requests received"],
+  ["record_created", "Records created"],
+  ["data_consulted", "Data consulted"],
+  ["missing_info", "Missing details"],
+  ["chase_sent", "Chasers sent"],
+  ["reply_attached", "Replies attached"],
+  ["draft_ready", "Drafts ready"],
+  ["approved", "Approvals"],
+  ["rejected", "Rejections"],
+  ["sent", "Sent"],
+  ["accepted", "Accepted jobs"],
+  ["booked", "Bookings"],
+  ["invoice_drafted", "Invoices drafted"],
+  ["reminder_drafted", "Reminders drafted"],
+  ["handoff", "Handoffs"],
+  ["hired", "Hires"],
+  ["note", "Notes"],
 ];
 
 const DAY_MS = 86_400_000;
@@ -114,7 +115,7 @@ function Body(props: { team: MyTeam }) {
           <p className="team-lede-inline">
             {filtered
               ? "Nothing in the trail fits that. Try a wider window or another kind."
-              : "When people join, leave or change things, it will appear here."}
+              : "When an AI employee or a person acts, it will appear here."}
           </p>
         </div>
       )}

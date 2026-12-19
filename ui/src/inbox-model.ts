@@ -12,6 +12,8 @@ export type InboxRow = {
   trigger: string | null;
   /** The mail this came from, when it came from one: "Open in mail" follows it. */
   mailId?: string;
+  /** The thread this notice belongs to ("Open thread" follows it). */
+  threadId?: string;
   /** A question for you: a chat glyph stands where the date is, and "Answer question" continues it in chat. */
   question?: boolean;
   /** The page where the notice is acted on ("Open Contacts" follows it). */

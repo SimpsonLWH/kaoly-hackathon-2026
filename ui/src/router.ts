@@ -95,10 +95,9 @@ export function parse(path: string): Route {
   // /search is Home with the search overlay open (palette.tsx opens it).
   if (/^\/(jobs|activity|threads|search)\/?$/.test(path)) return { name: "home" };
   if (/^\/new\/?$/.test(path)) return { name: "new" };
-  // The bare address is the public front door (the Brévane welcome); the app's home is /home.
-  if (/^\/(welcome)?\/?$/.test(path)) return { name: "welcome" };
+  // The bare address opens the app's home, as /home does. The old front door and sign-in addresses land there too.
+  if (/^\/?$/.test(path) || /^\/(welcome|sign-in)\/?$/.test(path)) return { name: "home" };
   if (/^\/home\/?$/.test(path)) return { name: "home" };
-  if (/^\/sign-in\/?$/.test(path)) return { name: "sign-in" };
   if (/^\/onboarding\/?$/.test(path)) return { name: "onboarding" };
   if (/^\/team\/?$/.test(path)) return { name: "team" };
   // One shared team account's access screen: /team/accounts/<account id>.
@@ -166,6 +165,7 @@ function landOn(path: string): Route {
   return route;
 }
 
+if (/^\/(welcome|sign-in)\/?$/.test(location.pathname)) history.replaceState(null, "", "/");
 const listeners = new Set<() => void>();
 let current = landOn(location.pathname);
 window.addEventListener("popstate", () => {

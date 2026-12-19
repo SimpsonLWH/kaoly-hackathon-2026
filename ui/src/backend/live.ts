@@ -1,8 +1,13 @@
+import { hireParts, partsHire, teamActivity, teamAudit } from "./live-team";
+
 // Live answers from the Brévane API (web/app/api), served from the same origin. Every call sends the visitor's
 // session cookie (kaoly_sid), so the feed, the counters and the cases are this visitor's own.
 //
 // A name listed in LIVE_QUERIES is answered here instead of from the fixtures. A fetcher may answer null for
 // arguments it does not cover (a fixture thread id), and the fixture then answers as before.
+
+import { confirmed, faceKeyOf, notePending, noteQuote, track } from "../agent-mood";
+import { onItsOwn } from "./live-voice";
 
 type Args = Record<string, unknown>;
 // biome-ignore lint/suspicious/noExplicitAny: API answers are read field by field.
@@ -42,6 +47,21 @@ export function forgetShared(): void {
   shared = new Map();
 }
 
+import { MESSAGES as FIXTURE_MESSAGES } from "./fixtures/threads";
+import { run } from "./mock-data";
+import {
+  actionLink,
+  appLink,
+  guideMessages,
+  isLocalThread,
+  localMessages,
+  localThreadDoc,
+  localThreadDocs,
+  routeRequest,
+  sendInThread,
+  startRouted,
+} from "./live-threads";
+
 // ---- Formatting ----
 
 export const eur = (cents: number | null | undefined) =>
@@ -74,7 +94,7 @@ const BRANCH: Record<string, string> = { paris: "Paris branch", lyon: "Lyon bran
 // ---- Team ----
 
 async function members(): Promise<Any[]> {
-  const list = await employees();
+  const [list, parts] = await Promise.all([employees(), partsHire().catch(() => ({ hired: false }))]);
   const ai = list.filter((e) => e.kind === "ai");
   const humans = list.filter((e) => e.kind === "human");
   return [...ai, ...humans].map((e, i) => ({
@@ -82,7 +102,7 @@ async function members(): Promise<Any[]> {
     name: e.name,
     email:
       e.kind === "ai"
-        ? e.status === "active"
+        ? (e.id === "emp_parts_01" ? parts.hired : e.status === "active")
           ? "AI employee, hired"
           : "AI employee, not hired yet"
         : (BRANCH[e.branch ?? ""] ?? e.branch ?? null),
@@ -101,10 +121,24 @@ const KIND_OWNER: Record<string, string> = {
   emp_dispatch_01: "Dispatch",
 };
 
+/** Who owns each pending approval, so the face of the employee whose approval is being sent shows it. */
+const approvalOwner = new Map<string, string>();
+
+/** An approval write: its owner works while it is in flight and is happy once the server confirms an approve. */
+async function decide(args: Args, action: "approve" | "reject", body: unknown): Promise<unknown> {
+  const id = String(args.requestId);
+  const owner = faceKeyOf(approvalOwner.get(id));
+  const r = await track(owner, post(`/api/approvals/${encodeURIComponent(id)}/${action}`, body));
+  if (action === "approve") confirmed(owner);
+  return r;
+}
+
 /** The pending approvals as the home screen's request cards. Quotes first, then the rest, two at most. */
 async function approvalCards(): Promise<Any[]> {
   const items: Any[] = (await once("/api/approvals?state=pending")).items ?? [];
   const pending = items.filter((i) => i.state === "pending");
+  for (const i of pending) approvalOwner.set(String(i.id), String(i.owner));
+  notePending(pending.map((i) => String(i.owner)));
   pending.sort((a, b) => Number(b.kind === "quote") - Number(a.kind === "quote"));
   return pending.slice(0, 2).map((i) => ({
     requestId: i.id,
@@ -113,12 +147,44 @@ async function approvalCards(): Promise<Any[]> {
     email: null,
     requestedAt: Date.now(),
     teamName: "Brévane",
-    approval: {
-      title: i.title,
-      detail: `${KIND_OWNER[i.owner] ?? i.owner} asks for your approval: ${eur(i.amount_cents)} excl. VAT, ${i.evidence?.length ?? 0} sources cited.`,
-      note: i.on_approve,
-    },
+    approval: plainCard(i),
   }));
+}
+
+// Plain words for the home cards: a judge reads who asks, for how much, and that nothing real is sent.
+const MACHINE: Record<string, string> = {
+  "chambre froide négative": "freezer room repair",
+  "chambre froide positive": "cold room repair",
+  "congélateur": "freezer repair",
+  "vitrine réfrigérée": "display fridge repair",
+  "four": "oven repair",
+};
+const dayMonth = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+
+function plainCard(i: Any): { title: string; detail: string; note: string } {
+  const who = KIND_OWNER[i.owner]?.replace(/,.*$/, "") ?? i.owner;
+  const sources = i.evidence?.length ?? 0;
+  const detail = `${who} needs your OK · ${eur(i.amount_cents)} · ${sources} source${sources === 1 ? "" : "s"}`;
+  if (i.kind === "quote") {
+    const machine = String(i.title).split(": ").slice(1).join(": ").trim();
+    const what = MACHINE[machine.toLowerCase()] ?? (machine ? `${machine} repair` : "repair");
+    return { title: `Quote for a bakery: ${what}`, detail, note: "Test mode: nothing is sent to a real customer." };
+  }
+  if (i.kind === "invoice_draft") {
+    const m = /\((\w+), (\d{4}-\d{2}-\d{2})\)/.exec(String(i.title));
+    const title = m ? `Invoice never sent: ${cap(m[1] ?? "")} visit, ${dayMonth(m[2] ?? "")}` : "Invoice never sent";
+    return { title, detail, note: "Test mode: no real invoice is sent." };
+  }
+  if (i.kind === "reminder") {
+    const days = /\((\d+) days overdue\)/.exec(String(i.title))?.[1];
+    return {
+      title: days ? `Unpaid invoice, ${days} days late: send a reminder` : "Unpaid invoice: send a reminder",
+      detail,
+      note: "Test mode: no real reminder is sent.",
+    };
+  }
+  return { title: String(i.title), detail, note: "Test mode: nothing real is sent." };
 }
 
 // ---- Feed ----
@@ -137,16 +203,22 @@ type FeedEvent = {
 const feed = async (): Promise<FeedEvent[]> => (await once("/api/feed")).events ?? [];
 
 const MODE: Record<string, string> = {
-  sandbox: "Sandbox: nothing left the system",
-  live_on_synthetic_data: "Live on synthetic data",
-  live_email: "Live email",
-  historical_replay: "Historical replay",
+  sandbox: "Test mode: nothing left the system",
+  live_on_synthetic_data: "Live on test data",
+  live_email: "Real email",
+  historical_replay: "Replay of past data",
 };
 
 function modeLine(e: { simulated?: boolean; mode?: string }): string {
   const mode = MODE[e.mode ?? ""] ?? e.mode ?? "";
-  return e.simulated ? `Simulated. ${mode}` : mode;
+  return e.simulated && !mode.startsWith("Test mode") ? `Test mode. ${mode}` : mode;
 }
+
+const ACTOR_THREAD: Record<string, string> = {
+  emp_billing_01: "thread_billing",
+  emp_dispatch_01: "thread_dispatch",
+  emp_parts_01: "thread_parts",
+};
 
 async function inboxRows(): Promise<Any[]> {
   const [events, list] = await Promise.all([feed(), employees()]);
@@ -162,6 +234,7 @@ async function inboxRows(): Promise<Any[]> {
       tainted: false,
       createdAt: at(e.ts),
       deliveredAt: at(e.ts),
+      threadId: e.ref?.case_id ?? ACTOR_THREAD[e.actor] ?? null,
     }));
 }
 
@@ -187,7 +260,9 @@ export function rememberCase(id: string): void {
 
 const caseView = async (id: string): Promise<Any | null> => {
   try {
-    return (await once(`/api/cases/${encodeURIComponent(id)}`)).view ?? null;
+    const view = (await once(`/api/cases/${encodeURIComponent(id)}`)).view ?? null;
+    noteQuote(id, view?.quote?.state);
+    return view;
   } catch {
     return null;
   }
@@ -213,7 +288,7 @@ async function caseThreads(): Promise<Any[]> {
   const ids = new Set<string>(rememberedCases());
   for (const e of events) if (e.ref?.case_id) ids.add(e.ref.case_id);
   const views = (await Promise.all([...ids].map(caseView))).filter(Boolean);
-  return views.map(caseThread).sort((a, b) => b.updatedAt - a.updatedAt);
+  return [...localThreadDocs(), ...views.map(caseThread).sort((a, b) => b.updatedAt - a.updatedAt)];
 }
 
 function message(threadId: string, id: string, role: "user" | "assistant", text: string, when: number) {
@@ -230,7 +305,10 @@ async function caseMessages(id: string): Promise<Any[]> {
     const to = (m.to ?? []).map((t: string) => nameOf(list, t)).join(", ");
     const tag = m.label ?? (m.simulated ? "Simulated" : "");
     const head = `**${from} to ${to}**${tag ? ` · ${tag}` : ""}`;
-    out.push(message(id, m.id, m.from === "customer" ? "user" : "assistant", `${head}\n\n${m.text}`, at(m.ts)));
+    out.push({
+      ...message(id, m.id, m.from === "customer" ? "user" : "assistant", `${head}\n\n${m.text}`, at(m.ts)),
+      ...(m.from === "customer" ? {} : { agentLabel: from }),
+    });
   }
   const q = view.quote;
   if (q) {
@@ -238,6 +316,14 @@ async function caseMessages(id: string): Promise<Any[]> {
       .map((l: Any) => `| ${l.label} | ${l.qty} | ${eur(l.unit_cents)} | ${l.source?.file ?? "n/a"} |`)
       .join("\n");
     const state = view.approval?.state ?? q.state;
+    const next =
+      state === "pending" || q.state === "ready_for_review"
+        ? `[Approve the quote](${actionLink(`case-approve:${id}`)}) · [Reject it](${actionLink(`case-reject:${id}`)})`
+        : q.state === "approved" || q.state === "sent"
+          ? `Sent to the customer (test mode). When the customer says yes: [record the customer's yes](${actionLink(`case-accept:${id}`)})`
+          : q.state === "accepted" || q.state === "booked"
+            ? `The customer said yes. Dispatch has the job: [see Dispatch](${appLink("/job/thread_dispatch")})`
+            : "";
     const text = [
       `**Quote ${q.id}** · ${String(q.state).replace(/_/g, " ")} · ${eur(q.value_cents)} excl. VAT`,
       "",
@@ -245,11 +331,11 @@ async function caseMessages(id: string): Promise<Any[]> {
       "| --- | --- | --- | --- |",
       rows,
       "",
-      `Approval: ${state}. ${state === "pending" ? "Approve or reject it on Home." : ""}`,
+      `Approval: ${state}. ${next}`,
       "",
-      q.pdf_url ? `[Open the quote PDF](${q.pdf_url})` : "",
+      q.pdf_url ? `[Open the quote PDF](${appLink(q.pdf_url)})` : "",
     ].join("\n");
-    out.push(message(id, `quote_${q.id}`, "assistant", text, at(q.ready_at ?? q.requested_at) + 1));
+    out.push({ ...message(id, `quote_${q.id}`, "assistant", text, at(q.ready_at ?? q.requested_at) + 1), agentLabel: "Tom" });
   }
   const events: Any[] = view.events ?? [];
   if (events.length) {
@@ -260,7 +346,9 @@ async function caseMessages(id: string): Promise<Any[]> {
     const last = Math.max(...events.map((e) => at(e.ts)));
     out.push(message(id, `timeline_${id}`, "assistant", `**Timeline**\n\n${lines.join("\n")}`, last + 2));
   }
-  return out.sort((a, b) => b.createdAt - a.createdAt);
+  // Words typed in this thread come after the case record.
+  const typed = localMessages(id).map((m, i) => ({ ...m, createdAt: Date.now() + i }));
+  return [...out, ...typed].sort((a, b) => b.createdAt - a.createdAt);
 }
 
 const isCase = (args: Args) => typeof args.threadId === "string" && args.threadId.startsWith("case_");
@@ -278,8 +366,8 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
     return {
       teamId: "team_northgate",
       name: "Brévane",
-      role: "owner",
-      abilities: [],
+      role: "member",
+      abilities: ["audit_log.read"],
       memberCount: n,
       maxMembers: n,
       autoConnect: true,
@@ -289,14 +377,54 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
     };
   },
   "teams:pendingInvites": async () => [],
+  "teamsJoin:activity": () => teamActivity(),
+  "teamsAudit:audit": (args) => teamAudit(args),
+  "kaoly:partsHire": () => partsHire(),
   "teamsJoin:listRequestsAwaitingMyReview": () => approvalCards(),
   "inbox:list": () => inboxRows(),
   "inbox:unreadCount": async () => ({ count: (await feed()).length }),
   "kaoly:counter": () => once("/api/counter"),
-  "threads:get": (args) => (isCase(args) ? caseView(String(args.threadId)).then((v) => (v ? caseThread(v) : null)) : null),
-  "messages:list": (args) => (isCase(args) ? caseMessages(String(args.threadId)) : null),
-  "runs:latest": (args) => (isCase(args) ? Promise.resolve(null) : null),
+  // The thread details card: no tool runs or session outcomes are recorded for these threads.
+  "toolInventory:forRun": async () => [],
+  "sessionOutcomes:listForThread": async () => [],
+  // Home's "What I can take off your plate today" card: one row per AI employee, the bakery demo first.
+  "home:today": async () => ({
+    briefOn: true,
+    claimedAt: Date.now(),
+    rows: HOME_ROWS.map(([id, title, reason]) => ({ id, kind: "task", title, reason })),
+  }),
+  "threads:get": (args) =>
+    isCase(args)
+      ? caseView(String(args.threadId)).then((v) => (v ? caseThread(v) : null))
+      : isLocalThread(String(args.threadId))
+        ? Promise.resolve(localThreadDoc(String(args.threadId)))
+        : null,
+  "messages:list": (args) => {
+    const id = String(args.threadId ?? "");
+    if (isCase(args)) return caseMessages(id);
+    // The AI employee threads keep their guide words (the fixture) above the live data.
+    const label = { thread_billing: "Billing chaser", thread_dispatch: "Dispatch", thread_parts: "Parts coordinator" }[id];
+    return guideMessages(id, () =>
+      (FIXTURE_MESSAGES[id] ?? []).map((m) => (m.role === "assistant" && label ? { ...m, agentLabel: label } : m)) as Any,
+    );
+  },
+  "runs:latest": (args) => (isCase(args) || isLocalThread(String(args.threadId)) ? Promise.resolve(null) : null),
+  "canDo:onItsOwn": () => onItsOwn(),
 };
+
+const HOME_ROWS: [id: string, title: string, reason: string][] = [
+  ["home_bakery", "Your bakery freezer died. Ask Tom for a repair quote.", "Tom opens a repair case, prices it from the 2026 rate card and asks you to approve the quote."],
+  ["home_billing", "Billing chaser: review finished visits with no invoice", ""],
+  ["home_dispatch", "Dispatch: see accepted jobs and sandbox calendar slots", ""],
+  ["home_parts", "Parts coordinator: check jobs blocked waiting for a part", ""],
+];
+
+/** A home card row: the bakery row opens Tom's case, the others open their AI employee's thread. */
+async function homeAct(id: string): Promise<unknown> {
+  if (id === "home_bakery") return { type: "chat", threadId: await askTom() };
+  const thread = { home_billing: "thread_billing", home_dispatch: "thread_dispatch", home_parts: "thread_parts" }[id];
+  return { type: "chat", threadId: thread };
+}
 
 /** Live list queries that add to the fixture list rather than replace it. */
 export const LIVE_PREPEND: Record<string, () => Promise<unknown[]>> = {
@@ -306,30 +434,23 @@ export const LIVE_PREPEND: Record<string, () => Promise<unknown[]>> = {
 
 /** Live writes. Each answers once the API has, and the caller then refreshes every live query. */
 export const LIVE_WRITES: Record<string, (args: Args) => Promise<unknown>> = {
-  "teamsJoin:approveRequest": (args) => post(`/api/approvals/${encodeURIComponent(String(args.requestId))}/approve`, {}),
-  "teamsJoin:ignoreRequest": (args) =>
-    post(`/api/approvals/${encodeURIComponent(String(args.requestId))}/reject`, { reason: "Rejected on Home" }),
-  "messages:startThread": (args) => tellTom(args),
+  "teamsJoin:approveRequest": (args) => decide(args, "approve", {}),
+  "teamsJoin:ignoreRequest": (args) => decide(args, "reject", { reason: "Rejected on Home" }),
+  "messages:startThread": (args) => {
+    const text = String(args.text ?? "");
+    const who = routeRequest(text);
+    const started = startRouted(text, rememberCase);
+    return who === "ask" ? started : track(who, started);
+  },
+  "forYou:act": (args) => (String(args.id).startsWith("home_") ? homeAct(String(args.id)) : Promise.resolve(run("forYou:act", args))),
+  "home:claim": async () => ({ ok: true }),
+  "messages:send": (args) => sendInThread(String(args.threadId), String(args.text ?? ""), rememberCase),
+  "kaoly:hireParts": () => hireParts(),
 };
-
-/** The home composer's words, sent to Tom as a typed turn (POST /api/speech/turn, no voice). A repair request opens this
- * visitor's case, and the app opens its thread. Any other words get Tom's reply as the problem line, and the composer
- * keeps them. */
-async function tellTom(args: Args): Promise<{ threadId: string }> {
-  const form = new FormData();
-  form.append("text", String(args.text ?? ""));
-  form.append("speak", "0");
-  const res = await fetch("/api/speech/turn", { method: "POST", credentials: "include", body: form });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok || json?.ok === false) throw new Error(json?.error ?? `/api/speech/turn: ${res.status}`);
-  if (!json.case_id) throw new Error(json.reply ?? "Tom needs a few more words about the repair.");
-  rememberCase(String(json.case_id));
-  return { threadId: String(json.case_id) };
-}
 
 /** "Your bakery freezer died. Ask Tom.": opens (or returns) this visitor's case and hands back its id. */
 export async function askTom(): Promise<string> {
-  const r = await post("/api/bakery");
+  const r = await track("tom", post("/api/bakery"));
   const id = String(r.case_id);
   rememberCase(id);
   return id;

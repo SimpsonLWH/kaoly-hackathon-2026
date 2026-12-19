@@ -22,7 +22,7 @@ export interface ExtractedIntent {
 
 export interface Llm {
   extractIntent(subject: string, text: string): Promise<ExtractedIntent>;
-  phrase(kind: "chase" | "cover_note", facts: Record<string, string | number>, fallback: string, voice?: VoiceStyle | null): Promise<string>;
+  phrase(kind: "chase" | "cover_note" | "thread_reply", facts: Record<string, string | number>, fallback: string, voice?: VoiceStyle | null): Promise<string>;
 }
 
 const INTENTS: EmailIntent[] = ["new_request", "answer_missing_info", "accept_quote", "decline_quote", "other"];
@@ -179,7 +179,7 @@ export function anthropicLlm(apiKey: string): Llm {
           messages: [
             {
               role: "user",
-              content: `Message type: ${kind === "chase" ? "internal question to a technician colleague" : "cover note to the customer for a demo quote"}\n` +
+              content: `Message type: ${kind === "chase" ? "internal question to a technician colleague" : kind === "thread_reply" ? "short email reply to the people on a customer email thread. Write it in the language named in facts.language. Say only what facts.points says, plus every value in the other facts" : "cover note to the customer for a demo quote"}\n` +
                 block("facts", JSON.stringify(facts), 2000),
             },
           ],

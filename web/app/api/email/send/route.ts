@@ -2,7 +2,7 @@
 // Body: { case_id, idempotency_key, text, quote?: { quote_id, lines: PdfQuoteLine[], missing: string[] } }
 // The recipient, sender and headers come from server state, never from this body.
 import { NextResponse } from "next/server";
-import { emailStore, operatorAuthorized, outboundConfig, providerFromEnv } from "@/lib/email/config";
+import { emailStore, operatorAuthorized, outboundConfig, outboundProviderFromEnv } from "@/lib/email/config";
 import { sendReply } from "@/lib/email/outbound";
 import { buildDemoQuotePdf, type PdfQuoteLine } from "@/lib/email/pdf";
 import { keys } from "@/lib/email/binding";
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   }
   const outcome = await sendReply(
     { case_id: b.case_id, idempotency_key: b.idempotency_key, text: b.text, pdf },
-    { store, provider: providerFromEnv(env), config: outboundConfig(env) },
+    { store, provider: outboundProviderFromEnv(env), config: outboundConfig(env) },
   );
   const safe = "record" in outcome ? { state: outcome.record.state, sent_at: outcome.record.sent_at ?? null, attempts: outcome.record.attempts } : {};
   return NextResponse.json({ ok: outcome.status !== "refused" && outcome.status !== "failed", status: outcome.status, reason: "reason" in outcome ? outcome.reason : undefined, ...safe }, { status: STATUS[outcome.status] ?? 500 });

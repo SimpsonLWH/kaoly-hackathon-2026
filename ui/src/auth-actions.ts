@@ -33,11 +33,11 @@ const ACTIONS: AuthActions = {
   signOut: async () => {
     clearDrafts();
     clearSessionCaches();
-    go({ name: "sign-in" });
+    go({ name: "home" });
   },
   endSession: async () => {
     clearSessionCaches();
-    go({ name: "sign-in" });
+    go({ name: "home" });
   },
 };
 

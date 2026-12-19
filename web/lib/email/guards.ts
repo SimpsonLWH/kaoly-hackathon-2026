@@ -67,4 +67,6 @@ export const LIMITS = {
   outboundCase: { limit: 10, windowMs: 60 * 60_000 },
   /** Outbound global: 60 sends per hour. */
   outboundGlobal: { limit: 60, windowMs: 60 * 60_000 },
+  /** Outbound global daily cap: 200 sends per day. */
+  outboundDaily: { limit: 200, windowMs: 24 * 60 * 60_000 },
 } as const;

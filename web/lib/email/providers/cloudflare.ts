@@ -57,6 +57,7 @@ export function cloudflareProvider(opts: CloudflareOptions): EmailProvider {
             from: parsed?.address ?? msg.from,
             from_name: parsed?.name,
             to: msg.to,
+            cc: msg.cc ?? [],
             subject: msg.subject,
             text: msg.text,
             headers,

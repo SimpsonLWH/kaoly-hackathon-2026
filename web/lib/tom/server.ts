@@ -4,6 +4,16 @@ import { loadTomData } from "./data";
 import { defaultLlm } from "./llm";
 import type { CaseView, EmailAdapter, TomDeps } from "./machine";
 import { getStore } from "@/lib/store";
+import { emailStore, outboundConfig, outboundProviderFromEnv } from "@/lib/email/config";
+import { railEmailAdapter } from "./emailBridge";
+
+/** Quote sends go to the email thread when outbound email is on and a provider is configured. */
+function railAdapter(): EmailAdapter | undefined {
+  const env = process.env;
+  const cfg = outboundConfig(env);
+  if (!cfg.enabled || !outboundProviderFromEnv(env)) return undefined;
+  return railEmailAdapter(() => ({ store: emailStore(), provider: outboundProviderFromEnv(env), config: outboundConfig(env) }));
+}
 
 const g = globalThis as unknown as { __tomStore?: Store; __tomEmail?: EmailAdapter };
 
@@ -15,7 +25,7 @@ export function setTomEmailAdapter(a: EmailAdapter | undefined) {
   g.__tomEmail = a;
 }
 export function getTomDeps(): TomDeps {
-  return { store: getTomStore(), data: loadTomData(), llm: defaultLlm(), email: g.__tomEmail };
+  return { store: getTomStore(), data: loadTomData(), llm: defaultLlm(), email: g.__tomEmail ?? railAdapter(), mailDomain: process.env.EMAIL_DOMAIN ?? process.env.EMAIL_FROM?.split("@")[1] };
 }
 
 export const SESSION_COOKIE = "kaoly_sid";

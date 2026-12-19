@@ -13,6 +13,7 @@ import {
 } from "react";
 import { mascotUrl } from "./agent-accent";
 import { AgentCard } from "./agent-card";
+import { AgentFace } from "./agent-face";
 import { useAgentLook } from "./agent-look";
 import { useArchivedThreads } from "./data/archived";
 import { api as convexApi, convexClient } from "./data/backend";
@@ -301,12 +302,18 @@ function ThreadsSidebar({
             {brokenMascot === look.slug ? (
               agentName[0]
             ) : (
-              <img
-                src={mascotUrl(look.slug)}
-                alt=""
-                width={40}
-                height={40}
-                onError={() => setBrokenMascot(look.slug)}
+              <AgentFace
+                face="tom"
+                size={40}
+                fallback={
+                  <img
+                    src={mascotUrl(look.slug)}
+                    alt=""
+                    width={40}
+                    height={40}
+                    onError={() => setBrokenMascot(look.slug)}
+                  />
+                }
               />
             )}
           </span>
@@ -320,13 +327,15 @@ function ThreadsSidebar({
 
         <div className="t-side-bar">
           <NewSplitButton collections={home?.collections ?? []} onProblem={onProblem} onChanged={() => void load()} />
-          {/* The reference's voice button, in its place and size; talking isn't on the website yet, so it stays disabled. */}
+          {/* The voice button opens /talk: a spoken conversation with Tom (web/app/talk, realtime voice). */}
           <button
             type="button"
             className="t-talk"
-            disabled
             aria-label="Talk"
-            data-tip="Talking out loud isn't on the website yet"
+            data-tip="Talk to Tom out loud"
+            onClick={() => {
+              location.href = "/talk";
+            }}
           >
             <TIcon name="wave" size={16} />
           </button>

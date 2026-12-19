@@ -146,12 +146,14 @@ describe("inbound webhook", () => {
     expect(r.body.outcome).toBe("accepted");
   });
 
-  it("keeps the first sender as the case's verified sender", async () => {
+  it("keeps the first sender and adds each authenticated sender on the thread as a participant", async () => {
     await handleInbound(await signedMockRequest(SECRET, fx("request-code.eml")), deps);
     const other = fx("request-code.eml").replace(/judge@example.org/g, "other@example.org").replace("req-1", "o-1");
-    expect((await handleInbound(await signedMockRequest(SECRET, other), deps)).body.reason).toBe("code_claimed");
-    const otherOnThread = other.replace(" [KAO-K7Q4MZ]", "").replace("o-1", "o-2").replace("Message-ID:", "In-Reply-To: <req-1@mail.example.org>\r\nMessage-ID:");
-    expect((await handleInbound(await signedMockRequest(SECRET, otherOnThread), deps)).body.reason).toBe("other_sender");
+    expect((await handleInbound(await signedMockRequest(SECRET, other), deps)).body.outcome).toBe("accepted");
+    const t = (await store.get<CaseThread>(keys.thread("case_a")))!;
+    expect(t.sender).toBe("judge@example.org");
+    expect(t.participants).toEqual(["judge@example.org", "other@example.org"]);
+    expect(t.last_sender).toBe("other@example.org");
   });
 
   it("rate-limits one sender", async () => {
@@ -239,7 +241,7 @@ describe("outbound", () => {
   it("refuses a case with no verified thread and any address from data/", async () => {
     expect((await sendReply({ case_id: "case_none", idempotency_key: "n", text: "x" }, out)).status).toBe("refused");
     const thread = (await store.get<CaseThread>(keys.thread("case_a")))!;
-    await store.set(keys.thread("case_b"), { ...thread, case_id: "case_b", sender: "sav-lyon@brevane-fc.fr" });
+    await store.set(keys.thread("case_b"), { ...thread, case_id: "case_b", sender: "sav-lyon@brevane-fc.fr", participants: ["sav-lyon@brevane-fc.fr"], last_sender: "sav-lyon@brevane-fc.fr" });
     expect(await sendReply({ case_id: "case_b", idempotency_key: "d", text: "x" }, out)).toEqual({ status: "refused", reason: "data_address" });
     expect(provider.sent).toHaveLength(0);
   });

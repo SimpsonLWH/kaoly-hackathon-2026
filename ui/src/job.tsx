@@ -33,6 +33,8 @@ import type { Decision, Message, NeedsYou, Session } from "./types";
 import { AttachmentChip, Avatar, Composer, SPRING } from "./ui";
 import "./composer.css";
 import { mascotUrl } from "./agent-accent";
+import { AgentFace } from "./agent-face";
+import { faceKeyOfText } from "./agent-mood";
 import { type MentionRoutine, routineIcon } from "./composer-mentions";
 import { TIcon } from "./glyphs";
 import { useGroup } from "./group-chat";
@@ -700,7 +702,11 @@ export function Bubble({
   return (
     <div className="bubble-row agent-row">
       <span className="agent-mark">
-        <img src={mascot} alt="" width={32} height={32} />
+        <AgentFace
+          face={faceKeyOfText(message.text)}
+          size={32}
+          fallback={<img src={mascot} alt="" width={32} height={32} />}
+        />
       </span>
       <div className="bubble-stack">
         <div className={`host${message.kind === "result" ? " result" : ""}${message.draft ? " draft" : ""}`}>

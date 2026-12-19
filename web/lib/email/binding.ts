@@ -1,7 +1,12 @@
 // Case binding: short codes, thread lookup and the one verified sender per case.
 import type { Case, Store } from "../contract";
 import { CODE_ALPHABET } from "./normalize";
-import type { CaseBinding, CaseThread, NormalizedEmail } from "./types";
+import type { CaseBinding, CaseThread, NormalizedEmail, PickupKind } from "./types";
+
+/** Participants of a thread: authenticated senders who have written on it. Old threads fall back to `sender`. */
+export function participantsOf(thread: CaseThread): string[] {
+  return thread.participants?.length ? thread.participants : thread.sender ? [thread.sender] : [];
+}
 
 export const keys = {
   code: (code: string) => `email:code:${code.toUpperCase()}`,
@@ -57,6 +62,7 @@ export type BindResult =
 
 export interface BindDeps {
   store: Store;
+  pickup?: PickupKind;
   now?: () => Date;
   /** Create a case for an email with no code and no thread. Omit to refuse such emails. */
   createCase?: (email: NormalizedEmail) => Promise<{ case_id: string; session_id: string }>;
@@ -72,10 +78,11 @@ async function caseFromThreadIds(store: Store, email: NormalizedEmail): Promise<
 }
 
 /**
- * Bind an accepted inbound email to exactly one case.
- * 1. A reply on a known thread binds to that case, and only for the thread's verified sender.
- * 2. A short code binds to its case. The first sender on a code becomes the case's verified sender.
+ * Bind an accepted inbound email to exactly one case. The caller has already checked SPF/DKIM/DMARC.
+ * 1. A reply on a known thread (In-Reply-To / References) binds to that case, whoever sends it.
+ * 2. A short code in the subject binds to its case (fallback when a client drops the thread headers).
  * 3. Otherwise `createCase` makes a new case, if given.
+ * The sender becomes a thread participant. Only participants can receive outbound mail.
  */
 export async function bindEmail(email: NormalizedEmail, deps: BindDeps): Promise<BindResult> {
   const { store } = deps;
@@ -85,7 +92,6 @@ export async function bindEmail(email: NormalizedEmail, deps: BindDeps): Promise
   if (threadCase) {
     const thread = await store.get<CaseThread>(keys.thread(threadCase));
     if (thread) {
-      if (thread.sender !== email.from) return { ok: false, reason: "other_sender" };
       return { ok: true, case_id: thread.case_id, session_id: thread.session_id, thread: await appendInbound(store, thread, email, now), created: false, via: "thread" };
     }
   }
@@ -104,6 +110,9 @@ export async function bindEmail(email: NormalizedEmail, deps: BindDeps): Promise
     case_id: target.case_id,
     session_id: target.session_id,
     sender: email.from,
+    participants: [email.from],
+    last_sender: email.from,
+    ...(deps.pickup ? { pickup: deps.pickup } : {}),
     subject: email.subject,
     message_ids: [],
     last_inbound_id: email.message_id,
@@ -112,13 +121,15 @@ export async function bindEmail(email: NormalizedEmail, deps: BindDeps): Promise
   const created = await store.setIfAbsent(keys.thread(target.case_id), fresh);
   const thread = created ? fresh : await store.get<CaseThread>(keys.thread(target.case_id));
   if (!thread) return { ok: false, reason: "no_case" };
-  if (thread.sender !== email.from) return { ok: false, reason: "code_claimed" };
   return { ok: true, case_id: target.case_id, session_id: target.session_id, thread: await appendInbound(store, thread, email, now), created, via: target.via };
 }
 
 async function appendInbound(store: Store, thread: CaseThread, email: NormalizedEmail, now: string): Promise<CaseThread> {
+  const participants = participantsOf(thread);
   const next: CaseThread = {
     ...thread,
+    participants: participants.includes(email.from) ? participants : [...participants, email.from].slice(-10),
+    last_sender: email.from,
     message_ids: thread.message_ids.includes(email.message_id) ? thread.message_ids : [...thread.message_ids, email.message_id].slice(-50),
     last_inbound_id: email.message_id,
     updated_at: now,

@@ -1,4 +1,7 @@
-import { createContext, type ReactNode, useContext } from "react";
+import { createContext, type ReactNode, useContext, useState } from "react";
+import { runAction } from "./backend/live-threads";
+import { refreshLive } from "./backend/store";
+import { go, resolve } from "./router";
 import type { Components } from "react-markdown";
 
 // What a reply may show of an address (layer E of the prompt-injection spec). A reply is text: a link is an
@@ -34,6 +37,35 @@ export function SafeLink({ href, children }: { href?: string; children?: ReactNo
   const url = webUrl(href);
   const host = url?.host ?? null;
   if (host === null) return <>{children}</>;
+  // The app's own addresses: an action link runs its action, an API file opens in a new tab, a page opens here.
+  if (url && typeof location !== "undefined" && url.origin === location.origin) {
+    if (url.hash.startsWith("#act=")) {
+      const action = decodeURIComponent(url.hash.slice(5));
+      return (
+        <ActionLink key={action} action={action}>
+          {children}
+        </ActionLink>
+      );
+    }
+    if (url.pathname.startsWith("/api/"))
+      return (
+        <a href={url.href} target="_blank" rel="noopener noreferrer">
+          {children}
+        </a>
+      );
+    return (
+      <a
+        href={url.href}
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+          e.preventDefault();
+          go(resolve(url.pathname));
+        }}
+      >
+        {children}
+      </a>
+    );
+  }
   // The whole unit (link, host and warning) is one isolate with a fixed direction, so an override before or after it
   // can't reorder its pieces: the host can't end up where the words are.
   return (
@@ -48,6 +80,34 @@ export function SafeLink({ href, children }: { href?: string; children?: ReactNo
         (<bdi dir="ltr">{host}</bdi>)
       </span>
     </bdi>
+  );
+}
+
+/** A link that calls the API once (approve, reject, accept, hire). Its words then say what happened. */
+function ActionLink({ action, children }: { action: string; children?: ReactNode }) {
+  const [said, setSaid] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (said !== null) return <>{said}</>;
+  return (
+    <a
+      href={`#${action}`}
+      aria-busy={busy}
+      onClick={async (e) => {
+        e.preventDefault();
+        if (busy) return;
+        setBusy(true);
+        try {
+          setSaid(await runAction(action));
+        } catch (err) {
+          setSaid(`Did not go through: ${(err as Error).message}`);
+        } finally {
+          setBusy(false);
+          refreshLive();
+        }
+      }}
+    >
+      {busy ? "Working…" : children}
+    </a>
   );
 }
 

@@ -2,6 +2,8 @@ import { motion } from "motion/react";
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { replyWord } from "./shared/cardText";
 import { BEAN, CLAY, mascotUrl } from "./agent-accent";
+import { AgentFace } from "./agent-face";
+import type { FaceKey } from "./agent-mood";
 import { api } from "./api";
 import { fileProblem, pastedFile } from "./attach-check";
 import {
@@ -105,8 +107,9 @@ export function useAgentSlug(): string {
 }
 
 /** The logo: a still character, no animation. Pass no slug before sign-in and it is the default one. */
-export function AgentLogo({ size = 44, slug }: { size?: number; slug?: string }) {
-  return <img className="agent-logo" src={mascotUrl(slug ?? BEAN.slug)} width={size} height={size} alt="" />;
+export function AgentLogo({ size = 44, slug, face }: { size?: number; slug?: string; face?: FaceKey }) {
+  const img = <img className="agent-logo" src={mascotUrl(slug ?? BEAN.slug)} width={size} height={size} alt="" />;
+  return face ? <AgentFace face={face} size={size} fallback={img} /> : img;
 }
 
 type ButtonKind = "primary" | "secondary" | "glass" | "text";
