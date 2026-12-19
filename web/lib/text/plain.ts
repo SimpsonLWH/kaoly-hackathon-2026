@@ -58,6 +58,9 @@ const REWRITES: [RegExp, string][] = [
   [/\bDemo quote, not a commercial offer\.?/g, "This quote is not a commercial offer."],
   [/\bdemo quote\b/gi, "quote"],
   [/\b(?:sandbox|test mode|seeded|mock)\b ?/gi, ""],
+  // Customer codes never show: "a cash-risk note for client CLI-18362" -> "a cash-risk note".
+  [/\s*for (?:client|customer) CLI-[A-Z0-9-]+/g, ""],
+  [/\b(?:client |customer )?CLI-[A-Z0-9-]+\b/g, "a customer"],
   [/\b(?:documents|commerce|interventions|stock|finance|crm|rh|parc|contrats)\/[\w.\-]+\.(?:md|csv|json)\b/g, (m: string) => sourceLabel(m)] as unknown as [RegExp, string],
   [/\s*\b(?:col|line):\s?[\w\-]+/gi, ""],
   [/\bSCHEMA\.json\b/g, "Data guide"],

@@ -2,6 +2,7 @@ import { useMutation, useQueries, useQuery } from "./backend/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./backend/api";
 import { mascotUrl } from "./agent-accent";
+import type { FaceKey } from "./agent-mood";
 import { TIcon } from "./glyphs";
 import { type Person, useGroup, useTeammates } from "./group-chat";
 import { plainError } from "./request";
@@ -57,10 +58,13 @@ export function ThreadPeople({
   threadId,
   agentName,
   agentSlug,
+  face,
 }: {
   threadId: string;
   agentName: string;
   agentSlug: string;
+  /** The employee this thread belongs to: their still face replaces the mascot. */
+  face?: FaceKey | null;
 }) {
   const [panel, setPanel] = useState<Panel>(null);
   const view = useGroup(threadId);
@@ -103,7 +107,7 @@ export function ThreadPeople({
         {/* Alone in the thread, the stack is your agent's tile, as the reference's; with others, their initials. */}
         {people.length === 1 && people[0]?.userId === meId ? (
           <span className="pp-stack-avatar pp-stack-agent">
-            <img src={mascotUrl(agentSlug)} alt="" />
+            <img src={face ? `/faces/${face}.png` : mascotUrl(agentSlug)} alt="" />
           </span>
         ) : (
           people.slice(0, 3).map((p, i) => (

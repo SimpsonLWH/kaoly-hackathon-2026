@@ -27,7 +27,7 @@ const rows: ThreadRow[] = [
   },
   {
     id: "t-swap",
-    title: "Shift swap with Dmitri",
+    title: "Shift swap with Karim",
     status: "waiting",
     task: true,
     startedBy: "dmitri",
@@ -39,7 +39,7 @@ const rows: ThreadRow[] = [
   },
   {
     id: "t-study",
-    title: "Study group, Hana",
+    title: "Study group, Léa",
     status: "waiting",
     task: true,
     startedBy: "hana",
@@ -63,7 +63,7 @@ const rows: ThreadRow[] = [
   },
   {
     id: "t-boiler",
-    title: "Boiler, Mrs Pathak",
+    title: "Boiler, Mrs Moreau",
     status: "waiting",
     task: true,
     startedBy: "gwen",
@@ -100,11 +100,11 @@ const MORNING: Session = {
   ],
 } as unknown as Session;
 
-// Hana's study group thread: Ash asks for a short reply, and Pip drafts it. The real thread view shows it in Say it once.
+// Léa's study group thread: Ash asks for a short reply, and Pip drafts it. The real thread view shows it in Say it once.
 const HANA: Session = {
   id: "t-hana",
   startedBy: "ash",
-  text: "Study group, Hana",
+  text: "Study group, Léa",
   names: { ash: "Ash", pip: "Pip" },
   members: ["ash", "pip"],
   status: "done",
@@ -113,7 +113,7 @@ const HANA: Session = {
       id: "h1",
       author: "ash",
       kind: "said",
-      text: "Tell Hana I can do the study group, but not Thursday.",
+      text: "Tell Léa I can do the study group, but not Thursday.",
       at: NOW,
     },
     { id: "h2", author: "pip", kind: "said", text: "Drafted. It's waiting for your go.", at: NOW },
@@ -122,17 +122,17 @@ const HANA: Session = {
       id: "h4",
       author: "pip",
       kind: "said",
-      text: "Done. I'll keep Hana's replies this short from now on.",
+      text: "Done. I'll keep Léa's replies this short from now on.",
       at: NOW,
     },
   ],
 } as unknown as Session;
 
-// Mrs Pathak's thread: the boiler window. Pip has drafted the reply, and it waits for Ash's go.
+// Mrs Moreau's thread: the boiler window. Pip has drafted the reply, and it waits for Ash's go.
 const BOILER: Session = {
   id: "t-boiler",
   startedBy: "pip",
-  text: "Boiler, Mrs Pathak",
+  text: "Boiler, Mrs Moreau",
   members: ["ash", "pip"],
   status: "done",
   messages: [
@@ -140,32 +140,32 @@ const BOILER: Session = {
       id: "m-boiler",
       author: "pip",
       kind: "said",
-      text: "Mrs Pathak says the engineer is coming sometime Friday morning. I've drafted a reply asking for a two-hour window. It waits for your go.",
+      text: "Mrs Moreau says the engineer is coming sometime Friday morning. I've drafted a reply asking for a two-hour window. It waits for your go.",
       at: NOW,
     },
   ],
 } as unknown as Session;
 
-// Dmitri's reply, waiting for Ash's go in the morning thread. Built the way the app's approval card reads it.
+// Karim's reply, waiting for Ash's go in the morning thread. Built the way the app's approval card reads it.
 const SWAP_CARD = {
   _id: "a-swap",
   runId: "run-swap",
   threadId: "t-morning",
   alsoThreadId: null,
   tool: "send",
-  title: "Reply to Dmitri about the shift swap",
+  title: "Reply to Karim about the shift swap",
   input: {},
   fields: [
-    { path: [{ key: "to" }], type: "string", value: "Dmitri <dmitri@spokeandsprocket.example>" },
+    { path: [{ key: "to" }], type: "string", value: "Karim <dmitri@spokeandsprocket.example>" },
     { path: [{ key: "subject" }], type: "string", value: "Thursday shift" },
-    { path: [{ key: "body" }], type: "string", value: "Hi Dmitri, yes, I can take your Thursday 6 to 10pm shift." },
+    { path: [{ key: "body" }], type: "string", value: "Hi Karim, yes, I can take your Thursday 6 to 10pm shift." },
   ],
   notSent: true,
   canAlwaysAllow: false,
   agentKey: "default",
   why: {
     kind: "reading" as const,
-    context: "Dmitri asked on Sunday night. He needs an answer by noon.",
+    context: "Karim asked on Sunday night. He needs an answer by noon.",
     suspicious: false,
   },
   flags: [],

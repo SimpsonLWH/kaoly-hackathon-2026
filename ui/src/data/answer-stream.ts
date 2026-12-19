@@ -5,14 +5,28 @@ import type { BrainAnswer } from "./wiki";
 
 /** Asks the brain and calls `onText` with the answer so far as each checked sentence arrives. Answers the whole
  * answer with its citations. A server without streaming answers JSON; that works too. */
-export async function streamBrain(question: string, employee: string | undefined, onText: (text: string) => void): Promise<BrainAnswer> {
-  const res = await fetch("/api/wiki/ask?stream=1", {
+export function streamBrain(
+  question: string,
+  employee: string | undefined,
+  onText: (text: string) => void,
+  page?: string,
+): Promise<BrainAnswer> {
+  return streamAnswer("/api/wiki/ask", { question, ...(employee ? { employee } : {}), ...(page ? { page } : {}) }, onText);
+}
+
+/** One AI employee's answer from their own slice (POST /api/employee/<id>/ask?stream=1), streamed the same way. */
+export function streamEmployee(id: string, question: string, onText: (text: string) => void): Promise<BrainAnswer> {
+  return streamAnswer(`/api/employee/${encodeURIComponent(id)}/ask`, { question }, onText);
+}
+
+async function streamAnswer(path: string, body: Record<string, string>, onText: (text: string) => void): Promise<BrainAnswer> {
+  const res = await fetch(`${path}?stream=1`, {
     method: "POST",
     credentials: "include",
     headers: { "content-type": "application/json", accept: "text/event-stream" },
-    body: JSON.stringify(employee ? { question, employee } : { question }),
+    body: JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(`/api/wiki/ask: ${res.status}`);
+  if (!res.ok) throw new Error(`${path}: ${res.status}`);
   if (!res.body || !(res.headers.get("content-type") ?? "").includes("event-stream")) return (await res.json()) as BrainAnswer;
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
@@ -37,7 +51,7 @@ export async function streamBrain(question: string, employee: string | undefined
       }
     }
   }
-  throw new Error("/api/wiki/ask: the answer stopped early");
+  throw new Error(`${path}: the answer stopped early`);
 }
 
 export type AnswerSource = { n: number; slug: string; title: string; files: string[] };
@@ -72,7 +86,7 @@ export function tidyAnswer(
         const f = s.key ? `${s.file} (${s.key})` : s.file;
         if (!files.includes(f) && files.length < 4) files.push(f);
       }
-    return { n: i + 1, slug, title: titleOf(slug) || slug, files };
+    return { n: i + 1, slug, title: titleOf(slug), files };
   });
   return { text: text.trim(), sources };
 }

@@ -1,16 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { castFor, mascotUrl } from "./agent-accent";
-import { AgentFace } from "./agent-face";
-import { type FaceKey, faceKeyOf } from "./agent-mood";
+import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { AgentFace, faceColor, StillFace } from "./agent-face";
+import { type FaceKey, faceKeyOf, useMood } from "./agent-mood";
 import { api } from "./backend/api";
 import { useMutation, useQuery } from "./backend/react";
+import { openEmployee, pageFace } from "./employee-link";
 import { go } from "./router";
 import { initialsOf } from "./team-members";
 import { Button, Segmented } from "./ui";
 import "./team-chart.css";
 
-// The org chart: Marion Kone on top, one row of five departments under her (from the reporting lines in rh/salaries.csv),
-// and one department open at a time below as an even grid of teams. AI employees sit in the department they work for.
+// The org chart: people and AI employees in one tree. People come from /api/employees with their real reporting lines;
+// each AI employee sits under the person who owns it. A team opens on click. An AI employee with a pending approval is
+// "waiting", and its request travels up the line in amber to its owner, who can Approve or Reply.
+// Layout: a tidy top-down tree with 230px cards; a team's people stack in one column with a rail on its left.
 
 type Person = {
   id: string;
@@ -20,46 +22,45 @@ type Person = {
   status: string;
   source_id?: string;
   manager_id?: string;
-  service?: string;
   site?: string;
   origin_story?: string;
   /** Hired by the vote: role title of the manager this employee sits next to. */
   seat?: string;
 };
 
-type FeedEvent = { id: string; ts: string; actor: string; kind: string; label: string };
+type Approval = { id: string; kind: string; owner: string; title: string; amount_cents: number; state: string };
 
-/** One card in an open department: an AI employee, a team under its lead, a role group, or one person. */
-type Tile =
-  | { type: "ai"; key: string; person: Person }
-  | { type: "team"; key: string; lead: Person; people: Person[] }
-  | { type: "group"; key: string; role: string; people: Person[] }
-  | { type: "person"; key: string; person: Person };
+type Status = "working" | "waiting" | "idle" | "next";
 
-type Dept = { key: string; title: string; head: Person; people: Person[]; ai: Person[]; tiles: Tile[] };
-
-type Picked = { type: "person"; person: Person } | { type: "list"; title: string; lead?: Person; people: Person[] };
+type TNode = {
+  id: string;
+  kind: "person" | "agent" | "group";
+  name: string;
+  sub: string;
+  person?: Person;
+  people?: Person[];
+  parent: TNode | null;
+  kids: TNode[];
+  pinned: boolean;
+};
 
 const PARTS_ID = "emp_parts_01";
+const W = 230;
+const H = 104;
+const GAP = 16;
+const LEVEL = 44;
+const STACK_IN = 18;
+const STACK_GAP = 12;
 
-/** The department head's role title, and the department's short English name. */
-const DEPTS: [string, string][] = [
-  ["Directeur administratif et financier", "Finance"],
-  ["Responsable RH", "HR"],
-  ["Directeur des opérations", "Operations"],
-  ["Directrice commerciale", "Commercial"],
-  ["Directeur d'agence Lyon", "Lyon branch"],
-];
-
-/** Where each AI employee works: next to the manager with this role title. */
-const AI_SEAT: Record<string, string> = {
+/** Who owns each AI employee, by the owner's job title in the HR file. */
+const OWNER_ROLE: Record<string, string> = {
   emp_tom_01: "Directrice commerciale",
   emp_billing_01: "Responsable comptable",
   emp_dispatch_01: "Responsable planification",
   emp_parts_01: "Responsable logistique et achats",
 };
 
-/** Thread each AI employee works in. Tom takes new requests on Home. */
+/** The thread each AI employee works in. Tom takes new requests on Home. */
 const THREAD: Record<string, string | null> = {
   emp_tom_01: null,
   emp_billing_01: "thread_billing",
@@ -67,74 +68,78 @@ const THREAD: Record<string, string | null> = {
   emp_parts_01: "thread_parts",
 };
 
-/** Short English titles for display. The side panel keeps the French title from the HR file. */
+/** Short English titles. The panel keeps the French title from the HR file. */
 const EN: Record<string, string> = {
   "Présidente-directrice générale": "CEO",
   "Directeur administratif et financier": "Finance director",
   "Directeur des opérations": "Operations director",
   "Directrice commerciale": "Sales director",
-  "Directeur d'agence Lyon": "Lyon branch director",
+  "Directeur d'agence Lyon": "Lyon director",
   "Responsable RH": "HR manager",
-  "Chargée RH et paie": "HR & payroll officer",
+  "Chargée RH et paie": "HR & payroll",
   "Assistante RH (alternance)": "HR apprentice",
   "Responsable comptable": "Head of accounts",
   Comptable: "Accountant",
   "Comptable (agence Lyon)": "Accountant",
-  "Chargée de recouvrement": "Collections officer",
+  "Chargée de recouvrement": "Collections",
   "Assistante facturation": "Billing assistant",
   "Contrôleur de gestion": "Financial controller",
   "Responsable informatique": "IT manager",
   "Alternant informatique": "IT apprentice",
   "Office manager et accueil": "Office manager",
-  "Responsable service client": "Service desk manager",
+  "Responsable service client": "Service desk lead",
   "Chargé(e) de clientèle SAV": "Service desk agent",
   "Chargée de clientèle SAV": "Service desk agent",
   "Chargé de clientèle SAV (intérim)": "Service desk agent",
-  "Responsable planification": "Planning manager",
+  "Responsable planification": "Head of planning",
   "Planificateur / dispatch": "Planner",
   "Planificatrice / dispatch": "Planner",
-  "Chef d'équipe technique": "Technical team lead",
+  "Chef d'équipe technique": "Team lead",
   "Technicien frigoriste": "Refrigeration technician",
   "Technicien cuisine professionnelle": "Kitchen technician",
-  "Responsable atelier et installations": "Installations manager",
+  "Responsable atelier et installations": "Installations lead",
   "Monteur frigoriste installation": "Installation fitter",
-  "Responsable logistique et achats": "Stores & purchasing manager",
+  "Responsable logistique et achats": "Head of stores",
   "Acheteur pièces détachées": "Parts buyer",
   "Acheteuse pièces et garanties": "Parts & warranty buyer",
   Magasinier: "Storekeeper",
-  "Gestionnaire de flotte et outillage": "Fleet & tools manager",
-  "Responsable bureau d'études": "Engineering manager",
+  "Gestionnaire de flotte et outillage": "Fleet & tools",
+  "Responsable bureau d'études": "Engineering lead",
   "Dessinateur-projeteur": "Draughtsman",
-  "Chargé d'affaires installation": "Installation project manager",
-  "Responsable QHSE et fluides frigorigènes": "QHSE manager",
+  "Chargé d'affaires installation": "Installation projects",
+  "Responsable QHSE et fluides frigorigènes": "Safety & refrigerants",
   "Commercial terrain": "Field sales rep",
-  "Responsable grands comptes": "Key account manager",
+  "Responsable grands comptes": "Key accounts",
   "Assistante administration des ventes (devis)": "Quotes assistant",
-  "Chargée marketing": "Marketing officer",
+  "Chargée marketing": "Marketing",
   "Gestionnaire contrats de maintenance": "Contracts manager",
   "Assistante de direction": "Executive assistant",
   "Assistante d'exploitation (saisie des rapports)": "Operations assistant",
 };
 
-/** What a team is called, by its lead's role. */
-const TEAM_NAME: Record<string, string> = {
-  "Responsable RH": "HR",
-  "Responsable comptable": "Accounts",
-  "Responsable service client": "Service desk",
-  "Responsable planification": "Planning",
-  "Chef d'équipe technique": "Technical team",
-  "Responsable atelier et installations": "Installations",
-  "Responsable logistique et achats": "Stores & purchasing",
-};
-
-const en = (p: Person) => (p.kind === "ai" ? p.role : (EN[p.role] ?? p.role));
-const enRole = (role: string) => EN[role] ?? role;
-const plural = (title: string) => (title.endsWith("s") ? title : `${title}s`);
+const en = (role: string) => EN[role] ?? role;
+const plural = (t: string) => (t.endsWith("s") ? t : `${t}s`);
 const branchOf = (p: Person) => (p.site === "Vénissieux" ? "Lyon" : "Paris");
 const idOf = (p: Person) => p.source_id ?? p.id;
+const euros = (cents: number) =>
+  (cents / 100).toLocaleString("en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
-/** Role groups with this many people or more show as one card. */
-const GROUP_AT = 3;
+/** Plain words for a pending approval: what it is and how much. No internal codes. */
+function askOf(a: Approval): string {
+  const money = a.amount_cents > 0 ? euros(a.amount_cents) : "";
+  if (a.kind === "invoice_draft") {
+    const d = /(\d{4}-\d{2}-\d{2})/.exec(a.title)?.[1];
+    const when = d ? new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric" }) : "";
+    return `Draft a ${money} invoice for a visit${when ? ` in ${when}` : ""}?`;
+  }
+  if (a.kind === "reminder") {
+    const days = /(\d+) days overdue/.exec(a.title)?.[1];
+    return `Draft a reminder for ${money}${days ? `, ${days} days late` : ""}?`;
+  }
+  if (a.kind === "quote") return `Send a ${money} repair quote?`;
+  const t = a.title.replace(/\b[A-Z]{2,4}[-\d][\w-]*\d\b/g, "").replace(/\([^)]*\)/g, "").replace(/\s{2,}/g, " ").trim();
+  return `${t}${money ? `, ${money}` : ""}?`;
+}
 
 async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(path, { credentials: "include", headers: { accept: "application/json" } });
@@ -142,50 +147,169 @@ async function getJson<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-function buildChart(all: Person[]) {
+function buildTree(all: Person[]): { root: TNode | null; byId: Map<string, TNode>; humans: number; agents: number } {
   const humans = all.filter((p) => p.kind === "human");
-  const ai = all.filter((p) => p.kind === "ai");
+  const agents = all.filter((p) => p.kind === "ai");
   const known = new Set(humans.map(idOf));
   const ceo = humans.find((h) => !h.manager_id || !known.has(h.manager_id));
+  const byId = new Map<string, TNode>();
+  if (!ceo) return { root: null, byId, humans: humans.length, agents: agents.length };
   const reports = new Map<string, Person[]>();
   for (const h of humans) {
     if (h === ceo) continue;
-    const boss = h.manager_id && known.has(h.manager_id) ? h.manager_id : ceo ? idOf(ceo) : "";
+    const boss = h.manager_id && known.has(h.manager_id) ? h.manager_id : idOf(ceo);
     reports.set(boss, [...(reports.get(boss) ?? []), h]);
   }
-  const heads = new Set(DEPTS.map(([role]) => role));
-  const under = (p: Person): Person[] =>
-    (reports.get(idOf(p)) ?? []).filter((k) => !heads.has(k.role)).flatMap((k) => [k, ...under(k)]);
-  const aiAt = (p: Person) => ai.filter((a) => (AI_SEAT[a.id] ?? a.seat) === p.role);
-
-  const depts: Dept[] = [];
-  for (const [role, title] of DEPTS) {
-    const head = humans.find((h) => h.role === role);
-    if (!head) continue;
-    const people = [head, ...under(head)];
-    const kids = (reports.get(idOf(head)) ?? []).filter((k) => !heads.has(k.role));
-    const deptAi = people.flatMap(aiAt);
-    const tiles: Tile[] = [
-      ...deptAi.map((a): Tile => ({ type: "ai", key: a.id, person: a })),
-      ...kids
-        .filter((k) => reports.has(idOf(k)))
-        .map((lead): Tile => ({ type: "team", key: lead.id, lead, people: under(lead) })),
-    ];
+  const make = (p: Person, parent: TNode | null): TNode => {
+    const n: TNode = { id: p.id, kind: "person", name: p.name, sub: en(p.role), person: p, parent, kids: [], pinned: false };
+    byId.set(n.id, n);
+    for (const a of agents.filter((x) => (OWNER_ROLE[x.id] ?? x.seat) === p.role)) {
+      const an: TNode = { id: a.id, kind: "agent", name: a.name, sub: a.role === a.name ? "AI employee" : a.role, person: a, parent: n, kids: [], pinned: true };
+      byId.set(an.id, an);
+      n.kids.push(an);
+    }
+    const kids = reports.get(idOf(p)) ?? [];
+    const leads = kids.filter((k) => reports.has(idOf(k)));
     const leaves = kids.filter((k) => !reports.has(idOf(k)));
+    for (const l of leads) n.kids.push(make(l, n));
     const byRole = new Map<string, Person[]>();
-    for (const l of leaves) {
-      const r = enRole(l.role);
-      byRole.set(r, [...(byRole.get(r) ?? []), l]);
+    for (const l of leaves) byRole.set(en(l.role), [...(byRole.get(en(l.role)) ?? []), l]);
+    for (const [role, list] of byRole) {
+      if (list.length >= 3) {
+        const g: TNode = {
+          id: `${p.id}:${role}`,
+          kind: "group",
+          name: plural(role),
+          sub: `${list.length} people`,
+          people: list,
+          parent: n,
+          kids: [],
+          pinned: false,
+        };
+        byId.set(g.id, g);
+        n.kids.push(g);
+      } else for (const l of list) n.kids.push(make(l, n));
     }
-    for (const [r, list] of byRole) {
-      if (list.length >= GROUP_AT) tiles.push({ type: "group", key: `${head.id}:${r}`, role: r, people: list });
-      else for (const l of list) tiles.push({ type: "person", key: l.id, person: l });
-    }
-    depts.push({ key: head.id, title, head, people, ai: deptAi, tiles });
+    return n;
+  };
+  const root = make(ceo, null);
+  // Every AI employee's line up to the top stays open, so they show among the people from the start.
+  for (const n of byId.values()) {
+    if (n.kind !== "agent") continue;
+    for (let up = n.parent; up; up = up.parent) up.pinned = true;
   }
-  const aside = ceo ? (reports.get(idOf(ceo)) ?? []).filter((k) => !heads.has(k.role) && !reports.has(idOf(k))) : [];
-  return { ceo, aside, depts, humans: humans.length, ai: ai.length };
+  // Every department head under the CEO shows too.
+  for (const k of root.kids) if (k.kind === "person" && k.kids.length > 0) k.pinned = true;
+  return { root, byId, humans: humans.length, agents: agents.length };
 }
+
+const headcount = (n: TNode): number =>
+  n.kind === "group" ? (n.people?.length ?? 0) : n.kids.reduce((s, k) => s + (k.kind === "agent" ? 0 : headcount(k) + (k.kind === "person" ? 1 : 0)), 0);
+
+// ---- Layout ----
+
+type Box = { node: TNode; x: number; y: number; depth: number };
+type Edge = { from: TNode; to: TNode; pts: [number, number][] };
+type Layout = { boxes: Box[]; edges: Edge[]; ports: { node: TNode; x: number; y: number }[]; width: number; height: number };
+
+function layoutTree(root: TNode, shown: (n: TNode) => TNode[]): Layout {
+  const boxes: Box[] = [];
+  const edges: Edge[] = [];
+  const ports: Layout["ports"] = [];
+  type Item = { kind: "node"; node: TNode } | { kind: "stack"; nodes: TNode[] };
+  const itemsOf = (n: TNode): Item[] => {
+    const kids = shown(n);
+    const open = kids.filter((k) => shown(k).length > 0);
+    const leaves = kids.filter((k) => shown(k).length === 0);
+    if (leaves.length <= 2) return kids.map((k) => ({ kind: "node" as const, node: k }));
+    return [...open.map((k) => ({ kind: "node" as const, node: k })), { kind: "stack" as const, nodes: leaves }];
+  };
+  const widths = new Map<TNode, number>();
+  const widthOf = (n: TNode): number => {
+    const items = itemsOf(n);
+    const w = items.length === 0 ? W : Math.max(W, items.reduce((s, it) => s + itemWidth(it), 0) + GAP * (items.length - 1));
+    widths.set(n, w);
+    return w;
+  };
+  const itemWidth = (it: Item) => (it.kind === "node" ? widthOf(it.node) : STACK_IN + W);
+  let maxY = 0;
+  const place = (n: TNode, left: number, y: number, depth: number): number => {
+    const items = itemsOf(n);
+    const total = items.length ? items.reduce((s, it) => s + itemWidth(it), 0) + GAP * (items.length - 1) : W;
+    const w = widths.get(n) ?? W;
+    let x = left + (w - total) / 2;
+    const childY = y + H + LEVEL;
+    const centres: number[] = [];
+    const drops: { node: TNode; pts: (px: number, railY: number) => [number, number][] }[] = [];
+    for (const it of items) {
+      if (it.kind === "node") {
+        const c = place(it.node, x, childY, depth + 1);
+        centres.push(c);
+        drops.push({ node: it.node, pts: (px, railY) => [[px, railY - 14], [px, railY], [c, railY], [c, childY]] });
+        x += itemWidth(it) + GAP;
+      } else {
+        const sx = x;
+        const railX = sx + 6;
+        it.nodes.forEach((k, i) => {
+          const ky = childY + i * (H + STACK_GAP);
+          boxes.push({ node: k, x: sx + STACK_IN, y: ky, depth: depth + 1 });
+          maxY = Math.max(maxY, ky + H);
+          const mid = ky + H / 2;
+          drops.push({ node: k, pts: (px, railY) => [[px, railY - 14], [px, railY], [railX, railY], [railX, mid], [sx + STACK_IN, mid]] });
+        });
+        centres.push(x + STACK_IN + W / 2);
+        x += itemWidth(it) + GAP;
+      }
+    }
+    const cx = centres.length ? ((centres[0] as number) + (centres[centres.length - 1] as number)) / 2 : left + w / 2;
+    boxes.push({ node: n, x: cx - W / 2, y, depth });
+    maxY = Math.max(maxY, y + H);
+    if (drops.length) {
+      const portY = y + H + 5;
+      ports.push({ node: n, x: cx, y: portY });
+      for (const d of drops) {
+        const pts = d.pts(cx, portY + 19);
+        pts[0] = [cx, portY + 5];
+        edges.push({ from: n, to: d.node, pts });
+      }
+    }
+    return cx;
+  };
+  const width = widthOf(root);
+  place(root, 0, 0, 0);
+  return { boxes, edges, ports, width, height: maxY };
+}
+
+/** A polyline with rounded elbows (radius 10). */
+function pathOf(pts: [number, number][]): string {
+  const r = 10;
+  let d = `M${pts[0]?.[0]},${pts[0]?.[1]}`;
+  for (let i = 1; i < pts.length; i++) {
+    const [x, y] = pts[i] as [number, number];
+    const next = pts[i + 1];
+    if (!next) {
+      d += ` L${x},${y}`;
+      break;
+    }
+    const [px, py] = pts[i - 1] as [number, number];
+    const [nx, ny] = next;
+    const inLen = Math.hypot(x - px, y - py);
+    const outLen = Math.hypot(nx - x, ny - y);
+    if (inLen < 0.5 || outLen < 0.5) {
+      d += ` L${x},${y}`;
+      continue;
+    }
+    const rr = Math.min(r, inLen / 2, outLen / 2);
+    const ax = x - ((x - px) / inLen) * rr;
+    const ay = y - ((y - py) / inLen) * rr;
+    const bx = x + ((nx - x) / outLen) * rr;
+    const by = y + ((ny - y) / outLen) * rr;
+    d += ` L${ax},${ay} Q${x},${y} ${bx},${by}`;
+  }
+  return d;
+}
+
+// ---- The chart ----
 
 /** Switch between the chart and the table of members. */
 export function ChartListSwitch(props: { value: "org" | "members" }) {
@@ -205,28 +329,31 @@ export function ChartListSwitch(props: { value: "org" | "members" }) {
   );
 }
 
-type Ctx = {
-  hired: (p: Person) => boolean;
-  pick: (p: Picked) => void;
-  doHire: () => void;
-  hiring: boolean;
-  justHired: boolean;
-};
+type Esc = { agent: TNode; owner: TNode; approvals: Approval[] };
 
 export function TeamChart() {
   const [people, setPeople] = useState<Person[] | null>(null);
+  const [approvals, setApprovals] = useState<Approval[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
-  const [feed, setFeed] = useState<FeedEvent[]>([]);
-  const [picked, setPicked] = useState<Picked | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [hover, setHover] = useState<string | null>(null);
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [justHired, setJustHired] = useState(false);
   const hire = useQuery(api.kaoly.partsHire, {}) as { hired: boolean } | null | undefined;
   const hireParts = useMutation(api.kaoly.hireParts);
-  const [hiring, setHiring] = useState<"idle" | "busy" | string>("idle");
-  const [justHired, setJustHired] = useState(false);
+  const approve = useMutation(api.teamsJoin.approveRequest);
+  const moods: Record<FaceKey, string> = {
+    tom: useMood("tom"),
+    billing: useMood("billing"),
+    dispatch: useMood("dispatch"),
+    parts: useMood("parts"),
+  } as Record<FaceKey, string>;
 
-  const loadFeed = () =>
-    getJson<{ events: FeedEvent[] }>("/api/feed?limit=200")
-      .then((r) => setFeed(r.events ?? []))
+  const loadApprovals = () =>
+    getJson<{ items: Approval[] }>("/api/approvals?state=pending")
+      .then((r) => setApprovals((r.items ?? []).filter((i) => i.state === "pending")))
       .catch(() => undefined);
 
   useEffect(() => {
@@ -234,30 +361,148 @@ export function TeamChart() {
     getJson<{ employees: Person[] }>("/api/employees")
       .then((r) => live && setPeople(r.employees ?? []))
       .catch((e: unknown) => live && setProblem(e instanceof Error ? e.message : "The team did not load."));
-    loadFeed();
+    loadApprovals();
+    const t = setInterval(loadApprovals, 15_000);
     return () => {
       live = false;
+      clearInterval(t);
     };
   }, []);
 
-  const chart = useMemo(() => buildChart(people ?? []), [people]);
+  const tree = useMemo(() => buildTree(people ?? []), [people]);
   const hired = (p: Person) => (p.id === PARTS_ID ? (hire?.hired ?? false) : p.status === "active");
 
+  const escs: Esc[] = useMemo(() => {
+    const out: Esc[] = [];
+    for (const n of tree.byId.values()) {
+      if (n.kind !== "agent" || !n.parent) continue;
+      const mine = approvals.filter((a) => a.owner === n.id);
+      if (mine.length) out.push({ agent: n, owner: n.parent, approvals: mine });
+    }
+    return out;
+  }, [tree, approvals]);
+
+  const statusOf = (n: TNode): Status => {
+    if (!n.person) return "idle";
+    if (!hired(n.person)) return "next";
+    if (escs.some((e) => e.agent.id === n.id)) return "waiting";
+    const key = faceKeyOf(n.id);
+    return key && (moods[key] === "working" || moods[key] === "talking") ? "working" : "idle";
+  };
+
+  const shown = (n: TNode): TNode[] => (expanded.has(n.id) ? n.kids : n.kids.filter((k) => k.pinned));
+  const layout = useMemo(() => (tree.root ? layoutTree(tree.root, shown) : null), [tree, expanded]);
+
+  // Fit: scale the tree down a little when it is slightly too wide; past that, show it as an indented list.
+  const wrap = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState(0);
+  useLayoutEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setRoom(el.clientWidth));
+    ro.observe(el);
+    setRoom(el.clientWidth);
+    return () => ro.disconnect();
+  }, [people]);
+  const scale = layout && room ? Math.min(1, room / layout.width) : 1;
+  const listMode = !!layout && room > 0 && (scale < 0.78 || room < 600);
+
+  const toggle = (n: TNode) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(n.id)) {
+        next.delete(n.id);
+        return next;
+      }
+      // One team open per level: close the others under the same parent.
+      for (const s of n.parent?.kids ?? []) next.delete(s.id);
+      next.add(n.id);
+      return next;
+    });
+
   const doHire = async () => {
-    setHiring("busy");
+    setBusy("hire");
     try {
       await hireParts({});
-      setHiring("idle");
       setJustHired(true);
-      loadFeed();
-    } catch (err) {
-      setHiring(err instanceof Error ? err.message : "The hire did not go through.");
+    } finally {
+      setBusy(null);
+    }
+  };
+  const doApprove = async (a: Approval) => {
+    setBusy(a.id);
+    try {
+      await approve({ requestId: a.id });
+    } finally {
+      setBusy(null);
+      loadApprovals();
+    }
+  };
+  const doReply = (agentId: string) => {
+    const t = THREAD[agentId];
+    go(t ? { name: "job", id: t } : { name: "home" });
+  };
+
+  // Chain highlight: the hovered (or focused) card's line to the top.
+  const active = hover ?? (cursor && document.activeElement?.id === `card-${cursor}` ? cursor : null);
+  const chain = new Set<string>();
+  for (let n = active ? tree.byId.get(active) : undefined; n; n = n.parent ?? undefined) chain.add(n.id);
+  const amber = new Set<string>(); // edges "parent>child" on an open request's path
+  const ownerOf = new Map<string, Esc[]>();
+  for (const e of escs) {
+    amber.add(`${e.owner.id}>${e.agent.id}`);
+    ownerOf.set(e.owner.id, [...(ownerOf.get(e.owner.id) ?? []), e]);
+    for (let n: TNode | null = e.owner; n; n = n.parent) chain.add(`dark:${n.id}`);
+  }
+
+  const working = [...tree.byId.values()].filter((n) => n.kind === "agent" && statusOf(n) === "working").length;
+  const waiting = escs.length;
+  const ctx: CardCtx = {
+    statusOf,
+    hired,
+    ownerOf,
+    escs,
+    open: openId,
+    setOpen: (id) => setOpenId((cur) => (cur === id ? null : id)),
+    toggle,
+    expanded,
+    shown,
+    doHire,
+    busy,
+    justHired,
+  };
+
+  // Keyboard: the chart is one Tab stop; arrows move between cards.
+  const order = layout ? [...layout.boxes].sort((a, b) => a.depth - b.depth || a.x - b.x || a.y - b.y) : [];
+  const onKey = (e: ReactKeyboardEvent) => {
+    if (!layout || !tree.root) return;
+    const cur = tree.byId.get(cursor ?? tree.root.id) ?? tree.root;
+    const box = order.find((b) => b.node.id === cur.id);
+    let next: TNode | undefined;
+    if (e.key === "ArrowUp") next = cur.parent ?? undefined;
+    else if (e.key === "ArrowDown") next = shown(cur)[0];
+    else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      const same = order.filter((b) => b.depth === box?.depth);
+      const i = same.findIndex((b) => b.node.id === cur.id);
+      next = same[i + (e.key === "ArrowLeft" ? -1 : 1)]?.node;
+    } else if (e.key === "Home") next = tree.root;
+    else if (e.key === "End") next = order[order.length - 1]?.node;
+    else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      ctx.setOpen(cur.id);
+      return;
+    } else if (e.key === "Escape") {
+      setOpenId(null);
+      return;
+    } else return;
+    e.preventDefault();
+    if (next) {
+      setCursor(next.id);
+      document.getElementById(`card-${next.id}`)?.focus();
     }
   };
 
-  const ctx: Ctx = { hired, pick: setPicked, doHire, hiring: hiring === "busy", justHired };
-  const openIndex = chart.depts.findIndex((d) => d.key === open);
-  const openDept = chart.depts[openIndex];
+  const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
   return (
     <div className="chart">
@@ -266,7 +511,10 @@ export function TeamChart() {
           <h1 className="team-page-title chart-title">Org chart</h1>
           {people && (
             <p className="chart-counts">
-              {chart.humans} people · {chart.ai} AI employees · headcount unchanged
+              {waiting > 0 && <span className="chart-waiting-chip">{waiting} waiting</span>}
+              <span>
+                {tree.humans} people · {tree.agents} AI employees{working > 0 ? ` · ${working} working now` : ""}
+              </span>
             </p>
           )}
         </div>
@@ -277,339 +525,404 @@ export function TeamChart() {
           {problem}
         </p>
       )}
-      {hiring !== "idle" && hiring !== "busy" && (
-        <p className="problem" role="alert">
-          {hiring}
-        </p>
-      )}
       {!people && !problem && <p className="team-empty">Loading the org chart…</p>}
-      {chart.ceo && (
-        <div className="chart-tree">
-          <div className="chart-root">
-            <PersonCard person={chart.ceo} ctx={ctx} wide>
-              {chart.aside.length > 0 && (
-                <span className="chart-note">
-                  With {chart.aside.map((a) => `${a.name}, ${en(a).toLowerCase()}`).join("; ")}
-                </span>
-              )}
-            </PersonCard>
+      <div className="sr-only" aria-live="polite">
+        {escs.map((e) => `${e.agent.name} asks ${e.owner.name}: ${askOf(e.approvals[0] as Approval)}`).join(". ")}
+      </div>
+      <div ref={wrap} className="chart-wrap">
+        {layout && tree.root && !listMode && (
+          <div className="chart-fit" style={{ height: layout.height * scale + 400 * (openId ? 1 : 0) }}>
+            <div
+              className="chart-canvas"
+              role="tree"
+              aria-label="Org chart"
+              tabIndex={-1}
+              onKeyDown={onKey}
+              style={{ width: layout.width, height: layout.height, transform: `scale(${scale})`, left: (room - layout.width * scale) / 2 }}
+            >
+              <svg className="chart-lines" width={layout.width} height={layout.height + 8} aria-hidden="true">
+                <defs>
+                  <marker id="arr" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 z" className="chart-arrow" />
+                  </marker>
+                  <marker id="arr-dark" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 z" className="chart-arrow-dark" />
+                  </marker>
+                  <marker id="arr-amber" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="8" markerHeight="8" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 z" className="chart-arrow-amber" />
+                  </marker>
+                </defs>
+                {layout.edges.map((e) => {
+                  const key = `${e.from.id}>${e.to.id}`;
+                  const isAmber = amber.has(key);
+                  const isDark = !isAmber && ((chain.has(e.to.id) && chain.has(e.from.id)) || chain.has(`dark:${e.to.id}`));
+                  const cls = isAmber ? "chart-line-amber" : isDark ? "chart-line-dark" : "chart-line";
+                  const d = pathOf(e.pts);
+                  return (
+                    <g key={key}>
+                      <path
+                        d={d}
+                        className={`${cls}${active && !chain.has(e.to.id) ? " chart-line-faded" : ""}`}
+                        markerEnd={`url(#${isAmber ? "arr-amber" : isDark ? "arr-dark" : "arr"})`}
+                      />
+                      {isAmber && !reduced && (
+                        <circle r="3" className="chart-light">
+                          <animateMotion dur="1.2s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path={d} />
+                        </circle>
+                      )}
+                    </g>
+                  );
+                })}
+                {layout.ports.map((p) => (
+                  <circle
+                    key={p.node.id}
+                    cx={p.x}
+                    cy={p.y}
+                    r="5"
+                    className={`chart-port${ownerOf.has(p.node.id) ? " chart-port-amber" : ""}`}
+                  />
+                ))}
+              </svg>
+              {layout.boxes.map((b, i) => (
+                <div
+                  key={b.node.id}
+                  className={`chart-slot${active && !chain.has(b.node.id) ? " chart-faded" : ""}`}
+                  style={{ left: b.x, top: b.y, animationDelay: `${Math.min(i, 20) * 40}ms` }}
+                  onPointerEnter={() => setHover(b.node.id)}
+                  onPointerLeave={() => setHover(null)}
+                >
+                  <Card node={b.node} ctx={ctx} level={b.depth + 1} tabbable={(cursor ?? tree.root?.id) === b.node.id} onFocus={(el) => el.matches(":focus-visible") && setCursor(b.node.id)} />
+                  {openId === b.node.id && (
+                    <Panel node={b.node} ctx={ctx} onApprove={doApprove} onReply={doReply} onClose={() => setOpenId(null)} />
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="chart-depts" style={{ "--open": openIndex < 0 ? 99 : openIndex * 2 + 1 } as React.CSSProperties}>
-            {chart.depts.map((d, i) => (
-              <DeptCard
-                key={d.key}
-                dept={d}
-                order={i * 2}
-                open={open === d.key}
-                toggle={() => setOpen(open === d.key ? null : d.key)}
-                ctx={ctx}
-              />
-            ))}
-            {openDept && <DeptGrid key={openDept.key} dept={openDept} ctx={ctx} />}
-          </div>
-        </div>
-      )}
-      {picked && (
-        <Panel picked={picked} people={people ?? []} feed={feed} ctx={ctx} onClose={() => setPicked(null)} />
-      )}
+        )}
+        {layout && tree.root && listMode && (
+          <ul className="chart-list" role="tree" aria-label="Org chart">
+            <ListRows node={tree.root} depth={0} ctx={ctx} onApprove={doApprove} onReply={doReply} close={() => setOpenId(null)} />
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
 
-function Tag(props: { person: Person }) {
-  const b = branchOf(props.person);
-  return <span className={`chart-tag chart-tag-${b.toLowerCase()}`}>{b}</span>;
-}
+type CardCtx = {
+  statusOf: (n: TNode) => Status;
+  hired: (p: Person) => boolean;
+  ownerOf: Map<string, Esc[]>;
+  escs: Esc[];
+  open: string | null;
+  setOpen: (id: string) => void;
+  toggle: (n: TNode) => void;
+  expanded: Set<string>;
+  shown: (n: TNode) => TNode[];
+  doHire: () => void;
+  busy: string | null;
+  justHired: boolean;
+};
 
-function DeptCard(props: { dept: Dept; order: number; open: boolean; toggle: () => void; ctx: Ctx }) {
-  const { dept, ctx } = props;
-  const count = dept.people.length;
+function ListRows(props: {
+  node: TNode;
+  depth: number;
+  ctx: CardCtx;
+  onApprove: (a: Approval) => void;
+  onReply: (id: string) => void;
+  close: () => void;
+}) {
+  const { node, ctx } = props;
+  const kids = ctx.shown(node);
   return (
-    <div className={`chart-dept${props.open ? " chart-dept-open" : ""}`} style={{ order: props.order }}>
-      <button type="button" className="chart-dept-hit" aria-expanded={props.open} onClick={props.toggle}>
-        <span className="chart-dept-top">
-          <span className="chart-dept-title">{dept.title}</span>
-          <Tag person={dept.head} />
-        </span>
-        <span className="chart-dept-head">
-          <span className="team-person-mark" aria-hidden="true">
-            {initialsOf(dept.head.name)}
-          </span>
-          <span className="chart-node-text">
-            <span className="chart-node-name">{dept.head.name}</span>
-            <span className="chart-node-role">{en(dept.head)}</span>
-          </span>
-        </span>
-        <span className="chart-dept-count">
-          {count} {count === 1 ? "person" : "people"}
-          <span className="chart-chevron" aria-hidden="true">
-            {props.open ? "Hide teams" : "Show teams"}
-          </span>
-        </span>
-      </button>
-      {dept.ai.length > 0 && (
-        <span className="chart-chips">
-          {dept.ai.map((a) => {
-            const on = ctx.hired(a);
-            return (
-              <button
-                type="button"
-                key={a.id}
-                className={`chart-chip${on ? "" : " chart-chip-off"}${a.id === PARTS_ID && on && ctx.justHired ? " chart-lit" : ""}`}
-                onClick={() => ctx.pick({ type: "person", person: a })}
-              >
-                <Face id={a.id} size={24} />+ {a.name}
-                {!on && <span className="sr-only"> (not hired yet)</span>}
-              </button>
-            );
-          })}
-        </span>
+    <li className="chart-list-item" style={{ marginLeft: props.depth > 0 ? 18 : 0 }}>
+      <Card node={node} ctx={ctx} level={props.depth + 1} tabbable={props.depth === 0} />
+      {ctx.open === node.id && (
+        <Panel node={node} ctx={ctx} onApprove={props.onApprove} onReply={props.onReply} onClose={props.close} inline />
       )}
-    </div>
+      {kids.length > 0 && (
+        <ul className="chart-list-kids">
+          {kids.map((k) => (
+            <ListRows key={k.id} {...props} node={k} depth={props.depth + 1} />
+          ))}
+        </ul>
+      )}
+    </li>
   );
 }
 
-function DeptGrid(props: { dept: Dept; ctx: Ctx }) {
-  const { dept, ctx } = props;
-  return (
-    <section className="chart-grid-wrap" aria-label={`${dept.title} teams`}>
-      <ul className="chart-grid">
-        {dept.tiles.map((t) => (
-          <li key={t.key}>
-            {t.type === "ai" || t.type === "person" ? (
-              <PersonCard person={t.person} ctx={ctx} />
-            ) : t.type === "team" ? (
-              <button
-                type="button"
-                className="chart-card chart-card-click"
-                onClick={() =>
-                  ctx.pick({ type: "list", title: `${TEAM_NAME[t.lead.role] ?? en(t.lead)}`, lead: t.lead, people: t.people })
-                }
-              >
-                <span className="chart-card-top">
-                  <span className="chart-node-name">{TEAM_NAME[t.lead.role] ?? en(t.lead)}</span>
-                  <Tag person={t.lead} />
-                </span>
-                <span className="chart-node-role">
-                  {t.lead.name} · {t.people.length + 1} people
-                </span>
-                <span className="chart-mix">{mix(t.people)}</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="chart-card chart-card-click"
-                onClick={() => ctx.pick({ type: "list", title: plural(t.role), people: t.people })}
-              >
-                <span className="chart-card-top">
-                  <span className="chart-node-name">{plural(t.role)}</span>
-                  <Tag person={t.people[0] as Person} />
-                </span>
-                <span className="chart-node-role">{t.people.length} people</span>
-                <span className="chart-stack" aria-hidden="true">
-                  {t.people.slice(0, 5).map((p) => (
-                    <span key={p.id} className="team-person-mark">
-                      {initialsOf(p.name)}
-                    </span>
-                  ))}
-                </span>
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-/** "7 Refrigeration technicians · 4 Kitchen technicians" */
-function mix(people: Person[]): string {
-  const n = new Map<string, number>();
-  for (const p of people) n.set(en(p), (n.get(en(p)) ?? 0) + 1);
-  return [...n.entries()].map(([r, c]) => `${c} ${c > 1 ? plural(r) : r}`).join(" · ");
-}
-
-function PersonCard(props: { person: Person; ctx: Ctx; wide?: boolean; children?: React.ReactNode }) {
-  const { person: p, ctx } = props;
-  const isAi = p.kind === "ai";
-  const on = isAi && ctx.hired(p);
-  const cls = [
-    "chart-card",
-    props.wide ? "chart-card-wide" : "",
-    isAi ? "chart-card-ai" : "",
-    isAi && !on ? "chart-card-off" : "",
-    p.id === PARTS_ID && on && ctx.justHired ? "chart-lit" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-  return (
-    <div className={cls}>
-      <button
-        type="button"
-        className="chart-card-hit"
-        onClick={() => ctx.pick({ type: "person", person: p })}
-        aria-label={`${p.name}, ${en(p)}`}
-      />
-      <span className="chart-card-top">
-        <span className="chart-node-name">{p.name}</span>
-        {isAi ? <Face id={p.id} size={40} /> : <Tag person={p} />}
+function Mark(props: { node: TNode; size: number; live?: boolean }) {
+  const key = faceKeyOf(props.node.id);
+  if (props.node.kind === "agent" && key) {
+    return (
+      <span className="chart-mark-tile" style={{ width: props.size, height: props.size, "--accent": faceColor(key) } as React.CSSProperties}>
+        {props.live ? <AgentFace face={key} size={props.size - 6} fallback={<StillFace face={key} size={props.size - 6} />} /> : <StillFace face={key} size={props.size - 4} />}
       </span>
-      <span className="chart-node-role">{isAi ? `AI employee · ${p.role}` : en(p)}</span>
-      {props.children}
-      {isAi && !on && p.id === PARTS_ID && (
-        <span className="chart-hire-row">
-          <span className="chart-chip-note">Not hired yet</span>
-          <Button kind="secondary" className="team-small chart-hire" disabled={ctx.hiring} onClick={ctx.doHire}>
-            {ctx.hiring ? "Hiring…" : "Hire"}
-          </Button>
-        </span>
-      )}
-    </div>
-  );
-}
-
-function Face(props: { id: string; size: number }) {
-  const face: FaceKey | null = faceKeyOf(props.id);
-  const img = <img src={mascotUrl(castFor({ character: "bean" }).slug)} alt="" width={props.size} height={props.size} />;
+    );
+  }
   return (
-    <span className="chart-face" style={{ width: props.size, height: props.size }} aria-hidden="true">
-      {face ? <AgentFace face={face} size={props.size} fallback={img} /> : img}
+    <span className="chart-avatar" style={{ width: props.size, height: props.size, fontSize: Math.round(props.size * 0.34) }} aria-hidden="true">
+      {props.node.kind === "group" ? props.node.people?.length : initialsOf(props.node.name)}
     </span>
   );
 }
 
-function Panel(props: { picked: Picked; people: Person[]; feed: FeedEvent[]; ctx: Ctx; onClose: () => void }) {
-  const { picked, onClose } = props;
-  const ref = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+function StatusWord(props: { status: Status }) {
+  if (props.status === "waiting") return <span className="chart-pill">Waiting</span>;
+  if (props.status === "working") return <span className="chart-working">Working</span>;
+  if (props.status === "next") return <span className="chart-next">Next hire</span>;
+  return <span className="chart-idle">Idle</span>;
+}
+
+function Card(props: { node: TNode; ctx: CardCtx; level: number; tabbable: boolean; onFocus?: (el: HTMLElement) => void }) {
+  const { node, ctx } = props;
+  const status = node.kind === "agent" ? ctx.statusOf(node) : null;
+  const asks = ctx.ownerOf.get(node.id);
+  const count = headcount(node);
+  const canOpen = node.kind === "person" && node.kids.some((k) => !k.pinned);
+  const isOpen = ctx.expanded.has(node.id);
+  const key = faceKeyOf(node.id);
+  const name = [
+    node.name,
+    node.sub,
+    status ?? (count ? `leads ${count} people` : ""),
+    asks ? `${asks.map((a) => a.agent.name).join(" and ")} asks` : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const cls = [
+    "chart-card",
+    `chart-card-${node.kind}`,
+    status === "next" ? "chart-card-next" : "",
+    asks ? "chart-card-asked" : "",
+    node.id === PARTS_ID && status !== "next" && ctx.justHired ? "chart-lit" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <aside className="chart-panel" aria-label="Details">
-      <button ref={ref} type="button" className="chart-panel-close" onClick={onClose} aria-label="Close">
-        ×
+    <div className={cls} style={key ? ({ "--accent": faceColor(key) } as React.CSSProperties) : undefined}>
+      <button
+        type="button"
+        id={`card-${node.id}`}
+        className="chart-card-main"
+        role="treeitem"
+        aria-level={props.level}
+        aria-expanded={ctx.open === node.id}
+        aria-label={name}
+        tabIndex={props.tabbable ? 0 : -1}
+        onFocus={(e) => props.onFocus?.(e.currentTarget)}
+        onBlur={() => undefined}
+        onClick={() => ctx.setOpen(node.id)}
+      >
+        <span className="chart-mark-wrap">
+          <Mark node={node} size={44} live={node.kind === "agent"} />
+          {(status === "waiting" || asks) && <span className="chart-dot" aria-hidden="true" />}
+        </span>
+        <span className="chart-text">
+          <span className="chart-name">{node.name}</span>
+          <span className="chart-sub">
+            {node.kind === "person" && node.person && <span className={`chart-branch chart-branch-${branchOf(node.person).toLowerCase()}`}>{branchOf(node.person)}</span>}
+            {node.sub}
+          </span>
+        </span>
       </button>
-      {picked.type === "person" ? (
-        <PersonFacts person={picked.person} {...props} />
+      {asks ? (
+        <button type="button" className="chart-band chart-band-ask" onClick={() => ctx.setOpen(node.id)}>
+          <StillFace face={faceKeyOf(asks[0]?.agent.id) ?? "tom"} size={18} />
+          <span>{asks.map((a) => a.agent.name).join(" and ")} asks</span>
+          <span className="chart-band-end" aria-hidden="true">
+            →
+          </span>
+        </button>
+      ) : node.kind === "agent" ? (
+        <span className="chart-band">
+          {status === "next" ? (
+            <Button kind="secondary" className="team-small chart-hire" disabled={ctx.busy === "hire"} onClick={ctx.doHire}>
+              {ctx.busy === "hire" ? "Hiring…" : "Hire"}
+            </Button>
+          ) : (
+            <span className="chart-band-text">Owned by {node.parent?.name.split(" ")[0]}</span>
+          )}
+          <span className="chart-band-end">
+            <StatusWord status={status ?? "idle"} />
+          </span>
+        </span>
+      ) : canOpen || node.kind === "group" ? (
+        <button
+          type="button"
+          className="chart-band"
+          aria-expanded={node.kind === "group" ? ctx.open === node.id : isOpen}
+          onClick={() => (node.kind === "group" ? ctx.setOpen(node.id) : ctx.toggle(node))}
+        >
+          <span className="chart-minis" aria-hidden="true">
+            {(node.kind === "group" ? (node.people ?? []) : node.kids.filter((k) => k.kind !== "agent").map((k) => k.person).filter(Boolean))
+              .slice(0, 2)
+              .map((p) => (
+                <span key={(p as Person).id} className="chart-mini">
+                  {initialsOf((p as Person).name).slice(0, 1)}
+                </span>
+              ))}
+          </span>
+          <span>{node.kind === "group" ? "See who" : `Leads ${count} ${count === 1 ? "person" : "people"}`}</span>
+          <span className="chart-band-end chart-band-toggle">{node.kind === "group" ? "" : isOpen ? "Hide" : "Show"}</span>
+        </button>
       ) : (
-        <>
-          <h2 className="chart-panel-name">{picked.title}</h2>
-          <p className="chart-node-role">
-            {picked.people.length + (picked.lead ? 1 : 0)} people
-            {picked.lead ? ` · led by ${picked.lead.name}` : ""}
-          </p>
-          <ul className="chart-roster">
-            {[...(picked.lead ? [picked.lead] : []), ...picked.people].map((p) => (
-              <li key={p.id}>
-                <button type="button" onClick={() => props.ctx.pick({ type: "person", person: p })}>
-                  <span className="team-person-mark" aria-hidden="true">
-                    {initialsOf(p.name)}
-                  </span>
-                  <span className="chart-node-text">
-                    <span className="chart-node-name">{p.name}</span>
-                    <span className="chart-node-role">
-                      {en(p)} · {branchOf(p)}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
+        <span className="chart-band" />
       )}
-    </aside>
+    </div>
   );
 }
 
-function PersonFacts(props: { person: Person; people: Person[]; feed: FeedEvent[]; ctx: Ctx }) {
-  const { person: p } = props;
-  const boss =
-    p.kind === "ai"
-      ? props.people.find((h) => h.role === AI_SEAT[p.id])
-      : props.people.find((h) => h.kind === "human" && h.source_id === p.manager_id);
-  const reports = props.people.filter((h) => h.kind === "human" && h.manager_id && h.manager_id === p.source_id).length;
-  const mine = props.feed.filter((e) => e.actor === p.id);
-  const today = new Date().toDateString();
-  const todays = mine.filter((e) => new Date(e.ts).toDateString() === today);
-  const shown = (todays.length > 0 ? todays : mine).slice(0, 6);
-  const thread = THREAD[p.id];
-  const on = p.kind === "ai" && props.ctx.hired(p);
+function Panel(props: {
+  node: TNode;
+  ctx: CardCtx;
+  onApprove: (a: Approval) => void;
+  onReply: (id: string) => void;
+  onClose: () => void;
+  inline?: boolean;
+}) {
+  const { node, ctx, onClose } = props;
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const first = ref.current?.querySelector<HTMLButtonElement>(".chart-approve");
+    first?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+        document.getElementById(`card-${node.id}`)?.focus();
+      }
+    };
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as HTMLElement;
+      if (!ref.current?.contains(t) && !t.closest(`#card-${CSS.escape(node.id)}`)) onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onDown);
+    };
+  }, [node.id, onClose]);
+  const asks = ctx.ownerOf.get(node.id) ?? [];
+  const p = node.person;
   return (
-    <>
-      <h2 className="chart-panel-name">{p.name}</h2>
-      <p className="chart-node-role">{p.kind === "ai" ? `AI employee · ${p.role}` : en(p)}</p>
-      <dl className="chart-facts">
-        {p.kind === "human" && (
+    <div ref={ref} className={`chart-panel${props.inline ? " chart-panel-inline" : ""}`} role="dialog" aria-label={node.name}>
+      <div className="chart-panel-head">
+        <Mark node={node} size={node.kind === "agent" ? 40 : 36} />
+        <span className="chart-text">
+          <span className="chart-panel-name">{node.name}</span>
+          <span className="chart-sub">{node.kind === "agent" && node.sub !== "AI employee" ? `AI employee · ${node.sub}` : node.sub}</span>
+        </span>
+        {node.kind === "agent" && <StatusWord status={ctx.statusOf(node)} />}
+      </div>
+      {asks.map((e) => {
+        const a = e.approvals[0] as Approval;
+        return (
+          <div key={e.agent.id} className="chart-ask">
+            <span className="chart-ask-who">
+              <StillFace face={faceKeyOf(e.agent.id) ?? "tom"} size={18} /> {e.agent.name} asks
+              {e.approvals.length > 1 && <span className="chart-ask-more"> · {e.approvals.length} open</span>}
+            </span>
+            <p className="chart-ask-q">{askOf(a)}</p>
+            <span className="chart-ask-buttons">
+              <button type="button" className="chart-btn" onClick={() => props.onReply(e.agent.id)}>
+                Reply
+              </button>
+              <button type="button" className="chart-btn chart-btn-dark chart-approve" disabled={ctx.busy === a.id} onClick={() => props.onApprove(a)}>
+                {ctx.busy === a.id ? "Approving…" : "Approve"}
+              </button>
+            </span>
+          </div>
+        );
+      })}
+      <dl className="chart-rows">
+        {node.kind === "person" && p && (
           <>
             <dt>Title</dt>
             <dd lang="fr">{p.role}</dd>
-          </>
-        )}
-        <dt>Branch</dt>
-        <dd>{p.kind === "ai" ? "Paris · works with both branches" : `${branchOf(p)} · ${p.site ?? ""}`}</dd>
-        {p.service && (
-          <>
-            <dt>Department</dt>
-            <dd lang="fr">{p.service}</dd>
-          </>
-        )}
-        {boss && (
-          <>
-            <dt>{p.kind === "ai" ? "Works next to" : "Reports to"}</dt>
+            <dt>Branch</dt>
             <dd>
-              {boss.name}, {en(boss)}
+              {branchOf(p)} · {p.site}
             </dd>
           </>
         )}
-        {reports > 0 && (
+        {node.parent && (
           <>
-            <dt>Team</dt>
-            <dd>{reports} direct reports</dd>
+            <dt>{node.kind === "agent" ? "Owner" : "Reports to"}</dt>
+            <dd className="chart-row-who">
+              <Mark node={node.parent} size={18} /> {node.parent.name}
+            </dd>
+          </>
+        )}
+        {node.kind === "agent" && p && (
+          <>
+            <dt>Now</dt>
+            <dd>
+              {
+                {
+                  working: "Working on a request",
+                  waiting: `Waiting for ${node.parent?.name.split(" ")[0]}`,
+                  idle: "Nothing running",
+                  next: "Not hired yet",
+                }[ctx.statusOf(node)]
+              }
+            </dd>
+            {p.origin_story && (
+              <>
+                <dt>Does</dt>
+                <dd>{p.origin_story}</dd>
+              </>
+            )}
           </>
         )}
       </dl>
-      {p.kind === "ai" && (
+      {node.kind === "person" && node.kids.some((k) => k.kind === "agent") && (
         <>
-          {p.origin_story && <p className="chart-panel-story">{p.origin_story}</p>}
-          <h3 className="team-section-title chart-panel-h">{todays.length > 0 ? "Today" : "Lately"}</h3>
-          {!on && <p className="team-empty">Not hired yet. Hire to start work.</p>}
-          {on && shown.length === 0 && <p className="team-empty">Nothing yet today.</p>}
-          <ul className="team-lately">
-            {shown.map((e) => (
-              <li key={e.id}>
-                <span className="team-lately-text">{e.label}</span>
-                <time className="row-detail" dateTime={e.ts}>
-                  {new Date(e.ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
-                </time>
-              </li>
+          <p className="chart-rows-label">Owns {node.kids.filter((k) => k.kind === "agent").length === 1 ? "1 AI employee" : `${node.kids.filter((k) => k.kind === "agent").length} AI employees`}</p>
+          {node.kids
+            .filter((k) => k.kind === "agent")
+            .map((k) => (
+              <div key={k.id} className="chart-own-row">
+                <Mark node={k} size={18} /> <span>{k.name}</span>
+                <StatusWord status={ctx.statusOf(k)} />
+              </div>
             ))}
-          </ul>
-          {on ? (
-            <Button
-              kind="secondary"
-              className="team-small"
-              onClick={() => go(thread ? { name: "job", id: thread } : { name: "home" })}
-            >
-              Open thread
-            </Button>
-          ) : null}
-          {on && p.id === "emp_tom_01" && (
-            <Button kind="secondary" className="team-small" onClick={() => go({ name: "quotes-waiting" })}>
-              Quotes never sent
-            </Button>
-          )}
-          {on ? null : (
-            p.id === PARTS_ID && (
-              <Button kind="primary" className="team-small" disabled={props.ctx.hiring} onClick={props.ctx.doHire}>
-                {props.ctx.hiring ? "Hiring…" : "Hire Parts coordinator"}
-              </Button>
-            )
-          )}
         </>
       )}
-    </>
+      {node.kind === "group" && (
+        <ul className="chart-roster">
+          {(node.people ?? []).map((x) => (
+            <li key={x.id}>
+              <span className="chart-avatar" style={{ width: 24, height: 24, fontSize: 9 }}>
+                {initialsOf(x.name)}
+              </span>
+              {x.name}
+              <span className="chart-sub">{branchOf(x)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {node.kind === "agent" && (
+        <span className="chart-ask-buttons">
+          {ctx.statusOf(node) === "next" ? (
+            <Button kind="primary" className="team-small" disabled={ctx.busy === "hire"} onClick={ctx.doHire}>
+              {ctx.busy === "hire" ? "Hiring…" : "Hire Parts coordinator"}
+            </Button>
+          ) : (
+            <>
+              {pageFace(node.id) && (
+                <Button kind="secondary" className="team-small" onClick={() => openEmployee(pageFace(node.id) as FaceKey)}>
+                  Open page
+                </Button>
+              )}
+              <Button kind="secondary" className="team-small" onClick={() => props.onReply(node.id)}>
+                Open thread
+              </Button>
+            </>
+          )}
+        </span>
+      )}
+    </div>
   );
 }

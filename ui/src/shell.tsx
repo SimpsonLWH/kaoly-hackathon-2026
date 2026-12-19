@@ -6,7 +6,6 @@ import { InboxBell } from "./inbox-bell";
 import { useOneOverlay } from "./overlay";
 import { goIfNew, type Route, useRoute } from "./router";
 import { AccountMenu, HelpMenu, ShellDialogs } from "./shell-menus";
-import { useTeamTab } from "./team-tab";
 
 // The frame around every page: a 56px icon rail down the left, and the page beside
 // it. Section pages add a sub-nav column (230px) under their title. Narrow screens turn the rail into
@@ -24,17 +23,15 @@ export const PALETTE_EVENT = OPEN_PALETTE;
 
 // On a phone the bar along the bottom keeps four places and More; the rest (`more: true`) move into the More menu.
 const TOP: { route: Route; label: string; icon: GlyphName; match: Route["name"]; more?: boolean }[] = [
-  { route: { name: "home" }, label: "Threads", icon: "house", match: "home" },
+  // Home is the team overview (/); the chat home with its threads list is Threads (/home).
+  { route: { name: "team" }, label: "Home", icon: "house", match: "team" },
+  { route: { name: "home" }, label: "Threads", icon: "chat", match: "home" },
   { route: { name: "wiki" }, label: "Company brain", icon: "book", match: "wiki", more: true },
-  { route: { name: "team" }, label: "Team", icon: "briefcase", match: "team", more: true },
 ];
 
 /** The icon rail. `preview` (the landing's hero window only) shows every page and the search button, whatever is switched on. */
 export function Rail({ preview = false }: { preview?: boolean } = {}) {
   const route = useRoute();
-  // The Team tab shows where teams are on for you: always while you are on a team, and before that unless you turned it off
-  // (Settings > General > Show Team tab).
-  const teamTab = useTeamTab();
   const [open, setOpen] = useState<"help" | "more" | null>(null);
   const helpBtn = useRef<HTMLButtonElement>(null);
   const moreBtn = useRef<HTMLButtonElement>(null);
@@ -43,11 +40,15 @@ export function Rail({ preview = false }: { preview?: boolean } = {}) {
   return (
     <nav className="rail" aria-label="Pages">
       <div className="rail-top">
-        {TOP.filter((t) => preview || (routeEnabled(t.route) && (t.route.name !== "team" || teamTab))).map((t) => {
+        {TOP.filter((t) => preview || routeEnabled(t.route)).map((t) => {
           // Threads stays lit on a new thread and on a thread's own page, as the reference's does.
           const onThread = route.name === "new" || route.name === "job";
           const on =
-            t.label === "Company brain" ? route.name === "wiki" : route.name === t.match || (t.match === "home" && onThread);
+            t.label === "Company brain"
+              ? route.name === "wiki"
+              : route.name === t.match ||
+                (t.match === "home" && onThread) ||
+                (t.match === "team" && route.name.startsWith("team"));
           return (
             <button
               key={t.label}

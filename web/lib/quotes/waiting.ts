@@ -1,7 +1,11 @@
 // Quotes that were drafted and never sent (devis.csv statut a_envoyer), read from the data index.
-import { findIntervention, loadIndex, type QuoteRec } from "@/lib/data";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { findIntervention, findQuote, loadIndex, parseCsv, type QuoteRec } from "@/lib/data";
+import { findDataDir } from "@/lib/tom/data";
+import type { WaitingCaseInput } from "@/lib/tom/machine";
 import { detectMachineType } from "@/lib/tom/evidence";
-import type { Branch } from "@/lib/contract";
+import type { Branch, SourceRef } from "@/lib/contract";
 
 export const AS_OF = "2026-12-19";
 export const SHOWCASE_ID = "DV26-01439";
@@ -59,13 +63,47 @@ export function findWaiting(id: string): WaitingQuote | null {
   return waitingQuotes().quotes.find((q) => q.id === id) ?? null;
 }
 
-/** The request Tom works from: the real row in plain words. Machine type comes from the work type and the visit notes. */
-export function caseInput(q: WaitingQuote) {
+const dateLong = (d: string | null) =>
+  d ? new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "an unknown date";
+
+let contacts: Map<string, boolean> | null = null;
+/** Customer ids with a phone or email on file in the two CRM exports. */
+function contactOnFile(customerId: string): boolean {
+  if (!contacts) {
+    contacts = new Map();
+    const dir = findDataDir();
+    for (const r of parseCsv(readFileSync(path.join(dir, "crm/clients_idf_sellsy.csv"), "utf8"))) {
+      contacts.set(r.id_client, Boolean((r.telephone ?? "").trim() || (r.email ?? "").trim()));
+    }
+    for (const r of parseCsv(readFileSync(path.join(dir, "crm/clients_lyon_ebp.csv"), "utf8").replace(/^\uFEFF/, ""), ";")) {
+      contacts.set(r.Code, Boolean((r["Tél"] ?? "").trim()));
+    }
+  }
+  return contacts.get(customerId) ?? false;
+}
+
+/** Tom's review of the existing draft: the original price, and what is or is not on file. Nothing is re-priced. */
+export function caseInput(q: WaitingQuote): WaitingCaseInput {
+  const rec = findQuote(q.id);
+  const visit = q.intervention_id ? findIntervention(q.intervention_id) : null;
   const machineHint = detectMachineType(`${q.work_type} ${q.field_note ?? ""}`);
-  const lines = [
-    `This quote was drafted on ${q.requested ?? "an unknown date"} and never sent (${q.age_days ?? "?"} days ago).`,
-    `Work: ${q.work_type_label}. Branch: ${q.branch_label}. Drafted value: €${(q.value_cents / 100).toFixed(2)} excl. VAT.`,
+  const draftedOn = dateLong(q.requested);
+  const sources: SourceRef[] = [rec?.src ?? { file: "commerce/devis.csv", key: q.id }];
+  if (visit) sources.push(visit.src);
+  const checks = [
+    { label: "Customer contact", ok: contactOnFile(q.customer_id), yes: "Customer phone or email is on file", no: "No customer phone or email on file" },
+    { label: "Visit report", ok: Boolean(visit?.report), yes: "The technician's visit report is on file", no: "No visit report linked to this quote" },
+    { label: "Machine", ok: Boolean(visit?.equipment), yes: "The machine is identified from the visit", no: "The machine is not identified" },
   ];
-  lines.push("Build a fresh repair estimate from the 2026 rate card, so it can be compared with the drafted price before it goes out.");
-  return { quoteId: q.id, text: lines.join("\n"), branch: q.branch, machineHint, label: `${q.work_type_label}, ${q.branch_label}` };
+  const text = [
+    `A quote drafted on ${draftedOn} was never sent. It has waited ${q.age_days ?? "?"} days.`,
+    `Work: ${q.work_type_label}. Branch: ${q.branch_label}. Drafted price: €${(q.value_cents / 100).toLocaleString("en-GB", { minimumFractionDigits: 2 })} excl. VAT.`,
+  ].join("\n");
+  return {
+    quoteId: q.id, text, branch: q.branch, machineHint, label: `${q.work_type_label}, ${q.branch_label}`,
+    draft: {
+      value_cents: q.value_cents, work_label: q.work_type_label, drafted_on: draftedOn, age_days: q.age_days ?? 0,
+      sources, checks: checks.map((c) => ({ label: c.label, ok: c.ok, text: c.ok ? c.yes : c.no })),
+    },
+  };
 }

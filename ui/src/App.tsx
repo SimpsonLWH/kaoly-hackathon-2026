@@ -29,6 +29,7 @@ import { TeamArea } from "./team-frame";
 import { TeamsProvider } from "./teams-context";
 import { TermsGate } from "./terms-gate";
 import { Threads } from "./threads";
+const WorkDocPage = lazy(() => import("./work-doc").then((m) => ({ default: m.WorkDocPage })));
 const HireVote = lazy(() => import("./hire-vote").then((m) => ({ default: m.HireVote })));
 import { AgentLogo } from "./ui";
 
@@ -43,6 +44,7 @@ const ToolPermissionsPage = lazy(() =>
   import("./tool-permissions-page").then((m) => ({ default: m.ToolPermissionsPage })),
 );
 const InboxPage = lazy(() => import("./inbox-page").then((m) => ({ default: m.InboxPage })));
+const EmployeePage = lazy(() => import("./employee-page").then((m) => ({ default: m.EmployeePage })));
 const BillingCheck = lazy(() => import("./billing-check").then((m) => ({ default: m.BillingCheck })));
 const Wiki = lazy(() => import("./wiki").then((m) => ({ default: m.Wiki })));
 const Palette = lazy(() => import("./palette").then((m) => ({ default: m.Palette })));
@@ -214,11 +216,13 @@ function Page({ route }: { route: Route }) {
             ) : (
               <GoogleConnectionsPage />
             ))}
+          {route.name === "team-employee" && <EmployeePage id={route.id} />}
           {route.name === "wiki" && <Wiki slug={route.slug} />}
           {route.name === "billing-check" && <BillingCheck />}
           {route.name === "content" && <ContentPage route={route} />}
           {route.name === "quotes-waiting" && <QuotesWaiting />}
           {route.name === "hire-vote" && <HireVote />}
+          {route.name === "work-doc" && <WorkDocPage id={route.id} />}
           {route.name === "notfound" && <NotFound />}
         </Suspense>
       </PageBoundary>

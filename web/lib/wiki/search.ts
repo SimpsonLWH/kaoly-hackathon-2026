@@ -31,8 +31,27 @@ export class WikiSearch {
     this.avg = this.docs.reduce((a, d) => a + d.len, 0) / Math.max(1, this.docs.length);
   }
 
+  /** A word the pages do not hold, swapped for the closest word they do ("tehcnical" is "technical"). */
+  private fix(t: string): string {
+    if (this.df.has(t) || t.length < 4 || /\d/.test(t)) return t;
+    const max = t.length >= 7 ? 2 : 1;
+    let best = t;
+    let bestD = max + 1;
+    let bestN = 0;
+    for (const [w, n] of this.df) {
+      if (Math.abs(w.length - t.length) > max) continue;
+      const d = editDistance(t, w, max);
+      if (d < bestD || (d === bestD && n > bestN)) {
+        best = w;
+        bestD = d;
+        bestN = n;
+      }
+    }
+    return bestD <= max ? best : t;
+  }
+
   search(q: string, opts: { limit?: number; employee?: string; type?: string } = {}): WikiSearchHit[] {
-    const qt = [...new Set(tokenize(q))];
+    const qt = [...new Set(tokenize(q).map((t) => this.fix(t)))];
     if (!qt.length) return [];
     const N = this.docs.length;
     const k1 = 1.2, b = 0.75;
@@ -59,4 +78,26 @@ export class WikiSearch {
     }
     return hits.sort((a, c) => c.score - a.score).slice(0, opts.limit ?? 10);
   }
+}
+
+/** Edit distance with swaps of two neighbours counted as one, stopping early past `max`. */
+export function editDistance(a: string, b: string, max = 2): number {
+  const rows: number[][] = [];
+  for (let i = 0; i <= a.length; i++) {
+    rows.push([i]);
+    let low = i;
+    for (let j = 1; j <= b.length; j++) {
+      if (i === 0) {
+        rows[0]![j] = j;
+        continue;
+      }
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let v = Math.min(rows[i - 1]![j]! + 1, rows[i]![j - 1]! + 1, rows[i - 1]![j - 1]! + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, rows[i - 2]![j - 2]! + 1);
+      rows[i]![j] = v;
+      if (v < low) low = v;
+    }
+    if (i > 0 && low > max) return max + 1;
+  }
+  return rows[a.length]![b.length]!;
 }

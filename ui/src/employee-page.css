@@ -1,0 +1,31 @@
+/* One AI employee's page: a face and name header, then reasons, the Ask box and the latest work. */
+.emp-page { display: grid; gap: 32px; max-width: 760px; }
+.emp-back { justify-self: start; }
+.emp-head { display: flex; align-items: center; gap: 24px; }
+.emp-face { flex: none; width: 112px; height: 112px; display: grid; place-items: center; }
+.emp-head-text { display: grid; gap: 4px; min-width: 0; }
+.emp-name { margin: 0; }
+.emp-role { font: 600 15px/22px var(--font); color: var(--t-text-2); }
+.emp-does { font: calc(405 + var(--w-lift)) 15px/23px var(--font); color: var(--t-text); }
+.emp-hire { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.emp-badge { display: inline-flex; padding: 3px 10px; border-radius: 999px; font: 525 13px/18px var(--font); background: var(--t-raised); color: var(--t-text); }
+.emp-badge-next { background: color-mix(in oklab, var(--t-accent) 16%, transparent); color: var(--t-accent); }
+.emp-section { display: grid; gap: 12px; }
+.emp-why { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.emp-why li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-top: 1px solid var(--t-line); font: calc(405 + var(--w-lift)) 15px/23px var(--font); }
+.emp-why li:first-child { border-top: 0; padding-top: 0; }
+.emp-why .wiki-chat-link { flex: none; }
+.emp-ask { display: grid; gap: 12px; }
+.emp-ask-list { display: flex; flex-direction: column; gap: 12px; }
+.emp-composer { margin: 0; }
+.emp-cites { margin-top: 6px; }
+.emp-cite-static { cursor: default; }
+@media (max-width: 700px) {
+  .emp-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .emp-why li { flex-direction: column; gap: 4px; }
+}
+.emp-act-card { margin-top: 8px; padding: 12px; border: 1px solid var(--t-line); border-radius: 12px; display: grid; gap: 6px; }
+.emp-act-title { font: 600 14px/20px var(--font); }
+.emp-act-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: calc(405 + var(--w-lift)) 14px/21px var(--font); }
+.emp-act-rows li { display: flex; justify-content: space-between; gap: 12px; }
+.emp-act-open { justify-self: start; margin-top: 8px; }

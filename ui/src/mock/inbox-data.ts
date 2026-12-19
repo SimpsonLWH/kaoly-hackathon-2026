@@ -1,4 +1,4 @@
-// Ash's Inbox for the landing demo: her waiting cards (Dmitri's swap, Mrs Pathak's boiler, Hana's study group, with the
+// Ash's Inbox for the landing demo: her waiting cards (Karim's swap, Mrs Moreau's boiler, Léa's study group, with the
 // clash flagged), and the notifications on the morning page. Nothing is sent: every action on the demo is a fixed state.
 // Invented names throughout.
 

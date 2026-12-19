@@ -5,6 +5,8 @@ import { accept, getCaseView, intakeBakery, keys, type CaseView, type TomDeps } 
 import { ruleIntent, type EmailIntent } from "../tom/llm";
 import { quoteCard, replyText, type Lang, type SpokenAction } from "./reply";
 import type { Card } from "./card";
+import { keyFromRole } from "../askhire/service";
+import type { ChoiceKey } from "../hire/evidence";
 import {
   HIRE_RE,
   TEAM,
@@ -12,6 +14,8 @@ import {
   askCompany,
   blockedParts,
   dispatchStatus,
+  findBottlenecks,
+  hireForBottleneckTurn,
   hirePartsCoordinator,
   routeText,
   unbilledVisits,
@@ -23,6 +27,7 @@ import {
 export const MAX_TRANSCRIPT_CHARS = 1500;
 const HIRE_WINDOW_MS = 5 * 60_000;
 const hireKey = (sid: string) => `speech:hire_pending:${sid}`;
+const roleHireKey = (sid: string) => `speech:role_hire_pending:${sid}`;
 
 export type TeamAction = SpokenAction | "answered" | "team" | "hire_confirm" | "hired";
 
@@ -43,7 +48,7 @@ export interface TurnResult {
 
 // Words that mean "my machine broke" even when the model says "other" (for example a greeting first).
 const PROBLEM = /(panne|broke|broken|died|dead|freezer|fridge|congélateur|congelateur|frigo|chambre froide|boulanger|bakery|ne marche|ne fonctionne|répar|repair|quote|devis|fuit|leak)/i;
-const WHO: Who[] = ["tom", "billing", "dispatch", "parts", "ask"];
+const WHO: Who[] = ["tom", "billing", "dispatch", "parts", "bottleneck", "ask"];
 
 /** `route` is the home composer's pick (routeRequest in the UI) when the browser sends one; else the same rules run here. */
 export async function runTurn(deps: TomDeps, sessionId: string, rawText: string, lang: Lang, route?: string | null): Promise<TurnResult> {
@@ -62,6 +67,18 @@ export async function runTurn(deps: TomDeps, sessionId: string, rawText: string,
     return team("hired", await hirePartsCoordinator(sessionId, true, lang));
   }
 
+  // Same for "hire the collections (or renewals) assistant?".
+  const rolePending = await deps.store.get<{ key: ChoiceKey; at: number }>(roleHireKey(sessionId));
+  if (rolePending?.at && Date.now() - rolePending.at < HIRE_WINDOW_MS && YES_RE.test(transcript)) {
+    await deps.store.set(roleHireKey(sessionId), { key: rolePending.key, at: 0 });
+    return team("hired", await hireForBottleneckTurn(rolePending.key, true, lang));
+  }
+  const roleKey = HIRE_RE.test(transcript) ? keyFromRole(transcript) : null;
+  if (roleKey === "collections" || roleKey === "renewals") {
+    await deps.store.set(roleHireKey(sessionId), { key: roleKey, at: Date.now() });
+    return team("hire_confirm", await hireForBottleneckTurn(roleKey, false, lang));
+  }
+
   const caseId = await deps.store.get<string>(keys.sessionCase(sessionId));
   const existing = caseId ? await getCaseView(deps.store, caseId) : null;
   const who: Who = WHO.includes(route as Who) ? (route as Who) : routeText(transcript);
@@ -71,6 +88,7 @@ export async function runTurn(deps: TomDeps, sessionId: string, rawText: string,
     await deps.store.set(hireKey(sessionId), Date.now());
     return team("hire_confirm", await hirePartsCoordinator(sessionId, false, lang));
   }
+  if (who === "bottleneck") return team("team", await findBottlenecks(lang));
   if (who === "billing") return team("team", await unbilledVisits(sessionId, lang));
   if (who === "dispatch") return team("team", await dispatchStatus(sessionId, lang));
   if (who === "parts") return team("team", await blockedParts(lang));

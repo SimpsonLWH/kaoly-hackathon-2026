@@ -87,6 +87,12 @@ const RULES: [Employee, RegExp][] = [
   ],
 ];
 
+/** "What's slowing us down?", "Where are we losing money?", "Who should we hire?": the bottleneck cards answer, before
+ * any employee's keywords. Same rule as the server router (web/lib/speech/team.ts). */
+export const BOTTLENECK_RE =
+  /\b(slow(ing)? us down|bottlenecks?|choke ?points?|losing money|lose money|who should we hire|hire (next|someone)|what('?s| is) stuck|(biggest|main|top) (problems?|issues?))\b/i;
+export const isBottleneckAsk = (text: string) => BOTTLENECK_RE.test(text);
+
 /** The AI employee a typed request goes to. Nothing matched: Ask the company. */
 export function routeRequest(text: string): Employee {
   for (const [who, rule] of RULES) if (rule.test(text)) return who;
@@ -197,10 +203,58 @@ async function tomTurn(text: string): Promise<{ reply: string; case_id?: string 
   return { reply: String(json.reply ?? ""), ...(json.case_id ? { case_id: String(json.case_id) } : {}) };
 }
 
+// ---- Bottlenecks and hiring for them ----
+
+type Bottleneck = { key: string; role: string; employee_id: string; number: string; line: string; hired: boolean; doc_id: string | null };
+
+/** The thread the last bottleneck answer went to: a hire from its cards posts the new hire's first document there. */
+let bottleneckThread: string | null = null;
+
+export function bottleneckCards(list: Bottleneck[]): string {
+  const cards = list.map((b) => {
+    const act = b.hired
+      ? `Already on the team${b.doc_id ? ` · [Open its first document](${appLink(`/docs/${b.doc_id}`)})` : ""}`
+      : `[Hire for this](${actionLink(`askhire:${b.key}`)})`;
+    return `**${b.number}** · ${b.role}\n\n${b.line}\n\n${act}`;
+  });
+  return `Three places where work is stuck, from the records.\n\n${cards.join("\n\n---\n\n")}`;
+}
+
+type HireAnswer = { hired: boolean; already_on_team: boolean; role: string; doc: { id: string; title: string; summary: string; approval_id: string; on_approve: string } };
+
+export function docCard(r: HireAnswer): string {
+  const head = r.hired ? `${r.role} joined the team and finished a first task.` : `${r.role} is already on the team. Here is its first document.`;
+  return `${head}\n\n[${r.doc.title}](${appLink(`/docs/${r.doc.id}`)})\n\n${r.doc.summary}\n\n[Review the plan](${appLink(`/docs/${r.doc.id}`)}) · [Approve the plan](${actionLink(`approve-plan:${r.doc.approval_id}`)})\n\n${r.doc.on_approve}`;
+}
+
+async function bottleneckAnswer(threadId: string): Promise<void> {
+  bottleneckThread = threadId;
+  const reply = sayLive(threadId, "Team");
+  try {
+    const r = await getJson("/api/askhire");
+    reply.end(bottleneckCards(r.bottlenecks ?? []));
+  } catch {
+    reply.end("I could not read the records just now. Try again in a moment.");
+  }
+}
+
+/** Hire for one bottleneck. The first document lands in the thread that asked. */
+async function hireForBottleneck(key: string): Promise<string> {
+  const r = (await postJson("/api/askhire/hire", { role: key })) as HireAnswer;
+  if (bottleneckThread) say(bottleneckThread, "assistant", docCard(r), r.role);
+  return `${r.hired ? `${r.role} hired.` : "Already on the team."} First document: ${r.doc.title}.`;
+}
+
 // ---- Sending ----
 
 /** The home composer: the request goes to the AI employee the keywords name, and its thread opens. */
 export async function startRouted(text: string, rememberCase: (id: string) => void): Promise<{ threadId: string }> {
+  if (isBottleneckAsk(text)) {
+    const id = openLocalThread("ask", short(text));
+    say(id, "user", text);
+    void bottleneckAnswer(id);
+    return { threadId: id };
+  }
   const who = routeRequest(text);
   if (who === "tom") {
     const turn = await tomTurn(text);
@@ -287,6 +341,10 @@ export async function sendInThread(threadId: string, text: string, rememberCase:
   }
   const who = (Object.entries(GUIDE_THREAD).find(([, id]) => id === threadId)?.[0] as Employee | undefined) ?? "ask";
   say(threadId, "user", text);
+  if (isBottleneckAsk(text)) {
+    void bottleneckAnswer(threadId);
+    return { ok: true };
+  }
   void answerIn(threadId, who, text);
   return { ok: true };
 }
@@ -462,6 +520,11 @@ export async function runAction(action: string): Promise<string> {
     case "case-accept":
       await postJson(`/api/cases/${id}/accept`, {});
       return "Customer's yes recorded. Dispatch got the job.";
+    case "askhire":
+      return hireForBottleneck(decodeURIComponent(id));
+    case "approve-plan":
+      await postJson(`/api/approvals/${id}/approve`, {});
+      return "Plan approved. No messages were sent.";
     case "hire":
       await postJson("/api/hire", { employee_id: decodeURIComponent(id) });
       return "Parts coordinator hired. The hire and its handoff are in the team activity.";

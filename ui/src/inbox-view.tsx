@@ -116,8 +116,11 @@ function Groups({
   actionsFor,
   toolsFor,
   onOpened,
+  onActivate,
   history,
 }: {
+  /** A click on the row's title that does the row's job at once (open its thread); true when it did. */
+  onActivate?: (row: InboxRow) => boolean;
   rows: InboxRow[];
   now: number;
   open: string | null;
@@ -137,8 +140,9 @@ function Groups({
           history={history}
           open={open === row.id}
           onToggle={() => {
-            setOpen(open === row.id ? null : row.id);
             onOpened?.(row);
+            if (onActivate?.(row)) return;
+            setOpen(open === row.id ? null : row.id);
           }}
           actions={actionsFor?.(row)}
           tools={toolsFor?.(row)}
@@ -329,6 +333,11 @@ export function InboxView(props: InboxViewProps) {
               open={open}
               setOpen={setOpen}
               onOpened={opened}
+              onActivate={(row) => {
+                if (!onOpenThread || !row.threadId) return false;
+                onOpenThread(row.threadId);
+                return true;
+              }}
               toolsFor={(row) => (
                 <>
                   {onContinue && (

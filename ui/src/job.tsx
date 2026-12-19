@@ -34,7 +34,8 @@ import { AttachmentChip, Avatar, Composer, SPRING } from "./ui";
 import "./composer.css";
 import { mascotUrl } from "./agent-accent";
 import { AgentFace } from "./agent-face";
-import { faceKeyOf, faceKeyOfText } from "./agent-mood";
+import { faceKeyOf, faceKeyOfText, faceKeyOfThread } from "./agent-mood";
+import { openEmployee, pageFace } from "./employee-link";
 import { useReveal } from "./use-reveal";
 import { type MentionRoutine, routineIcon } from "./composer-mentions";
 import { TIcon } from "./glyphs";
@@ -369,7 +370,7 @@ export function Job({
             >
               <TIcon name="collapseSidebar" size={14} stroke={2} />
             </button>
-            {enabled("thread-people") && <ThreadPeople threadId={id} agentName={agentName} agentSlug={agentSlug} />}
+            {enabled("thread-people") && <ThreadPeople threadId={id} agentName={agentName} agentSlug={agentSlug} face={faceKeyOfThread(id)} />}
             {/* Email and text has no place in the reference's header: it comes back with our extra screens. */}
             {enabled("reach") && enabled("extra-screens") && (
               <ReachTrigger ref={reachTrigger} agentName={agentName} onOpen={() => setReaching(true)} />
@@ -723,14 +724,20 @@ function AgentBubble({
   const text = useReveal(message.text, !!message.draft);
   const thinking = !!message.draft && !message.text && !message.unfinished;
   const face = faceKeyOf(message.agentLabel) ?? faceKeyOfText(message.text);
-  const still = face ? <img src={`/faces/${face}.svg`} alt="" width={32} height={32} /> : <img src={mascot} alt="" width={32} height={32} />;
+  const still = face ? <img src={`/faces/${face}.png`} alt="" width={32} height={32} /> : <img src={mascot} alt="" width={32} height={32} />;
   return (
     <div className="bubble-row agent-row">
       <span className="agent-mark">{live || message.draft ? <AgentFace face={face} size={44} fallback={still} /> : still}</span>
       <div className="bubble-stack">
         <div className={`host${message.kind === "result" ? " result" : ""}${message.draft ? " draft" : ""}`}>
           <span className="bubble-head">
-            <span className="bubble-author agent-tag">{message.agentLabel ?? agent}</span>
+            {pageFace(message.agentLabel) ? (
+              <button type="button" className="bubble-author agent-tag emp-author" onClick={() => openEmployee(pageFace(message.agentLabel)!)}>
+                {message.agentLabel}
+              </button>
+            ) : (
+              <span className="bubble-author agent-tag">{message.agentLabel ?? agent}</span>
+            )}
             {message.at && <span className="bubble-time">{clockTime(message.at)}</span>}
           </span>
           {thinking && (

@@ -1,11 +1,10 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { pageGroups } from "./agent-helpers";
-import { mascotUrl } from "./agent-accent";
 import { AgentFace } from "./agent-face";
 import { type FaceKey, faceKeyOf, setTalking, track } from "./agent-mood";
 import { streamBrain, tidyAnswer } from "./data/answer-stream";
-import { appSlugOf, type BrainAnswer, employeeOf, useWikiPages } from "./data/wiki";
+import { apiSlugOf, appSlugOf, type BrainAnswer, employeeOf, navIconOf, useWikiPages } from "./data/wiki";
 import { useReveal } from "./use-reveal";
 import { TIcon } from "./glyphs";
 import { Prose } from "./markdown";
@@ -36,6 +35,8 @@ export function openRoute(slug: string): Route {
 /** What the shared chat is about: the page a section belongs to, shown as the composer's chip. */
 export interface WikiChatScope {
   label: string;
+  /** A question to start the composer with. */
+  question?: string;
 }
 
 const WikiChatContext = createContext<((scope: WikiChatScope) => void) | null>(null);
@@ -69,13 +70,21 @@ export function WikiFrame({
   const nav: SubNavItem[] = [];
   if (groups && !bare) {
     for (const p of groups.main.filter((q) => q.slug !== PEOPLE)) {
-      nav.push({ id: p.slug, label: navLabel(p.title), on: p.slug === current, onClick: () => open(p.slug) });
+      const groupIcon = navIconOf(p.slug, null);
+      nav.push({
+        id: p.slug,
+        label: navLabel(p.title),
+        on: p.slug === current,
+        onClick: () => open(p.slug),
+        ...(groupIcon ? { icon: groupIcon } : {}),
+      });
       // Recent updates sits under Overview, indented.
       if (p.slug === "overview")
         nav.push({
           id: RECENT,
           label: "Recent updates",
           indent: true,
+          icon: "clock",
           on: current === RECENT,
           onClick: () => open(RECENT),
         });
@@ -83,15 +92,18 @@ export function WikiFrame({
       const children = pages?.filter((q) => q.parent === p.slug) ?? [];
       const expanded = p.slug === current || children.some((q) => q.slug === current);
       if (expanded)
-        for (const q of children)
+        for (const q of children) {
+          const childIcon = navIconOf(q.slug, p.slug);
           nav.push({
             id: q.slug,
             label: q.title,
             indent: true,
+            ...(childIcon ? { icon: childIcon } : {}),
             ...(p.slug === "ai-employees" ? { mark: personMark(q.title.replace(/^What\s+/, "")) } : {}),
             on: q.slug === current,
             onClick: () => open(q.slug),
           });
+        }
     }
     for (const p of groups.profile)
       nav.push({
@@ -120,6 +132,7 @@ export function WikiFrame({
     <WikiChatContext.Provider value={openChat}>
       <Section
         title="Company brain"
+        subClass="sub-wiki"
         nav={nav}
         right={
           <>
@@ -147,7 +160,7 @@ export function WikiFrame({
         }
       >
         {children(pages, problem)}
-        <AnimatePresence>{chat && <WikiChat key="chat" scope={chat.scope} current={current} onClose={closeChat} />}</AnimatePresence>
+        <AnimatePresence>{chat && <WikiChat key={chat.scope?.question ?? "chat"} scope={chat.scope} current={current} onClose={closeChat} />}</AnimatePresence>
         <AnimatePresence>
           {searching && <WikiSearchPanel key="search" onClose={closeSearch} onOpen={(slug) => go(openRoute(slug))} />}
         </AnimatePresence>
@@ -167,7 +180,7 @@ function WikiChat({
   onClose,
 }: { scope: WikiChatScope | null; current: string; onClose: () => void }) {
   const reduced = useReducedMotion();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(scope?.question ?? "");
   // answer: undefined while asking, null when the ask failed; live: the answer so far while it streams.
   const [sent, setSent] = useState<{ text: string; face: FaceKey; live: string; answer: BrainAnswer | null | undefined }[]>([]);
   const [busy, setBusy] = useState(false);
@@ -189,6 +202,8 @@ function WikiChat({
     setText("");
     // On an AI employee's page, the answer keeps to what that employee knows, in that employee's face; else Tom's.
     const employee = (await employeeOf(current).catch(() => null)) ?? undefined;
+    // The open page goes first in what the brain reads, so "this team" means this page.
+    const page = (await apiSlugOf(current).catch(() => null)) ?? undefined;
     const face = faceKeyOf(employee) ?? "tom";
     setSent((list) => [...list, { text: words, face, live: "", answer: undefined }]);
     const update = (change: (m: (typeof sent)[number]) => Partial<(typeof sent)[number]>) =>
@@ -199,7 +214,7 @@ function WikiChat({
       first();
       setTalking(face, true);
       update(() => ({ live }));
-    }).catch(() => null);
+    }, page).catch(() => null);
     first();
     setTalking(face, false);
     update(() => ({ answer }));
@@ -274,13 +289,20 @@ function WikiChat({
  * source files are the hover text). */
 function ChatAnswer({ face, live, answer }: { face: FaceKey; live: string; answer: BrainAnswer | null | undefined }) {
   const done = answer !== undefined;
-  const { text, sources } = answer ? tidyAnswer(answer.answer, answer.citations) : tidyAnswer(live);
+  const { pages } = useWikiPages();
+  const tidy = answer ? tidyAnswer(answer.answer, answer.citations) : tidyAnswer(live);
+  const text = tidy.text;
+  // Every source shows a page title: a mark the answer did not name takes the page's own title, or is left out.
+  const pageOf = (slug: string) => appSlugOf(slug.replace(/^live-/, ""));
+  const sources = tidy.sources
+    .map((s) => ({ ...s, title: s.title || pages?.find((p) => p.slug === pageOf(s.slug))?.title || "" }))
+    .filter((s) => s.title);
   const shown = useReveal(text, !done);
   const thinking = !done && !live;
   return (
     <div className="bubble-row agent-row wiki-chat-answer">
       <span className="agent-mark">
-        <AgentFace face={face} size={32} fallback={<img src={mascotUrl("robot")} alt="" width={28} height={28} />} />
+        <AgentFace face={face} size={32} fallback={<img src={`/faces/${face}.png`} alt="" width={32} height={32} />} />
       </span>
       <div className="bubble-stack">
         {answer === null ? (
@@ -308,7 +330,7 @@ function ChatAnswer({ face, live, answer }: { face: FaceKey; live: string; answe
               type="button"
               className="wiki-chat-link"
               title={s.files.join(" · ")}
-              onClick={() => go(openRoute(appSlugOf(s.slug)))}
+              onClick={() => go(openRoute(pageOf(s.slug)))}
             >
               {s.title} →
             </button>

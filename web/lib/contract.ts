@@ -62,7 +62,7 @@ export interface FeedEvent {
 export type QuoteState =
   | "new" | "triaging" | "blocked_chasing" | "ready_for_review" | "approved" | "sent" | "accepted" | "booked" | "rejected";
 
-export interface QuoteLine { label: string; qty: number; unit_cents: number; source: SourceRef | null; note?: string }
+export interface QuoteLine { label: string; qty: number; unit_cents: number; source: SourceRef | null; note?: string; /** Shown instead of the file label, e.g. "Original draft, 2 Oct 2026". */ source_label?: string }
 
 export interface Quote {
   id: string;
@@ -104,7 +104,7 @@ export interface Handoff {
   session_id: string | null;
 }
 
-export type ApprovalKind = "quote" | "invoice_draft" | "reminder";
+export type ApprovalKind = "quote" | "invoice_draft" | "reminder" | "plan";
 export interface ApprovalItem {
   id: string;
   kind: ApprovalKind;

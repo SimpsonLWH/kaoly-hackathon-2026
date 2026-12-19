@@ -10,11 +10,11 @@ export const ASH_DASHBOARD: Dashboard = {
   myName: "Ash",
   myEmail: "ash@pemblo.com",
   people: ["ash", "dmitri", "gwen", "hana", "wren"],
-  names: { ash: "Ash", pip: "Pip", dmitri: "Dmitri", gwen: "Mrs Pathak", hana: "Hana", wren: "Wren" },
+  names: { ash: "Ash", pip: "Pip", dmitri: "Karim", gwen: "Mrs Moreau", hana: "Léa", wren: "Wren" },
   jobs: [
     {
       id: "job-swap",
-      text: "Shift swap with Dmitri",
+      text: "Shift swap with Karim",
       status: "waiting",
       sessionId: "s-swap",
       from: "dmitri",
@@ -22,13 +22,13 @@ export const ASH_DASHBOARD: Dashboard = {
     },
     {
       id: "job-boiler",
-      text: "Boiler, Mrs Pathak",
+      text: "Boiler, Mrs Moreau",
       status: "waiting",
       sessionId: "s-boiler",
       from: "gwen",
       updatedAt: 0,
     },
-    { id: "job-study", text: "Study group, Hana", status: "waiting", sessionId: "s-study", from: "hana", updatedAt: 0 },
+    { id: "job-study", text: "Study group, Léa", status: "waiting", sessionId: "s-study", from: "hana", updatedAt: 0 },
   ],
   // No needsYou: the thread screen draws each approval once, from its own card. A needsYou entry here would draw it twice.
 };

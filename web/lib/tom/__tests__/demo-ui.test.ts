@@ -29,6 +29,15 @@ describe("hackathon demo copy", () => {
     ]);
   });
 
+  it("keeps the historical quote age and price without promising to send it", async () => {
+    fetchMock.mockResolvedValue(response({ items: [
+      { kind: "quote", state: "pending", title: "Send this 78-day-old quote: €8,242.09", amount_cents: 824209, on_approve: "The quote is marked approved and goes to Dispatch. No email is sent." },
+    ] }));
+    await expect(LIVE_QUERIES["teamsJoin:listRequestsAwaitingMyReview"]({})).resolves.toMatchObject([
+      { approval: { title: "Review this 78-day-old quote: €8,242.09", approveLabel: "Approve demo quote", note: "Internal demo approval only. No email is sent." } },
+    ]);
+  });
+
   it("puts approval above the line items and labels the inferred technician reply", async () => {
     const ts = "2026-12-19T12:00:00Z";
     fetchMock.mockImplementation(async (url) => String(url) === "/api/employees"
@@ -40,6 +49,7 @@ describe("hackathon demo copy", () => {
         events: [
           { kind: "chase_sent", ts, simulated: true, label: "Tom asked Sandrine which part fits (internal question, not delivered)" },
           { kind: "reply_attached", ts, simulated: true, label: "Reply from Sandrine (technician): seal" },
+          { actor: "emp_tom_01", kind: "draft_ready", ts, simulated: false, label: "Tom drafted quote Q-1: €250.42" },
         ],
       } }));
     const messages = await LIVE_QUERIES["messages:list"]({ threadId: "case_demo" }) as { _id: string; text: string }[];
@@ -48,6 +58,7 @@ describe("hackathon demo copy", () => {
     expect(messages.find((m) => m._id === "reply")?.text).toContain("Simulated technician lead · historical inference");
     expect(messages.find((m) => m._id === "timeline_case_demo")?.text).toContain("Simulated technician lead (Sandrine — historical inference)");
     expect(messages.find((m) => m._id === "timeline_case_demo")?.text).toContain("Tom drafted a technician question; it was not sent.");
+    expect(messages.find((m) => m._id === "timeline_case_demo")?.text).toContain("Tom drafted a quote, ready for your OK · €250.42");
   });
 
   it("reports internal approval and propagates a rejected approval request", async () => {

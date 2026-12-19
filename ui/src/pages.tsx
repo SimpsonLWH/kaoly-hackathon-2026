@@ -200,9 +200,11 @@ async function startFromHome(text: string, _mode: unknown, files: Parameters<typ
 }
 
 /** The new-thread box: the same one a thread has, with @ for your routines, your AI employee, your other threads and people you know. */
-function HomeComposer(props: {
+export function HomeComposer(props: {
   prefill: ComponentProps<typeof Composer>["initial"];
   serverDraft: ComponentProps<typeof Composer>["serverDraft"];
+  /** Off on the team overview, where the box sits below the cards and focusing it would scroll the page. */
+  autoFocus?: boolean;
 }) {
   const { useThreadHome } = useThreadData();
   const home = useThreadHome();
@@ -219,7 +221,7 @@ function HomeComposer(props: {
       large
       modes
       needsConnection
-      autoFocus
+      autoFocus={props.autoFocus ?? true}
       draftKey={NEW_THREAD_DRAFT}
       serverDraft={props.serverDraft}
       // No prefill is undefined, not "": an empty one would count as a prefill and stop the saved draft (browser or server) filling the box.
@@ -239,7 +241,7 @@ function HomeComposer(props: {
 }
 
 /** Pending invitations and approvals. */
-function HomeTeamInvites() {
+export function HomeTeamInvites() {
   const now = useTeams();
   return (
     <>

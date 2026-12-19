@@ -8,6 +8,7 @@ import { hireParts, partsHire, teamActivity, teamAudit } from "./live-team";
 
 import { confirmed, faceKeyOf, notePending, noteQuote, track } from "../agent-mood";
 import { onItsOwn } from "./live-voice";
+import { feedSentence, simulatedTechnicianLabel } from "./feed-words";
 import { plainText, sourceLabel } from "./plain";
 
 type Args = Record<string, unknown>;
@@ -120,6 +121,9 @@ const KIND_OWNER: Record<string, string> = {
   emp_tom_01: "Tom, Repair quotes",
   emp_billing_01: "Billing chaser",
   emp_dispatch_01: "Dispatch",
+  emp_parts_01: "Parts coordinator",
+  emp_collections_01: "Collections assistant",
+  emp_renewals_01: "Renewals assistant",
 };
 
 /** Who owns each pending approval, so the face of the employee whose approval is being sent shows it. */
@@ -140,7 +144,9 @@ async function approvalCards(): Promise<Any[]> {
   const pending = items.filter((i) => i.state === "pending");
   for (const i of pending) approvalOwner.set(String(i.id), String(i.owner));
   notePending(pending.map((i) => String(i.owner)));
-  pending.sort((a, b) => Number(b.kind === "quote") - Number(a.kind === "quote"));
+  // A new hire's plan first (it was just asked for), then quotes, then the rest.
+  const rank = (i: Any) => (i.kind === "plan" ? 2 : i.kind === "quote" ? 1 : 0);
+  pending.sort((a, b) => rank(b) - rank(a));
   const shown = pending.slice(0, 2).map((i) => ({ i, card: plainCard(i) }));
   // Two different quotes can share a title: name each by its quote number so the cards differ.
   for (const s of shown) {
@@ -174,19 +180,25 @@ function plainCard(i: Any): { title: string; detail: string; note: string; appro
   const sources = i.evidence?.length ?? 0;
   const detail = `${who} needs your OK · ${eur(i.amount_cents)} · ${sources} source${sources === 1 ? "" : "s"}`;
   if (i.kind === "quote") {
+    const byEmail = String(i.on_approve ?? "").startsWith("Tom emails");
+    const approveLabel = byEmail ? "Approve and email quote" : "Approve demo quote";
+    const note = byEmail ? "On approve: Tom emails the quote to the customer." : "Internal demo approval only. No email is sent.";
+    if (/^Send this \d+-day-old quote/.test(String(i.title))) {
+      return { title: byEmail ? String(i.title) : String(i.title).replace(/^Send this/, "Review this"), detail, approveLabel, note };
+    }
     const machine = String(i.title).split(": ").slice(1).join(": ").trim();
     const what = MACHINE[machine.toLowerCase()] ?? (machine ? `${machine} repair` : "repair");
-    const byEmail = String(i.on_approve ?? "").startsWith("Tom emails");
     const customer = /^Quote \S+ for (.+?):/.exec(String(i.title))?.[1] ?? "";
     const forWho = /^Bakery visitor [A-Z2-9]{6}$/i.test(customer) ? "a bakery" : /^Email requester [A-Z2-9]{6}$/i.test(customer) ? "an email customer" : customer;
     return {
       title: forWho ? `Quote for ${forWho}: ${what}` : `Quote: ${what}`,
       detail,
-      approveLabel: byEmail ? "Approve and email quote" : "Approve demo quote",
-      note: byEmail
-        ? "On approve: Tom emails the quote to the customer."
-        : "Internal demo approval only. No email is sent.",
+      approveLabel,
+      note,
     };
+  }
+  if (i.kind === "plan") {
+    return { title: String(i.title), detail: `${who} · first task · ${sources} rows from the records`, note: String(i.on_approve) };
   }
   if (i.kind === "invoice_draft") {
     const m = /\((\w+), (\d{4}-\d{2}-\d{2})\)/.exec(String(i.title));
@@ -210,6 +222,7 @@ type FeedEvent = {
   id: string;
   ts: string;
   actor: string;
+  to?: string[];
   kind: string;
   label: string;
   simulated: boolean;
@@ -218,13 +231,6 @@ type FeedEvent = {
 };
 
 const feed = async (): Promise<FeedEvent[]> => (await once("/api/feed")).events ?? [];
-
-function eventLabel(e: FeedEvent): string {
-  if (e.simulated && e.kind === "chase_sent") return "Tom drafted a technician question; it was not sent.";
-  if (e.simulated && e.kind === "reply_attached")
-    return e.label.replace(/^Reply from (.+?) \(technician\)/, "Simulated technician lead ($1 — historical inference)");
-  return e.label;
-}
 
 const ACTOR_THREAD: Record<string, string> = {
   emp_billing_01: "thread_billing",
@@ -235,23 +241,39 @@ const ACTOR_THREAD: Record<string, string> = {
 // The person who acted, in plain words: "You" for the visitor, else the employee's name.
 const actorName = (list: Employee[], actor: string) => (actor === "visitor" || actor === "operator" ? "You" : nameOf(list, actor));
 
+const eventSentence = (list: Employee[], e: FeedEvent): string =>
+  simulatedTechnicianLabel(e) ?? feedSentence(e.label, actorName(list, e.actor));
+
 // Only rows that open a thread: a feed event with no thread to open is not counted on the bell.
 async function inboxRows(): Promise<Any[]> {
   const [events, list] = await Promise.all([feed(), employees()]);
+  // A case this visitor cannot open (another visitor's, or gone) falls back to the employee's own thread, so every row opens.
+  const caseIds = [...new Set(events.map((e) => e.ref?.case_id).filter((c): c is string => !!c))];
+  const openable = new Set(
+    (await Promise.all(caseIds.map(async (c) => ((await caseView(c)) ? c : null)))).filter((c): c is string => !!c),
+  );
+  const target = (e: FeedEvent): string | null => {
+    const c = e.ref?.case_id;
+    if (c && openable.has(c)) return c;
+    const thread = ACTOR_THREAD[e.actor] ?? (e.to ?? []).map((t) => ACTOR_THREAD[t]).find(Boolean);
+    if (thread) return thread;
+    // Tom has no thread of his own: his page (the inbox opens "emp:<id>" there).
+    return e.actor === "emp_tom_01" || (e.to ?? []).includes("emp_tom_01") ? "emp:emp_tom_01" : null;
+  };
   return [...events]
-    .filter((e) => e.ref?.case_id || ACTOR_THREAD[e.actor])
+    .filter((e) => target(e) !== null)
     .sort((a, b) => at(b.ts) - at(a.ts))
     .map((e) => ({
       id: e.id,
       family: "other",
-      title: plainText(eventLabel(e)),
+      title: eventSentence(list, e),
       body: actorName(list, e.actor),
       trigger: e.kind.replace(/_/g, " "),
       status: "unread",
       tainted: false,
       createdAt: at(e.ts),
       deliveredAt: at(e.ts),
-      threadId: e.ref?.case_id ?? ACTOR_THREAD[e.actor] ?? null,
+      threadId: target(e),
     }));
 }
 
@@ -333,6 +355,24 @@ async function caseThreads(): Promise<Any[]> {
   return [...localThreadDocs(), ...views.map(caseThread).sort((a, b) => b.updatedAt - a.updatedAt)];
 }
 
+/** This visitor's case threads whose record mentions `text` (a quote number, a customer, a machine), for search. */
+export async function searchCases(text: string): Promise<{ id: string; title: string; snippet: string }[]> {
+  const q = text.trim().toLowerCase();
+  if (!q) return [];
+  const events = await feed().catch(() => [] as FeedEvent[]);
+  const ids = new Set<string>(rememberedCases());
+  for (const e of events) if (e.ref?.case_id) ids.add(e.ref.case_id);
+  for (const id of goneCases) ids.delete(id);
+  const views = (await Promise.all([...ids].map(caseView))).filter(Boolean);
+  return views
+    .filter((v) => JSON.stringify(v).toLowerCase().includes(q))
+    .map((v) => {
+      const t = caseThread(v);
+      const total = v.quote?.value_cents;
+      return { id: t._id, title: t.title, snippet: typeof total === "number" ? `Quote ${eur(total)} excl. VAT` : "Repair case" };
+    });
+}
+
 function message(threadId: string, id: string, role: "user" | "assistant", text: string, when: number) {
   return { _id: id, _creationTime: when, threadId, role, status: "final", text, createdAt: when, finalAt: when };
 }
@@ -351,7 +391,7 @@ async function caseMessages(id: string): Promise<Any[]> {
     const simulatedReply = m.kind === "reply" && m.simulated;
     const head = simulatedReply
       ? "**Simulated technician lead · historical inference**"
-      : `**${from} to ${to}**${tag ? ` · ${tag}` : ""}`;
+      : `**${to ? `${from} to ${to}` : from}**${tag ? ` · ${tag}` : ""}`;
     out.push({
       ...message(id, m.id, m.from === "customer" ? "user" : "assistant", `${head}\n\n${plainText(m.text)}`, at(m.ts)),
       ...(m.from === "customer" ? {} : { agentLabel: simulatedReply ? "Tom" : from }),
@@ -360,7 +400,7 @@ async function caseMessages(id: string): Promise<Any[]> {
   const q = view.quote;
   if (q) {
     const rows = (q.lines ?? [])
-      .map((l: Any) => `| ${plainText(l.label)} | ${l.qty} | ${eur(l.unit_cents)} | ${sourceLabel(l.source?.file)} |`)
+      .map((l: Any) => `| ${plainText(l.label)} | ${l.qty} | ${eur(l.unit_cents)} | ${l.source_label ?? sourceLabel(l.source?.file)} |`)
       .join("\n");
     const state = view.approval?.state ?? q.state;
     const pending = q.state === "ready_for_review" && state === "pending";
@@ -383,6 +423,8 @@ async function caseMessages(id: string): Promise<Any[]> {
       "",
       q.pdf_url ? `[Open the quote PDF](${appLink(q.pdf_url)})` : "",
       "",
+      "Historical median: 6 days from request to send.",
+      "",
       "| Line | Qty | Unit | Source |",
       "| --- | --- | --- | --- |",
       rows,
@@ -392,7 +434,7 @@ async function caseMessages(id: string): Promise<Any[]> {
   if (events.length) {
     const lines = events.map(
       (e) =>
-        `- ${new Date(at(e.ts)).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} ${plainText(eventLabel(e))}`,
+        `- ${new Date(at(e.ts)).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} ${eventSentence(list, e)}`,
     );
     out.push(message(id, `timeline_${id}`, "assistant", `**Timeline**\n\n${lines.join("\n")}`, lastEvent + 2));
   }

@@ -1,6 +1,8 @@
 // The Team area, live: the team's activity and logs from this visitor's feed (/api/feed), and hiring the parts
 // coordinator (POST /api/hire). The registry lines sit in ./live.
 
+import { simulatedTechnicianLabel } from "./feed-words";
+
 type Args = Record<string, unknown>;
 // biome-ignore lint/suspicious/noExplicitAny: API answers are read field by field.
 type Any = any;
@@ -30,9 +32,18 @@ async function namesOf(): Promise<Record<string, string>> {
   }
 }
 
-type FeedEvent = { id: string; ts: string; actor: string; kind: string; label: string; simulated?: boolean };
+type FeedEvent = {
+  id: string;
+  ts: string;
+  actor: string;
+  to?: string[];
+  kind: string;
+  label: string;
+  simulated?: boolean;
+  ref?: { case_id?: string };
+};
 
-/** This visitor's feed, newest first, as team activity lines. The line's words are the feed's own label. */
+/** This visitor's feed, newest first, as team activity lines. */
 async function feedItems(): Promise<Any[]> {
   const [feed, names] = await Promise.all([get("/api/feed?limit=200"), namesOf()]);
   const events: FeedEvent[] = feed.events ?? [];
@@ -43,9 +54,15 @@ async function feedItems(): Promise<Any[]> {
       feedKind: e.kind,
       role: null,
       at: Date.parse(e.ts) || Date.now(),
-      actorName: names[e.actor] ?? (e.actor.startsWith("human:") ? "Technician" : e.actor),
+      actorId: e.actor,
+      toIds: e.to ?? [],
+      caseId: e.ref?.case_id ?? null,
+      actorName:
+        e.actor === "visitor" || e.actor === "operator"
+          ? "You"
+          : (names[e.actor] ?? (e.actor.startsWith("human:") ? "Technician" : e.actor)),
       targetName: null,
-      detail: e.label,
+      detail: simulatedTechnicianLabel(e) ?? e.label,
     }))
     .sort((a, b) => b.at - a.at);
 }

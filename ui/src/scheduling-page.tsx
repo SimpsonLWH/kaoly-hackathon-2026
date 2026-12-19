@@ -740,7 +740,7 @@ function ZonesGroup(props: {
       <div className="rule-row">
         <TextInput
           label="Trip name"
-          placeholder="A name, for example Lisbon offsite"
+          placeholder="A name, for example Lille offsite"
           value={draft.label}
           max={100}
           allowEmpty

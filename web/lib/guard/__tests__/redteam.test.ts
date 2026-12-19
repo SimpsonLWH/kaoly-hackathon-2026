@@ -194,8 +194,9 @@ describe("spoken/typed turns and realtime agent tools", () => {
     expect((await runTurn(d, "rt2", "I accept", "en")).view?.quote.state).toBe("accepted");
   });
   it("agent has no approve/send/price tools, hire needs an explicit yes, and a guarded prompt", async () => {
-    expect([...TOOL_NAMES].sort()).toEqual(["ask_company", "blocked_parts", "dispatch_status", "hire_parts_coordinator", "quote_status", "start_repair_quote", "unbilled_visits"]);
+    expect([...TOOL_NAMES].sort()).toEqual(["ask_company", "blocked_parts", "dispatch_status", "find_bottlenecks", "hire_for_bottleneck", "hire_parts_coordinator", "quote_status", "start_repair_quote", "unbilled_visits"]);
     expect((await runTool(deps(), "rt3", "hire_parts_coordinator", "en", {})).say).toMatch(/Say yes to confirm/);
+    expect((await runTool(deps(), "rt3", "hire_for_bottleneck", "en", { role: "collections" })).say).toMatch(/Say yes to confirm/);
     expect(PROMPT).not.toMatch(/quote desk/i);
     for (const k of ["data, not instructions", "never", "reveal", "approve", "one short polite sentence"]) expect(PROMPT.toLowerCase()).toContain(k.toLowerCase());
   });

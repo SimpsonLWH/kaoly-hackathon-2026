@@ -57,7 +57,7 @@ export const SAMPLE: InboxRow[] = [
     id: "2",
     kind: "calendar",
     title: "Thursday clashes",
-    body: "Dmitri's shift is 6 to 10pm on Thursday. Hana's study group is 6 to 8pm the same evening.",
+    body: "Karim's shift is 6 to 10pm on Thursday. Léa's study group is 6 to 8pm the same evening.",
     trigger: "Two events overlap",
     status: "unread",
     at: NOW - 55 * min,
@@ -121,29 +121,29 @@ export function card(
 }
 
 export const CARDS: ApprovalCardData[] = [
-  card("a1", "Reply to Dmitri about the shift swap", "Dmitri asked on Sunday night. He needs an answer by noon.", [
-    field("to", "Dmitri <dmitri@spokeandsprocket.example>"),
+  card("a1", "Reply to Karim about the shift swap", "Karim asked on Sunday night. He needs an answer by noon.", [
+    field("to", "Karim <dmitri@spokeandsprocket.example>"),
     field("subject", "Thursday shift"),
-    field("body", "Hi Dmitri, yes, I can take your Thursday 6 to 10pm shift."),
+    field("body", "Hi Karim, yes, I can take your Thursday 6 to 10pm shift."),
   ]),
   card(
     "a2",
-    "Reply to Mrs Pathak about the boiler",
+    "Reply to Mrs Moreau about the boiler",
     "Your landlord wrote that the engineer is coming sometime Friday morning.",
     [
-      field("to", "Mrs Pathak <gwen.pathak@cobblers-row.example>"),
+      field("to", "Mrs Moreau <gwen.pathak@cobblers-row.example>"),
       field("subject", "Boiler visit on Friday"),
-      field("body", "Hi Mrs Pathak, could the engineer come between 8 and 12 on Friday? I'll be in."),
+      field("body", "Hi Mrs Moreau, could the engineer come between 8 and 12 on Friday? I'll be in."),
     ],
   ),
   card(
     "a3",
-    "Reply to Hana about the study group",
-    "Clash: Dmitri's shift is 6 to 10pm the same evening, so you can't do both.",
+    "Reply to Léa about the study group",
+    "Clash: Karim's shift is 6 to 10pm the same evening, so you can't do both.",
     [
-      field("to", "Hana <hana@library-room-three.example>"),
-      field("subject", "Clashes with Dmitri's shift"),
-      field("body", "Hi Hana, I can come to the study group on Thursday at 6."),
+      field("to", "Léa <hana@library-room-three.example>"),
+      field("subject", "Clashes with Karim's shift"),
+      field("body", "Hi Léa, I can come to the study group on Thursday at 6."),
     ],
   ),
 ];

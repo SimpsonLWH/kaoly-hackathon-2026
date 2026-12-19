@@ -5,7 +5,22 @@ import { useAllApprovals } from "./data/approvals";
 import { actions } from "./data/backend";
 import { useProfile } from "./data/profile";
 import { useTrustedLists } from "./data/trusted-lists";
-import { BRAIN_GROUPS, saveWikiPage, useParkedRetries, useWikiPage, useWikiPages, useWikiUpdates } from "./data/wiki";
+import {
+  BRAIN_GROUPS,
+  type GroupCard,
+  type GroupView,
+  saveWikiPage,
+  useContradictionCards,
+  useParkedRetries,
+  useWikiGroup,
+  useWikiPage,
+  useWikiPages,
+  useWikiUpdates,
+} from "./data/wiki";
+import { mascotUrl } from "./agent-accent";
+import { AgentFace } from "./agent-face";
+import { faceKeyOf } from "./agent-mood";
+import type { GlyphName } from "./glyphs";
 import { TIcon } from "./glyphs";
 import { orLeave } from "./gone";
 import { LoadBoundary } from "./load-boundary";
@@ -13,7 +28,7 @@ import { Prose, type WikiLinks } from "./markdown";
 import { hubFacts, hubLinks } from "./overview-hub";
 import { PopupMenu } from "./popup-menu";
 import { plainError } from "./request";
-import { go } from "./router";
+import { go, parse } from "./router";
 import { DEFAULT_AGENT_KEY } from "./tool-modes-model";
 import type {
   ClaimConfidence,
@@ -245,6 +260,14 @@ function SuggestedList() {
 }
 
 function PageView({ slug, pages, onRecent }: { slug: string; pages: WikiPageSummary[]; onRecent: () => void }) {
+  return BRAIN_GROUPS.some((g) => g.slug === slug) ? (
+    <GroupPageView slug={slug} />
+  ) : (
+    <PlainPageView slug={slug} pages={pages} onRecent={onRecent} />
+  );
+}
+
+function PlainPageView({ slug, pages, onRecent }: { slug: string; pages: WikiPageSummary[]; onRecent: () => void }) {
   const { page } = useWikiPage(slug);
   const [problem, setProblem] = useState<string | null>(null);
   if (page === null)
@@ -1103,34 +1126,248 @@ function ManualEdit({
 }
 
 function RecentUpdates() {
-  const openChat = useOpenWikiChat();
-  const { pages } = useWikiPages();
-  const updates = useWikiUpdates(pages);
-  if (!updates) return <p className="t-empty">Loading…</p>;
-  if (!updates.length)
-    return <p className="t-empty">Nothing yet. New findings show here.</p>;
-  const list = (
-    <ul className="wiki-updates" aria-label="Recent updates">
-      {updates.map((u) => (
-        <li key={u.id}>
-          <UpdateLine update={u} />
-        </li>
-      ))}
-    </ul>
-  );
+  const cards = useContradictionCards();
+  if (!cards) return <p className="t-empty">Loading…</p>;
+  if (!cards.length) return <p className="t-empty">Nothing yet. New findings show here.</p>;
+  const against = cards.filter((c) => c.verdict?.tone === "bad").length;
   return (
     <article className="wiki-article">
       <h1 className="wiki-title">Recent updates</h1>
-      <p className="wiki-lede">The latest findings: where what people said and what the data shows differ. Dated with the last build.</p>
-      <section className="wiki-recent-hover">
-        <div className="wiki-section-head">
-          <h2>Contradictions</h2>
-          <button type="button" className="text-action" onClick={() => openChat({ label: "Recent updates" })}>
-            Ask
-          </button>
-        </div>
-        {list}
-      </section>
+      <p className="wiki-lede">
+        {cards.length} claims checked against the data in the last build. {against} did not hold up.
+      </p>
+      <AskChips label="Recent updates" questions={GROUP_QUESTIONS.contradictions ?? []} />
+      <CardGrid cards={cards} big={3} />
     </article>
+  );
+}
+
+// ---- Group pages ----
+
+const GROUP_QUESTIONS: Record<string, string[]> = {
+  branches: ["Which branch invoices faster, and why?", "Is Lyon really more profitable than Paris?", "Where do the two branches lose money?"],
+  departments: ["Which team is most stretched?", "Who chases late payments?", "Which teams have an AI employee helping?"],
+  "data-sources": ["Which export has the most gaps?", "How many invoices are in the data?", "What do the call logs show?"],
+  memos: ["What did the leadership meeting decide?", "What does court protection change?", "What should every van carry?"],
+  interviews: ["What do people complain about most?", "What did the finance chief say about cash?", "What slows the schedulers down?"],
+  topics: ["Where is money slipping away?", "Why do jobs wait for parts?", "How fast do quotes go out?"],
+  contradictions: ["Do we really bill everything?", "How long do customers take to pay?", "How fast do quotes really go out?"],
+  "ai-employees": ["What can the Billing chaser do?", "What does Tom know about quotes?", "Which AI employee helps with parts?"],
+};
+
+// The AI employee who helps each department.
+const DEPT_EMPLOYEE: Record<string, string> = {
+  "dept-finance": "emp_billing_01",
+  "dept-planification": "emp_dispatch_01",
+  "dept-logistique": "emp_parts_01",
+  "dept-commerce": "emp_tom_01",
+};
+const EMPLOYEE_LABEL: Record<string, string> = {
+  emp_tom_01: "Tom · Repair quotes",
+  emp_billing_01: "Billing chaser",
+  emp_dispatch_01: "Dispatch",
+  emp_parts_01: "Parts coordinator",
+};
+
+/** The employee's own page when the app has one; else the wiki page about what they know. */
+function openEmployee(id: string, wikiSlug: string, onOpen: (slug: string) => void) {
+  const route = parse(`/team/employee/${id}`);
+  if (route.name !== "notfound") go(route);
+  else onOpen(wikiSlug);
+}
+
+function Face({ id, size }: { id: string; size: number }) {
+  const face = faceKeyOf(id);
+  const img = <img src={face ? `/faces/${face}.png` : mascotUrl("robot")} alt="" width={size} height={size} />;
+  return face ? <AgentFace face={face} size={size} fallback={img} label={EMPLOYEE_LABEL[id] ?? "AI employee"} /> : img;
+}
+
+function GroupPageView({ slug }: { slug: string }) {
+  const { view, problem } = useWikiGroup(slug);
+  if (problem) return <p className="t-empty">{problem}</p>;
+  if (view === null) return <p className="t-empty">There is no such page.</p>;
+  if (!view) return <p className="t-empty">Loading…</p>;
+  return (
+    <article className="wiki-article">
+      <h1 className="wiki-title">{view.title}</h1>
+      <p className="wiki-lede">{view.intro}</p>
+      <div className="wiki-top">
+        <div className="wiki-main">
+          <AskChips label={view.title} questions={GROUP_QUESTIONS[slug] ?? []} />
+          {view.branchRows.length > 0 && <BranchTable view={view} />}
+          {slug === "ai-employees" ? (
+            <EmployeeGrid cards={view.cards} />
+          ) : (
+            <CardGrid cards={view.cards} big={slug === "contradictions" ? 3 : 0} dept={slug === "departments"} />
+          )}
+        </div>
+        <Infobox facts={groupFacts(view)} title={view.title} updatedAt={view.builtAt} />
+      </div>
+    </article>
+  );
+}
+
+function groupFacts(view: GroupView): WikiFact[] {
+  const built = new Date(view.builtAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const facts: WikiFact[] = [
+    { key: "Pages", value: String(view.cards.length) },
+    { key: "Facts", value: view.facts.toLocaleString("en-GB") },
+    { key: "Source files", value: String(view.sources) },
+  ];
+  const verdicts = view.cards.filter((c) => c.verdict);
+  if (verdicts.length) {
+    const count = (tone: string) => verdicts.filter((c) => c.verdict?.tone === tone).length;
+    facts.push({ key: "Verdicts", value: `${count("bad")} contradicted · ${count("good")} supported · ${count("mid")} partly` });
+  }
+  facts.push({ key: "Last built", value: built });
+  return facts;
+}
+
+function AskChips({ label, questions }: { label: string; questions: string[] }) {
+  const openChat = useOpenWikiChat();
+  if (!questions.length) return null;
+  return (
+    <div className="wiki-ask" aria-label="Ask about this">
+      <span className="wiki-ask-label">Ask about this</span>
+      {questions.map((q) => (
+        <button key={q} type="button" className="wiki-ask-chip" onClick={() => openChat({ label, question: q })}>
+          <TIcon name="chat" size={14} />
+          {q}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function CardGrid({ cards, big = 0, dept = false }: { cards: GroupCard[]; big?: number; dept?: boolean }) {
+  const lead = cards.slice(0, big);
+  const rest = cards.slice(big);
+  return (
+    <>
+      {lead.length > 0 && (
+        <div className="wiki-cards wiki-cards-big">
+          {lead.map((c) => (
+            <PageCard key={c.slug} card={c} big />
+          ))}
+        </div>
+      )}
+      <div className="wiki-cards">
+        {rest.map((c) => (
+          <PageCard key={c.slug} card={c} employee={dept ? DEPT_EMPLOYEE[c.apiSlug] : undefined} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+function PageCard({ card, big = false, employee }: { card: GroupCard; big?: boolean; employee?: string | undefined }) {
+  const nav = useContext(WikiNavContext);
+  return (
+    <div className={`wiki-card${big ? " wiki-card-big" : ""}`}>
+      <button type="button" className="wiki-card-open" onClick={() => nav.onOpen(card.slug)}>
+        <span className="wiki-card-head">
+          <span className="wiki-card-icon">
+            <TIcon name={card.icon as GlyphName} size={16} />
+          </span>
+          <span className="wiki-card-title">{card.title}</span>
+        </span>
+        <span className="wiki-card-line">{card.line}</span>
+        {card.stats.length > 0 && (
+          <span className="wiki-card-stats">
+            {card.stats.map((s) => (
+              <span key={s.value} className="wiki-card-stat">
+                <b>{s.value}</b> {s.label}
+              </span>
+            ))}
+          </span>
+        )}
+        <span className="wiki-card-chips">
+          {card.verdict ? (
+            <span className={`wiki-chip wiki-verdict-${card.verdict.tone}`}>{card.verdict.word}</span>
+          ) : (
+            <span className="wiki-chip">{card.kind}</span>
+          )}
+          <span className="wiki-card-facts">{card.facts} facts</span>
+        </span>
+      </button>
+      {employee && (
+        <button
+          type="button"
+          className="wiki-face-chip"
+          onClick={() => openEmployee(employee, `employee-${employee.replaceAll("_", "-")}`, nav.onOpen)}
+        >
+          <Face id={employee} size={24} />
+          {EMPLOYEE_LABEL[employee]}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function EmployeeGrid({ cards }: { cards: GroupCard[] }) {
+  const nav = useContext(WikiNavContext);
+  return (
+    <div className="wiki-cards">
+      {cards.map((c) => {
+        const id = c.apiSlug.slice("employee-".length);
+        return (
+          <div key={c.slug} className="wiki-card wiki-card-employee">
+            <button type="button" className="wiki-card-open" onClick={() => openEmployee(id, c.slug, nav.onOpen)}>
+              <span className="wiki-card-head">
+                <Face id={id} size={44} />
+                <span className="wiki-card-title">{EMPLOYEE_LABEL[id] ?? c.title}</span>
+              </span>
+              <span className="wiki-card-line">{c.line}</span>
+              <span className="wiki-card-chips">
+                <span className="wiki-chip">AI employee</span>
+                <span className="wiki-card-facts">{c.facts} facts</span>
+              </span>
+            </button>
+            <button type="button" className="wiki-card-more" onClick={() => nav.onOpen(c.slug)}>
+              What {EMPLOYEE_LABEL[id]?.split(" ·")[0] ?? "it"} knows →
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function BranchTable({ view }: { view: GroupView }) {
+  const nav = useContext(WikiNavContext);
+  return (
+    <section className="wiki-section" aria-labelledby="wiki-branch-compare">
+      <div className="wiki-section-head">
+        <h2 id="wiki-branch-compare">Paris and Lyon side by side</h2>
+      </div>
+      <div className="wiki-compare-wrap">
+        <table className="wiki-compare">
+          <thead>
+            <tr>
+              <th scope="col" />
+              <th scope="col">Paris</th>
+              <th scope="col">Lyon</th>
+              <th scope="col">From</th>
+            </tr>
+          </thead>
+          <tbody>
+            {view.branchRows.map((r) => (
+              <tr key={r.label}>
+                <th scope="row">{r.label}</th>
+                <td>{r.paris}</td>
+                <td>{r.lyon}</td>
+                <td className="wiki-compare-from">
+                  {r.from.map((f) => (
+                    <button key={f.slug} type="button" className="wiki-chip wiki-cite-chip" onClick={() => nav.onOpen(f.slug)}>
+                      {f.title}
+                    </button>
+                  ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
