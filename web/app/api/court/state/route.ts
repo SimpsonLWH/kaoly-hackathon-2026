@@ -11,13 +11,14 @@ export async function GET(req: Request) {
   return NextResponse.json({ state: await readStage(getStore(), code) }, { headers: { "cache-control": "no-store" } });
 }
 
-// POST /api/court/state { code, action, n? }
+// POST /api/court/state { code, action, n?, path?, text? }
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   if (!validCode(body?.code)) return NextResponse.json({ error: "code needed" }, { status: 403 });
   const action = ACTIONS.find((a) => a === body.action);
   if (!action) return NextResponse.json({ error: "bad action" }, { status: 400 });
   if (action === "case" && !validCase(body.n)) return NextResponse.json({ error: "bad case" }, { status: 400 });
-  const state = await writeStage(getStore(), body.code, action, Date.now(), body.n);
+  const { n, path, text } = body;
+  const state = await writeStage(getStore(), body.code, action, Date.now(), { n, path, text });
   return NextResponse.json({ state });
 }

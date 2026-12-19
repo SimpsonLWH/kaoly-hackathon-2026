@@ -2,14 +2,13 @@ import { useEffect, useState } from "react";
 import { CASES, type StageState as Stage, type StageAction as Action } from "./court-cases";
 import "./court.css";
 
-// The clerk console (/clerk): big buttons for a phone. It drives the court screen through /api/court/state,
-// using the code the court screen shows. Not linked from anywhere.
+const wide = matchMedia("(min-width: 980px)");
 
 type HireResult = { hire?: { trigger?: { evidence?: { count?: number; in_building?: number } } } };
 
 function savedCode(): string {
   try {
-    return localStorage.getItem("court:clerk-code") ?? "";
+    return localStorage.getItem("court:clerk-code") || localStorage.getItem("court:code") || "";
   } catch {
     return "";
   }
@@ -19,6 +18,10 @@ export function CourtClerk() {
   const [code, setCode] = useState(savedCode);
   const [stage, setStage] = useState<Stage | null>(null);
   const [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState(wide.matches);
+  const [choosing, setChoosing] = useState(false);
+  const [path, setPath] = useState("");
+  const [prompt, setPrompt] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [origin, setOrigin] = useState<{ count: number; inBuilding: number } | null>(null);
@@ -26,6 +29,17 @@ export function CourtClerk() {
   const flow = CASES.find((c) => c.n === stage?.demo);
   const step = stage?.step ?? 0;
   const next = flow?.steps[step + 1];
+  const disabled = !ready || busy;
+  const live = stage?.mode === "live";
+  const browserDisabled = disabled || !live || !!flow;
+  const target = path.trim().startsWith("/") ? path.trim() : `/${path.trim()}`;
+
+  useEffect(() => {
+    // A CSS-hidden court would still execute commands on phones.
+    const update = () => setPreview(wide.matches);
+    wide.addEventListener("change", update);
+    return () => wide.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     try {
@@ -34,6 +48,7 @@ export function CourtClerk() {
       // Only a convenience.
     }
     setStage(null);
+    setChoosing(false);
     if (!ready) return;
     let live = true;
     const tick = () =>
@@ -49,17 +64,19 @@ export function CourtClerk() {
     };
   }, [code, ready]);
 
-  async function send(action: Action, n?: number) {
+  async function send(action: Action, extra?: { n?: number; path?: string; text?: string }) {
     setBusy(true);
     setError(null);
     try {
       const r = await fetch("/api/court/state", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ code, action, n }),
+        body: JSON.stringify({ code, action, ...extra }),
       });
       if (!r.ok) throw new Error("The court screen did not answer. Check the code.");
       setStage(((await r.json()) as { state: Stage }).state);
+      if (action === "prompt") setPrompt("");
+      if (action === "case" || action === "open") setChoosing(false);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -116,80 +133,119 @@ export function CourtClerk() {
         : `Piece ${stage.piece} of 5`;
 
   return (
-    <main className="clerk">
-      <h1>Clerk</h1>
-      <label className="clerk-code">
-        Code on the court screen
-        <input
-          inputMode="numeric"
-          disabled={busy}
-          maxLength={4}
-          value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
-          placeholder="1234"
-        />
-      </label>
-      {ready && stage && (
-        <p className="clerk-now">
-          {pieceLabel} · showing {stage.mode === "scene" ? "the court" : "the live app"}
-        </p>
-      )}
-      {error && <p className="clerk-error" role="alert">{error}</p>}
-      <div className="clerk-buttons">
+    <div className="clerk-wrap">
+      <main className="clerk">
+        <header>
+          <h1>Clerk</h1>
+          <label className="clerk-code">
+            Court code
+            <input
+              inputMode="numeric"
+              disabled={busy}
+              maxLength={4}
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
+              placeholder="1234"
+            />
+          </label>
+        </header>
+        {ready && stage && (
+          <p className="clerk-now">
+            {pieceLabel} · showing {live ? flow ? "the live app" : stage.url || "/" : "the court"}
+          </p>
+        )}
+        {error && <p className="clerk-error" role="alert">{error}</p>}
         {flow && (
           <section className="clerk-flow">
-            <strong>Case {flow.n} · {flow.name} · step {step + 1} of {flow.steps.length}</strong>
-            <p>{flow.steps[step]?.note}</p>
-            {stage?.mode === "live" && <>
-              {next && <button className="clerk-main" disabled={busy} onClick={() => send("step")}>
-                NEXT STEP <small>{next.label}</small>
-              </button>}
-              <button disabled={busy} onClick={() => send("again")}>AGAIN</button>
-            </>}
-            <button disabled={busy} onClick={() => send("toggle")}>
-              {stage?.mode === "live" ? "SHOW SCENE" : "RESUME CASE"}
-            </button>
+            <div className="clerk-progress">
+              <strong>Case {flow.n} · {flow.name}</strong>
+              <span>step {step + 1} of {flow.steps.length}</span>
+            </div>
+            <p>Now: {flow.steps[step]?.label}</p>
+            {next ? <button className="clerk-main" disabled={disabled || !live} onClick={() => send("step")}>
+              <span>NEXT</span>
+              <strong>{next.label}</strong>
+              <small>{next.note}</small>
+            </button> : <p>Case complete · pick another case</p>}
+            <div className="clerk-row">
+              <button disabled={disabled || !live} onClick={() => send("again")}>AGAIN</button>
+              <button disabled={disabled} onClick={() => send("toggle")}>{live ? "SHOW SCENE" : "RESUME CASE"}</button>
+              <button disabled={disabled} aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>CHANGE CASE</button>
+            </div>
           </section>
         )}
-        {CASES.map((c) => (
+        {(!flow || choosing) && <section className="clerk-cases" aria-label="Cases">{CASES.map((c) => (
           <button key={c.n} className="clerk-case" aria-current={flow === c ? "step" : undefined}
-            disabled={!ready || busy} onClick={() => send("case", c.n)}>
+            disabled={disabled} onClick={() => send("case", { n: c.n })}>
             <span>PIÈCE {c.n}</span> {c.name}
             <small>{c.problem}</small>
           </button>
-        ))}
-        <button disabled={!ready || busy || (stage?.piece ?? 0) > 5} onClick={() => send("next")}>
-          {(stage?.piece ?? 0) >= 5 ? "PLAN ACCEPTÉ" : "NEXT PIECE"}
-        </button>
-        {!flow && <button disabled={!ready || busy} onClick={() => send("toggle")}>
-          {stage?.mode === "live" ? "SHOW SCENE" : "SHOW LIVE APP"}
-        </button>}
-        <button disabled={!ready || busy} onClick={() => send("lapse")}>
-          TIME-LAPSE
-        </button>
-        <button disabled={!ready || busy} onClick={hire}>
-          TRIGGER HIRE
-        </button>
-        <button className="clerk-reset" disabled={!ready || busy} onClick={() => send("reset")}>
-          RESET SCENE
-        </button>
-        <button className="clerk-reset" disabled={!ready || busy} onClick={resetHires}>
-          RESET HIRES FOR STAGE
-        </button>
-      </div>
-      {origin && (
-        <section className="clerk-origin">
-          <h2>Why we hired the Parts coordinator</h2>
-          <p>
-            <strong>{origin.count}</strong> jobs stuck waiting for parts.
-          </p>
-          <p>
-            For <strong>{origin.inBuilding}</strong> of them, the part is already in the building.
-          </p>
+        ))}</section>}
+        <section>
+          <label htmlFor="clerk-path">Open page</label>
+          <form onSubmit={(e) => { e.preventDefault(); void send("open", { path: target }); }}>
+            <input id="clerk-path" placeholder="/quotes/waiting" maxLength={120} value={path}
+              onChange={(e) => setPath(e.target.value)} autoCapitalize="none" spellCheck={false} />
+            <button disabled={disabled || target.startsWith("//") || target.includes("\\") || target.length > 120}>GO</button>
+          </form>
+          <div className="clerk-row">
+            <button disabled={browserDisabled} onClick={() => send("back")}>← Back</button>
+            <button disabled={browserDisabled} onClick={() => send("reload")}>↻ Reload</button>
+            <button disabled={disabled} onClick={() => send("open", { path: "/home" })}>⌂ Home</button>
+          </div>
         </section>
-      )}
-      {notice && <p className="clerk-now">{notice}</p>}
-      <p className="clerk-help">Reset scene changes only the court screen. Reset hires removes hires and votes, nothing else.</p>
-    </main>
+        <section>
+          <label htmlFor="clerk-prompt">Send prompt</label>
+          <form onSubmit={(e) => { e.preventDefault(); void send("prompt", { text: prompt }); }}>
+            <input id="clerk-prompt" placeholder="What's slowing us down?" maxLength={500} value={prompt}
+              disabled={busy} onChange={(e) => setPrompt(e.target.value)} />
+            <button disabled={browserDisabled || !prompt.trim()}>SEND</button>
+          </form>
+          <button className="clerk-approve" disabled={browserDisabled} onClick={() => send("approve")}>
+            APPROVE DOC <small>clicks the page's approve button</small>
+          </button>
+          {browserDisabled && !disabled && <p>Open a page to use the browser controls.</p>}
+        </section>
+        <details className="clerk-more">
+          <summary>More tools</summary>
+          <div className="clerk-buttons">
+            <button disabled={!ready || busy || (stage?.piece ?? 0) > 5} onClick={() => send("next")}>
+              {(stage?.piece ?? 0) >= 5 ? "PLAN ACCEPTÉ" : "NEXT PIECE"}
+            </button>
+            {!flow && <button disabled={!ready || busy} onClick={() => send("toggle")}>
+              {stage?.mode === "live" ? "SHOW SCENE" : "SHOW LIVE APP"}
+            </button>}
+            <button disabled={!ready || busy} onClick={() => send("lapse")}>
+              TIME-LAPSE
+            </button>
+            <button disabled={!ready || busy} onClick={hire}>
+              TRIGGER HIRE
+            </button>
+            <button className="clerk-reset" disabled={!ready || busy} onClick={() => send("reset")}>
+              RESET SCENE
+            </button>
+            <button className="clerk-reset" disabled={!ready || busy} onClick={resetHires}>
+              RESET HIRES FOR STAGE
+            </button>
+          </div>
+          {origin && (
+            <section className="clerk-origin">
+              <h2>Why we hired the Parts coordinator</h2>
+              <p>
+                <strong>{origin.count}</strong> jobs stuck waiting for parts.
+              </p>
+              <p>
+                For <strong>{origin.inBuilding}</strong> of them, the part is already in the building.
+              </p>
+            </section>
+          )}
+          {notice && <p className="clerk-now">{notice}</p>}
+          <p className="clerk-help">Reset scene changes only the court screen. Reset hires removes hires and votes, nothing else.</p>
+        </details>
+      </main>
+      <aside className="clerk-preview">
+        {preview && <iframe key={ready ? code : ""} data-clerk-code={ready ? code : undefined} src="/court" title="Court preview" />}
+      </aside>
+    </div>
   );
 }
