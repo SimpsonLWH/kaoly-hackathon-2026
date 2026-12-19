@@ -21,7 +21,7 @@
   .total span { color: var(--muted); font-size: 13px; }
   .stage { position: relative; border-radius: 18px; overflow: hidden; box-shadow: 0 1px 0 var(--line), 0 12px 32px -18px rgba(60, 40, 20, .35); }
   canvas { display: block; width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
-  .bubble { --tx: -50%; position: absolute; transform: translate(var(--tx), -100%); max-width: 23%; width: max-content; text-align: center; text-wrap: balance; font: 600 13px/1.2 ui-monospace, "SF Mono", Menlo, monospace;
+  .bubble { --tx: -50%; position: absolute; transform: translate(var(--tx), -100%); max-width: 21%; width: max-content; text-align: center; text-wrap: balance; font: 600 13px/1.2 ui-monospace, "SF Mono", Menlo, monospace;
     padding: 7px 10px; border: 2px solid var(--ink); background: #fff; border-radius: 4px; box-shadow: 3px 3px 0 rgba(43, 38, 34, .18); pointer-events: none; }
   .bubble::after { content: ""; position: absolute; left: calc(-1 * var(--tx)); bottom: -8px; width: 10px; height: 10px; background: inherit; border: inherit; border-top: 0; border-left: 0; transform: translateX(-50%) rotate(45deg); }
   .bubble.needs { border-color: var(--needs); background: var(--needs-bg); animation: bob 1s ease-in-out infinite; }
@@ -49,7 +49,7 @@
   button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
   button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
   @keyframes bob { 50% { transform: translate(var(--tx), calc(-100% - 4px)); } }
-  .bubble.edge-right { --tx: -78%; }
+  .bubble.edge-right { --tx: -60%; }
   .bubble.working::after { left: calc(-1 * var(--tx) - 8%); }
   @keyframes dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
   @keyframes z { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -18px); } }
