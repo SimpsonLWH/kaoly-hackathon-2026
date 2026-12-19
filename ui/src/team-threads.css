@@ -1,0 +1,8 @@
+/* Team chats: room under the lede, a chat's title reads left-aligned and wraps, the date stays on one line, and a finger gets 44px. */
+.team-threads-new { margin: 12px 0 16px; }
+.team-threads-open .button { text-align: left; justify-content: flex-start; height: auto; padding-top: 6px; padding-bottom: 6px; }
+.team-threads-when { white-space: nowrap; }
+@media (max-width: 640px), (pointer: coarse) {
+  .team-threads-open .button, .team-threads-more .button, .team-threads-new .button { min-height: 44px; }
+}
+.team-threads-pin { display: inline-flex; vertical-align: middle; margin-left: 6px; color: var(--text-dim, currentColor); }

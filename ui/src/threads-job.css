@@ -1,0 +1,16 @@
+/* A thread: the details panel is its own column (340px) to the right of the
+   thread, and the message column and composer centre in the width that's left. Nothing overlaps. */
+
+.threads-main .job { position: relative; height: 100%; }
+.threads-main .job .conversation { min-width: 0; }
+.threads-main .job .messages-inner { width: min(720px, 100% - 32px); }
+.threads-main .job .job-header.t-thread-head {
+  display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px; box-sizing: border-box;
+}
+.threads-main .job .job-header .icon-button { width: 32px; height: 32px; margin-top: 0; border-radius: 6px; }
+.threads-main .job .job-header .t-thread-title { flex: 1; min-width: 0; justify-content: center; }
+.threads-main .job .job-header .t-title { unicode-bidi: isolate; font: var(--ty-title); letter-spacing: var(--ty-title-ls); }
+.threads-main .job .job-header h1 { unicode-bidi: isolate; font: var(--ty-title); margin: 0; letter-spacing: var(--ty-title-ls); }
+.threads-main .job .job-header .job-name { font: inherit; color: var(--t-text); padding: 2px 6px; }
+.threads-main .job .job-header input { height: 28px; font: calc(400 + var(--w-lift)) 13px/18px var(--font); color: var(--t-text); }
+

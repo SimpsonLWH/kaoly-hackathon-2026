@@ -1,0 +1,206 @@
+/* The Drafts, Trust and Close scenes. They take the landing tokens (landing.tokens.css) and add only what these scenes need,
+   in the block below. Section backgrounds belong to the landing page; these scenes set text colour and their own cards.
+   Layout: one centre axis; headings centred; content in an 880px column. Motion is transform and opacity only. */
+.lp {
+  --lp-b-column: 880px;
+  --lp-b-stage-pad: clamp(16px, 3svh, 32px);
+  --lp-b-badge: 18px;
+  --lp-b-cream: #fbf7f1;
+  --lp-b-ink: #1c1915;
+  --lp-b-ink-soft: rgb(28 25 21 / 0.7);
+  --lp-b-input: #fbf7f2;
+  --lp-b-placeholder: rgb(28 25 21 / 0.55);
+}
+.lp-b-drafts { color: var(--lp-b-cream); }
+.lp-b-drafts .lp-h2 { color: var(--lp-b-cream); }
+.lp-b-trust { color: var(--lp-b-ink); }
+.lp-b-close { color: var(--lp-b-cream); }
+
+/* Each scene's sticky stage: the scene fits one screen while it plays. */
+.lp-b-drafts .lp-b-stage,
+.lp-b-trust .lp-b-stage,
+.lp-b-close .lp-b-stage {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: grid;
+  /* Content starts under the nav: the top padding clears the nav pill (about 80px) by more than 24px, and the stage never
+     centres a card taller than the screen up under it. */
+  align-content: start;
+  justify-items: center;
+  gap: var(--lp-space-24);
+  padding: var(--lp-size-104) var(--lp-fluid-20-4vw-56) var(--lp-b-stage-pad);
+  text-align: center;
+  box-sizing: border-box;
+  overflow: clip;
+}
+.lp-b-stage .lp-h2 { margin: 0; max-width: 18ch; }
+
+/* The column: a centred 880px axis for anything longer than a line. */
+.lp-b-column {
+  width: 100%;
+  max-width: var(--lp-b-column);
+  display: grid;
+  gap: var(--lp-space-16);
+  justify-items: stretch;
+  text-align: left;
+}
+
+/* Drafts: the real Inbox on a white card. Its height is its rows; the landing hides the header's bulk actions. */
+.lp-b-board-wrap { position: relative; width: 100%; max-width: var(--lp-b-column); }
+.lp-b-board {
+  position: relative;
+  width: 100%;
+  overflow: clip;
+  border-radius: var(--lp-radius-16);
+  background: var(--surface-card);
+  color: var(--lp-b-ink);
+  text-align: left;
+}
+.lp-b-board .inbox-header-actions, .lp-b-board .inbox-history-link { display: none; }
+.lp-b-board .inbox-tab-count { color: var(--text-primary); }
+.lp-b-board .page { height: auto; overflow: visible; padding: var(--lp-space-28) var(--lp-space-32) var(--lp-space-32); }
+.lp-b-drafts .approvals-item { will-change: transform, opacity; }
+/* The approved row: its own buttons give way to a "Sent" pill, for the second before it slides out. */
+.lp-b-board .approvals-item.lp-b-approved .approvals-line-actions { visibility: hidden; }
+.lp-b-board .approvals-item.lp-b-approved::after {
+  content: "\2713  Sent";
+  position: absolute;
+  right: var(--lp-space-16);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: var(--lp-space-4) var(--lp-space-12);
+  border-radius: var(--lp-radius-pill);
+  background: var(--accent-needs-you);
+  color: var(--surface-page);
+  font: var(--lp-font-600-14-20);
+}
+.lp-b-board .approvals-item { position: relative; }
+/* The History tab's count, a landing-only overlay: it appears once the approved card has left the list. */
+.lp-b-board.lp-b-has-sent .inbox-tab:last-child::after {
+  content: "1";
+  display: inline-block;
+  min-width: var(--lp-b-badge);
+  height: var(--lp-b-badge);
+  margin-left: var(--lp-space-8);
+  padding: 0 var(--lp-space-4);
+  border-radius: var(--lp-radius-pill);
+  background: var(--accent-needs-you);
+  color: var(--surface-page);
+  font: 600 11px/18px var(--font);
+  text-align: center;
+}
+
+/* Trust: the real Permissions rows on white, in solid white cards with the app's hairline border. The Revoke buttons are hidden
+   on the landing: a visitor cannot take that action here. */
+/* The trust scene is set larger than the other scenes: a 960px column, row titles at 20px, lines at 17px, 44px tiles with 28px icons. */
+/* The chat's messages scroll under a short fade at the top, so a turn that is cut at the edge reads as scrolled, not clipped. */
+.lp-thread-window .messages { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--lp-thread-fade)); mask-image: linear-gradient(to bottom, transparent 0, #000 var(--lp-thread-fade)); }
+.lp-b-trust .lp-h2 { font: var(--lp-font-700-trust-h); max-width: 20ch; }
+.lp-b-trust .lp-b-column { max-width: var(--lp-b-trust-column); }
+.lp-b-trust .accounts-name { font: var(--lp-font-500-20-26); }
+.lp-b-trust .accounts-line { font: var(--lp-font-400-17-24); }
+.lp-b-trust .lp-app-tile { width: var(--lp-b-trust-tile); height: var(--lp-b-trust-tile); border-radius: var(--lp-radius-14); }
+.lp-b-trust .lp-app-tile svg, .lp-b-trust .lp-app-tile img, .lp-b-trust .lp-app-tile .brand-icon { width: var(--lp-b-trust-icon); height: var(--lp-b-trust-icon); }
+.lp-b-trust .lp-b-note { font: var(--lp-font-600-18-24); }
+.lp-b-trust .lp-b-lines li { font: var(--lp-font-400-20-28); }
+.lp-b-trust .lp-b-lines b { font: var(--lp-font-600-18-24); font-weight: 700; }
+.lp-b-trust .accounts-card { background: var(--surface-card); border: var(--lp-stroke-1) solid var(--line-hairline); }
+.lp-b-trust .accounts-row + .accounts-row { border-top: var(--lp-stroke-1) solid var(--line-hairline); }
+.lp-b-trust .accounts-card [aria-label^="Revoke"] { display: none; }
+.lp-b-trust .accounts-soon { color: var(--lp-b-ink-soft); }
+.lp-b-trust .settings-group { text-align: left; }
+.lp-b-trust .settings-group-title { font: var(--lp-font-600-14-20); }
+.lp-b-note {
+  margin: 0;
+  text-align: center;
+  font: var(--lp-font-600-14-20);
+  color: var(--text-primary);
+}
+/* The four lines: a 2x2 grid, each bold lead on its own line above its consequence. One column on a phone. */
+.lp-b-lines {
+  margin: var(--lp-space-16) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lp-space-24) var(--lp-space-32);
+  text-align: left;
+}
+.lp-b-lines li { display: grid; gap: var(--lp-space-4); font: var(--lp-font-400-18-26); text-wrap: pretty; }
+.lp-b-lines b { font: var(--lp-font-600-14-20); font-weight: 700; color: var(--text-primary); }
+.lp-b-lines span { color: var(--text-primary); }
+
+/* Close: Pip rises from below, settles, then the line and the waitlist. */
+.lp-b-pip { display: grid; justify-items: center; will-change: transform, opacity; }
+.lp-b-pip img { display: block; width: var(--lp-size-240); height: auto; }
+.lp-b-close-head { margin: 0; color: var(--lp-b-cream); }
+.lp-b-close-line {
+  margin: 0;
+  font: var(--lp-font-500-20-26);
+  color: var(--lp-b-cream);
+}
+.lp-b-form {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: var(--lp-size-520);
+  margin: 0 auto;
+}
+.lp-b-form .lp-waitlist { align-items: center; }
+/* One row, matching the hero form: a cream field, ink placeholder, 56px input and button. */
+.lp-b-form .lp-form { flex-wrap: nowrap; justify-content: center; }
+.lp-b-form .lp-form input {
+  min-width: 0;
+  height: var(--lp-size-56);
+  background: var(--lp-b-input);
+  color: var(--lp-b-ink);
+}
+.lp-b-form .lp-form input::placeholder { color: var(--lp-b-placeholder); }
+.lp-b-form .lp-form .lp-btn { height: var(--lp-size-56); }
+.lp-b-form .lp-done { color: var(--lp-b-cream); text-align: center; }
+
+@media (max-width: 820px) {
+  .lp-b-lines { grid-template-columns: minmax(0, 1fr); }
+  .lp-b-board.lp-b-has-sent .inbox-tab:last-child::after { margin-left: var(--lp-space-4); }
+  .lp-b-form .lp-form { flex-wrap: nowrap; }
+  .lp-b-form .lp-form .lp-btn { width: auto; flex: none; }
+  .lp-b-pip img { width: var(--lp-size-156); }
+  /* A scene heading wraps inside the phone's gutter instead of running past the screen edge. */
+  .lp-b-drafts .lp-h2, .lp-b-stage .lp-h2 { max-width: 100%; }
+  /* The stage's one column is the screen's width, so a wide card inside it cannot push the column past the edge. */
+  .lp-b-drafts .lp-b-stage, .lp-b-trust .lp-b-stage, .lp-b-close .lp-b-stage { grid-template-columns: minmax(0, 1fr); padding-left: var(--lp-space-16); padding-right: var(--lp-space-16); }
+}
+
+/* The Drafts status line: what the last answer did, with Undo, or All clear with Reset. */
+/* Status toast inside the Inbox card: dark ground, cream text (about 15:1), a row above the list. */
+.lp-dr-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #1c1915;
+  color: #f6efe8;
+  font-size: 15px;
+  line-height: 22px;
+}
+.lp-dr-link { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+.lp-dr-toast .lp-dr-link { font-weight: 600; }
+.lp-dr-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 2px; }
+
+/* The drafts stage holds one 650px screen: the toast has its own reserved slot at the top of the card (so the list never jumps),
+   the card's padding and row lines are a little tighter, and the stage has no bottom gap. */
+.lp-b-drafts .lp-b-stage { gap: var(--lp-space-8); padding-bottom: 0; }
+.lp-dr-slot { min-height: 42px; margin: 0 var(--lp-space-12); }
+.lp-dr-slot .lp-dr-toast { margin: 0; }
+.lp-b-board .page { padding: var(--lp-space-12) var(--lp-space-32) var(--lp-space-16); }
+.lp-b-board .approvals-line { padding-top: 2px; padding-bottom: 2px; }
+
+/* The footer sits over the bottom of the close stage, so the page ends while the stage is still pinned (Pip never slides under
+   the nav), in cream so it reads on the clay. */
+.lp-foot { position: relative; z-index: 2; margin-top: -88px; color: var(--lp-b-cream, #fbf7f1); opacity: 0.8; }

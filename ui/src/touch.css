@@ -1,0 +1,109 @@
+/* The phone baseline: what makes the app feel installed instead of like a web page. Loaded after app.css and frame.css.
+   Hover rules are gated and given a press look at build time (postcss-touch.ts), so they are not repeated here. */
+
+html {
+  /* No grey flash over a tapped control: every control draws its own pressed look instead. */
+  -webkit-tap-highlight-color: transparent;
+  /* The phone does not enlarge text when it turns sideways. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* No pull-to-refresh and no page rubber band behind the app; the scrolling areas inside keep their own bounce. */
+  overscroll-behavior: none;
+}
+/* The app is as tall as what is visible, so the bottom bar and the composer sit above the browser's own bars and the keyboard. */
+@supports (height: 100dvh) {
+  html, body, #root { height: 100dvh; }
+}
+
+/* Controls answer a tap at once (no wait for a second tap) and never select their label on a long press. Text stays selectable. */
+button, [role="button"], [role="tab"], [role="menuitem"], summary, select, label[for], input[type="checkbox"], input[type="radio"], a {
+  touch-action: manipulation;
+}
+button, [role="button"], [role="tab"], [role="menuitem"], summary {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* A touch screen: fields are at least 16px, or iOS zooms the page in on focus and leaves it zoomed. */
+@media (pointer: coarse) and (max-width: 700px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select { font-size: 16px !important; }
+}
+
+/* The scrolling areas inside the app keep their bounce to themselves instead of passing it to the page. */
+.threads, .section-main, .messages, .t-side, .sub-list, .page, .home { overscroll-behavior: contain; }
+
+/* The menu rows that only a phone needs (the desktop rail already has those places). */
+.menu-row.phone-only { display: none; }
+.rail-label { display: none; }
+
+@media (max-width: 700px) {
+  /* Safe areas: the frame keeps clear of the notch and the home bar, and the bar along the bottom grows under the home bar. */
+  .frame {
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+    grid-template-rows: minmax(0, 1fr) calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+  .rail { height: calc(56px + env(safe-area-inset-bottom, 0px)); padding: 0 6px env(safe-area-inset-bottom, 0px); }
+  /* Four places and More; the rest are in the More menu. */
+  .rail-more { display: none; }
+  .rail-top { flex: 3; justify-content: space-around; gap: 0; }
+  .rail-bottom { flex: 2; justify-content: space-around; gap: 0; }
+  .rail-icon:not(.rail-more) { flex: 0 1 64px; width: 64px; height: 48px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .rail-label { display: block; white-space: nowrap; font: 500 10px/12px var(--font); letter-spacing: 0.01em; }
+  .menu-row.phone-only { display: flex; }
+  .section-main { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
+  /* Dialogs dock to the bottom as sheets: full width, rounded on top, clear of the home bar. */
+  :is(.app-scrim, .help-scrim, .aide-overlay):is(div, form) { align-items: end; padding: 0; }
+  :is(.app-dialog, .help-dialog, .ppl-dialog, .team-invite-dialog, .aide-dialog):not(#x) {
+    width: 100%; max-width: none; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain;
+    border-radius: 16px 16px 0 0; border-bottom: 0;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  .reach-dialog:not(#x) {
+    inset: auto 0 0 0; width: 100%; max-height: 92dvh; margin: 0;
+    border-radius: 16px 16px 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  /* Toasts clear the notch at the top and the bar at the bottom. */
+  .toast:not(#x) { top: calc(14px + env(safe-area-inset-top, 0px)); }
+  .app-toasts:not(#x) { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Tap targets: the controls frame.css leaves at 16-34px keep their drawn size and get an invisible area up to 44px.
+   Same trick as frame.css's touch block. */
+@media (max-width: 700px), (pointer: coarse) {
+  /* :where() keeps specificity at zero, so the close buttons that are already absolutely positioned stay that way. */
+  :where(.ppl-dialog-close, .help-close, .app-toast-close, .kebab-btn, .trust-pill, .segmented button, .sub-item, .you-link, .lib-tile-more, .pw-more) { position: relative; }
+  .ppl-dialog-close::after, .help-close::after, .app-toast-close::after, .you-link::after { content: ""; position: absolute; inset: -14px; }
+  .kebab-btn::after, .trust-pill::after, .segmented button::after, .sub-item::after, .lib-tile-more::after, .pw-more::after { content: ""; position: absolute; inset: -8px -3px; }
+  /* The sub-nav row scrolls sideways and so clips what pokes out of it: pad it, and pull the padding back with a margin. */
+  .sub-list { padding-block: 8px; margin-block: -8px; }
+}
+
+/* Dialog answers and menu rows are 32-34px on desktop; on a touch screen they are a full 44px tall (design audit 10 Nov, finding 7). */
+@media (max-width: 700px), (pointer: coarse) {
+  .app-dialog-cancel:not(#x), .app-dialog-confirm:not(#x) { height: 44px; }
+  .tp-menu .pop-row:not(#x), .row-menu .pop-row:not(#x) { height: 44px; }
+}
+
+/* Phone: labels that hold a checkbox are a full 44px row, and the row-level checkbox in the
+   approvals list gets 13px of padding so the tap area is 44px while the box stays 18px. */
+@media (max-width: 700px), (pointer: coarse) {
+  .approvals-check, .powers-check, label:has(> input[type="checkbox"]) { min-height: 44px; }
+  label:has(> input[type="checkbox"]):not(.approvals-check, .powers-check, .approvals-pick-hit) { display: inline-flex; align-items: center; gap: 8px; }
+  .approvals-item > .approvals-pick-hit { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: -13px; }
+  .approvals-item .approvals-pick-hit > .approvals-pick { margin: 0; }
+}
+
+/* Phone: labels are 12px, not 10-11px. Numeric badges inside fixed circles stay as they are. */
+@media (max-width: 700px) {
+  .pp-agent, .pp-owner, .wiki-cite-kind, .reach-beta, .trust-tag, .needs-go-mark { font-size: 12px; }
+  .pp-owner { height: 22px; }
+  .rail-label { font-size: 11px; }
+}
+
+/* Phone: the Powers search, its filter chips and the main buttons are 44px tall. */
+@media (max-width: 700px) {
+  .pw-search.pw-search { height: 44px; }
+  .pw-chip, .pw-tabs button, .button-primary, .help-primary { min-height: 44px; }
+}

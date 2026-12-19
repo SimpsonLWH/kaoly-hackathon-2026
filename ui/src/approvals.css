@@ -1,0 +1,80 @@
+/* The Approvals page. The cards are needs-go.css's own; this only lays them out as a list. */
+.approvals-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 8px 12px; margin: 0 0 16px; border-radius: var(--radius-row); background: var(--fill-subtle);
+}
+.approvals-check { display: inline-flex; align-items: center; gap: 10px; font: var(--detail); color: var(--text-secondary); cursor: pointer; }
+.approvals-bar-actions { display: inline-flex; gap: 8px; }
+.approvals-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.approvals-item { display: flex; align-items: flex-start; gap: 12px; }
+.approvals-pick, .approvals-check input { width: 18px; height: 18px; margin: 14px 0 0; flex: none; accent-color: var(--text-primary); }
+.approvals-check input { margin: 0; }
+.approvals-pick:focus-visible, .approvals-check input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.approvals-card { flex: 1 1 auto; min-width: 0; display: grid; gap: 4px; }
+.approvals-card .needs-go { max-width: none; margin: 0; }
+/* In a list, a card grows to its full height instead of scrolling inside itself. */
+.approvals-card .needs-go:has(.needs-go-fields) { max-height: none; overflow: visible; }
+.approvals-card .needs-go:has(.needs-go-fields) .needs-go-options { position: static; margin: 0; padding: 0; box-shadow: none; }
+.approvals-card-actions { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.approvals-link { background: none; border: 0; padding: 4px 2px; color: var(--text-secondary); font: var(--detail); cursor: pointer; border-radius: var(--radius-row); }
+.approvals-link:hover:not(:disabled) { color: var(--text-primary); }
+.approvals-link:disabled { color: var(--text-tertiary); cursor: default; }
+.approvals-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.approvals-pick-gap { width: 18px; flex: none; }
+
+/* Closed by default: one line per card, with the title, any warning as a small tag, and Approve / Reject right on it. */
+.approvals-list { gap: 8px; }
+.approvals-item { align-items: flex-start; }
+.approvals-item .approvals-pick { margin-top: 12px; }
+.approvals-line {
+  display: flex; align-items: center; gap: 8px 12px; padding: 6px 8px 6px 4px; border: 1px solid var(--line-hairline);
+  border-radius: var(--radius-row); background: var(--surface-card);
+}
+.approvals-item.open .approvals-line { border-color: transparent; background: none; padding-left: 0; }
+.approvals-line-main {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; flex: 1 1 auto; min-width: 0; padding: 4px 6px; border: 0;
+  background: none; color: var(--text-primary); font: var(--body); text-align: left; cursor: pointer; border-radius: var(--radius-row);
+}
+.approvals-line-main:hover { background: var(--fill-subtle); }
+.approvals-line-main:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.approvals-line-title { flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+.approvals-chev { display: inline-grid; place-items: center; color: var(--text-tertiary); transition: transform 120ms var(--ease-out); }
+.approvals-chev.open { transform: rotate(90deg); }
+.approvals-tag {
+  padding: 1px 8px; border-radius: var(--radius-pill); background: var(--fill-subtle); color: var(--text-needs-you);
+  border: 1px solid var(--accent-needs-you); font: var(--detail); max-width: 100%; overflow-wrap: anywhere;
+}
+.approvals-line-actions { display: inline-flex; gap: 6px; flex: none; }
+.approvals-line-actions .button { height: 32px; padding: 0 12px; }
+@media (max-width: 640px) {
+  .approvals-line { flex-wrap: wrap; }
+  .approvals-line-actions { width: 100%; padding-left: 24px; }
+}
+.approvals-item .approvals-pick { margin-top: 15px; }
+.approvals-item.open .approvals-pick { margin-top: 12px; }
+
+/* What the card is, in grey after the title: one line, cut with an ellipsis; on a phone it goes under the title. */
+/* Wraps when the title, its warning tags and the detail do not fit one line, so the title never collapses to a letter wide. */
+.approvals-line-main { flex-wrap: wrap; }
+.approvals-line-title { flex: 0 1 auto; max-width: 55%; min-width: min(12em, 100%); }
+.approvals-line-detail {
+  flex: 1 1 8em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: isolate;
+  color: var(--text-tertiary); font: var(--body);
+}
+.approvals-line-to {
+  flex: 0 1 auto; min-width: 0; max-width: 22em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: isolate;
+  color: var(--text-secondary); font: var(--body);
+}
+.approvals-line-detail::before { content: "\00b7"; margin-right: 8px; }
+@media (max-width: 640px) {
+  .approvals-line-main { flex-wrap: wrap; }
+  .approvals-line-title { flex: 1 1 12em; max-width: none; }
+  .approvals-line-detail { flex: 1 1 100%; padding-left: 22px; font: var(--detail); }
+  .approvals-line-detail::before { content: none; }
+}
+.approvals-list { grid-template-columns: minmax(0, 1fr); }
+.approvals-item { min-width: 0; }
+.approvals-card { grid-template-columns: minmax(0, 1fr); }
+
+/* Wraps the row checkbox; invisible to layout except on phone (touch.css). */
+.approvals-pick-hit { display: contents; }

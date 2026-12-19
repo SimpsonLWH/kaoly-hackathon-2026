@@ -1,0 +1,209 @@
+/* Landing design tokens (the landing page, /welcome). Every literal the landing CSS uses lives here, once.
+   landing.css refers to these by name only (a test fails on any literal there). Values are the ones the page
+   already renders, so moving to tokens changes no pixel; the audit of off-grid values is in landing-dia/system.md.
+   Breakpoint: 820px, written in the @media line of landing.css (CSS variables do not work in media queries). */
+.lp {
+  /* Colour: clay (the hero field) and its ink */
+  --lp-clay: #cf9a7c;
+  --lp-clay-dark: #5b3f31;
+  --lp-light-close: #ff5f57;
+  --lp-light-min: #febc2e;
+  --lp-light-zoom: #28c840;
+  --lp-ink-on-clay: #fbf7f1;
+  --lp-ink-on-clay-dark: #f3e6da;
+  /* Pip beside the wordmark: sized and set on the baseline in em, so it scales with the word at every width. */
+  --lp-hero-pip-size: 120px;
+  /* On phones the wordmark scales with the screen, and Pip keeps its 1.25x ratio to the wordmark's size. */
+  --lp-hero-word-phone-size: clamp(56px, 20vw, 80px);
+  --lp-hero-pip-size-phone: calc(var(--lp-hero-word-phone-size) * 1.25);
+  --lp-hero-lights-top: 14px;
+  --lp-hero-pip-bottom: 0.13em;
+  --lp-hero-pip-gap: 0.04em;
+  /* The wordmark and the bean read as one group: the text moves left by half the bean's visible width plus the gap. */
+  --lp-hero-group-shift: -0.65em;
+  /* The wink: three eye-region frames (62 units square at 640) placed over the approved bean's left eye. */
+  --lp-wink-left: 34.0625%;
+  --lp-wink-top: 51.875%;
+  --lp-wink-size: 9.6875%;
+  /* Load: starts 900ms after the hero settles; one run is 860ms (anticipation 80, close 160, hold 380, open 240). */
+  --lp-wink-delay: 900ms;
+  --lp-wink-dur: 860ms;
+  --lp-wink-replay-delay: 0ms;
+  --lp-wink-start: var(--lp-wink-delay);
+  /* The hero is a pinned stage inside a two-viewport track: the window rises in the first half and is held in the second. */
+  --lp-stage-h: 100svh;
+  --lp-hero-track-h: 200svh;
+  --lp-hero-title-top: clamp(96px, 13svh, 150px);
+  --lp-hero-word-top: calc(var(--lp-hero-title-top) + 8svh + var(--lp-space-16));
+  --lp-hero-window-top: clamp(136px, 15svh, 150px);
+  --lp-hero-window-bottom: 3svh;
+  --lp-hero-arc-top: 88svh;
+  --lp-hero-window-bottom-phone: 12svh;
+  --lp-nav-backing: rgb(255 250 245 / 0.72);
+  --lp-nav-blur: blur(24px) saturate(140%);
+  --lp-dur-nav: 250ms;
+  --lp-demo-fade-dur: 180ms;
+  /* The morning brief: a chip fades and scales in, the draft card rises this far. */
+  --lp-brief-chip-dur: 220ms;
+  --lp-brief-card-dur: 260ms;
+  --lp-rise-distance: 12px;
+  /* The brief sits a third of the way down the pane, and its source tiles are a soft tint of the app's own surface. */
+  --lp-brief-top: clamp(72px, 14svh, 130px);
+  --lp-tile: rgb(0 0 0 / 0.04);
+  --lp-hero-pip-left-phone: 66%;
+  --lp-hero-pip-top-phone: 1.02em;
+  /* Liquid glass on the hero window's sidebar and title bar: the clay shows through, the content pane stays solid. */
+  --lp-glass-blur: blur(24px) saturate(140%);
+  --lp-glass-tint: rgb(255 250 245 / 0.72);
+  --lp-text-shadow-soft: 0 1px 12px rgb(60 25 10 / 0.35);
+  --lp-vignette: radial-gradient(60% 45% at 50% 0%, rgb(96 40 18 / 0.5), rgb(96 40 18 / 0) 70%);
+  --lp-glass-edge: rgb(255 255 255 / 0.55);
+  --lp-glass-hairline: rgb(255 255 255 / 0.4);
+  --lp-glass-solid: #efe4d9;
+  /* Landing-only secondary and tertiary text: 5.1:1 on sand. The app's own tokens stay as they are. */
+  --lp-text-secondary: #57534d;
+  --lp-text-tertiary: #57534d;
+
+  /* Type: display face and the ramp (size, line-height, weight), as shorthand */
+  --lp-display: var(--font);
+  --lp-font-400-18-1: 400 18px/1 var(--font);
+  --lp-font-500-14-1: 500 14px/1 var(--font);
+  --lp-font-400-14-20: 400 14px/20px var(--font);
+  --lp-font-400-16-24: 400 16px/24px var(--font);
+  --lp-font-400-18-26: 400 18px/26px var(--font);
+  --lp-font-500-14-20: 500 14px/20px var(--font);
+  --lp-font-500-18-24: 500 18px/24px var(--font);
+  --lp-font-500-18-26: 500 18px/26px var(--font);
+  --lp-font-500-20-26: 500 20px/26px var(--font);
+  --lp-font-600-14-20: 600 14px/20px var(--font);
+  --lp-font-600-18-24: 600 18px/24px var(--font);
+  --lp-font-700-18-24: 700 18px/24px var(--font);
+  --lp-font-700-clamp-36-4-6vw-64-1-04: 700 var(--lp-fluid-36-4-6vw-64)/1.04 var(--font);
+  --lp-font-700-clamp-96-16-4vw-260-1-display: 700 var(--lp-fluid-96-16-4vw-260)/1 var(--lp-display);
+  --lp-font-700-title: 700 var(--lp-fluid-28-2-69vw-38-8)/1.1 var(--lp-display);
+  --lp-font-500-clamp-28-2-69vw-38-8-1-1-display: 500 var(--lp-fluid-28-2-69vw-38-8)/1.1 var(--lp-display);
+
+  /* Tracking per size */
+  --lp-track-0-01em: -0.01em;
+  --lp-track-0-03em: -0.03em;
+  --lp-track-0-04em: -0.04em;
+  --lp-track-0-05em: -0.05em;
+
+  /* Fluid sizes (clamp) for the display, heading and title roles */
+  --lp-fluid-20-4vw-56: clamp(20px, 4vw, 56px);
+  --lp-fluid-28-4vw-64: clamp(28px, 4vw, 64px);
+  --lp-fluid-40-6vh-72: clamp(40px, 6vh, 72px);
+  --lp-fluid-36-4-6vw-64: clamp(36px, 4.6vw, 48px);
+  --lp-fluid-96-16-4vw-260: clamp(96px, 12vw, 180px);
+  --lp-fluid-28-2-69vw-38-8: clamp(28px, 3.2vw, 36px);
+
+  /* Spacing (padding, margin, gap), in px */
+  --lp-space-4: 4px;
+  --lp-space-8: 8px;
+  --lp-space-12: 12px;
+  --lp-space-16: 16px;
+  --lp-space-20: 20px;
+  --lp-space-24: 24px;
+  --lp-space-28: 28px;
+  --lp-space-32: 32px;
+  --lp-space-40: 40px;
+  --lp-space-48: 48px;
+  --lp-space-72: 72px;
+
+  /* Geometry (positions, widths, heights), in px */
+  --lp-size-12: 12px;
+  --lp-size-24: 24px;
+  --lp-size-28: 28px;
+  --lp-size-40: 40px;
+  --lp-size-44: 44px;
+  --lp-size-52: 52px;
+  --lp-size-56: 56px;
+  --lp-size-104: 104px;
+  --lp-size-140: 140px;
+  --lp-size-156: 156px;
+  --lp-size-176: 176px;
+  --lp-size-232: 232px;
+  --lp-size-240: 240px;
+  --lp-size-355: 355px;
+  --lp-size-444: 444px;
+  --lp-size-180: 180px;
+  --lp-size-120: 120px;
+  --lp-size-300: 300px;
+  --lp-size-308: 308px;
+  --lp-size-398: 398px;
+  --lp-size-402: 402px;
+  --lp-size-520: 520px;
+  --lp-size-620: 620px;
+  --lp-size-720: 720px;
+  --lp-size-748: 748px;
+  --lp-size-1115: 1115px;
+  --lp-size-hero-w: 1280px;
+  --lp-size-rail: 72px;
+
+  /* Radius */
+  --lp-radius-14: 14px;
+  --lp-radius-16: 16px;
+  --lp-radius-18: 18px;
+  --lp-radius-arc: 50% 50% 0 0 / 120px 120px 0 0;
+  --lp-radius-pill: 999px;
+
+  /* Strokes and outlines */
+  --lp-stroke-1: 1px;
+  --lp-stroke-2: 2px;
+
+  /* Shadow */
+  --lp-shadow-window: 0 1px 2px rgb(0 0 0 / 0.06), 0 18px 40px -12px rgb(40 20 10 / 0.35);
+
+  /* Motion: durations and easings */
+  --lp-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --lp-board-h: 560px;
+  --lp-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --lp-dur-quick: 160ms;
+  /* Typing: each character fades in over 80ms; the caret blinks on a 1060ms cycle. */
+  --lp-dur-char: 80ms;
+  --lp-dur-caret: 1060ms;
+  --lp-caret-w: 2px;
+  --lp-caret-h: 1.1em;
+  --lp-caret-gap: 1px;
+  --lp-caret-align: -0.12em;
+  /* Statements: one line at a time, 48-56px at desktop; the scene is pinned for a long scroll. */
+  --lp-statement-size: clamp(36px, 4.4vw, 56px);
+  --lp-font-600-statement: 600 var(--lp-statement-size)/1.12 var(--font);
+  --lp-statements-h: 220svh;
+  --lp-statement-gap: 28px;
+  --lp-held-size: 72px;
+  --lp-held-shadow: 0 8px 22px rgb(60 25 10 / 0.16);
+  /* Paper grain, for the white fields. */
+  --lp-grain-size: 160px;
+  /* Seams: the dome of an arc, and the size of the iris from Pip. */
+  --lp-seam-dome: 22%;
+  --lp-iris-size: 260vmax;
+  /* A soft cream glow behind lines that sit over the sand. */
+  --lp-glow-cream: 0 0 14px rgb(251 247 241 / 0.85);
+  /* The email box is 360px on desktop; on phone it takes the width beside the button. */
+  --lp-form-input-w: 360px;
+  /* The focus ring hugs the box: a 2px ink ring at 30% and a soft 4px clay glow, with no offset gap. */
+  --lp-focus-ring: 0 0 0 2px rgb(29 27 24 / 0.3), 0 0 4px 0 rgb(207 154 124 / 0.6);
+  --lp-arc-away: 60svh;
+  /* The wordmark and Pip centre together: Pip sits this far right of the wordmark, and the wordmark makes room for him. */
+  --lp-group-gap: 24px;
+  /* The wordmark's trailing letter-spacing, which its box keeps after the last letter; the group trims it so the glyphs centre. */
+  --lp-group-trim: 0px;
+  --lp-fake-caret-w: 1.5px;
+  --lp-dur-fake-caret: 1000ms;
+  --lp-thread-h: 44svh;
+  --lp-thread-msgs: 22svh;
+  --lp-thread-w: 960px;
+  --lp-thread-fade: 40px;
+  --lp-font-400-20-28: 400 20px/28px var(--font);
+  --lp-font-400-17-24: 400 17px/24px var(--font);
+  --lp-font-700-trust-h: 700 clamp(56px, 6vw, 64px)/1.04 var(--font);
+  --lp-b-trust-column: 960px;
+  --lp-b-trust-tile: 44px;
+  --lp-b-trust-icon: 28px;
+
+}
+/* No backdrop-filter support: the glass falls back to a solid sand surface. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lp-glass { background: var(--lp-glass-solid); }
+}

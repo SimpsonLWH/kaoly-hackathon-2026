@@ -1,0 +1,54 @@
+/* The same 720px column as the messages, so a label and its switch stay close on a wide window. */
+.thread-audience {
+  width: min(720px, 100% - 32px);
+  margin-inline: auto;
+  padding: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+.thread-audience-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.thread-audience-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid var(--line-hairline);
+  border-radius: 12px;
+  background: var(--surface-card);
+}
+.thread-audience-note {
+  margin: 0 0 6px;
+}
+.thread-audience-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  color: var(--text-primary);
+}
+.thread-audience-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+.thread-audience-line .btn,
+.thread-audience-line button {
+  min-height: 0;
+  padding: 0 4px;
+  height: auto;
+}
+.thread-audience-line button {
+  flex: none;
+  white-space: nowrap;
+}
+.thread-audience-line > span {
+  min-width: 0;
+}

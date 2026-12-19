@@ -1,0 +1,19 @@
+/* Invite page: the email field reads at 16px (no zoom on a phone), and the row buttons are 44px tall where a finger is the pointer. */
+.invite-field { font-size: 16px; }
+@media (max-width: 700px), (pointer: coarse) {
+  .invite-btn { min-height: 44px; }
+}
+
+/* The groups get a normal gap between them, so a heading never sits on the previous group's footer line. */
+.invite-page { display: grid; gap: 28px; min-width: 0; }
+
+/* Phone: a value stays on the right of its row (the settings sheet's wrap rule puts it under the label), and the
+   Write button is a full-width button under the field. */
+@media (max-width: 860px) {
+  .invite-page .settings-row:not(.stacked) { flex-wrap: nowrap; }
+  .invite-page .settings-row:not(.stacked) .settings-control { width: auto; flex: none; justify-content: flex-end; }
+}
+@media (max-width: 700px) {
+  .invite-page form .settings-row.stacked .settings-control { flex-direction: column; align-items: stretch; }
+  .invite-write { width: 100%; min-height: 44px; }
+}

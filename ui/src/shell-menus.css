@@ -1,0 +1,78 @@
+/* The rail's account and Help menus, their submenus and the Get help dialog (shell-menus.tsx), with
+   Measured values (28 Oct 2026, 1440x900): menus 6px radius on the popover surface
+   with a hairline ring, 33px rows (6px 8px padding, 4px radius), 14px/21px text, a highlighted row
+   at 10 percent of the text colour. Hover fills change instantly. */
+
+.rail-menu, .sub-menu {
+  position: fixed; z-index: 40; display: flex; flex-direction: column;
+  background: var(--t-popover); color: var(--t-text); border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--t-line), 0 2px 8px rgb(0 0 0 / 0.15), 0 0 2px rgb(0 0 0 / 0.1);
+  letter-spacing: 0.02em;
+}
+/* Beside the 56px rail, overlapping it by 4px; the bottom is set from the button (JS). */
+.rail-menu { left: 52px; }
+.acct-menu { width: 288px; padding: 8px; transform-origin: 0% 100%; }
+.help-menu { width: 208px; padding: 4px; transform-origin: 0% 100%; }
+.sub-menu { z-index: 41; width: 192px; padding: 4px; transform-origin: 0% 0%; }
+
+.menu-row {
+  display: flex; align-items: center; gap: 6px; width: 100%; height: 33px; padding: 6px 8px; flex: none;
+  border-radius: 4px; color: var(--t-text); font: calc(400 + var(--w-lift)) 14px/21px var(--font); letter-spacing: 0.02em; text-align: left;
+}
+.menu-row > svg { flex: none; }
+.menu-row:hover, .menu-row:focus-visible, .menu-row.open { background: var(--t-highlight); outline: 0; }
+.menu-row.danger { color: var(--t-danger); }
+.menu-row:disabled { color: var(--t-text-3); cursor: default; }
+.menu-row:disabled:hover { background: none; }
+.menu-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-chev { margin-left: auto; color: var(--t-text-2); }
+.menu-rule { flex: none; height: 1px; margin: 8px -8px; background: var(--t-line); }
+.menu-caption { padding: 6px 8px 4px; font: calc(400 + var(--w-lift)) 12px/16px var(--font); letter-spacing: 0.2px; color: var(--t-text-3); }
+
+/* The account card: name, email, then today's spend and, under a limit, a 6px meter. */
+.acct-card {
+  display: flex; flex-direction: column; align-items: stretch; width: 100%; padding: 8px; border-radius: 6px;
+  text-align: left; color: var(--t-text);
+}
+.acct-card:hover, .acct-card:focus-visible { background: var(--t-highlight); outline: 0; }
+.acct-name { min-height: 21px; font: 500 14px/21px var(--font); letter-spacing: 0.02em; color: var(--t-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-email { font: calc(400 + var(--w-lift)) 12px/18px var(--font); letter-spacing: 0.02em; color: var(--t-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-meter { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; }
+.acct-meter-row { display: flex; justify-content: space-between; gap: 8px; font: calc(400 + var(--w-lift)) 12px/18px var(--font); letter-spacing: 0.02em; color: var(--t-text-3); }
+.acct-bar { display: block; height: 6px; border-radius: 999px; background: var(--t-raised); overflow: hidden; }
+.acct-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--t-meter); }
+/* The apps Install Apps covers, quiet at the right of the row. */
+.acct-apps { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: var(--t-text-3); opacity: 0.7; }
+
+/* Get help: the dialog (576px, 24px padding, 8px radius, 200ms in). */
+.help-scrim { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: var(--t-scrim); }
+.help-dialog {
+  position: relative; display: grid; gap: 16px; width: min(576px, 100%); padding: 24px; border-radius: 8px;
+  background: var(--t-popover); color: var(--t-text);
+  box-shadow: 0 0 0 1px var(--t-line), 0 4px 16px rgb(0 0 0 / 0.176), 0 2px 6px -2px rgb(0 0 0 / 0.1);
+}
+.help-title { font: 600 18px/18px var(--font); letter-spacing: -0.2px; color: var(--t-text); padding-right: 32px; }
+.help-lead { margin-top: -8px; font: calc(400 + var(--w-lift)) 14px/21px var(--font); letter-spacing: 0.02em; color: var(--t-text-2); }
+.help-close { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 4px; color: var(--t-text); opacity: 0.7; }
+.help-close:hover { opacity: 1; background: var(--t-highlight); }
+.help-field {
+  width: 100%; min-height: 120px; padding: 8px 12px; resize: vertical; border-radius: 6px;
+  background: transparent; border: 1px solid var(--t-line); color: var(--t-text);
+  font: calc(400 + var(--w-lift)) 14px/21px var(--font); letter-spacing: 0.02em; outline: 0;
+}
+.help-field::placeholder { color: var(--t-text-3); }
+.help-field:focus, .help-field:focus-visible { outline: 0; box-shadow: none; border-color: var(--t-text-3); }
+.help-actions { display: flex; justify-content: flex-end; }
+.help-primary {
+  height: 36px; padding: 8px 16px; border-radius: 8px; background: var(--t-primary); color: var(--t-primary-text);
+  font: 500 14px/21px var(--font);
+}
+.help-primary:disabled { opacity: 0.45; cursor: default; }
+.help-close:focus-visible, .help-primary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+@media (max-width: 700px) {
+  .rail-menu { left: 8px; right: 8px; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-menu, .sub-menu, .help-dialog { transition: none; }
+}

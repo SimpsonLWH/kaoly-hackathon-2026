@@ -1,0 +1,50 @@
+.week { display: grid; grid-template-columns: 44px repeat(7, minmax(0, 1fr)); gap: 6px; user-select: none; }
+.week-head { display: block; height: 22px; font: 500 12px/22px var(--font); color: var(--text-tertiary); text-align: center; }
+.week-labels { position: relative; }
+.week-labels span { position: absolute; right: 4px; transform: translateY(-50%); font: calc(400 + var(--w-lift)) 11px/1 var(--font); color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+.week-col {
+  position: relative; border-radius: 10px; background: var(--fill-row-selected); touch-action: none; cursor: crosshair;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 59px, var(--line-hairline) 59px, var(--line-hairline) 60px);
+}
+.week-day.weekend .week-col { background-color: var(--fill-subtle); }
+.week-block {
+  position: absolute; left: 3px; right: 3px; border-radius: 8px; background: var(--text-primary); color: var(--surface-page);
+  display: grid; align-content: start; gap: 2px; padding: 8px 8px 0; box-sizing: border-box; overflow: hidden; cursor: default;
+}
+.week-block.painting { background: var(--text-primary); opacity: 0.35; pointer-events: none; }
+.week-block.dragging { opacity: 0.9; }
+.week-time { font: 600 11px/14px var(--font); font-variant-numeric: tabular-nums; }
+.week-length { font: calc(400 + var(--w-lift)) 11px/14px var(--font); opacity: 0.7; white-space: nowrap; }
+.week-edge { position: absolute; left: 0; right: 0; height: 12px; cursor: ns-resize; touch-action: none; }
+.week-edge.start { top: -4px; }
+.week-edge.end { bottom: -4px; }
+.week-edge::after { content: ""; position: absolute; left: 50%; top: 5px; width: 18px; height: 3px; margin-left: -9px; border-radius: 2px; background: currentColor; opacity: 0.35; }
+.week-edge:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: 6px; }
+.week-remove { position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; border-radius: 999px; font: 500 14px/18px var(--font); color: inherit; opacity: 0; background: var(--line-hover); }
+.week-remove::after { content: ""; position: absolute; inset: -3px; }
+.week-block:hover .week-remove, .week-remove:focus-visible { opacity: 1; }
+.week-remove:focus-visible { outline: 2px solid var(--focus-ring); }
+@media (prefers-reduced-motion: no-preference) { .week-block { transition: top 80ms var(--ease-out), height 80ms var(--ease-out); } .week-block.dragging { transition: none; } }
+.week-legend { display: flex; gap: 16px; font: calc(400 + var(--w-lift)) 13px/18px var(--font); color: var(--text-secondary); margin-top: 10px; flex-wrap: wrap; }
+.week-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.week-legend .work i { background: var(--text-primary); }
+.week-legend .personal i { background: var(--fill-subtle); }
+.scheduling-week { display: grid; gap: 16px; margin-bottom: 8px; }
+.offer-sentence { margin: 0; font: calc(400 + var(--w-lift)) 15px/22px var(--font); color: var(--text-secondary); text-wrap: pretty; }
+.fine-tune { margin-top: 8px; }
+.fine-tune > summary { cursor: pointer; padding: 12px 0; font: 500 14px/20px var(--font); color: var(--text-secondary); list-style: none; }
+.fine-tune > summary::-webkit-details-marker { display: none; }
+.fine-tune > summary::after { content: "›"; display: inline-block; margin-left: 8px; transition: transform 120ms var(--ease-out); }
+.fine-tune[open] > summary::after { transform: rotate(90deg); }
+.fine-tune > summary:hover { color: var(--text-primary); }
+.fine-tune > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 6px; }
+
+/* A phone: a thinner hour gutter and gaps, and tighter bars, so each day's start and end fit. */
+@media (max-width: 500px) {
+  .week { grid-template-columns: 28px repeat(7, minmax(0, 1fr)); gap: 2px; }
+  .week-labels span { right: 2px; font-size: 10px; }
+  .week-block { left: 1px; right: 1px; padding: 6px 3px 0; border-radius: 6px; }
+  .week-time, .week-length { font-size: 10px; line-height: 13px; }
+  /* The length ("· 8h") has no room in a bar this thin and would clip; the range already says it. */
+  .week-length { display: none; }
+}

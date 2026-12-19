@@ -1,0 +1,26 @@
+/* The You page: groups of rows as in the rest of Settings. A fact is a label, its value and a small way to check it. */
+.you-page { display: block; }
+.you-fact { padding: 16px 0; }
+.you-fact-line { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-width: 0; }
+.you-label { flex: 1 1 auto; min-width: 0; font: 500 15px/21px var(--font); color: var(--text-primary); }
+.you-value { flex: 0 1 auto; min-width: 0; text-align: right; font: calc(400 + var(--w-lift)) 15px/21px var(--font); color: var(--text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }
+.you-hidden { color: var(--text-tertiary); }
+.you-fact-title { padding: 20px 0 16px; }
+.you-fact-title .you-fact-line { justify-content: flex-start; gap: 16px; }
+.you-avatar { flex: none; object-fit: cover; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--surface-raised); color: var(--text-secondary); font: 500 17px/1 var(--font); }
+.you-title { flex: 1 1 auto; min-width: 0; margin: 0; font: 600 20px/26px var(--font); letter-spacing: -0.01em; color: var(--text-primary); overflow-wrap: anywhere; }
+.you-actions { flex: none; display: inline-flex; align-items: center; gap: 10px; }
+.you-ask { display: inline-flex; align-items: center; gap: 6px; }
+.you-ask-text { font: calc(400 + var(--w-lift)) 12px/16px var(--font); color: var(--text-tertiary); margin-right: 2px; }
+.you-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.you-link { padding: 2px 4px; border: 0; background: transparent; color: var(--text-secondary); font: 500 13px/18px var(--font); cursor: pointer; border-radius: 6px; }
+.you-link:hover:not(:disabled) { color: var(--text-primary); }
+.you-quiet { color: var(--text-tertiary); font-weight: calc(400 + var(--w-lift)); }
+.you-edit { opacity: 0; transition: opacity 120ms var(--ease-out); }
+.you-fact:hover .you-edit, .you-edit:focus-visible { opacity: 1; }
+@media (hover: none) { .you-edit { opacity: 1; } }
+.you-inline { margin-left: 10px; }
+.you-main { flex: none; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-hairline); font: calc(400 + var(--w-lift)) 12px/16px var(--font); color: var(--text-tertiary); }
+.you-newer { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 6px 0 0; font: calc(400 + var(--w-lift)) 13px/18px var(--font); color: var(--text-tertiary); }
+@media (max-width: 640px) { .you-fact-line { flex-wrap: wrap; gap: 4px 12px; } }
+.you-unsure { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 20px; font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--text-secondary); }

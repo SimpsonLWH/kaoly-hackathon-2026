@@ -1,0 +1,12 @@
+/* The landing page's app tile: a soft ink tint behind the app's mark, 32px square. Only the landing page renders it. */
+.lp-app-tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgb(28 25 21 / 0.06);
+  color: rgb(28 25 21 / 0.78);
+}
+.lp-app-tile .brand-icon { display: block; }

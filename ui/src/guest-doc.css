@@ -1,0 +1,6 @@
+/* The guest page: one centred column on the app's own surface and text tokens; the field reads at 16px (no zoom on a phone). */
+.guest-doc { max-width: 560px; margin: 0 auto; padding: 48px 16px; display: flex; flex-direction: column; gap: 16px; color: var(--text-primary, inherit); }
+.guest-doc-title { font-size: 22px; font-weight: 600; margin: 0; }
+.guest-doc-note { color: var(--text-secondary); margin: 0; }
+.guest-doc-field { font-size: 16px; flex: 1; min-width: 0; }
+.guest-doc-answer { white-space: pre-wrap; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--surface-card); }

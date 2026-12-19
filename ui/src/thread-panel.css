@@ -1,0 +1,102 @@
+/* The thread's details card (the info card): a popover anchored under the header's ⓘ button. */
+
+.tp-anchor { position: relative; display: inline-grid; }
+
+/* Anchored bottom-end, 8px under the button; 352px wide (22rem), scrolls inside. Solid, no blur. */
+.tp-pop {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 40;
+  box-sizing: border-box; width: min(22rem, 100vw - 1rem); max-height: min(44rem, calc(100dvh - 96px));
+  overflow-y: auto; overscroll-behavior: contain; padding: 4px 12px; border-radius: 16px;
+  background: var(--surface-popover); color: var(--t-text); text-align: left;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 4px 16px rgb(0 0 0 / 0.176), 0 2px 6px -2px rgb(0 0 0 / 0.1);
+  transform-origin: top right;
+}
+
+.tp { display: grid; color: var(--t-text); }
+
+/* Four sections, a hairline between each. */
+.tp-section { border-bottom: 1px solid var(--t-line); }
+.tp-section:last-child { border-bottom: 0; }
+.tp-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 40px; padding: 0;
+  text-align: left; color: var(--t-text); transition: color 120ms ease-out;
+}
+.tp-head:hover { color: var(--t-text-2); }
+.tp-title { display: inline-flex; align-items: center; gap: 6px; font: 525 14px/20px var(--font); }
+.tp-chev { flex: none; color: var(--t-text-3); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.tp-chev.open { transform: rotate(90deg); }
+.tp-right { font: calc(400 + var(--w-lift)) 13px/18px var(--font); color: var(--t-text-3); white-space: nowrap; }
+.tp-right b { font-weight: 600; }
+.tp-body { display: grid; gap: 12px; padding: 0 0 14px; font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--t-text-2); }
+
+.tp-work { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.tp-work-row { display: grid; gap: 2px; }
+.tp-work-line { font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--t-text); }
+.tp-muted { font: calc(400 + var(--w-lift)) 13px/18px var(--font); color: var(--t-text-3); }
+.tp-label { font: calc(400 + var(--w-lift)) 13px/18px var(--font); color: var(--t-text-2); }
+.tp-row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tp-link { font: calc(400 + var(--w-lift)) 13px/18px var(--font); color: var(--t-link); text-decoration: underline; text-underline-offset: 2px; }
+.tp-link-row { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--t-text); }
+.tp-link-row:hover { color: var(--t-text-2); }
+.tp-link-row svg { color: var(--t-text-3); }
+
+.tp-options { display: grid; gap: 8px; }
+/* Library's + menu opens in the flow under its row, so the card scrolls with it. */
+.tp-menu { display: grid; gap: 2px; padding: 4px; margin-bottom: 8px; border-radius: 10px; background: var(--t-raised); animation: tp-in 160ms ease-out; transform-origin: top right; }
+.tp-menu .pop-row { height: 32px; color: var(--t-text); }
+.tp-menu .pop-row:disabled { color: var(--t-text-3); cursor: default; }
+@keyframes tp-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tp-menu { animation: none; } }
+
+/* Permission cards: 44px, 12px radius, a hairline; the chosen one has a light 1.5px edge and bright ink. */
+.tp-option {
+  display: grid; grid-template-columns: 20px 1fr 20px; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px;
+  border-radius: 12px; border: 1px solid var(--t-line); color: var(--t-text-3); text-align: left;
+}
+.tp-option.on { border: 1.5px solid var(--t-text); color: var(--t-text); }
+.tp-option:hover { background: var(--t-raised); }
+.tp-option-label { font: 500 15px/22px var(--font); }
+.tp-info { display: inline-grid; place-items: center; color: var(--t-text-3); }
+
+.tp-field { display: grid; gap: 6px; }
+.tp-field textarea {
+  width: 100%; min-height: 96px; padding: 10px 12px; border-radius: 10px; resize: vertical;
+  background: var(--t-raised); border: 1px solid var(--t-line); color: var(--t-text); font: calc(400 + var(--w-lift)) 14px/20px var(--font); outline: 0;
+}
+.tp-field textarea::placeholder { color: var(--t-text-3); }
+.tp-save {
+  width: 100%; height: 40px; border-radius: 8px; font: 500 14px/1 var(--font);
+  background: var(--t-raised); color: var(--t-text-3);
+}
+.tp-save.live { background: var(--t-primary); color: var(--t-primary-text); }
+.tp-save:disabled { cursor: default; }
+
+.tp-toggle { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 6px 0; }
+.tp-toggle-text { display: grid; gap: 2px; min-width: 0; }
+.tp-toggle-title { font: calc(400 + var(--w-lift)) 15px/22px var(--font); color: var(--t-text); }
+.tp-toggle-hint { font: calc(400 + var(--w-lift)) 13px/18px var(--font); color: var(--t-text-3); max-width: 230px; text-wrap: pretty; }
+.tp-rule { height: 1px; background: var(--t-line); margin: 4px 0; }
+.tp-plain-row { display: flex; align-items: center; gap: 8px; min-height: 36px; color: var(--t-text-2); font: calc(400 + var(--w-lift)) 14px/20px var(--font); text-align: left; }
+.tp-plain-row:hover { color: var(--t-text); }
+.tp-plain-row.danger { color: var(--t-danger); }
+
+.set-switch {
+  position: relative; width: 40px; height: 24px; border-radius: 999px; flex: none;
+  background: var(--t-raised); border: 1px solid var(--t-line);
+}
+.set-switch span {
+  position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 999px; background: var(--t-text-3);
+  transition: transform 160ms var(--ease-out);
+}
+.set-switch.on { background: var(--t-primary); border-color: transparent; }
+.set-switch.on span { transform: translateX(16px); background: var(--t-primary-text); }
+
+.tm-wrap { position: relative; }
+.tm-wrap .row-menu { top: calc(100% + 6px); right: 0; left: auto; }
+
+/* What Split can use here: one line per app, the app's name and then what it can do. */
+.tp-subhead { margin: 14px 0 6px; font: 500 13px/18px var(--font); color: var(--t-text); }
+.tool-inventory { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.tool-inventory-row { display: grid; gap: 2px; min-width: 0; }
+.tool-inventory-app { font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--t-text); }
+.tool-inventory-row .tp-muted { overflow-wrap: anywhere; }

@@ -1,0 +1,72 @@
+/* The teammate's-agent overlay on a plain Mac desktop. Solid surfaces only: no glass, blur or translucency. */
+
+.ov-scene {
+  position: relative; width: 1440px; height: 900px; overflow: hidden;
+  background: linear-gradient(160deg, #1c1d22 0%, #121316 55%, #0c0d0f 100%);
+  font: 400 13px / 18px var(--font); color: var(--text-primary);
+}
+
+/* The menu bar: solid, plain text, nothing branded. */
+.ov-menubar {
+  position: absolute; inset: 0 0 auto 0; height: 28px; display: flex; align-items: center; gap: 18px;
+  padding: 0 14px; background: #161719; border-bottom: 1px solid #222326; color: #b9bbc0; font-size: 13px;
+}
+.ov-menu-strong { color: #ececee; font-weight: 500; }
+.ov-clock { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+/* A mail-like window drawn simply, so the overlay reads in context. */
+.ov-window {
+  position: absolute; left: 240px; top: 100px; width: 900px; height: 600px; border-radius: 10px; overflow: hidden;
+  background: #1a1b1e; border: 1px solid #2a2b2f; box-shadow: 0 18px 48px rgb(0 0 0 / 0.35);
+}
+.ov-titlebar { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid #26272b; }
+.ov-titlebar i { width: 11px; height: 11px; border-radius: 50%; background: #34363b; display: block; }
+.ov-titlebar span { margin-left: 10px; color: #8d8f95; font-size: 13px; }
+.ov-panes { display: grid; grid-template-columns: 280px 1fr; height: calc(100% - 34px); }
+.ov-list { border-right: 1px solid #26272b; padding: 10px; display: grid; align-content: start; gap: 6px; }
+.ov-row-mail { display: grid; gap: 6px; padding: 10px; border-radius: 8px; }
+.ov-row-mail.on { background: #26272c; }
+.ov-row-mail b { display: block; height: 8px; width: 55%; border-radius: 4px; background: #3a3c42; }
+.ov-row-mail span { display: block; height: 7px; width: 85%; border-radius: 4px; background: #2c2e33; }
+.ov-reading { padding: 28px 32px; display: grid; align-content: start; gap: 12px; }
+.ov-skel { height: 9px; width: 100%; border-radius: 5px; background: #2a2c31; }
+.ov-skel.h1 { height: 16px; width: 40%; background: #3a3c42; margin-bottom: 10px; }
+.ov-skel.short { width: 60%; }
+.ov-skel.w70 { width: 70%; }
+
+/* The overlay slot: 12px under the menu bar, 12px in from the right edge. */
+.ov-slot { position: absolute; top: 40px; right: 12px; }
+.ov-stack { display: grid; gap: 8px; justify-items: end; }
+
+/* The card: one thin row, solid near-black, a hairline and a soft shadow. Only the figure and one line. */
+.ov-card {
+  display: flex; align-items: flex-end; gap: 8px; box-sizing: border-box;
+  max-width: 340px; height: 40px; padding: 0 14px 0 8px; border-radius: 12px;
+  background: #1d1e21; border: 1px solid #2c2d31; box-shadow: 0 8px 22px rgb(0 0 0 / 0.38);
+  animation: ov-enter 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* The standing figure, its feet on the card's bottom edge, a touch taller than the card so it reads. */
+.ov-figure { flex: none; width: 36px; height: 36px; margin-bottom: 1px; transform-origin: 50% 100%; animation: ov-type 1.2s ease-in-out infinite; }
+.ov-typist { display: block; width: 36px; height: 36px; object-fit: contain; animation: ov-dip 0.4s ease-out infinite; }
+
+/* One line only: never wraps, a long line ends in an ellipsis. */
+.ov-line {
+  align-self: center; min-width: 0; font: 400 13px / 18px var(--font); color: var(--text-primary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  animation: ov-fade 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* Motion: calm, short, and the typing stops under reduced motion. */
+@keyframes ov-enter { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes ov-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ov-type { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-1.5px) rotate(1deg); } }
+@keyframes ov-dip { 0%, 100% { transform: translateY(0); } 20% { transform: translateY(2px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-card, .ov-line, .ov-figure, .ov-typist { animation: none; }
+}
+
+/* The web app shell with the card inside the window, under the header. */
+.ov-web { position: relative; width: 1440px; height: 900px; overflow: hidden; }
+.ov-slot-web { position: absolute; top: 64px; right: 20px; z-index: 5; }

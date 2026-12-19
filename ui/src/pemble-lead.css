@@ -1,0 +1,7 @@
+.pemble-prompt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line-hairline); background: transparent; color: var(--text-secondary); font: calc(400 + var(--w-lift)) 14px/20px var(--font); text-align: left; }
+.pemble-prompt:hover { border-color: var(--line-hover, var(--line-hairline)); color: var(--text-primary); }
+.pemble-prompt:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pemble-prompt img { flex: none; width: 28px; height: 28px; object-fit: contain; }
+.pemble-lead { display: flex; align-items: flex-start; gap: 12px; }
+.pemble-lead img { flex: none; width: 40px; height: 40px; object-fit: contain; }
+.pemble-lead p { margin: 0; font: calc(400 + var(--w-lift)) 15px/22px var(--font); color: var(--text-primary); text-wrap: pretty; }

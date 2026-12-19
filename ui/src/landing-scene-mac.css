@@ -1,0 +1,648 @@
+/* "Pip on a friend's Mac" (landing-scene-mac.tsx). A tall track with a sticky stage: the chat (the app's bubbles), then Hana's
+   MacBook display, drawn to macOS proportions: a 16:10 screen in a thin dark bezel, a menu bar, a wallpaper, a dock, a notification
+   banner, and a Finder window. Items fade and rise with transform and opacity only. The agent cursor and the flying file are
+   written onto their elements by the TSX. Colours: the landing tokens for Pip and the page; plain values for the Mac. */
+.lp-b-mac {
+  /* The screen keeps 16:10 and fits the viewport below the nav and the heading (about 230px), so it never runs off a short window. */
+  --lp-b-mac-screen-h: min(600px, calc(100svh - 230px));
+  --lp-b-mac-screen-w: min(960px, calc(var(--lp-b-mac-screen-h) * 1.6));
+  --lp-b-mac-bezel: 12px;
+  --lp-b-mac-bar: 24px;
+  height: 250svh;
+  color: var(--text-primary);
+}
+.lp-b-mac-stage {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--lp-space-12);
+  padding: 104px var(--lp-space-20) var(--lp-space-8);
+  box-sizing: border-box;
+  overflow: clip;
+  text-align: center;
+}
+.lp-b-mac-head { margin: 0; max-width: none; white-space: nowrap; }
+/* Phones: the heading wraps inside a 16px gutter instead of running past the screen edge. */
+@media (max-width: 640px) {
+  .lp-b-mac-head { white-space: normal; max-width: calc(100% - 32px); margin: 0 auto; text-wrap: balance; }
+}
+/* The thread and the display, side by side: the chat is the app's real thread (Job) in a pane of the scene's own width. */
+
+/* Hana's MacBook: an aluminium rim round a thin black bezel, the 16:10 screen, a notch with the camera, and a base with a trackpad.
+   The top of the display leaves room for Pip to hop on. */
+.lp-b-mac-display { padding-top: 56px; }
+.lp-b-mac-lid {
+  position: relative;
+  padding: var(--lp-b-mac-bezel);
+  border-radius: 26px;
+  background: #1c1c1e;
+  outline: 3px solid #a08c78;
+  box-shadow: inset 0 0 0 4px #d6d4d9, inset 0 2px 0 4px rgb(255 255 255 / 0.6), 0 20px 40px -18px rgb(90 60 40 / 0.5);
+  opacity: 0;
+  transform: scale(0.98);
+  transition: opacity 320ms var(--lp-ease-out), transform 320ms var(--lp-ease-out);
+}
+.lp-b-mac-lid.is-on { opacity: 1; transform: none; }
+.lp-b-mac-lid.is-hop .lp-b-mac-hop { animation: lp-b-mac-hop 2000ms var(--lp-ease-out) 200ms both; }
+.lp-b-mac-lid::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 18%;
+  width: 26%;
+  height: 7px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.55), rgb(255 255 255 / 0));
+  pointer-events: none;
+  z-index: 7;
+}
+
+/* Pip hops in from the left in three bounces, squashing on each landing, and settles on the lid's top edge. */
+.lp-b-mac-hop {
+  position: absolute;
+  left: 28%;
+  bottom: calc(100% - 6px);
+  z-index: 3;
+  opacity: 0;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+@keyframes lp-b-mac-hop {
+  /* Dropped in from above the lid's left edge, then two small bounces across to the landing spot. */
+  0% { opacity: 0; transform: translate3d(-14px, -66px, 0) scale(1, 1); }
+  10% { opacity: 1; transform: translate3d(-14px, -66px, 0) scale(1, 1); }
+  30% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.22, 0.78); }
+  40% { opacity: 1; transform: translate3d(0, -34px, 0) scale(0.92, 1.1); }
+  56% { opacity: 1; transform: translate3d(44px, 0, 0) scale(1.18, 0.82); }
+  68% { opacity: 1; transform: translate3d(44px, -24px, 0) scale(0.95, 1.06); }
+  82% { opacity: 1; transform: translate3d(44px, 0, 0) scale(1.08, 0.92); }
+  100% { opacity: 1; transform: translate3d(44px, 0, 0) scale(1, 1); }
+}
+
+/* The screen starts asleep: a black cover lifts once Pip has landed. */
+
+.lp-b-mac-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 7;
+  width: 96px;
+  height: 22px;
+  margin-left: -48px;
+  border-radius: 0 0 12px 12px;
+  background: #000;
+}
+.lp-b-mac-notch i {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: #1d2a3a;
+}
+
+/* Pip's overlays on the screen: a clay edge glow that breathes, a caption under the menu bar, and a status pill with Stop. */
+.lp-b-mac-glow {
+  position: absolute;
+  inset: var(--lp-b-mac-bar) 0 0 0;
+  z-index: 4;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 8px var(--lp-clay), inset 0 0 30px 14px color-mix(in srgb, var(--lp-clay) 100%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.lp-b-mac-screen.is-working .lp-b-mac-glow { animation: lp-b-mac-glow 2000ms ease-in-out 1900ms infinite both; }
+@keyframes lp-b-mac-glow {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  50% { opacity: 0.85; }
+  100% { opacity: 1; }
+}
+.lp-b-mac-status img { animation: lp-b-mac-breathe 1600ms ease-in-out infinite; }
+.lp-b-mac-stop {
+  border: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(251 247 241 / 0.16);
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  line-height: 16px;
+}
+@keyframes lp-b-mac-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lp-b-mac-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* A slim aluminium base with one highlight along its top and a trackpad set in its middle. */
+.lp-b-mac-base {
+  position: relative;
+  width: calc(100% + 96px);
+  height: 16px;
+  margin: 0 -48px;
+  border-radius: 0 0 18px 18px;
+  background: linear-gradient(#ecebef, #c9c7cd);
+  outline: 3px solid #a08c78;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8);
+}
+.lp-b-mac-base::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 116px;
+  height: 6px;
+  margin-left: -58px;
+  border-radius: 0 0 10px 10px;
+  background: #b8b6bc;
+}
+.lp-b-mac-base::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 118px;
+  height: 8px;
+  margin-left: -59px;
+  border-radius: 4px;
+  background: #d2d2d7;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+.lp-b-mac-screen {
+  position: relative;
+  width: var(--lp-b-mac-screen-w);
+  height: var(--lp-b-mac-screen-h);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #e6e2d3;
+  text-align: left;
+  font-family: var(--font);
+  color: #1c1c1e;
+  -webkit-font-smoothing: antialiased;
+}
+.lp-b-mac-desk {
+  position: absolute;
+  inset: var(--lp-b-mac-bar) 0 0 0;
+  background:
+    radial-gradient(ellipse 95% 46% at 18% 108%, rgb(118 150 108 / 0.9), transparent 72%),
+    radial-gradient(ellipse 75% 42% at 86% 112%, rgb(164 188 144 / 0.85), transparent 70%),
+    radial-gradient(ellipse 60% 34% at 52% 30%, rgb(255 251 240 / 0.95), transparent 72%),
+    linear-gradient(180deg, #f5efdd 0%, #e9e2c9 58%, #d3dab9 100%);
+}
+
+/* The menu bar: translucent, 24px, with the menus on the left and the status items on the right. */
+.lp-b-mac-menubar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 6;
+  height: var(--lp-b-mac-bar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  background: rgb(246 244 238 / 0.62);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  font-size: 12.5px;
+  line-height: 24px;
+  white-space: nowrap;
+}
+.lp-b-mac-menu-left, .lp-b-mac-menu-right { display: inline-flex; align-items: center; gap: 14px; }
+.lp-b-mac-menu-left span:first-of-type { font-weight: 700; }
+
+/* The notification banner: top right, a macOS-style card with the app's mark, the ask, and Deny / Allow once. */
+.lp-b-mac-banner {
+  position: absolute;
+  top: 40px;
+  right: 16px;
+  z-index: 4;
+  width: 340px;
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: 0 8px 22px -8px rgb(30 25 20 / 0.35);
+  opacity: 0;
+  transform: translateX(16px);
+  transition: opacity 280ms var(--lp-ease-out), transform 280ms var(--lp-ease-out);
+  font-size: 12px;
+  line-height: 16px;
+}
+.lp-b-mac-banner.is-on { opacity: 1; transform: none; }
+.lp-b-mac-done { z-index: 5; }
+.lp-b-mac-banner-app {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 7px;
+  background: var(--lp-clay);
+  color: #1c1c1e;
+  font-weight: 700;
+  font-size: 14px;
+}
+.lp-b-mac-banner-head { margin: 0 0 2px; font-weight: 700; font-size: 11px; color: #5a5853; }
+.lp-b-mac-banner p { margin: 0; }
+.lp-b-mac-banner-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+.lp-b-mac-btn {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid #d4d1ca;
+  background: #fff;
+  color: #1c1c1e;
+  font: 500 12px/1 var(--font);
+  cursor: default;
+}
+.lp-b-mac-btn-primary { background: #1c1c1e; color: #fff; border-color: transparent; }
+.lp-b-mac-btn.is-pressed, .lp-b-mac-btn-primary.is-pressed { transform: scale(0.97); }
+.lp-b-mac-btn.is-sent { background: var(--lp-clay); color: #1c1c1e; }
+
+/* The Finder window: sized like a Finder window, with the translucent sidebar, the toolbar and the list view. */
+.lp-b-mac-finder {
+  position: absolute;
+  left: 50%;
+  top: 64px;
+  z-index: 2;
+  width: 600px;
+  height: 360px;
+  margin-left: -300px;
+  display: grid;
+  grid-template-rows: 40px 1fr 44px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.3), 0 4px 10px rgb(0 0 0 / 0.14), 0 22px 44px -10px rgb(0 0 0 / 0.42);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 300ms var(--lp-ease-out), transform 300ms var(--lp-ease-out);
+  font-size: 11.5px;
+}
+.lp-b-mac-finder.is-on { opacity: 1; transform: none; }
+.lp-b-mac-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  background: #f2f1ee;
+  border-bottom: 0.5px solid #d6d4cf;
+}
+.lp-b-mac-lights { display: inline-flex; gap: 6px; }
+.lp-b-mac-lights i { width: 10px; height: 10px; border-radius: 50%; }
+.lp-b-mac-lights i:nth-child(1) { background: var(--lp-light-close); }
+.lp-b-mac-lights i:nth-child(2) { background: var(--lp-light-min); }
+.lp-b-mac-lights i:nth-child(3) { background: var(--lp-light-zoom); }
+.lp-b-mac-nav { color: #66645c; font-size: 14px; letter-spacing: 2px; }
+.lp-b-mac-title { flex: 1; text-align: center; font-weight: 600; font-size: 12px; }
+.lp-b-mac-views { display: inline-flex; gap: 2px; }
+.lp-b-mac-views i { display: inline-block; width: 16px; height: 12px; border: 1px solid #b9b7b0; border-radius: 2px; }
+.lp-b-mac-search {
+  position: relative;
+  width: 118px;
+  height: 22px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+  background: #e7e5e0;
+}
+.lp-b-mac-typed { white-space: pre; }
+.lp-b-mac-placeholder { position: absolute; left: 8px; color: #5f5d56; }
+.lp-b-mac-finder-body { display: grid; grid-template-columns: 132px 1fr; min-height: 0; }
+.lp-b-mac-side {
+  padding: 8px 6px;
+  background: rgb(236 234 228 / 0.85);
+  border-right: 0.5px solid #d6d4cf;
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  color: #3a3935;
+}
+.lp-b-mac-side > span { padding: 3px 6px; border-radius: 5px; }
+.lp-b-mac-side > span:nth-of-type(1) { background: rgb(0 0 0 / 0.06); }
+.lp-b-mac-side-head { margin: 6px 6px 2px; font-size: 10px; font-weight: 600; color: #6b6960; }
+.lp-b-mac-list { min-width: 0; display: grid; grid-template-rows: auto 1fr; }
+.lp-b-mac-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px 64px;
+  padding: 5px 10px;
+  color: #6b6960;
+  font-size: 10.5px;
+  border-bottom: 0.5px solid #e4e2dc;
+}
+.lp-b-mac-list ul { margin: 0; padding: 4px 6px; list-style: none; display: grid; align-content: start; gap: 2px; }
+.lp-b-mac-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px 64px;
+  align-items: center;
+  padding: 4px 6px;
+  border-radius: 5px;
+  color: #1c1c1e;
+}
+.lp-b-mac-row.is-filtered { display: none; }
+/* The selected row: ink on a light clay tint, so the text reads. */
+.lp-b-mac-row.is-selected { background: rgb(207 154 124 / 0.22); color: #1c1c1e; box-shadow: inset 0 0 0 1px rgb(207 154 124 / 0.55); }
+.lp-b-mac-name { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.lp-b-mac-fname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-b-mac-row > span { white-space: nowrap; }
+.lp-b-mac-ico {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 20px;
+  border-radius: 2px;
+  font: 700 6px/1 var(--font);
+  color: #fff;
+  flex: none;
+}
+.lp-b-mac-ico-pdf { background: #c0584a; }
+.lp-b-mac-ico-txt { background: #8a8a86; }
+.lp-b-mac-finder-foot { display: flex; justify-content: flex-end; align-items: center; padding: 0 10px; border-top: 0.5px solid #e4e2dc; }
+
+/* The dock: frosted glass at the bottom centre, with generic app tiles and Pip's. */
+.lp-b-mac-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.38);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.6);
+}
+.lp-b-mac-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2), inset 0 0 0 0.5px rgb(0 0 0 / 0.08);
+}
+.lp-b-mac-tile.is-pip { background: var(--lp-clay); border-radius: 50%; }
+.lp-b-mac-divider { align-self: center; width: 1px; height: 32px; margin: 0 4px; background: rgb(60 50 40 / 0.25); }
+.lp-b-mac-running {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: #3a3a3c;
+}
+.lp-b-mac-tile.is-trash { background: transparent; box-shadow: none; }
+.lp-b-mac-tile svg, .lp-b-mac-tile img { display: block; }
+.lp-b-mac-menu-right svg { display: block; }
+.lp-b-mac-desktop { position: absolute; top: 150px; right: 16px; z-index: 1; display: grid; gap: 16px; justify-items: center; }
+.lp-b-mac-dicon { display: grid; justify-items: center; gap: 4px; width: 76px; font-size: 10.5px; line-height: 13px; color: #1c1c1e; text-align: center; }
+.lp-b-mac-dicon svg { display: block; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.25)); }
+.lp-b-mac-agent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms var(--lp-ease-out);
+  will-change: transform, opacity;
+}
+.lp-b-mac-agent svg { display: block; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35)); }
+.lp-b-mac-tag {
+  position: absolute;
+  left: 18px;
+  top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lp-space-4);
+  padding: 2px var(--lp-space-8) 2px 2px;
+  border-radius: var(--lp-radius-pill);
+  background: var(--lp-clay);
+  color: #1c1c1e;
+  font: var(--lp-font-600-14-20);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+.lp-b-mac-tag img { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--surface-card); }
+
+/* The file flies from the Finder row to the chat. It is hidden at rest. */
+.lp-b-mac-flyer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 12;
+  padding: var(--lp-space-8) var(--lp-space-12);
+  border-radius: var(--lp-radius-14);
+  background: var(--lp-clay);
+  color: #1c1c1e;
+  font: var(--lp-font-500-14-20);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-b-mac-agent, .lp-b-mac-flyer, .lp-b-mac-hop, .lp-b-mac-status, .lp-b-mac-glow { display: none; }
+}
+
+/* Hana's document: a plain window with her own notes, under the request and Pip's Finder. Her cursor rests in its body. */
+.lp-b-mac-doc {
+  position: absolute;
+  left: 56px;
+  top: 92px;
+  z-index: 1;
+  width: 420px;
+  height: 300px;
+  display: grid;
+  grid-template-rows: 36px 1fr;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.3), 0 4px 10px rgb(0 0 0 / 0.14), 0 22px 44px -10px rgb(0 0 0 / 0.36);
+}
+.lp-b-mac-doc-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-bottom: 0.5px solid #e4e2dc;
+  font-size: 12px;
+  color: #3a3935;
+}
+.lp-b-mac-doc-title { flex: 1; text-align: center; font-weight: 600; }
+.lp-b-mac-doc-body { position: relative; padding: 18px 22px; font-size: 13px; line-height: 20px; color: #3a3935; }
+.lp-b-mac-doc-body p { margin: 0 0 8px; }
+.lp-b-mac-doc-h { font-weight: 700; color: #1c1c1e; font-size: 15px; }
+.lp-b-mac-rest { position: absolute; left: 50%; top: 60%; width: 2px; height: 2px; }
+
+/* The status pill: under the notch, centred, with Stop. */
+.lp-b-mac-status {
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+  border-radius: 999px;
+  background: rgb(28 28 30 / 0.92);
+  color: #fbf7f1;
+  font: var(--lp-font-500-14-20);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 0);
+  pointer-events: none;
+}
+.lp-b-mac-screen.is-working .lp-b-mac-status { animation: lp-b-mac-status-in 320ms var(--lp-ease-out) 1900ms both; }
+@keyframes lp-b-mac-status-in {
+  from { opacity: 0; transform: translate(-50%, -6px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+
+/* Three acts. Ash's window is a large thread in Acts 1 and 3 and a card at the bottom left in Act 2; it moves and scales with
+   transform (and its position). Hana's laptop slides in for Act 2 and dims in Act 3. Pip flies between them. */
+.lp-a-win {
+  position: absolute;
+  left: var(--win-x, calc(50% - 360px));
+  top: var(--win-y, 176px);
+  z-index: 3;
+  width: var(--win-w, 720px);
+  height: var(--win-h, 540px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-origin: 0 0;
+  text-align: left;
+  border-radius: 18px;
+  border: 1px solid var(--line-hairline);
+  background: var(--surface-card, #fff);
+  box-shadow: 0 24px 60px rgb(10 20 36 / 0.16);
+  transition: left 800ms var(--lp-ease-out), top 800ms var(--lp-ease-out), transform 800ms var(--lp-ease-out),
+    opacity 500ms var(--lp-ease-out);
+}
+/* Act 2: the window fades out and the readable card takes its column (a 720px thread scaled down is unreadable). */
+.lp-a-win.is-card { left: var(--card-x, 40px); top: var(--card-y, 50%); opacity: 0; transform: scale(0.8); pointer-events: none; }
+.lp-a-win > .threads-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.lp-a-win .threads-main .job { flex: 1; min-height: 0; height: auto; }
+/* The turns start under the status row instead of sitting at the bottom, so no blank band opens above them. */
+.lp-a-win .threads-main .job .messages-inner { margin: 0 auto auto; padding-top: 84px; }
+.lp-a-status { position: absolute; left: 16px; right: 16px; top: 52px; z-index: 2; }
+
+/* Act 2's card at the bottom left: its own 380px layout at readable sizes, with the title, the wait and Pip's last turn. */
+.lp-a-card {
+  position: absolute;
+  left: var(--card-x, 40px);
+  top: var(--card-y, 50%);
+  z-index: 3;
+  width: var(--card-w, 340px);
+  box-sizing: border-box;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line-hairline);
+  background: var(--surface-card, #fff);
+  box-shadow: 0 24px 60px rgb(10 20 36 / 0.16);
+  text-align: left;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms var(--lp-ease-out);
+}
+.lp-a-card.is-on { opacity: 1; transition: opacity 500ms var(--lp-ease-out) 350ms; }
+.lp-a-card-label { margin: 0 0 10px; font: 600 11px/1 var(--font); letter-spacing: 0.12em; text-transform: uppercase; color: #5a5853; }
+.lp-a-card-title { margin: 0 0 12px; text-align: center; font: 600 13px/1.2 var(--font); color: #1c1c1e; }
+.lp-a-card-status { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font: 500 12px/1.2 var(--font); color: #5a5853; }
+.lp-a-card-status img { width: 16px; height: 16px; }
+.lp-a-card-turn { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; }
+.lp-a-card-turn img { width: 26px; height: 26px; }
+.lp-a-card-turn b { display: block; font: 700 12px/1.2 var(--font); color: #1c1c1e; }
+.lp-a-card-turn p { margin: 4px 0 0; font: 400 13px/1.45 var(--font); color: #1c1c1e; }
+/* Under 1100px the card is a strip above the laptop: the label and title on the left, Pip's last turn on the right. */
+@media (max-width: 1099px) {
+  .lp-a-card { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); column-gap: 24px; row-gap: 6px; align-items: start; padding: 12px 16px; }
+  .lp-a-card-label, .lp-a-card-title, .lp-a-card-status { margin: 0; grid-column: 1; text-align: left; }
+  .lp-a-card-label { grid-row: 1; }
+  .lp-a-card-title { grid-row: 2; }
+  .lp-a-card-status { grid-row: 3; }
+  .lp-a-card-turn { grid-column: 2; grid-row: 1 / span 3; }
+}
+
+.lp-a-laptop {
+  position: absolute;
+  top: var(--lap-y, 214px);
+  left: var(--lap-x, calc(50% - 332px));
+  z-index: 1;
+  transform-origin: 0 0;
+  opacity: 0;
+  transform: translateX(90px);
+  transition: opacity 700ms ease, transform 800ms var(--lp-ease-out);
+}
+.lp-a-laptop.is-on { opacity: 1; transform: scale(var(--lap-s, 1)); }
+.lp-a-laptop.is-dim { opacity: 0; pointer-events: none; }
+.lp-a-laptop .lp-b-mac-display { padding-top: 0; }
+
+/* Pip: its landing spot is a third of the way along the lid. Act 2 flies it out of the card and onto the lid; Act 3 hops it down
+   beside the chat. Both are keyframes with squash and stretch, and both keep their end state. */
+.lp-a-pip {
+  position: absolute;
+  left: var(--pip-x, calc(50% - 2px));
+  top: var(--pip-y, 156px);
+  z-index: 4;
+  width: 56px;
+  height: 56px;
+  opacity: 0;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+/* Act 2: Pip fades in beside the "Hana's Mac" tag, rising a few pixels, with no flight across the screen. Act 3: he fades out, so
+   nothing of him is left on the page. */
+.lp-a-pip.is-out { opacity: 1; animation: lp-a-out 700ms var(--lp-ease-out) both; }
+.lp-a-pip.is-gone { opacity: 0; transition: opacity 400ms ease-out; }
+@keyframes lp-a-out {
+  0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.9); }
+  100% { opacity: 1; transform: none; }
+}
+
+.lp-a-tag {
+  position: absolute;
+  z-index: 4;
+  margin: 0;
+  font: 600 11px/1 var(--font);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6b675e;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+}
+.lp-a-tag.is-on { opacity: 1; }
+.lp-a-tag-hana { left: var(--lap-x, calc(50% - 332px)); top: calc(var(--lap-y, 214px) - 26px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-a-win, .lp-a-laptop { transition: none; }
+  .lp-a-pip.is-out { animation: none; transform: none; }
+}

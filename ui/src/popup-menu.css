@@ -1,0 +1,41 @@
+/* The dropdown menu (popup-menu.tsx), measured: popover fill, 6px radius, 4px padding, a hairline
+   ring and a soft drop, 8px below the trigger. Rows 33px, 14px/21px, padding 6px 8px, radius 4px.
+   Group labels 12px semibold grey, padding 6px 8px. Rules 1px, full width, 4px above and below. */
+
+.tm-wrap { position: relative; display: inline-flex; }
+.tm-trigger {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 8px;
+  font: var(--ty-title); color: var(--t-text-3);
+}
+.tm-trigger:hover, .tm-trigger[aria-expanded="true"] { background: var(--t-raised); color: var(--t-text); }
+
+.tm-menu {
+  position: absolute; top: calc(100% + 8px); z-index: 60; min-width: 128px; padding: 4px;
+  border-radius: 6px; background: var(--surface-popover); color: var(--t-text);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 2px 8px rgb(0 0 0 / 0.15), 0 0 2px rgb(0 0 0 / 0.1);
+}
+.tm-menu.tm-up { top: auto; bottom: calc(100% + 8px); }
+.tm-start { left: 0; }
+.tm-end { right: 0; }
+.tm-label { padding: 6px 8px; font: 600 12px/18px var(--font); color: var(--t-text-3); }
+.tm-rule { height: 1px; margin: 4px -4px; background: var(--t-raised); }
+.tm-row {
+  position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 33px;
+  padding: 6px 8px; border-radius: 4px; font: calc(400 + var(--w-lift)) 14px/21px var(--font); color: var(--t-text);
+  text-align: left; white-space: nowrap;
+}
+.tm-row.radio { padding-right: 32px; }
+.tm-row:hover:not(:disabled), .tm-row:focus-visible { background: var(--t-raised); outline: 0; }
+.tm-row:disabled { color: var(--t-text-3); cursor: default; }
+.tm-row.danger { color: var(--t-danger); }
+.tm-row > svg { flex: none; color: var(--t-text-2); }
+.tm-row.danger > svg { color: var(--t-danger); }
+.tm-text { display: flex; flex-direction: column; min-width: 0; }
+.tm-note { font: calc(400 + var(--w-lift)) 12px/18px var(--font); color: var(--t-text-3); white-space: normal; }
+.tm-tick { position: absolute; right: 8px; top: 50%; display: grid; transform: translateY(-50%); color: var(--t-text); }
+/* Wiki people's radios carry the tick at the left, in a 32px gutter. */
+.tm-tick-left .tm-row.radio { padding: 6px 8px 6px 32px; }
+.tm-tick-left .tm-tick { left: 8px; right: auto; width: 16px; place-items: center; }
+.tm-dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.tm-menu.tm-up { min-width: 260px; }
+.tm-menu.tm-up .tm-row { white-space: normal; align-items: flex-start; }

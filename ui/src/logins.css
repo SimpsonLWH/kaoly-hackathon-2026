@@ -1,0 +1,50 @@
+/* Settings -> Credentials, measured at 1440: one bordered card, 24px padding, the title at 20px, each login a row with
+   Edit and Delete at the right, and Add credential under the list. */
+.settings-sheet:has(.cred-card) .settings-head { display: none; }
+/* Measured (ui-map/settings-credentials): a white card 832 wide on a 16px radius with a faint ring, 24px in; the
+   title 20/29, the lede 14/21 muted 6px under it; an empty list is a dashed 6px box 24px below; Add credential 36 tall. */
+.cred-card {
+  display: grid; gap: 0; padding: 24px; border-radius: 16px; background: var(--surface-card); box-shadow: var(--sheet-card-ring);
+}
+.cred-title { margin: 0; font: 600 20px/29px var(--font); letter-spacing: -0.025em; color: var(--text-primary); }
+.cred-lede { margin: 6px 0 24px; font: calc(400 + var(--w-lift)) 14px/21px var(--font); letter-spacing: 0.02em; color: var(--text-tertiary); text-wrap: pretty; }
+.settings-sheet .cred-card .cred-empty {
+  margin: 0 0 16px; padding: 20px; border: 1px dashed var(--line-hairline); border-radius: 6px; text-align: center;
+  font: calc(400 + var(--w-lift)) 14px/21px var(--font); letter-spacing: 0.02em; color: var(--text-tertiary);
+}
+.cred-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 0 16px; min-width: 0; }
+.cred-text { display: grid; gap: 0; min-width: 0; }
+.cred-name { font: 500 14px/21px var(--font); letter-spacing: 0.02em; color: var(--text-primary); }
+.cred-detail { font: calc(400 + var(--w-lift)) 12px/18px var(--font); letter-spacing: 0.02em; color: var(--text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cred-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.cred-act {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 6px;
+  font: 500 12px/18px var(--font); letter-spacing: 0.02em; color: var(--text-primary);
+  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.cred-act:hover { background: var(--t-raised); }
+.cred-act.danger { color: var(--t-danger); }
+.cred-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 8px 16px;
+  border: 1px solid var(--line-hairline); border-radius: 8px; font: 500 14px/21px var(--font); letter-spacing: 0.02em; color: var(--text-primary);
+  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.cred-btn:hover { background: var(--t-raised); }
+.cred-btn.primary { background: var(--t-primary); color: var(--t-primary-text); border-color: transparent; }
+.cred-btn:disabled { opacity: 0.5; }
+.cred-add { justify-self: start; }
+.cred-form { display: grid; gap: 8px; max-width: 420px; }
+.cred-form input {
+  height: 36px; padding: 0 12px; border: 1px solid var(--line-hairline); border-radius: 8px; background: none;
+  font: calc(400 + var(--w-lift)) 14px/21px var(--font); color: var(--text-primary); outline: 0;
+}
+.cred-form input:focus { border-color: var(--text-tertiary); }
+.cred-form-actions { display: flex; gap: 8px; margin-top: 4px; }
+@media (max-width: 700px) { .cred-row { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { .cred-act, .cred-btn { transition: none; } }
+.cred-act:focus-visible, .cred-btn:focus-visible, .cred-form input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* Touch size: Edit, Delete, Add and the form buttons are at least 44px tall on a phone. */
+@media (max-width: 500px) {
+  .cred-act, .cred-btn { min-height: 44px; }
+}

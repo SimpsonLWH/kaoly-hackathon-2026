@@ -1,0 +1,9 @@
+.can-do-lock, .can-do-tick { color: var(--text-tertiary); }
+.can-do-soon { display: inline-block; padding: 4px 10px; border-radius: 999px; font: 500 12px/18px var(--font); color: var(--text-tertiary); box-shadow: inset 0 0 0 1px var(--line-hairline); opacity: 0.8; cursor: default; }
+.can-do { display: block; }
+.can-do > .settings-group:first-of-type { margin-top: 24px; }
+.can-do :is([aria-label="On its own"], [aria-label="How a new chat starts"]) .row-detail { color: var(--text-primary); }
+.can-do .trust-row > img { flex: none; width: 28px; height: 28px; object-fit: contain; }
+.trust-tag-tick { margin-left: 4px; vertical-align: -1px; }
+
+.can-do-feed-meta { color: var(--text-tertiary); }

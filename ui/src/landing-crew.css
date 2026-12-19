@@ -1,0 +1,159 @@
+/* The crew: five characters, each at a MacBook of its own. The laptop is silver with a thin black bezel and a notch, and a base
+   deck with a hinge lip. The character leans on the laptop's side and sits on its base. Loops run only while .is-on. The default
+   (and reduced motion) is the end frame. Text on the screens is 11px or larger, and all of it is dark on light. */
+.lpc { padding: 16px 16px 8px; --lw: 216px; --pose: 105px; --overlap: 14px; }
+.lpc-row-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 36px 0; max-width: 960px; margin: 0 auto; padding: 0; list-style: none; }
+/* Three to a row, then two. Each member is 1.4 laptops wide, with the character's overhang on one side only, so the laptop
+   sits on the other side and labels centre under it. Adjacent members never overlap. */
+.lpc-member { width: calc(var(--lw) * 1.4); display: grid; justify-items: center; gap: 14px; }
+.lpc-member > * { width: var(--lw); }
+.lpc-left { justify-items: end; }
+.lpc-right { justify-items: start; }
+.lpc-member:nth-child(2n) { margin-top: 28px; }
+/* The bottom pair's laptops face each other, so the row gets the same gap as the laptops above. */
+.lpc-member:nth-child(4) { margin-right: 56px; }
+.lpc-unit { position: relative; width: var(--lw); }
+
+/* The MacBook, drawn flat: an aluminium rim round a black bezel, a notch at the top, and a base with a hinge lip. */
+.lpc-laptop { position: relative; width: var(--lw); }
+.lpc-lid {
+  position: relative;
+  padding: 14px 6px 5px;
+  border-radius: 12px 12px 3px 3px;
+  background: linear-gradient(#f4f4f7, #cbcbd2);
+  box-shadow: inset 0 0 0 1px #b4b4bc, 0 10px 22px -14px rgb(40 30 20 / 0.45);
+}
+.lpc-lid::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 56px;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 0 0 8px 8px;
+  background: #0b0b0c;
+  z-index: 2;
+}
+.lpc-screen {
+  position: relative;
+  height: calc(var(--lw) * 0.64);
+  overflow: hidden;
+  border-radius: 4px;
+  background: #f6f4ee;
+  color: #1c1c1e;
+  font: 400 11px/1.35 var(--font);
+  box-shadow: 0 0 0 1.5px #0b0b0c;
+}
+.lpc-base {
+  position: relative;
+  height: 10px;
+  margin: 0 -12px;
+  border-radius: 0 0 12px 12px;
+  background: linear-gradient(#e6e6ec, #b8b8c0);
+  box-shadow: 0 1px 0 #9e9ea6;
+}
+.lpc-base i {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 22%;
+  height: 3px;
+  transform: translateX(-50%);
+  border-radius: 0 0 4px 4px;
+  background: #9a9aa3;
+}
+/* The contact shadow sits under the character, on the base. */
+.lpc-shadow {
+  position: absolute;
+  bottom: -2px;
+  width: 110px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(40 30 20 / 0.35), rgb(40 30 20 / 0));
+  pointer-events: none;
+}
+.lpc-left .lpc-shadow { left: calc(var(--overlap) * -1 - 26px); }
+.lpc-right .lpc-shadow { right: calc(var(--overlap) * -1 - 26px); }
+/* The character stands at the laptop's side and leans onto it: its lower part sits on the base, its edge over the lid's side. */
+.lpc-pose { position: absolute; bottom: -10px; width: var(--pose); height: var(--pose); pointer-events: none; }
+.lpc-left .lpc-pose { right: calc(100% - var(--overlap)); }
+.lpc-right .lpc-pose { left: calc(100% - var(--overlap)); }
+.lpc-name { margin: 0; text-align: center; font: 400 15px/1.3 var(--font); color: #1c1c1e; }
+.lpc-name b { font-weight: 700; }
+.lpc-name span { color: #1c1c1e; }
+
+.lpc-app { height: 100%; padding: 6px 9px; display: grid; align-content: start; gap: 4px; }
+.lpc-appbar { display: flex; align-items: center; gap: 6px; padding-bottom: 6px; border-bottom: 1px solid #e3e1db; font: 600 11px/1 var(--font); }
+.lpc-logo { width: 14px; height: 14px; flex: none; }
+.lpc-url { color: #1c1c1e; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lpc-wordmark { font: 700 12px/1 var(--font); color: #1c1c1e; }
+
+/* Gmail draft: Pip's line types one letter at a time, with a caret, and wraps inside the screen. */
+.lpc-field { font-size: 11px; color: #1c1c1e; }
+.lpc-type { margin: 6px 0 0; min-height: 44px; font-size: 12px; line-height: 1.4; color: #1c1c1e; overflow-wrap: anywhere; }
+.lpc-caret { display: inline-block; width: 1px; height: 13px; margin-left: 1px; vertical-align: -2px; background: #1c1c1e; }
+
+/* Browser: the highlighted fare appears every 2.5s. */
+.lpc-route { font-weight: 600; margin-top: 4px; }
+.lpc-row { padding: 2px 6px; border-radius: 6px; background: #fff; border: 1px solid #e3e1db; }
+.lpc-row-hit { background: #fbe3d6; border-color: #b8552e; font-weight: 600; }
+.lpc.is-on .lpc-row-hit { animation: lpc-hit 2.5s ease-out infinite; }
+@keyframes lpc-hit { 0% { transform: translateX(-14px); opacity: 0; } 25% { transform: none; opacity: 1; } 100% { transform: none; opacity: 1; } }
+
+/* Calendar: a slot is picked, then pulses, every 2.4s. */
+.lpc-cal .lpc-days { display: grid; grid-template-columns: repeat(5, 1fr); font-size: 11px; color: #1c1c1e; }
+.lpc-grid { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(6, 1fr); height: 60px; gap: 2px; background: #efeee9; border-radius: 6px; padding: 2px; }
+.lpc-busy { border-radius: 4px; background: #9bb7e6; }
+.lpc-slot { border-radius: 4px; background: #b8552e; opacity: 0.4; }
+.lpc.is-on .lpc-slot { animation: lpc-slot 2.4s ease-in-out infinite; }
+@keyframes lpc-slot { 0%, 30% { opacity: 0.4; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: scale(1); } }
+
+/* Notes: three lines appear one after another, every 2.6s. */
+.lpc-h { margin: 4px 0 0; font: 600 12px/1.2 var(--font); color: #1c1c1e; }
+.lpc-line { margin: 0; color: #1c1c1e; }
+.lpc.is-on .lpc-l1, .lpc.is-on .lpc-l2, .lpc.is-on .lpc-l3 { animation: lpc-line 2.6s ease-out infinite; }
+.lpc.is-on .lpc-l2 { animation-delay: 0.3s; }
+.lpc.is-on .lpc-l3 { animation-delay: 0.6s; }
+@keyframes lpc-line { 0%, 15% { opacity: 0; transform: translateY(4px); } 35%, 100% { opacity: 1; transform: none; } }
+
+/* Pay: the card and its Approve stamp press in every 3s. */
+.lpc-card { margin-top: 6px; padding: 8px; border-radius: 8px; background: #fff; border: 1px solid #e3e1db; position: relative; }
+.lpc-amount { margin: 0; font: 700 18px/1.1 var(--font); color: #1c1c1e; }
+.lpc-merchant { margin: 2px 0 0; color: #1c1c1e; font-size: 11px; }
+.lpc-stamp { position: absolute; right: 8px; bottom: 8px; padding: 3px 8px; border-radius: 999px; background: #1f7a4d; color: #fff; font: 600 11px/1 var(--font); }
+.lpc.is-on .lpc-stamp { animation: lpc-stamp 3s ease-out infinite; }
+@keyframes lpc-stamp { 0%, 40% { transform: scale(1.5); opacity: 0; } 55% { transform: scale(0.96); opacity: 1; } 70%, 100% { transform: scale(1); opacity: 1; } }
+
+/* Phone: one column, each character at its laptop, which is a little smaller. The character still leans on the side. */
+@media (max-width: 599px) {
+  .lpc { --lw: 190px; --pose: 96px; --overlap: 20px; }
+  .lpc-row-list { display: grid; grid-template-columns: 1fr; gap: 36px; max-width: none; }
+  .lpc-member { width: 100%; padding: 0 76px; box-sizing: border-box; justify-items: center; }
+  .lpc-member > * { width: var(--lw); }
+  .lpc-member:nth-child(2n) { margin-top: 0; }
+  .lpc-member:nth-child(4) { margin-right: 0; }
+  .lpc-screen { height: 156px; }
+  .lpc-grid { height: 70px; }
+  .lpc-lid::before { width: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lpc-caret { display: none; }
+}
+
+.lpc .lpc-heading {
+  margin: 0 0 var(--lp-space-12, 12px);
+  text-align: center;
+  font: var(--lp-font-700-title);
+  letter-spacing: var(--lp-track-0-03em);
+  color: var(--lp-ink, #1a1a1a);
+}
+.lpc .lpc-sub {
+  margin: 0 auto var(--lp-space-40, 40px);
+  max-width: 34em;
+  text-align: center;
+  font-size: 18px;
+  line-height: 1.45;
+  color: var(--lp-ink, #1a1a1a);
+}

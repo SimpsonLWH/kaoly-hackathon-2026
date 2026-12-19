@@ -1,0 +1,11 @@
+.trusted { display: grid; gap: 20px; }
+.trusted-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.trust-card { display: grid; gap: 10px; padding: 16px; border-radius: 14px; border: 1px solid var(--line-hairline); background: var(--surface-card, transparent); }
+.trust-card-name { margin: 0; font: 500 15px/21px var(--font); color: var(--text-primary); }
+.trust-card-main { display: grid; gap: 2px; min-width: 0; }
+.trust-sample { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trust-actions { display: flex; align-items: center; gap: 16px; }
+.trust-primary { height: 34px; padding: 0 18px; border-radius: 999px; background: var(--text-primary); color: var(--surface-page); font: 500 14px/1 var(--font); }
+.trust-primary:disabled { opacity: 0.5; }
+.trust-primary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.trust-people { margin: 0; padding: 8px 0 0; list-style: none; display: grid; gap: 4px; font: calc(400 + var(--w-lift)) 13px/19px var(--font); color: var(--text-secondary); max-height: 160px; overflow: auto; }

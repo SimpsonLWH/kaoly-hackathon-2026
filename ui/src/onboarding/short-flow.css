@@ -1,0 +1,31 @@
+.ob-short.wide { width: min(640px, calc(100vw - 32px)); }
+.ob-count { margin: 0; font: 400 12px/18px var(--font); color: var(--text-tertiary); text-align: center; }
+.ob-rows { margin: 0; width: 100%; display: flex; flex-direction: column; gap: 4px; }
+.ob-rows > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 45px; padding: 0 4px; border-bottom: 1px solid var(--line-hairline); font: 400 14px/21px var(--font); }
+.ob-rows dt { color: var(--text-secondary); }
+.ob-rows dd { margin: 0; color: var(--text-primary); text-align: right; }
+.ob-select { max-width: 240px; padding: 6px 8px; border: 0; border-radius: 6px; background: var(--surface-card); color: var(--text-primary); font: 400 14px/21px var(--font); box-shadow: var(--si-button-shadow); }
+.ob-select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.ob-check { min-height: 100svh; display: flex; flex-direction: column; align-items: center; background: var(--surface-page, var(--surface-card)); }
+.ob-check-head { display: flex; flex-direction: column; gap: 8px; align-items: center; padding: 40px 16px 16px; }
+.ob-check-body { width: min(600px, calc(100vw - 32px)); flex: 1; min-height: 0; padding-bottom: 24px; }
+.ob-check-foot { position: sticky; bottom: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px; background: var(--surface-page, var(--surface-card)); }
+.ob-check-foot .si-button { width: min(320px, 100%); }
+
+/* The heading takes focus when a screen appears (for screen readers); it is not a control, so no ring. */
+.si-title:focus { outline: none; }
+
+/* The profile check lists groups one after another: a normal gap between a card and the next heading. */
+.ob-check-body .settings-group + .settings-group { margin-top: 28px; }
+
+/* Phone: the name field and the time zone pick are finger-sized rows. */
+@media (max-width: 700px) {
+  .ob-rows input, .ob-select { min-height: 44px; }
+  .ob-select { max-width: 100%; }
+}
+
+.ob-survey { margin: 0; padding: 0; border: 0; width: 100%; display: flex; flex-direction: column; gap: 4px; }
+.ob-survey-legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ob-survey-choice { display: flex; align-items: center; gap: 12px; min-height: 45px; padding: 0 4px; border-bottom: 1px solid var(--line-hairline); font: 400 14px/21px var(--font); color: var(--text-primary); cursor: pointer; }
+.ob-survey-choice input { accent-color: var(--text-primary); }
+.ob-survey-other { max-width: none; width: 100%; box-sizing: border-box; }

@@ -1,0 +1,262 @@
+@import "./landing.tokens.css";
+/* The public landing page (/welcome). The app's own tokens, type and spacing; the app's own components are imported in landing-app.tsx. */
+/* The display face sits behind one variable, set to the app's own font. */
+.lp { --lp-display: var(--font); --lp-field: var(--lp-clay); --lp-ink-on-field: var(--lp-ink-on-clay); min-height: 100svh; -webkit-font-smoothing: antialiased; background: none; color: var(--text-primary); font-family: var(--font); overflow-x: clip; }
+.lp-nav { position: fixed; transition: transform var(--lp-dur-nav) var(--lp-ease-out), opacity var(--lp-dur-nav) var(--lp-ease-out); top: var(--lp-size-28); left: 0; right: 0; z-index: 10; display: flex; justify-content: center; padding: 0 var(--lp-space-16); pointer-events: none; }
+.lp-nav-pill { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: var(--lp-space-24); min-width: var(--lp-size-308); height: var(--lp-size-52); padding: 0 var(--lp-space-8) 0 var(--lp-space-20); border-radius: var(--lp-radius-pill); background: var(--lp-nav-backing); backdrop-filter: var(--lp-nav-blur); -webkit-backdrop-filter: var(--lp-nav-blur); box-shadow: var(--lp-shadow-window); }
+.lp-mark { display: inline-flex; align-items: center; gap: var(--lp-space-8); font: var(--lp-font-700-18-24); letter-spacing: var(--lp-track-0-01em); }
+/* The logo: Pip, the 3D bean, beside the wordmark. */
+.lp-mark-bean { display: block; width: var(--lp-size-28); height: var(--lp-size-28); margin-left: calc(-1 * var(--lp-space-4)); }
+.lp-btn { transition: transform var(--lp-dur-quick) var(--lp-ease-out), opacity var(--lp-dur-quick) var(--lp-ease-out); display: inline-flex; align-items: center; justify-content: center; height: var(--lp-size-40); padding: 0 var(--lp-space-20); border-radius: var(--lp-radius-pill); border: 0; background: var(--text-primary); color: var(--surface-page); font: var(--lp-font-500-14-1); text-decoration: none; cursor: pointer; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) {
+  .lp-btn:hover:not(:disabled) { opacity: 0.88; }
+}
+.lp-btn:disabled { opacity: 0.5; }
+.lp-btn:focus-visible { outline: var(--lp-stroke-2) solid var(--focus-ring); outline-offset: var(--lp-space-4); }
+.lp-btn:active:not(:disabled) { transform: scale(0.96); }
+
+.lp-beats { background: none; }
+.lp-beats .lp-split { align-items: center; }
+.lp-beat-list { min-width: 0; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--lp-space-24); align-content: center; }
+.lp-beat { margin: 0; font: var(--lp-font-500-clamp-28-2-69vw-38-8-1-1-display); letter-spacing: var(--lp-track-0-03em); }
+.lp-section { padding: var(--lp-fluid-40-6vh-72) var(--lp-fluid-20-4vw-56); }
+.lp-h2 { text-wrap: balance; margin: 0 auto var(--lp-space-32); font: var(--lp-font-700-clamp-36-4-6vw-64-1-04); letter-spacing: var(--lp-track-0-03em); max-width: 18ch; }
+.lp-split.flip > :first-child { order: 2; }
+.lp-split { display: grid; grid-template-columns: minmax(0, var(--lp-size-720)); justify-content: center; justify-items: center; text-align: center; gap: var(--lp-fluid-28-4vw-64); }
+.lp-split > * { width: 100%; }
+.lp-split > .lp-pip-col, .lp-split > .lp-cast, .lp-split > .lp-figure, .lp-split > figure { width: auto; }
+.lp-caption { margin: 0 0 var(--lp-space-12); font: var(--lp-font-500-14-20); color: var(--lp-text-secondary); }
+
+/* Hero: the headline and the sample day, in the app's own frame. */
+.lp-hero-track { position: relative; height: var(--lp-hero-track-h); }
+.lp-hero-head { position: absolute; inset: 0; pointer-events: none; }
+.lp-hero { position: sticky; top: 0; height: var(--lp-stage-h); min-height: var(--lp-size-720); overflow: clip; background: none; }
+/* The field: a flat clay ground with a fine grain. No gradients. */
+.lp-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.22; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.lp-hero .lp-title { color: var(--lp-ink-on-field); }
+.lp-hero::before { content: ""; position: absolute; inset: 0; z-index: 0; background: var(--lp-vignette); pointer-events: none; }
+.lp-word { position: relative; display: inline-block; }
+.lp-hero-pip { pointer-events: auto; position: absolute; z-index: 3; left: 0; top: 0; width: var(--lp-hero-pip-size); height: auto; transform-origin: 50% 100%; }
+/* The bounce and squash live on this body, inside the centred wrapper, so the wrapper's centring never moves with them. */
+.lp-pip-body { position: relative; display: block; width: 100%; transform-origin: 50% 100%; }
+.lp-pip-body > img { display: block; width: 100%; height: auto; }
+.lp-wink-frames { position: absolute; inset: 0; pointer-events: none; }
+.lp-wink-f { position: absolute; left: var(--lp-wink-left); top: var(--lp-wink-top); width: var(--lp-wink-size); height: var(--lp-wink-size); opacity: 0; }
+.lp-wink .lp-wink-f1 { animation: lp-wink-f1 var(--lp-wink-dur) var(--lp-ease-in-out) var(--lp-wink-start) 1 both; }
+.lp-wink .lp-wink-f2 { animation: lp-wink-f2 var(--lp-wink-dur) var(--lp-ease-in-out) var(--lp-wink-start) 1 both; }
+.lp-wink .lp-wink-f3 { animation: lp-wink-f3 var(--lp-wink-dur) var(--lp-ease-in-out) var(--lp-wink-start) 1 both; }
+@keyframes lp-wink-f1 { 0%, 79% { opacity: 0; } 14%, 90.7% { opacity: 1; } 20%, 96%, 100% { opacity: 0; } }
+@keyframes lp-wink-f2 { 0%, 18% { opacity: 0; } 20%, 81.4% { opacity: 1; } 27%, 72%, 88%, 100% { opacity: 0; } }
+@keyframes lp-wink-f3 { 0%, 26% { opacity: 0; } 28%, 72% { opacity: 1; } 78%, 100% { opacity: 0; } }
+.lp-wink-replay { --lp-wink-start: var(--lp-wink-replay-delay); }
+.lp-hero-word { position: absolute; top: var(--lp-hero-word-top); left: 0; right: 0; margin: 0; text-align: center; font: var(--lp-font-700-clamp-96-16-4vw-260-1-display); letter-spacing: var(--lp-track-0-05em); color: var(--lp-ink-on-field); white-space: nowrap; }
+.lp-hero-arc { position: absolute; z-index: 4; left: -4%; right: -4%; top: var(--lp-hero-arc-top); bottom: 0; display: flex; flex-direction: column; align-items: center; padding-top: var(--lp-space-8); background: var(--surface-page); border-radius: var(--lp-radius-arc); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .lp { --lp-field: var(--lp-clay-dark); --lp-ink-on-field: var(--lp-ink-on-clay-dark); }
+}
+:root[data-theme="dark"] .lp { --lp-field: var(--lp-clay-dark); --lp-ink-on-field: var(--lp-ink-on-clay-dark); }
+.lp-title { position: absolute; top: var(--lp-hero-title-top); left: var(--lp-size-24); right: var(--lp-size-24); margin: 0; text-align: center; text-wrap: balance; font: var(--lp-font-700-title); letter-spacing: var(--lp-track-0-04em); }
+.lp-hero-window-wrap { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; padding: var(--lp-hero-window-top) var(--lp-space-16) var(--lp-hero-window-bottom); pointer-events: none; }
+.lp-hero-window { position: relative; z-index: 2; display: flex; flex-direction: column; width: min(var(--lp-size-hero-w), 100%, calc((var(--lp-stage-h) - var(--lp-hero-window-top) - var(--lp-hero-window-bottom)) * 1280 / 756)); aspect-ratio: 1280 / 756; border-radius: var(--lp-radius-16); overflow: visible; background: transparent; box-shadow: var(--lp-shadow-window); }
+.lp-glass { background: var(--lp-glass-tint); backdrop-filter: var(--lp-glass-blur); -webkit-backdrop-filter: var(--lp-glass-blur); box-shadow: inset 0 var(--lp-stroke-1) 0 var(--lp-glass-edge); }
+.lp-glass-rail-real { position: absolute; top: 0; bottom: 0; left: 0; width: var(--lp-size-rail); border-radius: var(--lp-radius-16) 0 0 var(--lp-radius-16); }
+.lp-lights { position: absolute; top: var(--lp-hero-lights-top); left: var(--lp-hero-lights-top); z-index: 1; display: flex; gap: var(--lp-space-8); }
+.lp-lights i { width: var(--lp-size-12); height: var(--lp-size-12); border-radius: 50%; }
+.lp-lights i:nth-child(1) { background: var(--lp-light-close); }
+.lp-lights i:nth-child(2) { background: var(--lp-light-min); }
+.lp-lights i:nth-child(3) { background: var(--lp-light-zoom); }
+.lp-board-view .inbox-header-actions, .lp-hero-app .inbox-header-actions, .lp-board-view .inbox-history-link, .lp-hero-app .inbox-history-link { display: none; }
+.lp-subline { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--lp-hero-title-top) + var(--lp-size-44)); width: max-content; max-width: calc(100% - var(--lp-space-48)); margin: 0; text-align: center; font: var(--lp-font-500-20-26); color: var(--lp-ink-on-field); text-shadow: var(--lp-text-shadow-soft); }
+.lp-static .lp-subline { position: relative; top: auto; margin-top: var(--lp-space-16); }
+.lp-close-note { margin: 0; font: var(--lp-font-500-18-26); color: var(--lp-text-secondary); }
+.lp-hero-app .t-side { padding-top: var(--lp-space-16); }
+.lp-glass-rail-real .rail { width: 100%; background: transparent; border-right: 0; padding-top: var(--lp-size-44); }
+.lp-frame { min-height: var(--lp-size-520); }
+
+/* Pip's line and the chat bubbles: the app's bubble shapes, with its tokens. */
+.lp-thread-window { width: 100%; max-width: var(--lp-thread-w); height: var(--lp-thread-h); overflow: hidden; border-radius: var(--lp-radius-16); background: var(--surface-card); text-align: left; }
+/* The chat scene: the heading clears the nav, and the thread reads at 16px. */
+.lp-collab .lp-scene-stick { align-content: start; gap: var(--lp-space-12); padding: var(--lp-size-104) var(--lp-fluid-20-4vw-56) var(--lp-space-16); }
+.lp-thread-window .bubble { font: var(--lp-font-400-16-24); }
+/* On the landing only: the thread's message area keeps a share of the window, so the Sent line stays on screen once the drafts fill the rest. */
+.lp-demo .messages { min-height: var(--lp-thread-msgs); }
+/* The demo's drag selects text in the composer: the selection shows in the clay accent, like the rest of the hero. */
+.lp-demo .home-composer textarea::selection { background: var(--lp-clay); color: var(--lp-ink-on-clay); }
+.lp-exchange { display: grid; gap: var(--lp-space-8); align-content: start; text-align: left; }
+.lp-kept { margin: var(--lp-space-12) 0 0; font: var(--lp-font-500-18-24); color: var(--lp-text-secondary); }
+
+/* The overnight message and the list of work. */
+.lp-pip-col { display: grid; gap: var(--lp-space-16); justify-items: start; }
+.lp-say { margin: 0; padding: var(--lp-space-16) var(--lp-space-16); border-radius: var(--lp-radius-18); background: var(--fill-subtle); font: var(--lp-font-500-18-26); max-width: 60ch; }
+.lp-list { margin: 0; padding: 0; list-style: none; text-align: left; }
+.lp-list li { max-width: 60ch; padding: var(--lp-space-16) 0; font: var(--lp-font-400-18-26); text-wrap: pretty; }
+
+/* Pembles: the artwork, with its name beside it. */
+.lp-figure { margin: 0; display: grid; justify-items: start; gap: var(--lp-space-8); }
+.lp-figure img { display: block; object-fit: contain; }
+.lp-figure figcaption { font: var(--lp-font-500-14-20); color: var(--lp-text-secondary); max-width: 24ch; }
+.lp-cast { display: flex; gap: var(--lp-space-28); align-items: end; margin-top: var(--lp-space-28); }
+
+/* Finished work: the cards from the app's approval style, one row, and an example week. */
+.lp-board .needs-go-reason, .lp-board .needs-go-label { color: var(--lp-text-secondary); }
+.lp-board-view { position: relative; height: var(--lp-board-h); overflow: clip; }
+.lp-board-view > * { height: 100%; }
+.lp-board-view .inbox-tab-count { color: var(--text-primary); }
+.lp-board-view .approvals-line-detail { color: var(--lp-text-secondary); }
+
+/* Trust: four plain lines under the heading, divided by hairlines, no icons. */
+.lp-asks { margin: 0; padding: var(--lp-space-28); list-style: none; text-align: left; width: 100%; display: grid; gap: var(--lp-space-12); border-radius: var(--lp-radius-16); background: var(--fill-subtle); }
+.lp-asks li { padding: var(--lp-space-8) 0; font: var(--lp-font-500-18-26); }
+.lp-stack { display: grid; gap: var(--lp-space-24); }
+.lp-overnight-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lp-space-28); }
+
+.lp-close { display: grid; gap: var(--lp-space-24); }
+.lp-close-copy { display: grid; gap: var(--lp-space-24); align-content: center; }
+.lp-form { display: flex; flex-wrap: wrap; gap: var(--lp-space-8); width: 100%; max-width: var(--lp-size-520); }
+.lp-form input::placeholder { color: var(--lp-text-secondary); }
+.lp-form input { flex: 1 1 var(--lp-size-240); height: var(--lp-size-44); padding: 0 var(--lp-space-16); border-radius: var(--lp-radius-pill); border: 0; background: var(--fill-subtle); color: var(--text-primary); font: var(--lp-font-400-18-1); outline: 0; }
+.lp-form input:focus-visible { outline: none; box-shadow: var(--lp-focus-ring); }
+.lp-form .lp-btn { height: var(--lp-size-44); }
+.lp-nav-pill .lp-btn { height: var(--lp-size-44); }
+.lp-form.compact { max-width: var(--lp-size-520); }
+.lp-waitlist { display: flex; flex-direction: column; align-items: flex-start; width: 100%; }
+.lp-static .lp-demo-beat { animation: none; }
+.lp-problem { margin: var(--lp-space-8) 0 0; max-width: var(--lp-size-444); font: var(--lp-font-400-14-20); color: var(--t-danger); text-align: center; }
+.lp-done { margin: 0; font: var(--lp-font-500-18-26); }
+.lp-foot { padding: var(--lp-space-28) var(--lp-fluid-20-4vw-56) var(--lp-space-40); font: var(--lp-font-500-14-20); color: var(--lp-text-tertiary); }
+
+@media (max-width: 820px) {
+  /* Narrow screens cannot hold a whole stage on one screen, so the pinned sections play as plain sections: the heading stays
+     under the nav at every point, and the reveal still runs as the reader scrolls. */
+  div.lp-pin-trust, div.lp-pin-crew { height: auto; }
+  div.lp-pin-trust > .lp-section.lp-trust, div.lp-pin-crew > .lpc { position: relative; min-height: 0; }
+  .lp-scene.lp-overnight { height: auto; }
+  .lp-scene.lp-overnight .lp-ov-stick { position: relative; min-height: 0; }
+  .lp-form input { flex: 1 1 0; }
+  .lp-form .lp-btn { width: 100%; }
+  /* On a phone the window fills the stage under the headline, so the hold has no empty band. */
+  .lp-hero-window { aspect-ratio: auto; height: calc(var(--lp-stage-h) - var(--lp-hero-window-top) - var(--lp-hero-window-bottom-phone)); }
+  .lp-split { grid-template-columns: minmax(0, 1fr); }
+  .lp-board-view { height: auto; }
+  .lp-frame, .lp-thread { min-height: 0; }
+  .lp-hero-word { top: var(--lp-size-240); }
+  .lp-hero-pip { width: var(--lp-hero-pip-size-phone); }
+  .lp-hero-word { font-size: var(--lp-hero-word-phone-size); }
+  .lp-word { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) { .lp-glass { background: var(--lp-glass-solid); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+/* Reduced motion: no pin and no transforms. The headline, then the whole window in the flow, then the waitlist. */
+.lp-static.lp-hero-track { height: auto; }
+.lp-static .lp-hero { position: relative; top: auto; height: auto; min-height: 0; overflow: visible; padding-bottom: var(--lp-space-40); }
+.lp-static .lp-hero-head { position: relative; inset: auto; }
+.lp-static .lp-title, .lp-static .lp-hero-word { position: relative; top: auto; }
+.lp-static .lp-title { padding-top: var(--lp-hero-title-top); }
+.lp-static .lp-hero-word { margin-top: var(--lp-space-40); }
+.lp-static .lp-hero-window-wrap { position: relative; inset: auto; padding: var(--lp-space-40) var(--lp-space-16) 0; }
+.lp-static .lp-hero-window { width: min(var(--lp-size-hero-w), 100%); }
+.lp-static .lp-hero-arc { position: relative; top: auto; left: 0; right: 0; margin-top: var(--lp-space-40); }
+
+.lp-hero-app { position: relative; z-index: 1; display: flex; flex: 1; min-height: 0; margin: var(--lp-space-8) var(--lp-space-8) var(--lp-space-8) var(--lp-size-rail); border-radius: 0 var(--lp-radius-14) var(--lp-radius-14) 0; overflow: clip; background: var(--surface-page); }
+.lp-hero-app .threads { flex: 1; min-width: 0; }
+.lp-hero-app .agent-card { padding-block: var(--lp-space-8); }
+.lp-hero-app .home-greeting { align-content: start; padding-top: var(--lp-space-40); }
+.lp-hero-app .helper-status, .lp-hero-app .helper-time, .lp-helpers-col .helper-status, .lp-helpers-col .helper-time { color: var(--lp-text-secondary); }
+.lp-hero-app .t-row-preview, .lp-hero-app .agent-line { color: var(--lp-text-secondary); }
+.lp-morning-line { margin: 0; font: var(--lp-font-400-18-26); color: var(--text-primary); text-align: center; max-width: var(--lp-size-520); }
+.lp-brief { display: flex; flex-direction: column; gap: var(--lp-space-16); width: 100%; max-width: var(--lp-size-720); margin: 0 auto; padding: var(--lp-brief-top) var(--lp-space-24) var(--lp-space-40); box-sizing: border-box; }
+.lp-brief-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--lp-size-240)), 1fr)); gap: var(--lp-space-8); }
+.lp-brief-source { display: flex; align-items: center; gap: var(--lp-space-12); padding: var(--lp-space-12); border-radius: var(--lp-radius-16); background: var(--surface-card); animation: lp-chip-in var(--lp-brief-chip-dur) var(--lp-ease-out) both; min-width: 0; }
+.lp-brief-tile { flex: none; display: grid; place-items: center; width: var(--lp-size-40); height: var(--lp-size-40); border-radius: var(--lp-radius-14); background: var(--lp-tile); }
+.lp-brief-title { display: flex; flex-direction: column; min-width: 0; }
+.lp-brief-title b { font: var(--lp-font-600-14-20); color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-brief-title span { font: var(--lp-font-400-14-20); color: var(--lp-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-brief-thinking { margin: 0; color: var(--lp-text-tertiary); }
+.lp-brief-reply { margin: 0; font: var(--lp-font-400-16-24); color: var(--text-primary); }
+.lp-type-char { animation: lp-char-in var(--lp-dur-char) var(--lp-ease-out) both; }
+.lp-type-rest { color: transparent; }
+.lp-type-caret { display: inline-block; width: var(--lp-caret-w); height: var(--lp-caret-h); margin-inline-start: var(--lp-caret-gap); vertical-align: var(--lp-caret-align); background: currentColor; animation: lp-caret-blink var(--lp-dur-caret) steps(1, end) infinite; }
+@keyframes lp-char-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lp-caret-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.lp-brief-card { width: 100%; animation: lp-card-rise var(--lp-brief-card-dur) var(--lp-ease-out) both; }
+@keyframes lp-chip-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+@keyframes lp-card-rise { from { opacity: 0; transform: translateY(var(--lp-rise-distance)); } to { opacity: 1; transform: translateY(0); } }
+.lp-demo { display: flex; flex: 1; min-height: 0; min-width: 0; }
+.lp-demo-beat { display: flex; flex: 1; min-height: 0; min-width: 0; animation: lp-demo-in var(--lp-demo-fade-dur) var(--lp-ease-out) both; }
+@keyframes lp-demo-in { from { opacity: 0; transform: translateY(var(--lp-rise-distance)); } to { opacity: 1; transform: translateY(0); } }
+.lp-demo > .threads { flex: 1; min-width: 0; }
+
+/* Scroll scenes: a tall track with a sticky stage, so each scene plays as you scroll through it. */
+.lp-scene { height: 200svh; }
+.lp-scene-stick { position: sticky; top: 0; min-height: 100svh; display: grid; align-content: center; justify-items: center; gap: var(--lp-space-24); padding: var(--lp-fluid-40-6vh-72) var(--lp-fluid-20-4vw-56); text-align: center; }
+.lp-scene-stick > * { width: 100%; max-width: var(--lp-size-720); }
+.lp-tick-list li { margin: 0; }
+.lp-scene-stick .lp-pip-col { max-width: none; justify-items: center; }
+.lp-scene-stick .lp-cast { justify-content: center; margin-top: 0; }
+.lp-scene-stick .lp-exchange { width: 100%; }
+.lp-nav-hidden { transform: translateY(-120%); opacity: 0; }
+.lp-nav-hidden .lp-nav-pill { pointer-events: none; }
+
+/* Colour fields. Each section is one field. Rust and dusk take cream text, paper, sand and sage take ink. */
+.lp-bg-rust { color: var(--lp-ink-on-clay); }
+.lp-bg-sand { color: var(--text-primary); }
+.lp-bg-sage { color: var(--text-primary); }
+.lp-bg-dusk { color: var(--lp-ink-on-clay); }
+.lp-bg-paper { color: var(--text-primary); }
+.lp-bg-rust .lp-close-note, .lp-bg-dusk .lp-close-note { color: var(--lp-ink-on-clay); text-shadow: var(--lp-text-shadow-soft); }
+
+/* Statements */
+.lp-statements { height: var(--lp-statements-h); }
+.lp-statement-stage { position: relative; width: 100%; height: 100%; }
+.lp-statement { position: absolute; inset: 0; display: grid; justify-items: center; align-content: center; gap: var(--lp-statement-gap); text-align: center; padding: 0 var(--lp-space-20); }
+.lp-statement-text { margin: 0; max-width: var(--lp-size-720); font: var(--lp-font-600-statement); text-wrap: balance; }
+.lp-statement-pip { position: relative; display: grid; justify-items: center; }
+.lp-held-card { position: absolute; left: 70%; top: 52%; display: grid; place-items: center; width: var(--lp-held-size); height: var(--lp-held-size); border-radius: var(--lp-radius-16); background: var(--surface-card); box-shadow: var(--lp-held-shadow); }
+.lp-statement-list { margin: 0; padding: var(--lp-space-24); list-style: none; display: grid; gap: var(--lp-space-20); font: var(--lp-font-600-statement); text-align: center; }
+
+
+
+/* The waitlist arc leaves while the window holds, on the nav's timing; it returns when the page scrolls past the hold. */
+.lp-hero-arc { transition: transform var(--lp-dur-nav) var(--lp-ease-out), opacity var(--lp-dur-nav) var(--lp-ease-out); }
+.lp-hero-arc.is-away { transform: translateY(var(--lp-arc-away)); opacity: 0; pointer-events: none; }
+
+/* The demo's own caret in the composer: a 1.5px ink bar that blinks once a second. */
+.lp-demo { position: relative; }
+.lp-demo-pt { position: absolute; width: var(--lp-stroke-1); height: var(--lp-stroke-1); pointer-events: none; }
+.lp-brief-sent { font: var(--lp-font-600-14-20); color: var(--lp-text-secondary); }
+.lp-fake-caret { position: absolute; width: var(--lp-fake-caret-w); background: var(--text-primary); pointer-events: none; animation: lp-caret-blink var(--lp-dur-fake-caret) steps(1, end) infinite; }
+
+/* The statements' Pip peeks with the real wink; the wink frames are placed in percentages of the figure, so they scale with it. */
+.lp-wink-peek { position: relative; display: block; }
+.lp-wink-peek > img { display: block; width: 100%; height: auto; }
+.lp-wink-peek .lp-wink-frames { position: absolute; inset: 0; pointer-events: none; }
+.lp-wink-peek .lp-wink-f { position: absolute; left: var(--lp-wink-left); top: var(--lp-wink-top); width: var(--lp-wink-size); height: var(--lp-wink-size); opacity: 0; }
+.lp-wink-peek.lp-wink .lp-wink-f1 { animation: lp-wink-f1 var(--lp-wink-dur) var(--lp-ease-in-out) var(--lp-wink-start) 1 both; }
+.lp-wink-peek.lp-wink .lp-wink-f2 { animation: lp-wink-f2 var(--lp-wink-dur) var(--lp-ease-in-out) var(--lp-wink-start) 1 both; }
+.lp-wink-peek.lp-wink .lp-wink-f3 { animation: lp-wink-f3 var(--lp-wink-dur) var(--lp-ease-in-out) var(--lp-wink-start) 1 both; }
+
+/* The wordmark makes room on its right for Pip, so the wordmark and Pip centre as one group on the page axis. */
+.lp-hero-word { padding-right: calc(var(--lp-pip-start-w, calc(var(--lp-hero-pip-size) * 1.25)) + var(--lp-group-gap) - var(--lp-group-trim)); }
+
+/* Pins are trimmed so no pinned scene holds an unchanged screen for long: each runs 130svh, and the page is about 10.7 screens. */
+.lp-overnight, .lp-collab { height: 130svh; }
+/* Drafts and close hold for 220svh, like the Mac scene: the stage stays on screen while the scene plays. Trust is pinned through its
+   wrapper (landing.tsx), so its own file keeps its rows. */
+.lp-b-close, .lp-pin-trust, .lp-pin-crew { height: 220svh; }
+/* Trust holds like the others. The section keeps its own file (landing-trust.css); this rule only pins it inside the wrapper and
+   starts its heading under the nav pill (top padding about 104px, which is the nav bottom plus 24px). */
+.lp-pin-trust > .lp-section.lp-trust { position: sticky; top: 0; min-height: 100svh; box-sizing: border-box; padding-top: var(--lp-size-104); }
+/* The crew pins the same way: the stage starts under the nav, and the section holds for its own 220svh. */
+.lp-pin-crew > .lpc { position: sticky; top: 0; min-height: 100svh; box-sizing: border-box; padding-top: var(--lp-size-104); }
+
+/* The overnight lines sit over the sand: a cream glow keeps the unlit lines readable. */
+.lp-tick-list li { text-shadow: var(--lp-glow-cream); }
+
+/* The email box is the same width in the hero and the close: 360px on desktop, and it fills the width beside the button on phone. */
+.lp-form input { flex: 0 1 var(--lp-form-input-w); }
+
+/* View only. Every demo on the page looks like the app but takes no click, tap or hover: only the nav pill and the waitlist
+   form do. Scrolling still works, since wheel and touch scroll the page itself. useViewOnly (landing.tsx) also takes the demos'
+   buttons and fields out of the Tab order. */
+.lp *:not(.lp-nav-pill, .lp-nav-pill *, .lp-waitlist, .lp-waitlist *) { pointer-events: none !important; }
+/* pointer-events is inherited, so the form and the pill turn it back on: their parents are among the elements turned off above. */
+.lp :is(.lp-nav-pill, .lp-waitlist) { pointer-events: auto !important; }

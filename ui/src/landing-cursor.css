@@ -1,0 +1,54 @@
+/* DemoCursor (landing-cursor.tsx). Transform and opacity only. The host fills its positioned parent; the pointer's tip is its
+   top-left corner, so a transform of translate3d(x, y) puts the tip at (x, y). */
+.lp-cursor-host { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: visible; }
+.lp-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.lp-cursor.is-on { opacity: 1; }
+.lp-cursor-body {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 22px;
+  height: 22px;
+  transform-origin: 1px 1px;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.32));
+}
+.lp-cursor-body svg { display: block; }
+.lp-cursor-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  border: 1.5px solid rgb(28 25 21 / 0.45);
+  opacity: 0;
+  pointer-events: none;
+}
+.lp-cursor.is-pressing .lp-cursor-body { animation: lp-cursor-press 180ms ease-out; }
+.lp-cursor.is-pressing .lp-cursor-ring { animation: lp-cursor-ring 560ms ease-out; }
+@keyframes lp-cursor-press {
+  0% { transform: scale(1); }
+  35% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+@keyframes lp-cursor-ring {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(1); opacity: 0; }
+}
+/* The target's real pressed look: the same press the app's buttons give on :active. */
+.button.is-pressed { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  .lp-cursor-host { display: none; }
+}

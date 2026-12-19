@@ -1,0 +1,32 @@
+.group-panel { font-family: var(--font); }
+.group-title { font-size: 13px; font-weight: 600; margin: 12px 0 6px; }
+.group-title:first-child { margin-top: 0; }
+.group-list { list-style: none; margin: 0; padding: 0; }
+.group-row { display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 6px 0; font-size: 14px; }
+.group-row > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.group-tag, .group-note { font-size: 12px; color: var(--muted, inherit); opacity: .75; }
+.group-modes { display: flex; flex-direction: column; gap: 4px; }
+.group-mode { display: flex; gap: 10px; align-items: flex-start; text-align: left; background: none; border: 1px solid transparent; border-radius: 10px; padding: 8px 10px; font: inherit; color: inherit; cursor: pointer; }
+.group-mode[aria-checked="true"] { border-color: var(--accent, currentColor); }
+.group-mode:disabled { cursor: default; }
+.group-dot { width: 14px; height: 14px; margin-top: 3px; border-radius: 50%; border: 2px solid currentColor; flex: none; opacity: .6; }
+.group-mode[aria-checked="true"] .group-dot { background: var(--accent, currentColor); opacity: 1; }
+.group-mode-text { display: flex; flex-direction: column; gap: 2px; }
+.group-mode-label { font-size: 14px; font-weight: 500; }
+.group-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.group-invites { display: flex; flex-direction: column; gap: 8px; margin: 8px 8px; font-family: var(--font); }
+.group-invite-title { font-weight: 600; }
+.group-new { max-width: 420px; width: calc(100vw - 32px); }
+.group-pick { max-height: 220px; overflow-y: auto; }
+/* The box sits next to the name, and the whole row is the target. */
+.group-pick .group-row { justify-content: flex-start; cursor: pointer; min-height: 44px; }
+.group-pick .group-row input { flex: none; margin: 0; }
+.group-invite-row { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; background: none; border: 0; padding: 6px 8px; font: inherit; font-size: 14px; color: inherit; cursor: pointer; text-align: left; }
+.group-invite-message { margin: 2px 8px 8px; font-size: 13px; }
+.group-join { background: none; border: 0; padding: 0; font: inherit; color: var(--accent, inherit); text-decoration: underline; cursor: pointer; }
+.group-field { display: grid; gap: 6px; }
+@media (max-width: 500px) {
+  .group-new label.app-dialog-field input { font-size: 16px; }
+  .group-new .app-dialog-actions button { min-height: 44px; }
+  .group-row, .group-mode, .group-invite-row, .group-join, .group-panel button { min-height: 44px; }
+}

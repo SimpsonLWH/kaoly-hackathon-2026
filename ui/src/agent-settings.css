@@ -1,0 +1,130 @@
+/* Your agent (measured at 1440 wide): a full page, not inside the
+   Settings dialog. An 830px column: the hero (the character large on the left, the name in the
+   hand-lettered face, the email, whose agent it is, outline buttons), then cards. Colours are tokens. */
+.settings-page.settings-page-agent { padding-top: 64px; }
+.aide-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; max-width: 830px; margin: 0 auto; }
+
+.aide-hero { display: flex; align-items: center; gap: 28px; padding: 0 0 0 16px; }
+.aide-hero-art { width: 150px; height: 180px; object-fit: contain; object-position: center bottom; flex: none; }
+.aide-hero-copy { display: grid; justify-items: start; min-width: 0; flex: 1; }
+.aide-hero-name {
+  margin: 0 0 2px; font: calc(400 + var(--w-lift)) 64px / 68px var(--font-hand); text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--text-primary); overflow-wrap: anywhere;
+}
+.aide-hero-mail { margin: 0; font: calc(400 + var(--w-lift)) 16px / 24px var(--font); color: var(--text-primary); }
+.aide-hero-note { margin: 4px 0 0; font: calc(400 + var(--w-lift)) 16px / 24px var(--font); color: var(--text-secondary); }
+.aide-hero-actions { display: flex; gap: 8px; margin-top: 18px; }
+.aide-outline {
+  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 13px; border-radius: 7px;
+  border: 1px solid var(--line-hairline); background: transparent; color: var(--text-primary);
+  font: 500 14px / 20px var(--font); cursor: pointer;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+.aide-outline:hover { background: var(--fill-subtle); }
+.aide-outline:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+.aide-form { display: grid; gap: 32px; }
+.aide-card {
+  display: grid; gap: 16px; padding: 24px 24px 24px; border-radius: 16px;
+  border: 1px solid var(--line-hairline); background: var(--surface-page);
+}
+.aide-card-title { margin: 0 0 4px; font: 600 24px / 32px var(--font); letter-spacing: -0.02em; color: var(--text-primary); }
+.aide-field { display: grid; gap: 10px; font: calc(400 + var(--w-lift)) 15px / 22px var(--font); color: var(--text-primary); }
+.aide-label { font: 500 16px / 24px var(--font); color: var(--text-primary); }
+.aide-field > span:not(.aide-label) { color: var(--text-primary); }
+.aide-field small, .aide-note { font: calc(400 + var(--w-lift)) 14px / 21px var(--font); color: var(--text-secondary); margin: 0; }
+.aide-mono { font-family: var(--font-mono); }
+.aide-input, .aide-field input, .aide-field textarea {
+  width: 100%; box-sizing: border-box; height: 40px; padding: 0 12px; border-radius: 6px;
+  border: 1px solid var(--line-hairline); background: var(--surface-popover); color: var(--text-primary);
+  font-size: 16px; line-height: 24px;
+}
+.aide-input:not(.aide-mono), .aide-field input:not(.aide-mono), .aide-field textarea { font-family: var(--font); font-size: 15px; }
+.aide-field textarea { height: auto; padding: 10px 12px; resize: vertical; }
+.aide-input:focus-visible, .aide-field input:focus-visible, .aide-field textarea:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
+
+/* The agent's email: one box with the address and a copy button, a hairline, then who it answers. */
+.aide-mailbox { border-radius: 8px; border: 1px solid var(--line-hairline); background: var(--surface-card); padding: 0 12px; }
+.aide-mailbox-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding-left: 0; }
+.aide-mailbox-address { font-size: 16px; line-height: 24px; color: var(--text-primary); overflow-wrap: anywhere; }
+.aide-icon {
+  display: grid; place-items: center; width: 32px; height: 32px; flex: none; border: 0; border-radius: 6px;
+  background: transparent; color: var(--text-secondary); cursor: pointer; transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+.aide-icon:hover { background: var(--fill-subtle); color: var(--text-primary); }
+.aide-icon:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 0; }
+.aide-mailbox-note {
+  margin: 0; padding: 12px 0 14px; border-top: 1px solid var(--line-hairline);
+  font: calc(400 + var(--w-lift)) 15px / 23px var(--font); color: var(--text-secondary); text-wrap: pretty;
+}
+.aide-mailbox-note strong { font-weight: calc(400 + var(--w-lift)); color: var(--text-primary); }
+
+/* A settings row in its own box: title and description, then "On" and the switch. */
+.aide-switch-row {
+  display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 12px; border-radius: 8px;
+  border: 1px solid var(--line-hairline); background: var(--surface-page);
+}
+.aide-switch-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.aide-switch-title { font: 500 16px / 22px var(--font); color: var(--text-primary); }
+.aide-switch-detail { font: calc(400 + var(--w-lift)) 15px / 22px var(--font); color: var(--text-secondary); text-wrap: pretty; }
+.aide-switch-state { font: calc(400 + var(--w-lift)) 15px / 22px var(--font); color: var(--text-secondary); }
+.aide-switch-row .switch { flex: none; }
+
+.aide-addresses, .aide-colours { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; }
+.aide-addresses legend, .aide-colours legend { font: 500 16px / 24px var(--font); color: var(--text-primary); padding: 0; margin-bottom: 4px; }
+.aide-colours { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.aide-swatch { width: 24px; height: 24px; border-radius: 999px; border: 2px solid transparent; cursor: pointer; }
+.aide-swatch[aria-pressed="true"] { border-color: var(--text-primary); }
+.aide-actions { display: flex; justify-content: flex-end; }
+
+.agent-memory { display: grid; gap: 12px; }
+.agent-memories { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.agent-memory-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.agent-memory-text { flex: 1; min-width: 0; }
+.agent-memory-add { display: flex; gap: 8px; }
+.agent-memory-add input { flex: 1; min-width: 0; }
+
+@media (max-width: 640px) {
+  .settings-page.settings-page-agent { padding-top: 32px; }
+  .aide-hero { flex-direction: column; align-items: flex-start; gap: 12px; padding: 0; }
+  .aide-hero-art { width: 120px; height: 136px; }
+  .aide-hero-name { font-size: 48px; line-height: 54px; }
+  .aide-card { padding: 16px; }
+  .aide-switch-row { flex-wrap: wrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aide-outline, .aide-icon { transition: none; }
+}
+
+/* Personality: a short list of styles, one chosen, then the same news in that voice. */
+.aide-choices { display: grid; gap: 2px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.aide-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.aide-choice { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; margin: 0 -12px; border-radius: 10px; cursor: pointer; transition: background-color 150ms var(--ease-out); }
+.aide-choice:hover { background: color-mix(in srgb, var(--fill-row-selected) 55%, transparent); }
+.aide-choice.on, .aide-choice.on:hover { background: var(--fill-row-selected); box-shadow: inset 0 0 0 1px var(--line-hover); }
+.aide-choice input {
+  appearance: none; flex: none; width: 18px; height: 18px; margin: 3px 0 0; border-radius: 50%;
+  border: 1.5px solid var(--text-tertiary); background: transparent; display: grid; place-items: center;
+  transition: border-color 150ms var(--ease-out);
+}
+.aide-choice input::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--text-primary); transform: scale(0); transition: transform 150ms var(--ease-out); }
+.aide-choice input:checked { border-color: var(--text-primary); }
+.aide-choice input:checked::after { transform: scale(1); }
+.aide-choice input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.aide-choice-text { display: grid; gap: 2px; }
+.aide-choice-label { font: 500 15px/22px var(--font); color: var(--text-primary); }
+.aide-choice.on .aide-choice-label { font-weight: 600; }
+.aide-choice-line { font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--text-secondary); }
+.aide-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.aide-sample { display: flex; align-items: center; gap: 14px; min-height: 84px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line-hairline); background: var(--surface-popover); }
+.aide-sample img { flex: none; width: 36px; height: 36px; object-fit: contain; }
+.aide-sample-text { display: grid; gap: 2px; min-width: 0; animation: aide-sample-in 150ms var(--ease-out) both; }
+.aide-sample-who { margin: 0; font: 500 14px/20px var(--font); color: color-mix(in srgb, var(--text-primary) 72%, var(--surface-popover)); }
+.aide-sample-line { margin: 0; font: 500 17px/25px var(--font); color: var(--text-primary); text-wrap: pretty; }
+@keyframes aide-sample-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.aide-saved { display: inline-flex; align-items: center; gap: 4px; margin: 0; min-height: 20px; font: 500 13px/20px var(--font); color: var(--text-secondary); opacity: 0; transform: translateY(2px); transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
+.aide-saved.show { opacity: 1; transform: none; }
+.agent-personality .aide-field { margin-left: 30px; }
+.agent-personality .agent-memory-add { justify-content: space-between; align-items: center; }
+@media (prefers-reduced-motion: reduce) { .aide-sample-text { animation: none; } .aide-choice, .aide-choice input, .aide-choice input::after, .aide-saved { transition: none; } }
