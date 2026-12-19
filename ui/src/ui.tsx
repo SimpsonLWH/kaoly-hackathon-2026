@@ -107,9 +107,20 @@ export function useAgentSlug(): string {
 }
 
 /** The logo: a still character, no animation. Pass no slug before sign-in and it is the default one. */
-export function AgentLogo({ size = 44, slug, face }: { size?: number; slug?: string; face?: FaceKey }) {
+export function AgentLogo({
+  size = 44,
+  slug,
+  face,
+  faceSize,
+}: {
+  size?: number;
+  slug?: string;
+  face?: FaceKey;
+  /** The live face's size, when it differs from the picture's. */
+  faceSize?: number;
+}) {
   const img = <img className="agent-logo" src={mascotUrl(slug ?? BEAN.slug)} width={size} height={size} alt="" />;
-  return face ? <AgentFace face={face} size={size} fallback={img} /> : img;
+  return face ? <AgentFace face={face} size={faceSize ?? size} fallback={img} /> : img;
 }
 
 type ButtonKind = "primary" | "secondary" | "glass" | "text";
