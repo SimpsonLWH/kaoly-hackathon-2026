@@ -1,0 +1,221 @@
+{
+  "as_of": "2026-12-01",
+  "window": "2024-12-01 through 2026-11-30; 2026 is Jan-Nov only",
+  "method_notes": [
+    "HT = excluding VAT; TTC = including VAT.",
+    "Coverage uses equipment contract and visit date, then explicit visit contract. Unknown equipment coverage excluded.",
+    "Expected price uses documented rules, logged parts only, no untracked on-call surcharge.",
+    "Missing invoice links are candidate gaps; unlinked invoices may explain some.",
+    "Repeat labor valued at billing rate is capacity, not payroll savings."
+  ],
+  "accounts": {
+    "revenue_2024": 12210000,
+    "revenue_2025": 13080000,
+    "revenue_2026_forecast": 14150000,
+    "net_2026_forecast": -660000,
+    "receivables_nov2026_ttc": 3470000
+  },
+  "Paris": {
+    "priced_2026_visits": 16894,
+    "missing_link_over42_days": {
+      "count": 186,
+      "expected_ht": 38899.68,
+      "after_customer_unlinked_invoice_reserve_ht": 38899.68
+    },
+    "missing_link_within42_days": {
+      "count": 105,
+      "expected_ht": 25611.65
+    },
+    "unlinked_2026_service_invoices": {
+      "count": 0,
+      "ht": 0
+    },
+    "linked_price_differences": {
+      "under_ht": 6355.0,
+      "over_ht": 6119.0
+    },
+    "overdue_at_export": {
+      "count": 1793,
+      "ttc": 1515222.34
+    },
+    "repeat_visits_2026": {
+      "count": 3934,
+      "onsite_hours": 3718.9,
+      "recorded_travel_hours": 3125.1
+    },
+    "missing_invoice_examples": [
+      {
+        "id": "INT-IDF-2026-08483",
+        "date": "2026-06-16",
+        "client": "CLI-10510",
+        "eq": "EQ-108131",
+        "tier": null,
+        "expected": 845.16
+      },
+      {
+        "id": "INT-IDF-2026-07641",
+        "date": "2026-06-04",
+        "client": "CLI-18457",
+        "eq": "EQ-202830",
+        "tier": null,
+        "expected": 565.31
+      },
+      {
+        "id": "INT-IDF-2026-02324",
+        "date": "2026-02-25",
+        "client": "CLI-20845",
+        "eq": "EQ-231223",
+        "tier": null,
+        "expected": 473.96
+      },
+      {
+        "id": "INT-IDF-2026-14254",
+        "date": "2026-09-10",
+        "client": "CLI-20343",
+        "eq": "EQ-225117",
+        "tier": null,
+        "expected": 447.0
+      },
+      {
+        "id": "INT-IDF-2026-11315",
+        "date": "2026-08-03",
+        "client": "CLI-19557",
+        "eq": "EQ-215943",
+        "tier": null,
+        "expected": 411.46
+      }
+    ]
+  },
+  "Lyon": {
+    "priced_2026_visits": 2940,
+    "missing_link_over42_days": {
+      "count": 566,
+      "expected_ht": 111061.84,
+      "after_customer_unlinked_invoice_reserve_ht": 24689.02
+    },
+    "missing_link_within42_days": {
+      "count": 134,
+      "expected_ht": 25984.14
+    },
+    "unlinked_2026_service_invoices": {
+      "count": 829,
+      "ht": 162052.24
+    },
+    "linked_price_differences": {
+      "under_ht": 500.0,
+      "over_ht": 22587.73
+    },
+    "overdue_at_export": {
+      "count": 546,
+      "ttc": 420699.55
+    },
+    "repeat_visits_2026": {
+      "count": 1256,
+      "onsite_hours": 1239.6,
+      "recorded_travel_hours": 0.0
+    },
+    "missing_invoice_examples": [
+      {
+        "id": "LY26-2115",
+        "date": "2026-05-22",
+        "client": "411LY2264",
+        "eq": "EQ-282568",
+        "tier": null,
+        "expected": 1287.52
+      },
+      {
+        "id": "LY26-3036",
+        "date": "2026-07-10",
+        "client": "411LY0744",
+        "eq": "EQ-255395",
+        "tier": null,
+        "expected": 1148.48
+      },
+      {
+        "id": "LY26-5941",
+        "date": "2026-05-12",
+        "client": "411LY0384",
+        "eq": "EQ-293896",
+        "tier": null,
+        "expected": 1105.48
+      },
+      {
+        "id": "LY26-3713",
+        "date": "2026-08-13",
+        "client": "411LY1036",
+        "eq": "EQ-260659",
+        "tier": null,
+        "expected": 1105.48
+      },
+      {
+        "id": "LY26-0366",
+        "date": "2026-01-29",
+        "client": "411LY2122",
+        "eq": "EQ-279949",
+        "tier": null,
+        "expected": 726.14
+      }
+    ]
+  },
+  "nonrenewed_contracts": {
+    "count": 223,
+    "annual_price_ht": 306260.0,
+    "expired_in_2026": 97,
+    "by_tier": {
+      "Confort": 101,
+      "Premium": 38,
+      "Essentiel": 84
+    },
+    "note": "Annual contract value at risk; not guaranteed recoverable, incremental profit, or proof renewal was accidentally missed."
+  },
+  "unclaimed_warranty_candidates_2026": {
+    "visits": 91,
+    "purchase_plus_labor_ht": 20783.46,
+    "still_within60_days_ht": 4722.5,
+    "note": "Logged parts, matching machine/part manufacturer, nonconsumables, in warranty. Subject to manufacturer validation; excludes parts only mentioned in notes."
+  },
+  "open_quotes": {
+    "count": 112,
+    "face_value_ht": 1219828.83,
+    "note": "Pipeline, not lost revenue; acceptance probability and delivery costs not deducted."
+  },
+  "coverage_exclusions_2026": {
+    "Paris": 611,
+    "Lyon": 2668
+  },
+  "lyon_unlogged_replacement_parts_2026": {
+    "visits": 514,
+    "catalog_sale_value_ht_qty1": 99381.68,
+    "known_billable_coverage_visits": 255,
+    "known_billable_parts_sale_value_ht": 47957.45,
+    "linked_invoice_shortfall_with_inferred_parts_ht": 29647.25,
+    "note": "Text-based candidates, quantity one; requires human verification. Do not add to missing-invoice totals without deduplication."
+  },
+  "quotes_2026_sent": {
+    "count": 2264,
+    "face_value_ht": 26435281.47,
+    "accepted_count": 730,
+    "accepted_face_value_ht": 7660895.48
+  },
+  "quote_speed_association_full_history": [
+    {
+      "delay": "0–2 days",
+      "count": 813,
+      "accepted": 343,
+      "acceptance_pct": 42.2
+    },
+    {
+      "delay": "3–6 days",
+      "count": 1786,
+      "accepted": 615,
+      "acceptance_pct": 34.4
+    },
+    {
+      "delay": "7+ days",
+      "count": 2153,
+      "accepted": 645,
+      "acceptance_pct": 30.0
+    }
+  ],
+  "quote_speed_caveat": "Observational association, not causal. Quote size, work type, age, branch and customer mix may explain differences; not a forecast of uplift."
+}

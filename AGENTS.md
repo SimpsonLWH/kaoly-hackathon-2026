@@ -1,5 +1,9 @@
 # AI Coding Agent Instructions — Kaoly Hackathon 2026
 
+## Repository owner workflow
+
+Persist research findings, reproducible calculations, caveats, and product decisions in `analysis/`. The owner requests that current and future analysis updates be committed and pushed to this repository. See `analysis/README.md` for the working analysis; preserve unrelated changes and never commit secrets.
+
 You are assisting a 2-person team during **Kaoly Hackathon 2026** (`10:00–17:30 GMT+1`, Saturday 19 Dec 2026, Paris).
 
 ## Read First (Fastest Context — 30 Seconds)
