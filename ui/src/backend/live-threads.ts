@@ -544,6 +544,21 @@ export async function runAction(action: string): Promise<string> {
     case "approve-plan":
       await postJson(`/api/approvals/${id}/approve`, {});
       return "Plan approved. No messages were sent.";
+    case "ask": {
+      // "ask:<employee>:<question>": an ask box on screen takes it; otherwise it goes to that employee's thread.
+      const [who, ...words] = decodeURIComponent(id).split(":");
+      const text = words.join(":");
+      const ev = new CustomEvent("brevane-ask", { detail: { employee: who, text }, cancelable: true });
+      if (typeof window !== "undefined" && !window.dispatchEvent(ev)) return "";
+      const guide = GUIDE_THREAD[who as Employee];
+      if (guide) {
+        say(guide, "user", text);
+        void answerIn(guide, who as Employee, text);
+      } else {
+        await startRouted(text, () => {});
+      }
+      return "";
+    }
     case "hire":
       await postJson("/api/hire", { employee_id: decodeURIComponent(id) });
       return "Parts coordinator hired. The hire and its handoff are in the team activity.";

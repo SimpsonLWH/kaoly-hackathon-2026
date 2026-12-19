@@ -2,8 +2,8 @@
 // One keyword router (the same rules as the home composer in ui/src/backend/live-threads.ts) picks the AI employee,
 // and each answer below is written by code from that employee's real data. The voice model only rephrases "say".
 import { askWiki } from "../wiki/ask";
-import { nicheAnswer } from "./niche-answer";
-import { classify } from "./niche";
+import { introAnswer, nicheAnswer } from "./niche-answer";
+import { classify, isIntro } from "./niche";
 import { getBillingAnalysis } from "../billing/load";
 import { getBillingStore } from "../billing/storeProvider";
 import { listItems } from "../billing/service";
@@ -99,6 +99,11 @@ export async function askCompany(question: string, lang: Lang): Promise<TeamResu
   if (!q) return teamResult(who, lang === "fr" ? "Quelle est votre question ?" : "What is your question?", lang, false);
   // Billing, scheduling and parts questions: answered by that employee from its data, numbers computed by code.
   const niche = classify(q);
+  if (isIntro(q)) {
+    const r = introAnswer(who as "tom" | "billing" | "dispatch" | "parts", lang === "fr");
+    const first = r.text.split("\n")[0].replace(/\[|\]\([^)]*\)/g, "");
+    return teamResult(who, first, lang, true, { title: TEAM[who].name, rows: [], note: r.text.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") });
+  }
   if (niche === "billing" || niche === "dispatch" || niche === "parts") {
     const r = await nicheAnswer(niche, q, null);
     const lines = r.text.split("\n").map((x) => x.replace(/[*_`#>|]/g, "").trim()).filter(Boolean);
