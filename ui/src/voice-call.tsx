@@ -70,6 +70,8 @@ const MEMBER: Record<FaceKey, { name: string; role: Record<Lang, string> }> = {
   billing: { name: "Billing chaser", role: { en: "Invoices", fr: "Factures" } },
   dispatch: { name: "Dispatch", role: { en: "Scheduling", fr: "Planning" } },
   parts: { name: "Parts coordinator", role: { en: "Parts", fr: "Pièces" } },
+  collections: { name: "Collections assistant", role: { en: "Collections", fr: "Recouvrement" } },
+  renewals: { name: "Renewals assistant", role: { en: "Renewals", fr: "Renouvellements" } },
 };
 const TOOL_BUSY: Record<string, Record<Lang, string>> = {
   ask_company: { en: "Checking the company brain…", fr: "Recherche dans la mémoire de l'entreprise…" },

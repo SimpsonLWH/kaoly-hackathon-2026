@@ -49,6 +49,7 @@ export function routeFeature(route: Route): Feature {
     case "team":
     case "team-account":
     case "team-activity":
+    case "hire-vote":
       return "team";
     case "inbox":
       return "inbox";
