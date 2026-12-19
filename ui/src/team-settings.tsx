@@ -24,31 +24,19 @@ import { leaveConfirm } from "./team-leave";
 import { TeamNotesGroup } from "./team-notes";
 import { OrgStart } from "./team-org";
 import { TeamRoutinesGroup } from "./team-routines";
-import { applyTheme, bars, dollars, savedTheme, type Theme } from "./team-settings-model";
+import { applyTheme, savedTheme, type Theme } from "./team-settings-model";
 import { SharingLevelGroup, SharingSuggestionsGroup } from "./team-sharing-level";
 import { Button, Segmented } from "./ui";
 import "./team-settings.css";
 
-// Settings → Team (convex/teams.ts), API keys, Plan & billing and Appearance.
+// Settings → Team (convex/teams.ts), API keys and Appearance.
 
-interface Usage {
-  from: string;
-  to: string;
-  total: number;
-  byPerson: { ownerId: string; name: string; usd: number }[];
-  byLabel: { label: string; usd: number }[];
-  byDay: { day: string; usd: number }[];
-}
 interface ApiKey {
   id: string;
   name: string;
   service: string;
   updatedAt: number;
 }
-
-const orgApi = {
-  usage: (days: number) => call<{ usage: Usage }>("GET", `/v1/assistant/usage?days=${days}`),
-};
 
 const keysApi = {
   list: () => call<{ keys: ApiKey[] }>("GET", "/v1/assistant/keys"),
@@ -439,72 +427,6 @@ export function ApiKeySettings() {
       </form>
       <Problem text={problem} />
     </>
-  );
-}
-
-export function UsageSettings() {
-  const [days, setDays] = useState<"7" | "30" | "90">("30");
-  const [usage, setUsage] = useState<Usage | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-
-  useEffect(() => {
-    setUsage(null);
-    orgApi
-      .usage(Number(days))
-      .then((r) => setUsage(r.usage))
-      .catch((err: unknown) => setProblem(errorText(err)));
-  }, [days]);
-
-  return (
-    <>
-      <p className="lead settings-lead">
-        What Pemblo's work has cost, by person and by what it was for. There's no plan to pay for yet.
-      </p>
-      <Segmented
-        id="usage-days"
-        value={days}
-        options={[
-          { value: "7", label: "7 days" },
-          { value: "30", label: "30 days" },
-          { value: "90", label: "90 days" },
-        ]}
-        onChange={setDays}
-      />
-      {usage === null && !problem && <p className="empty">Loading…</p>}
-      {usage && (
-        <>
-          <p className="usage-total">
-            <span className="usage-total-amount">{dollars(usage.total)}</span> since {usage.from}
-          </p>
-          <UsageBars
-            title="By person"
-            rows={usage.byPerson.map((p) => ({ key: p.ownerId, label: p.name, usd: p.usd }))}
-          />
-          <UsageBars
-            title="By what it was for"
-            rows={usage.byLabel.map((l) => ({ key: l.label, label: l.label, usd: l.usd }))}
-          />
-        </>
-      )}
-      <Problem text={problem} />
-    </>
-  );
-}
-
-function UsageBars(props: { title: string; rows: { key: string; label: string; usd: number }[] }) {
-  return (
-    <Group title={props.title}>
-      {props.rows.length === 0 && <p className="empty">Nothing yet.</p>}
-      {bars(props.rows).map((r) => (
-        <div className="usage-row" key={r.key}>
-          <span className="usage-label">{r.label}</span>
-          <span className="usage-bar" aria-hidden="true">
-            <span style={{ width: `${r.pct}%` }} />
-          </span>
-          <span className="usage-amount">{dollars(r.usd)}</span>
-        </div>
-      ))}
-    </Group>
   );
 }
 

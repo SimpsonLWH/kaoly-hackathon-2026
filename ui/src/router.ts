@@ -21,7 +21,6 @@ export const SETTINGS_SECTIONS = [
   "trusted-contacts",
   "scheduling",
   "credentials",
-  "plan",
   "delete-account",
   "invite",
   "agent",
@@ -36,7 +35,6 @@ export const SETTINGS_SECTIONS = [
   "group-texting",
   "logins",
   "keys",
-  "billing",
   "apps",
   "trusted",
 ] as const;

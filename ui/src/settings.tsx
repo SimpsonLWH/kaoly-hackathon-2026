@@ -6,7 +6,6 @@ import { useAgentLook } from "./agent-look";
 import { YourAgent } from "./agent-settings";
 import { YourPembleLive } from "./agent-settings-live";
 import { api } from "./api";
-import { BillingPage } from "./billing-page";
 import { BrandIcon } from "./brand-icon";
 import { CanDoPage } from "./can-do-page";
 import { ClearData } from "./clear-data";
@@ -43,7 +42,7 @@ import { SharingLogPage } from "./sharing-log";
 import { SharingSettings } from "./team";
 import { TeamAccountAccess } from "./team-access";
 import { TeamActivityPage } from "./team-joining";
-import { AppearanceSettings, TeamSettings, UsageSettings } from "./team-settings";
+import { AppearanceSettings, TeamSettings } from "./team-settings";
 import { onThemeChange, savedTheme, type Theme } from "./team-settings-model";
 import { useTeams } from "./teams-context";
 import { ToolPermissionsPage } from "./tool-permissions-page";
@@ -67,7 +66,6 @@ type SectionId =
   | "trusted-contacts"
   | "scheduling"
   | "credentials"
-  | "plan"
   | "delete-account"
   | "invite"
   | "agent"
@@ -95,7 +93,6 @@ const MORE: Item[] = [
   { id: "trusted-contacts", label: "People you trust", icon: "user" },
   { id: "scheduling", label: "Scheduling", icon: "calendar" },
   { id: "credentials", label: "Credentials", icon: "doc" },
-  { id: "plan", label: "Your plan", icon: "chart" },
   { id: "agent", label: "Your Pemble", icon: "bulb" },
   { id: "delete-account", label: "Delete account", icon: "trash" },
 ];
@@ -108,7 +105,6 @@ const ALIAS: Record<string, SectionId> = {
   trusted: "trusted-contacts",
   logins: "credentials",
   keys: "credentials",
-  billing: "plan",
   apps: "reach",
   join: "team",
 };
@@ -145,8 +141,6 @@ function live(id: SectionId): boolean {
       return enabled("credentials");
     case "delete-account":
       return enabled("delete-account");
-    case "plan":
-      return enabled("billing");
     case "invite":
       return enabled("invite");
     case "team":
@@ -201,7 +195,6 @@ const HEAD: Record<SectionId, { title: string; lede?: string }> = {
     title: "Credentials",
     lede: "Saved sign-ins and API keys your Pemble can use. Keys are never shown back to it.",
   },
-  plan: { title: "Your plan" },
   invite: { title: "Invite", lede: "Bring a friend to Pemblo." },
   "delete-account": {
     title: "Delete account",
@@ -224,7 +217,7 @@ const HEAD: Record<SectionId, { title: string; lede?: string }> = {
 
 // The pages behind a › in the dialog leave it for a page of their own
 // (a centred card on the page). People you trust and Scheduling stay in the dialog with the page list beside them.
-const FULL_PAGES = new Set<SectionId>(["credentials", "plan", "agent", "delete-account", "scheduling"]);
+const FULL_PAGES = new Set<SectionId>(["credentials", "agent", "delete-account", "scheduling"]);
 
 export function Settings(props: {
   section?: SettingsSection;
@@ -258,7 +251,6 @@ const MANAGE: { id: SectionId; title: string; detail: string }[] = [
   { id: "trusted-contacts", title: "People you trust", detail: "Trusted in group threads." },
   { id: "scheduling", title: "Scheduling", detail: "How your Pemble reads your calendar and books time." },
   { id: "credentials", title: "Credentials", detail: "Saved sign-ins and API keys." },
-  { id: "plan", title: "Your plan", detail: "Plan and billing." },
 ];
 
 function SettingsOverviewPage() {
@@ -507,8 +499,6 @@ function SectionContent(props: {
       return <TrustedPage />;
     case "credentials":
       return <SavedLogins />;
-    case "plan":
-      return enabled("billing") ? <BillingPage /> : <UsageSettings />;
     case "privacy":
       return (
         <>

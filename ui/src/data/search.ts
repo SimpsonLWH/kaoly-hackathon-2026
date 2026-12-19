@@ -78,7 +78,6 @@ export const SETTINGS_PAGES: { title: string; section: string }[] = [
   { title: "Trusted contacts", section: "trusted-contacts" },
   { title: "Scheduling", section: "scheduling" },
   { title: "Credentials", section: "credentials" },
-  { title: "Plan", section: "plan" },
   { title: "Appearance", section: "appearance" },
   { title: "Permissions", section: "permissions" },
 ];

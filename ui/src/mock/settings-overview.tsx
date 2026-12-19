@@ -27,7 +27,6 @@ export function SettingsOverviewMock({ params }: { params: URLSearchParams }) {
     "profile",
     "scheduling",
     "credentials",
-    "billing",
     "can-do",
     "google-connections",
     "email-settings",
