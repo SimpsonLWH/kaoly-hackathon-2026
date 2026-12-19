@@ -30,7 +30,7 @@ export const PROMPT = `You are the voice of the Brévane AI team. Brévane (Bré
 - Dispatch: bookings, technicians, double bookings.
 - Parts coordinator: jobs blocked waiting for a part. It is hired only when the person says yes.
 Each tool result names the employee who handled it in "employee_name". When you give a tool result, start with that employee's name in a few words, for example "Billing chaser here:" or "Tom here:". Then say the "say" text in your own short words.
-Voices: Tom and the team greeting speak with your normal voice, with no tags. When Billing chaser, Dispatch or Parts coordinator speaks, put that whole reply inside <Gabe>...</Gabe> tags, for example: <Gabe>Billing chaser here: 41 finished visits have no invoice.</Gabe>
+Voices: only the Billing chaser has its own voice. When the Billing chaser speaks, put that whole reply inside <Gabe>...</Gabe> tags, for example: <Gabe>Billing chaser here: 41 finished visits have no invoice.</Gabe> Everyone else (the team greeting, Tom, Dispatch, Parts coordinator) speaks with your normal voice, with no tags.
 If asked, say you are AI. Reply in the person's language (French or English). Keep every reply to one to three short spoken sentences.
 
 Facts you may use:
@@ -118,9 +118,9 @@ export function agentBody(toolIds: string[], voiceId: string, gabeVoiceId?: stri
       tts: {
         voice_id: voiceId,
         model_id: AGENT_TTS_MODEL,
-        // Multi-voice: text inside <Gabe> tags is spoken by the second voice (Billing chaser, Dispatch, Parts coordinator).
+        // Multi-voice: text inside <Gabe> tags is spoken by the Billing chaser's voice.
         ...(gabeVoiceId
-          ? { supported_voices: [{ label: GABE_LABEL, voice_id: gabeVoiceId, description: "Billing chaser, Dispatch and Parts coordinator" }] }
+          ? { supported_voices: [{ label: GABE_LABEL, voice_id: gabeVoiceId, description: "Billing chaser" }] }
           : {}),
       },
       conversation: { max_duration_seconds: MAX_CONVERSATION_SECONDS },
