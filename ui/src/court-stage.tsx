@@ -1,14 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { CourtFace } from "./court-face";
+import { CASES, EMPTY, type StageState as Stage } from "./court-cases";
 import { MEMO_NAME, PIECES } from "./court-pieces";
 import "./court.css";
 
 // The court scene (/court): the bench, five pieces revealed one at a time, then the plan accepted.
 // The clerk console (/clerk) drives it through /api/court/state; this screen polls that state every second.
 
-type Stage = { piece: number; mode: "scene" | "live"; lapse: number; hire: number; rev: number };
 const ACCEPTED = 6;
-const EMPTY: Stage = { piece: 0, mode: "scene", lapse: 0, hire: 0, rev: 0 };
 
 function roomCode(): string {
   try {
@@ -67,7 +66,7 @@ function useStage(code: string): Stage {
         const r = await fetch(`/api/court/state?code=${code}`, { cache: "no-store" });
         if (r.ok && live) {
           const { state } = (await r.json()) as { state: Stage };
-          setS((old) => (old.rev === state.rev && old.piece === state.piece ? old : state));
+          setS((old) => (old.rev >= state.rev ? old : state));
         }
       } catch {
         // The next poll tries again.
@@ -173,14 +172,76 @@ export function CourtStage() {
       )}
       {fresh(stage.lapse, 30000) && <TimeLapse key={stage.lapse} />}
       {fresh(stage.hire, 20000) && <HireCard key={stage.hire} />}
-      {stage.mode === "live" && <iframe className="court-live" src="/" title="Kaoly, live" />}
+      {stage.demo > 0 ? <LiveDemo key={stage.demo} stage={stage} /> :
+        stage.mode === "live" && <iframe className="court-live" src="/" title="Kaoly, live" />}
     </div>
+  );
+}
+
+const normalize = (text: string | null) => (text ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+
+function LiveDemo({ stage: { demo, step, at, mode } }: { stage: Stage }) {
+  const flow = CASES.find((c) => c.n === demo);
+  const action = flow?.steps[step];
+  const frame = useRef<HTMLIFrameElement>(null);
+  const last = useRef("");
+  const finished = useRef("");
+  const [status, setStatus] = useState("");
+
+  useEffect(() => {
+    const iframe = frame.current;
+    const command = `${step}:${at}`;
+    if (!iframe || !flow || !action || mode !== "live" || finished.current === command) return;
+    // A repeat of step zero reuses the frame, which may now be on a job page.
+    const route = action.route ?? (step === 0 && last.current && last.current !== command ? flow.page : undefined);
+    const previous = route ? iframe.contentDocument : null;
+    if (route) iframe.src = route;
+    last.current = command;
+    const target = normalize(action.click ?? "");
+    setStatus(target ? `waiting for: “${action.click}”…` : "");
+    if (!target) {
+      finished.current = command;
+      return;
+    }
+
+    const deadline = Date.now() + 20000;
+    const timer = window.setInterval(() => {
+      if (Date.now() >= deadline) {
+        window.clearInterval(timer);
+        finished.current = command;
+        setStatus("not found — press AGAIN");
+        return;
+      }
+      const doc = iframe.contentDocument;
+      if (!doc || doc === previous || doc.readyState !== "complete") return;
+      for (const el of doc.querySelectorAll<HTMLElement>('button, a, [role="button"]')) {
+        if (el.matches(":disabled, [disabled]") || el.closest('[aria-disabled="true"], [inert]')) continue;
+        if (!normalize(el.textContent).includes(target) && !normalize(el.getAttribute("aria-label")).includes(target)) continue;
+        window.clearInterval(timer);
+        finished.current = command;
+        setStatus("");
+        el.click();
+        return;
+      }
+    }, 200);
+    return () => window.clearInterval(timer);
+  }, [step, at, mode, flow, action]);
+
+  if (!flow || !action) return null;
+  return (
+    <>
+      <iframe key={demo} ref={frame} hidden={mode !== "live"} className="court-live" src={flow.page} title="Kaoly, live" />
+      {mode === "live" && <div className="court-status" role="status">
+        <strong>CASE {demo} · {flow.name.toUpperCase()}</strong> — step {step + 1} of {flow.steps.length} · {action.label}
+        {status && <span> · {status}</span>}
+      </div>}
+    </>
   );
 }
 
 // --- Time-lapse: real events from the event store, replayed in order. ---
 
-type FeedEvent = { id: string; ts: string; actor: string; kind: string };
+type FeedEvent = { id: string; ts: string; actor: string; kind: string; label?: string };
 type LedgerRow = { ts: string; category: "pipeline" | "billable_candidate"; amount_cents: number };
 
 const START = Date.parse("2026-10-14T00:00:00");
@@ -215,20 +276,65 @@ const eur = (cents: number) => `€${Math.round(cents / 100).toLocaleString("en-
 const day = (ms: number) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const clock = (ms: number) => new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
+async function load<T>(url: string): Promise<T | null> {
+  try {
+    const response = await fetch(url);
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+type Fact = { display: string; value: number; sample_size: number };
+type Parts = { awaiting_count: number; in_branch_stock_count: number };
+type Bookings = { groups: number; jobs: number };
+const money = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" });
+
+const Evidence = memo(function Evidence() {
+  const [facts, setFacts] = useState<Record<string, Fact | null>>({});
+  const [parts, setParts] = useState<Parts | null>(null);
+  const [bookings, setBookings] = useState<Bookings | null>(null);
+  useEffect(() => {
+    void load<{ values: typeof facts }>("/api/court/steps").then((d) => setFacts(d?.values ?? {}));
+    void load<Parts>("/api/parts").then(setParts);
+    void load<{ double_bookings: Bookings }>("/api/dispatch").then((d) => setBookings(d?.double_bookings ?? null));
+  }, []);
+  const { six_days: median, within_2_days: fast, a_envoyer_34: drafts, unbilled_63k: visits, overdue_1_94m: overdue } = facts;
+  return (
+    <section>
+      <h2>What the data said</h2>
+      <dl className="court-facts">
+        <dt>{median?.display ?? "—"}</dt>
+        <dd>Median request to send{median && ` · ${median.sample_size.toLocaleString("en-US")} sent quotes`}
+          {fast && <small>Sent within 2 days: {fast.display}</small>}</dd>
+        <dt>{drafts?.sample_size ?? "—"}</dt>
+        <dd>Quotes drafted, never sent{drafts && <small>{money.format(drafts.value / 100)} HT face value</small>}</dd>
+        <dt>{visits?.sample_size ?? "—"}</dt>
+        <dd>Finished visits never invoiced{visits && <small>{money.format(visits.value / 100)} HT to check</small>}</dd>
+        <dt>{overdue ? `€${(overdue.value / 100000000).toFixed(2)}M` : "—"}</dt>
+        <dd>Overdue{overdue && ` on ${overdue.sample_size.toLocaleString("en-US")} invoices`} </dd>
+        <dt>{parts?.awaiting_count ?? "—"}</dt>
+        <dd>Jobs waiting for a part{parts && <small>{parts.in_branch_stock_count} with the part in branch stock</small>}</dd>
+        <dt>{bookings?.groups ?? "—"}</dt>
+        <dd>Double bookings{bookings && ` · ${bookings.jobs} jobs`}</dd>
+      </dl>
+    </section>
+  );
+});
+
 function TimeLapse() {
-  const [data, setData] = useState<{ events: FeedEvent[]; ledger: LedgerRow[] } | null>(null);
+  const [data, setData] = useState<{ events: FeedEvent[]; ledger: LedgerRow[]; feedOK: boolean; ledgerOK: boolean } | null>(null);
   const [p, setP] = useState(0); // 0..1 progress
   const [gone, setGone] = useState(false);
 
   useEffect(() => {
     void Promise.all([
-      fetch("/api/feed?limit=500").then((r) => r.json() as Promise<{ events: FeedEvent[] }>),
-      fetch("/api/court/lapse").then((r) => r.json() as Promise<{ ledger: LedgerRow[] }>),
-    ])
-      .then(([f, l]) =>
-        setData({ events: [...f.events].sort((a, b) => a.ts.localeCompare(b.ts)), ledger: l.ledger }),
-      )
-      .catch(() => setData({ events: [], ledger: [] }));
+      load<{ events: FeedEvent[] }>("/api/feed?limit=500"),
+      load<{ ledger: LedgerRow[] }>("/api/court/lapse"),
+    ]).then(([f, l]) => setData({
+      events: (f?.events ?? []).sort((a, b) => a.ts.localeCompare(b.ts)), ledger: l?.ledger ?? [],
+      feedOK: !!f?.events, ledgerOK: !!l?.ledger,
+    }));
   }, []);
 
   useEffect(() => {
@@ -274,31 +380,34 @@ function TimeLapse() {
   return (
     <div className="court-lapse" role="status">
       <div className="court-lapse-date">{day(Math.min(at, now))}</div>
-      {compressed && p >= SPLIT && data.events.length > 0 && <div className="court-lapse-note">Today's events, replayed fast</div>}
-      <div className="court-lapse-counter">
-        <div>
-          <strong>{eur(sum("pipeline"))}</strong> in quotes approved
-        </div>
-        <div>
-          <strong>{eur(sum("billable_candidate"))}</strong> in missed invoices found
-        </div>
+      <div className="court-lapse-grid">
+        <Evidence />
+        <section>
+          <h2>What the team did today</h2>
+          <div className="court-lapse-counter">
+            <div><strong>{data.ledgerOK ? eur(sum("pipeline")) : "—"}</strong> Quotes approved</div>
+            <div><strong>{data.ledgerOK ? eur(sum("billable_candidate")) : "—"}</strong> Missed invoices found</div>
+          </div>
+          <p className="court-lapse-note">Approved quotes and invoice drafts, not cash collected.</p>
+          <div className="court-lapse-hires">
+            {hires.map((h) => (
+              <span key={h.id} className="court-hire-chip">
+                {h.label?.split(" · ")[0] || `${NAME[h.actor] ?? "New team member"} joined`}
+              </span>
+            ))}
+          </div>
+          {compressed && p >= SPLIT && data.events.length > 0 && <p className="court-lapse-note">Today's events, replayed fast</p>}
+          <ol className="court-lapse-feed">
+            {passed.slice(-5).reverse().map((e) => (
+              <li key={e.id}>
+                <time>{compressed ? clock(Date.parse(e.ts)) : day(Date.parse(e.ts))}</time>
+                {e.label || `${NAME[e.actor] ?? "The team"} ${DID[e.kind] ?? "did some work"}`}
+              </li>
+            ))}
+          </ol>
+          {!data.events.length && <p className="court-lapse-note">{data.feedOK ? "No events yet." : "Feed unavailable."}</p>}
+        </section>
       </div>
-      <div className="court-lapse-hires">
-        {hires.map((h) => (
-          <span key={h.id} className="court-hire-chip">
-            {NAME[h.actor] ?? "New team member"} joined
-          </span>
-        ))}
-      </div>
-      <ol className="court-lapse-feed">
-        {passed.slice(-5).map((e) => (
-          <li key={e.id}>
-            <time>{compressed ? clock(Date.parse(e.ts)) : day(Date.parse(e.ts))}</time> {NAME[e.actor] ?? "The team"}{" "}
-            {DID[e.kind] ?? "did some work"}
-          </li>
-        ))}
-      </ol>
-      {data.events.length === 0 && <p className="court-lapse-note">No events yet.</p>}
     </div>
   );
 }

@@ -81,3 +81,9 @@ See [Company agents and small ML](company-agents-and-small-ml.md) for the propos
 - Analysis first pushed: `42265a8` on `main`.
 - Existing artifacts: `analysis/revenue_leakage.py`, `analysis/revenue_leakage.json`, and `analysis/README.md`.
 - This change adds the conversation archive and this decision/idea record. Future updates should maintain both the current conclusions and their supporting conversation context.
+
+## Court controller v2
+
+- Confirmed: the clerk launches a case and advances or retries each live action. The stage clicks the app's own enabled controls, not a parallel business API.
+- Implementation choice: keep the case iframe mounted behind the scene so returning to a job does not repeat its last approval.
+- Evidence: use verified manifest sample sizes for quote, visit and invoice counts. Parts and dispatch provide the operational counts. Ledger totals are approved quotes and draft invoices, not cash collected.

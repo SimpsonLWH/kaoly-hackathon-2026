@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
+import { CASES, type StageState as Stage, type StageAction as Action } from "./court-cases";
 import "./court.css";
 
 // The clerk console (/clerk): big buttons for a phone. It drives the court screen through /api/court/state,
 // using the code the court screen shows. Not linked from anywhere.
 
-type Stage = { piece: number; mode: "scene" | "live"; lapse: number; hire: number; rev: number };
-type Action = "next" | "toggle" | "lapse" | "hire" | "reset";
 type HireResult = { hire?: { trigger?: { evidence?: { count?: number; in_building?: number } } } };
 
 function savedCode(): string {
@@ -24,6 +23,9 @@ export function CourtClerk() {
   const [notice, setNotice] = useState<string | null>(null);
   const [origin, setOrigin] = useState<{ count: number; inBuilding: number } | null>(null);
   const ready = /^[0-9]{4}$/.test(code);
+  const flow = CASES.find((c) => c.n === stage?.demo);
+  const step = stage?.step ?? 0;
+  const next = flow?.steps[step + 1];
 
   useEffect(() => {
     try {
@@ -31,12 +33,13 @@ export function CourtClerk() {
     } catch {
       // Only a convenience.
     }
+    setStage(null);
     if (!ready) return;
     let live = true;
     const tick = () =>
       fetch(`/api/court/state?code=${code}`, { cache: "no-store" })
         .then((r) => r.json() as Promise<{ state: Stage }>)
-        .then((d) => live && setStage(d.state))
+        .then((d) => live && d.state && setStage((old) => old && old.rev >= d.state.rev ? old : d.state))
         .catch(() => undefined);
     void tick();
     const id = setInterval(tick, 2000);
@@ -46,14 +49,14 @@ export function CourtClerk() {
     };
   }, [code, ready]);
 
-  async function send(action: Action) {
+  async function send(action: Action, n?: number) {
     setBusy(true);
     setError(null);
     try {
       const r = await fetch("/api/court/state", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ code, action }),
+        body: JSON.stringify({ code, action, n }),
       });
       if (!r.ok) throw new Error("The court screen did not answer. Check the code.");
       setStage(((await r.json()) as { state: Stage }).state);
@@ -119,6 +122,7 @@ export function CourtClerk() {
         Code on the court screen
         <input
           inputMode="numeric"
+          disabled={busy}
           maxLength={4}
           value={code}
           onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
@@ -130,13 +134,36 @@ export function CourtClerk() {
           {pieceLabel} · showing {stage.mode === "scene" ? "the court" : "the live app"}
         </p>
       )}
+      {error && <p className="clerk-error" role="alert">{error}</p>}
       <div className="clerk-buttons">
-        <button className="clerk-main" disabled={!ready || busy || (stage?.piece ?? 0) > 5} onClick={() => send("next")}>
+        {flow && (
+          <section className="clerk-flow">
+            <strong>Case {flow.n} · {flow.name} · step {step + 1} of {flow.steps.length}</strong>
+            <p>{flow.steps[step]?.note}</p>
+            {stage?.mode === "live" && <>
+              {next && <button className="clerk-main" disabled={busy} onClick={() => send("step")}>
+                NEXT STEP <small>{next.label}</small>
+              </button>}
+              <button disabled={busy} onClick={() => send("again")}>AGAIN</button>
+            </>}
+            <button disabled={busy} onClick={() => send("toggle")}>
+              {stage?.mode === "live" ? "SHOW SCENE" : "RESUME CASE"}
+            </button>
+          </section>
+        )}
+        {CASES.map((c) => (
+          <button key={c.n} className="clerk-case" aria-current={flow === c ? "step" : undefined}
+            disabled={!ready || busy} onClick={() => send("case", c.n)}>
+            <span>PIÈCE {c.n}</span> {c.name}
+            <small>{c.problem}</small>
+          </button>
+        ))}
+        <button disabled={!ready || busy || (stage?.piece ?? 0) > 5} onClick={() => send("next")}>
           {(stage?.piece ?? 0) >= 5 ? "PLAN ACCEPTÉ" : "NEXT PIECE"}
         </button>
-        <button disabled={!ready || busy} onClick={() => send("toggle")}>
+        {!flow && <button disabled={!ready || busy} onClick={() => send("toggle")}>
           {stage?.mode === "live" ? "SHOW SCENE" : "SHOW LIVE APP"}
-        </button>
+        </button>}
         <button disabled={!ready || busy} onClick={() => send("lapse")}>
           TIME-LAPSE
         </button>
@@ -161,7 +188,6 @@ export function CourtClerk() {
           </p>
         </section>
       )}
-      {error && <p className="clerk-error">{error}</p>}
       {notice && <p className="clerk-now">{notice}</p>}
       <p className="clerk-help">Reset scene changes only the court screen. Reset hires removes hires and votes, nothing else.</p>
     </main>

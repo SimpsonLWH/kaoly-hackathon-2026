@@ -373,3 +373,7 @@ For version one, use an explained priority combining **value at stake, urgency, 
 The virtual workers fit the no-hiring constraint as software assistance. They can absorb administrative work; they cannot supply missing physical technician capacity. The stronger demo is a real quote progressing across people and agents—not the number of agents running.
 
 This remains a proposed direction. No model or application has been built yet.
+
+## Court controller v2
+
+The team requested five case launches from the phone, with the stage operating the live app one action at a time. The original piece-by-piece presentation stays available. The time-lapse now pairs export evidence with ledger and feed activity, distinguishing approved work from collected cash.
