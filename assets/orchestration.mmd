@@ -1,0 +1,73 @@
+flowchart LR
+    RAW["Raw French data<br/>20 CSV/JSONL exports<br/>13 memos, 15 interviews"]
+    CTX["English context<br/>translated memos and interviews<br/>rules, scoring"]
+    RES["Research agents<br/>Claude Opus 5.5<br/>data profiling, leakage analysis,<br/>claim vs data checks"]
+    CON["Shared contract<br/>one schema module, event store,<br/>approval queue, money ledger"]
+
+    RAW --> RES
+    CTX --> RES
+    RES --> CON
+
+    subgraph MAC["Local Mac: parallel workers, one git worktree each (Claude Opus 5.5)"]
+        direction TB
+        W1["foundation<br/>store, feed, approvals"]
+        W2["data<br/>evidence manifest, verify script"]
+        W3["tom<br/>repair quote state machine"]
+        W4["email<br/>inbound, threads, outbound"]
+        W5["billing<br/>unbilled visits, invoice drafts"]
+        W6["parts-dispatch<br/>stock join, hire, bookings"]
+        W7["court<br/>presenter mode, cost panel"]
+        W8["wiki<br/>company brain, 104 pages"]
+        W9["voice<br/>writing styles, ElevenLabs call"]
+        W10["guard<br/>prompt-injection checks"]
+        W11["UI wiring<br/>Vite React app on the API"]
+        W12["visi faces<br/>AI employee characters"]
+        W13["call popup<br/>talk to the AI team"]
+        W14["streaming<br/>brain answers with citations"]
+    end
+
+    subgraph BOAT["Boat VMs"]
+        direction TB
+        V1["Submission draft<br/>README, chart, demo script"]
+        V2["QA suite<br/>clean checkout, test runs"]
+    end
+
+    CON --> W1 & W2 & W3 & W4 & W5 & W6 & W7
+    CON --> W8 & W9 & W10 & W11 & W12 & W13 & W14
+    CON --> V1
+
+    INT["Integration merges<br/>lead session merges<br/>one branch at a time"]
+    QA["Adversarial QA + red-team<br/>218 vitest tests, injection attacks,<br/>double approve, session leaks"]
+    DEP["Vercel (fra1) + Upstash Redis<br/>kaoly-brevane.vercel.app"]
+
+    W1 & W2 & W3 & W4 & W5 & W6 & W7 --> INT
+    W8 & W9 & W10 & W11 & W12 & W13 & W14 --> INT
+    V1 --> INT
+    INT --> V2
+    INT --> QA
+    V2 --> QA
+    QA -->|"fix and re-merge"| INT
+    QA --> DEP
+
+    subgraph RUN["Models inside the live app"]
+        direction TB
+        M1["claude-sonnet-5-5<br/>Tom intent, brain answers,<br/>wiki prose, writing styles"]
+        M2["claude-haiku-4-5<br/>inside the ElevenLabs voice agent"]
+        M3["ElevenLabs Scribe + TTS<br/>speech to text, two voices"]
+    end
+    DEP --- RUN
+
+    classDef src fill:#f3ede6,stroke:#5b4636,color:#1f1a16
+    classDef work fill:#ffffff,stroke:#8a6a4a,color:#1f1a16
+    classDef vm fill:#eef4f8,stroke:#3d6a8a,color:#1f1a16
+    classDef ship fill:#5b4636,stroke:#3a2c22,color:#ffffff
+    classDef model fill:#f6f1fb,stroke:#6a4a8a,color:#1f1a16
+    class RAW,CTX,RES src
+    class CON,INT,QA work
+    class W1,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12,W13,W14 work
+    class V1,V2 vm
+    class DEP ship
+    class M1,M2,M3 model
+    style MAC fill:#faf7f2,stroke:#8a6a4a
+    style BOAT fill:#f4f8fb,stroke:#3d6a8a
+    style RUN fill:#faf7fd,stroke:#6a4a8a
