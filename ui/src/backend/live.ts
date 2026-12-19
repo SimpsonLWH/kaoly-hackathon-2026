@@ -338,7 +338,7 @@ async function caseMessages(id: string): Promise<Any[]> {
     const from = nameOf(list, m.from);
     const to = (m.to ?? []).map((t: string) => nameOf(list, t)).join(", ");
     const tag = plainText(m.label ?? "");
-    const head = `**${from} to ${to}**${tag ? ` · ${tag}` : ""}`;
+    const head = `**${to ? `${from} to ${to}` : from}**${tag ? ` · ${tag}` : ""}`;
     out.push({
       ...message(id, m.id, m.from === "customer" ? "user" : "assistant", `${head}\n\n${plainText(m.text)}`, at(m.ts)),
       ...(m.from === "customer" ? {} : { agentLabel: from }),
