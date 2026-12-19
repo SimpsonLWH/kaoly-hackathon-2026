@@ -12,9 +12,18 @@ function euros(cents: number, lang: Lang): string {
   return lang === "fr" ? `${n} euros hors taxes` : `${n} euros excluding VAT`;
 }
 
+/** Hours as spoken words, so "1,5" is not read as a list of digits. */
 function hours(h: number, lang: Lang): string {
-  const n = h.toLocaleString(lang === "fr" ? "fr-FR" : "en-GB");
-  return lang === "fr" ? `${n} heure${h >= 2 ? "s" : ""}` : `${n} hour${h === 1 ? "" : "s"}`;
+  const whole = Math.floor(h);
+  const half = h - whole >= 0.5;
+  if (lang === "fr") {
+    if (!whole) return half ? "une demi-heure" : `${h} heure`;
+    const base = whole === 1 ? "une heure" : `${whole} heures`;
+    return half ? `${base} et demie` : base;
+  }
+  if (!whole) return half ? "half an hour" : `${h} hours`;
+  if (whole === 1) return half ? "an hour and a half" : "one hour";
+  return half ? `${whole} and a half hours` : `${whole} hours`;
 }
 
 /** One sentence on the quote lines: travel, labour hours, part. Read from the lines, never guessed. */
@@ -37,8 +46,9 @@ function linesSentence(v: CaseView, lang: Lang): string {
   return `It covers ${bits.join(", ")}.`;
 }
 
+/** "TOM-SHKEKU" is spoken as "S H K E K U": the prefix adds nothing when heard. */
 function spellCode(code: string): string {
-  return code.split("").join(" ");
+  return code.replace(/^[A-Z]+-/, "").split("").join(" ");
 }
 
 /** Describe where the case is now, in the visitor's language. */

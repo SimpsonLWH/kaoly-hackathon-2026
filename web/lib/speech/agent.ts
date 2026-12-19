@@ -90,6 +90,7 @@ export function agentBody(toolIds: string[], voiceId: string) {
         conversation_config_override: {
           agent: { first_message: true, language: true },
           tts: { voice_id: true },
+          conversation: { text_only: true }, // lets tests run the agent in text mode
         },
       },
     },
