@@ -36,6 +36,8 @@ export function openRoute(slug: string): Route {
 /** What the shared chat is about: the page a section belongs to, shown as the composer's chip. */
 export interface WikiChatScope {
   label: string;
+  /** A question to start the composer with. */
+  question?: string;
 }
 
 const WikiChatContext = createContext<((scope: WikiChatScope) => void) | null>(null);
@@ -147,7 +149,7 @@ export function WikiFrame({
         }
       >
         {children(pages, problem)}
-        <AnimatePresence>{chat && <WikiChat key="chat" scope={chat.scope} current={current} onClose={closeChat} />}</AnimatePresence>
+        <AnimatePresence>{chat && <WikiChat key={chat.scope?.question ?? "chat"} scope={chat.scope} current={current} onClose={closeChat} />}</AnimatePresence>
         <AnimatePresence>
           {searching && <WikiSearchPanel key="search" onClose={closeSearch} onOpen={(slug) => go(openRoute(slug))} />}
         </AnimatePresence>
@@ -167,7 +169,7 @@ function WikiChat({
   onClose,
 }: { scope: WikiChatScope | null; current: string; onClose: () => void }) {
   const reduced = useReducedMotion();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(scope?.question ?? "");
   // answer: undefined while asking, null when the ask failed; live: the answer so far while it streams.
   const [sent, setSent] = useState<{ text: string; face: FaceKey; live: string; answer: BrainAnswer | null | undefined }[]>([]);
   const [busy, setBusy] = useState(false);

@@ -442,3 +442,311 @@ export function useParkedRetries(): {
   };
 }
 
+
+// ---- Group pages: one card per page, with numbers taken from that page's facts only. ----
+
+export type GroupStat = { value: string; label: string };
+export type GroupCard = {
+  slug: string;
+  apiSlug: string;
+  title: string;
+  line: string;
+  stats: GroupStat[];
+  kind: string;
+  icon: string;
+  verdict?: { word: string; tone: "bad" | "good" | "mid" | "none" };
+  employees: string[];
+  facts: number;
+};
+export type BranchRow = { label: string; paris: string; lyon: string; from: { slug: string; title: string }[] };
+export type GroupView = {
+  slug: string;
+  title: string;
+  intro: string;
+  cards: GroupCard[];
+  facts: number;
+  sources: number;
+  builtAt: number;
+  branchRows: BranchRow[];
+};
+
+// Never shown: amounts and rates that do not reproduce from the raw data.
+const BLOCKED = /656[,.]?411|€656|656\s?k|63[,.]?589|496[,.]?132|19\.4\s?%/;
+// Pages whose money amounts do not reproduce with a named method: their cards show no amount.
+const NO_AMOUNTS = new Set(["topic-unbilled-work", "contradiction-bill-everything"]);
+
+// A small line icon per page, by what it is about; the page type decides when nothing matches.
+const ICON_WORDS: ReadonlyArray<[RegExp, string]> = [
+  [/call/, "bell"],
+  [/email/, "mail"],
+  [/teams/, "chat"],
+  [/quote|devis/, "doc"],
+  [/invoice|bill|overdue|dso|pay|unbilled|comptes|tresorerie|rates|price|tarif/, "chart"],
+  [/visit|planning|roster|booking|first-visit|return|depannage|planification/, "calendar"],
+  [/stock|parts|van|warehouse|catalogue|kit|logistique/, "archive"],
+  [/warrant|garanties/, "shield"],
+  [/contract|conditions/, "checklist"],
+  [/crm|customer|commerce/, "user"],
+  [/refrigerant|fluides|installed|qualite|qhse/, "sun"],
+  [/staff|technician|initials|turnover|organigramme|rh|technique|installation/, "team"],
+  [/app|informatique|deploiement/, "monitor"],
+  [/profit|finance|direction|codir|sauvegarde/, "briefcase"],
+];
+const TYPE_ICON: Record<PageType, string> = {
+  company: "briefcase",
+  branch: "house",
+  department: "team",
+  source: "folder",
+  document: "book",
+  interview: "mic",
+  topic: "bulb",
+  contradiction: "alert",
+  employee: "user",
+};
+const iconOf = (r: { slug: string; type: PageType }) =>
+  r.type === "interview" || r.type === "branch" || r.type === "employee"
+    ? TYPE_ICON[r.type]
+    : (ICON_WORDS.find(([re]) => re.test(r.slug.replace(/^[a-z]+-/, "")))?.[1] ?? TYPE_ICON[r.type]);
+
+// What a data source counts, in plain words.
+const SOURCE_NOUN: Record<string, string> = {
+  "source-quotes": "quotes",
+  "source-contracts": "contracts",
+  "source-crm-paris": "customers",
+  "source-crm-lyon": "customers",
+  "source-invoices-paris": "invoices",
+  "source-invoices-lyon": "invoices",
+  "source-visits-paris": "visits",
+  "source-visits-lyon": "visits",
+  "source-planned-visits": "planned visits",
+  "source-parts-used": "parts fitted",
+  "source-emails": "emails",
+  "source-teams": "chat messages",
+  "source-installed-base": "machines",
+  "source-roster": "roster days",
+  "source-staff": "staff records",
+  "source-parts-catalogue": "catalogue parts",
+  "source-warranty-claims": "warranty claims",
+  "source-warehouse-stock": "stock lines",
+  "source-van-stock": "van stock lines",
+  "source-calls": "calls",
+};
+
+const fmt = (n: number) => n.toLocaleString("en-GB");
+const NUM = /(€?\d[\d,]*(?:\.\d+)?(?:\s?%)?(?: in \d+)?)/g;
+const STOP = new Set(
+  "and but so while which that because with when where as is are was were be been have has had got get gets go goes went come comes ends end ended of to a an the it its this their by for on at from up out than only still never after before without in per across every each more less later".split(
+    " ",
+  ),
+);
+const squash = (s: string) => s.replace(/[,\s€]/g, "");
+
+/** Up to two numbers a page's own lines state, each kept only when its facts hold the same number. */
+function proseStats(p: ApiPage, lines: ProseLine[] = p.prose?.bullets ?? [], max = 2): GroupStat[] {
+  const byId = new Map(p.facts.map((f) => [f.id, f]));
+  const out: GroupStat[] = [];
+  for (const b of lines) {
+    if (BLOCKED.test(b.text)) continue;
+    const cited = b.facts.map((id) => byId.get(id)).filter((f): f is ApiFact => !!f);
+    const pool = squash((cited.length ? cited : p.facts).map((f) => f.text).join(" "));
+    for (const m of b.text.matchAll(NUM)) {
+      const tok = (m[1] ?? "").trim();
+      const before = b.text.slice(0, m.index ?? 0);
+      const after = b.text.slice((m.index ?? 0) + (m[0] ?? "").length);
+      if (/[:\d]$/.test(before) || /\bto $|-$/.test(before) || /^\s?(to|-|k\b|M\b)/.test(after)) continue;
+      if (NO_AMOUNTS.has(p.slug) && tok.startsWith("€")) continue;
+      const head = squash(tok.split(" in ")[0] ?? "").replace(/%$/, "");
+      if (!head || /^20\d\d$/.test(head) || !pool.includes(head)) continue;
+      if (tok.includes(" in ") && !pool.includes(squash(tok.split(" in ")[1] ?? "")) && !/%/.test(pool)) continue;
+      const words: string[] = [];
+      for (const w of b.text.slice((m.index ?? 0) + (m[0] ?? "").length).trim().split(/\s+/)) {
+        const clean = w.replace(/[.,;:!?)]+$/, "");
+        if (!/^[A-Za-zÀ-ÿ'-]+$/.test(clean) || STOP.has(clean.toLowerCase())) break;
+        words.push(clean);
+        if (clean !== w || words.length >= 2) break;
+      }
+      if (!words.length) continue;
+      const label = words.join(" ");
+      if (!out.some((s) => s.value === tok || s.label === label)) out.push({ value: tok, label });
+      break;
+    }
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+/** A contradiction's two numbers: what was said, then what the data shows. */
+function claimStats(p: ApiPage): GroupStat[] {
+  const said = p.prose?.said ? proseStats(p, [p.prose.said], 1)[0] : undefined;
+  const data = p.prose?.data ? proseStats(p, [p.prose.data], 1)[0] : undefined;
+  if (!said || !data) return [];
+  return [
+    { value: said.value, label: `${said.label} claimed` },
+    { value: data.value, label: `${data.label} in the data` },
+  ];
+}
+
+/** The page's own head count, size or row count, read from its structured facts. */
+function leadStat(p: ApiPage): GroupStat | null {
+  const first = p.facts.find((f) => typeof (f as { value?: unknown }).value === "number" && (f as { unit?: string }).unit === "count");
+  const v = first ? (first as unknown as { value: number }).value : null;
+  if (v === null || v === 0) return null;
+  if (p.type === "source") return SOURCE_NOUN[p.slug] ? { value: fmt(v), label: SOURCE_NOUN[p.slug] as string } : null;
+  if (p.type === "department") return { value: fmt(v), label: v === 1 ? "person" : "people" };
+  if (p.type === "branch") return { value: fmt(v), label: "staff" };
+  return null;
+}
+
+const VERDICT_TONE: Record<string, "bad" | "good" | "mid" | "none"> = {
+  contradicted: "bad",
+  supported: "good",
+  partly_supported: "mid",
+  not_measurable: "none",
+};
+const VERDICT_SHORT: Record<string, string> = {
+  contradicted: "Contradicted",
+  supported: "Supported",
+  partly_supported: "Partly",
+  not_measurable: "Can't tell",
+};
+
+const firstWords = (s: string) => s.toLowerCase().split(/\s+/).slice(0, 2).join(" ");
+
+function cardsOf(pages: ApiPage[]): GroupCard[] {
+  const used = new Set<string>();
+  return pages.map((p) => {
+    // One line per card, and no two cards in a group open the same way: the headline, else the first line that differs.
+    const options = [p.prose?.headline, ...(p.prose?.bullets ?? []).map((b) => b.text), p.summary]
+      .filter((t): t is string => !!t && !BLOCKED.test(t))
+      .map(plain);
+    const line = options.find((t) => !used.has(firstWords(t))) ?? options[0] ?? "";
+    used.add(firstWords(line));
+    const lead = leadStat(p);
+    const claim = p.type === "contradiction" ? claimStats(p) : [];
+    const stats = (claim.length ? claim : [...(lead ? [lead] : []), ...proseStats(p)]).filter(
+      (s, i, all) => all.findIndex((o) => o.value === s.value || o.label === s.label) === i,
+    );
+    const v = p.contradiction?.verdict;
+    return {
+      slug: toApp(p.slug),
+      apiSlug: p.slug,
+      title: p.type === "employee" ? employeeTitle(p) : plain(p.title),
+      line,
+      stats: stats.slice(0, 2),
+      kind: TYPE_LABEL[p.type],
+      icon: iconOf(p),
+      ...(v ? { verdict: { word: VERDICT_SHORT[v] ?? v, tone: VERDICT_TONE[v] ?? "none" } } : {}),
+      employees: p.employees,
+      facts: p.facts.length,
+    };
+  });
+}
+
+const factText = (pages: Map<string, ApiPage>, slug: string) => (pages.get(slug)?.facts ?? []).map((f) => f.text);
+const pick = (texts: string[], re: RegExp): string | null => {
+  for (const t of texts) {
+    const m = re.exec(t);
+    if (m?.[1]) return m[1];
+  }
+  return null;
+};
+const n = (s: string | null) => (s && /^\d+$/.test(s) ? fmt(Number(s)) : s);
+
+/** Paris and Lyon side by side: only rows both pages' facts answer. */
+function branchRows(pages: Map<string, ApiPage>): BranchRow[] {
+  const titleOf = (slug: string) => plain(pages.get(slug)?.title ?? "");
+  const rows: BranchRow[] = [];
+  const add = (label: string, paris: string | null, lyon: string | null, slug: string) => {
+    const from = (slug === "branch-paris" ? ["branch-paris", "branch-lyon"] : [slug]).filter((x) => pages.has(x));
+    if (paris && lyon && from.length) rows.push({ label, paris, lyon, from: from.map((x) => ({ slug: toApp(x), title: titleOf(x) })) });
+  };
+  const P = factText(pages, "branch-paris");
+  const L = factText(pages, "branch-lyon");
+  add("Staff", n(pick(P, /^(\d+) active staff/)), n(pick(L, /^(\d+) active staff/)), "branch-paris");
+  add("Technicians", n(pick(P, /of which (\d+) in the Technical/)), n(pick(L, /of which (\d+) in the Technical/)), "branch-paris");
+  add("Customers on file", n(pick(P, /^(\d+) customer records/)), n(pick(L, /^(\d+) customer records/)), "branch-paris");
+  add("Visits in two years", n(pick(P, /^(\d+) historical visits/)), n(pick(L, /^(\d+) historical visits/)), "branch-paris");
+  const contracts = (t: string[]) => {
+    const c = pick(t, /^(\d+) active maintenance contracts/);
+    const v = pick(t, /annual value (€[\d,]+)/);
+    return c ? `${n(c)}${v ? ` (${v} a year)` : ""}` : null;
+  };
+  add("Active contracts", contracts(P), contracts(L), "branch-paris");
+  const app = (t: string[]) =>
+    t.some((x) => /^Field app used by all/.test(x))
+      ? `In use since ${pick(t, /since (\d{1,2} \w+ \d{4})/) ?? "2025"}`
+      : t.some((x) => /rollout postponed|not deployed/.test(x))
+        ? "Not in use yet"
+        : null;
+  add("Field app", app(P), app(L), "branch-paris");
+  const inv = factText(pages, "topic-invoices");
+  add("Days from visit to invoice", pick(inv, /Paris with app (\d+) days/), pick(inv, /Lyon (\d+) days/), "topic-invoices");
+  const fix = factText(pages, "topic-first-visit-fix");
+  add("Fixed on the first visit", pick(fix, /^Paris: ([\d.]+%)/), pick(fix, /^Lyon: ([\d.]+%)/), "topic-first-visit-fix");
+  add(
+    "Return visits per breakdown",
+    pick(fix, /Return visits per breakdown visit: Paris ([\d.]+)/),
+    pick(fix, /Return visits per breakdown visit:.*Lyon ([\d.]+)/),
+    "topic-first-visit-fix",
+  );
+  const od = factText(pages, "topic-overdue");
+  const overdue = (city: string) => {
+    const m = new RegExp(`^${city}: (\\d+) overdue invoices, (€[\\d,]+)`).exec(od.find((t) => t.startsWith(`${city}:`)) ?? "");
+    return m ? `${n(m[1] ?? "")} (${m[2]})` : null;
+  };
+  add("Overdue invoices", overdue("Paris"), overdue("Lyon"), "topic-overdue");
+  const paid = (city: string) => pick(od, new RegExp(`^${city} paid invoices: median (\\d+) days`));
+  add("Days to get paid (median)", paid("Paris"), paid("Lyon"), "topic-overdue");
+  const st = factText(pages, "topic-stock");
+  add("Warehouse parts below reorder", pick(st, /^Gennevilliers: (\d+ of \d+)/), pick(st, /^Vénissieux: (\d+ of \d+)/), "topic-stock");
+  const rf = factText(pages, "topic-refrigerant");
+  add("Machines missing a refrigerant amount", pick(rf, /^Gennevilliers:.*\(([\d.]+%)\)/), pick(rf, /^Vénissieux:.*\(([\d.]+%)\)/), "topic-refrigerant");
+  return rows;
+}
+
+const GROUP_INTRO: Record<string, string> = {
+  branches: "How the two branches compare on staff, money and service.",
+  departments: "Who works where, and which AI employee helps each team.",
+  "data-sources": "The exports the brain reads, and how much each one holds.",
+  memos: "Minutes, procedures and price lists, each boiled down to one finding.",
+  interviews: "Fifteen people on what slows their work down.",
+  topics: "Each business question, measured against the data.",
+  contradictions: "Where what people said and what the data shows part ways.",
+  "ai-employees": "The four AI employees and what each one knows.",
+};
+
+const BIG_THREE = ["contradiction-bill-everything", "contradiction-dso", "contradiction-quote-turnaround"];
+
+/** A group page, with every page under it read in full. Undefined while loading, null when there is no such group. */
+export function useWikiGroup(slug: string): { view: GroupView | null | undefined; problem: string | null } {
+  const { value, problem } = usePromise(async () => {
+    const g = BRAIN_GROUPS.find((x) => x.slug === slug);
+    if (!g) return null;
+    const index = await brainIndex();
+    const rows = index.pages.filter((r) => r.type === g.type);
+    const extra = g.type === "branch" ? ["topic-invoices", "topic-first-visit-fix", "topic-overdue", "topic-stock", "topic-refrigerant"] : [];
+    const read = await Promise.all([...rows.map((r) => r.slug), ...extra].map((s) => brainPage(s)));
+    const all = new Map(read.filter((p): p is ApiPage => !!p).map((p) => [p.slug, p]));
+    let own = rows.map((r) => all.get(r.slug)).filter((p): p is ApiPage => !!p);
+    if (g.type === "contradiction")
+      own = [...BIG_THREE.map((s) => own.find((p) => p.slug === s)).filter((p): p is ApiPage => !!p), ...own.filter((p) => !BIG_THREE.includes(p.slug))];
+    const sources = new Set(own.flatMap((p) => p.facts.flatMap((f) => f.sources.map((s) => s.file))));
+    return {
+      slug,
+      title: g.title,
+      intro: GROUP_INTRO[slug] ?? g.line,
+      cards: cardsOf(own),
+      facts: own.reduce((sum, p) => sum + p.facts.length, 0),
+      sources: sources.size,
+      builtAt: builtAt(index),
+      branchRows: g.type === "branch" ? branchRows(all) : [],
+    } satisfies GroupView;
+  }, `group:${slug}`);
+  return { view: problem ? null : value, problem };
+}
+
+/** The contradictions as cards, biggest first, for Recent updates. */
+export function useContradictionCards(): GroupCard[] | null {
+  const { view } = useWikiGroup("contradictions");
+  return view ? view.cards : null;
+}

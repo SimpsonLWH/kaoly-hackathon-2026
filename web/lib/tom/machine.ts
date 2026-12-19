@@ -147,6 +147,7 @@ function randomCode(): string {
   return "TOM-" + Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
 }
 const euros = (cents: number) => `€${(cents / 100).toFixed(2)}`;
+const eurosGrouped = (cents: number) => `€${(cents / 100).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const ms = (a?: string | null, b?: string | null) => (a && b ? Date.parse(b) - Date.parse(a) : null);
 
 function ctx(deps: TomDeps) {
@@ -211,12 +212,17 @@ export async function intakeBakery(deps: TomDeps, sessionId: string): Promise<Re
   return createCase(deps, { caseId, sessionId, origin: "bakery", text: BAKERY_REQUEST });
 }
 
+/** A real quote that was drafted and never sent, as Tom reviews it. The price is the original draft's; Tom never re-prices it. */
+export interface WaitingCaseInput {
+  quoteId: string; text: string; branch: Branch; machineHint: string | null; label: string;
+  draft: {
+    value_cents: number; work_label: string; drafted_on: string; age_days: number; sources: SourceRef[];
+    checks: { label: string; ok: boolean; text: string }[];
+  };
+}
+
 /** A judge picks a real quote that was drafted and never sent. One case per visitor per quote: a second click returns it. */
-export async function intakeWaitingQuote(
-  deps: TomDeps,
-  sessionId: string,
-  w: { quoteId: string; text: string; branch: Branch; machineHint: string | null; label: string },
-): Promise<Result> {
+export async function intakeWaitingQuote(deps: TomDeps, sessionId: string, w: WaitingCaseInput): Promise<Result> {
   const { store } = ctx(deps);
   const caseId = `case_${crypto.randomUUID()}`;
   const key = `tom:waiting_case:${sessionId}:${w.quoteId}`;
@@ -226,10 +232,65 @@ export async function intakeWaitingQuote(
     const v = await getCaseView(store, id);
     if (v) return { ok: true, status: 200, already: true, view: v };
   }
-  return createCase(deps, {
+  const r = await createCase(deps, {
     caseId: id, sessionId, origin: "manual", text: w.text, branchHint: w.branch, machineHint: w.machineHint,
-    customerLabel: w.label, receivedLabel: "Tom picked up a quote that was drafted and never sent",
+    customerLabel: w.label, receivedLabel: "Tom picked up a quote that was drafted and never sent", skipTriage: true,
   });
+  if (!r.ok) return r;
+  return refreshWaitingDraft(deps, id, w.draft);
+}
+
+/** Review the existing draft, note what is missing, keep the original price, write a cover note and queue it for approval. */
+async function refreshWaitingDraft(deps: TomDeps, caseId: string, d: WaitingCaseInput["draft"]): Promise<Result> {
+  const { store, now } = ctx(deps);
+  const l = await load(store, caseId);
+  if (!l) return { ok: false, status: 404, error: "case not found" };
+  const { c, q, m } = l;
+  const base = { actor: TOM, simulated: false, mode: m.intake_mode, correlation_id: c.id, session_id: c.session_id, ref: { case_id: c.id, quote_id: q.id } };
+  q.state = "triaging";
+  await store.set(keys.quote(q.id), q);
+  await emit(store, {
+    ...base, to: [], kind: "data_consulted",
+    label: `Tom read the original draft: ${d.work_label}, ${eurosGrouped(d.value_cents)} excl. VAT, drafted ${d.drafted_on}`,
+    sources: d.sources,
+  }, now);
+  for (const ch of d.checks) {
+    await emit(store, { ...base, to: [], kind: ch.ok ? "data_consulted" : "missing_info", label: ch.ok ? ch.text : `Missing: ${ch.text.replace(/^No /, "no ")}`, sources: d.sources }, now);
+  }
+  m.thread.push({
+    id: `msg_${crypto.randomUUID()}`, ts: now().toISOString(), from: TOM, to: [], kind: "note", simulated: false,
+    text: [`Review of the draft from ${d.drafted_on}:`, ...d.checks.map((ch) => `- ${ch.ok ? "OK" : "Missing"}: ${ch.text}`)].join("\n"),
+    label: "Review notes",
+  });
+
+  q.lines = [{ label: d.work_label, qty: 1, unit_cents: d.value_cents, source: d.sources[0], source_label: `Original draft, ${d.drafted_on}` }];
+  q.value_cents = d.value_cents;
+  q.state = "ready_for_review";
+  q.ready_at = now().toISOString();
+  q.pdf_url = `/api/cases/${c.id}/pdf`;
+  await store.set(keys.quote(q.id), q);
+
+  const cover = [
+    `Hello, sorry for the wait. Here is our quote from ${d.drafted_on} (${d.work_label.toLowerCase()}).`,
+    `Total: ${eurosGrouped(d.value_cents)} excl. VAT, as first drafted. Reply "I accept" to go ahead. This quote is not a commercial offer.`,
+  ].join(" ");
+  m.thread.push({ id: `draft_${q.id}`, ts: q.ready_at, from: TOM, to: ["customer"], kind: "outbound", text: cover, simulated: false, label: "Draft, awaiting review" });
+
+  const approvalId = `appr_${q.id}`;
+  const item: ApprovalItem = {
+    id: approvalId, kind: "quote", title: `Send this ${d.age_days}-day-old quote: ${eurosGrouped(d.value_cents)}`,
+    owner: TOM, amount_cents: d.value_cents, evidence: d.sources,
+    on_approve: "The quote is marked approved and goes to Dispatch. No email is sent.",
+    state: "pending", session_id: c.session_id, ref: { quote_id: q.id },
+  };
+  await addApproval(store, item);
+  m.approval_id = approvalId;
+  await store.set(keys.meta(c.id), m);
+  await emit(store, {
+    ...base, to: [], kind: "draft_ready", label: `Tom refreshed the draft at its original price: ${eurosGrouped(d.value_cents)} excl. VAT, ready for review`,
+    ref: { ...base.ref, item_id: approvalId }, sources: d.sources,
+  }, now);
+  return { ok: true, status: 200, view: await viewOrThrow(store, caseId) };
 }
 
 const AUTO_SENDER = /^(mailer-daemon|postmaster|no-?reply|do-?not-?reply|bounce)/i;
@@ -338,7 +399,7 @@ async function createCase(
   o: {
     caseId: string; sessionId: string; origin: Case["origin"]; text: string; customerEmail?: string;
     inboundMessageId?: string; machineHint?: string | null; branchHint?: Branch | null;
-    customerLabel?: string; receivedLabel?: string;
+    customerLabel?: string; receivedLabel?: string; skipTriage?: boolean;
   },
 ): Promise<Result> {
   const { store, now } = ctx(deps);
@@ -375,6 +436,7 @@ async function createCase(
     ref: { case_id: c.id, quote_id: q.id },
   }, now);
   await emit(store, { ...base, kind: "record_created", label: `Tom opened case ${code} and quote ${quoteId}`, ref: { case_id: c.id, quote_id: q.id } }, now);
+  if (o.skipTriage) return { ok: true, status: 200, view: await viewOrThrow(store, c.id) };
   return triage(deps, c.id);
 }
 
