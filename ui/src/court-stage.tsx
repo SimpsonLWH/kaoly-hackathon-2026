@@ -5,7 +5,7 @@ import { MEMO_NAME, PIECES } from "./court-pieces";
 import "./court.css";
 
 // The court scene (/court): the bench, five pieces revealed one at a time, then the plan accepted.
-// The clerk console (/clerk) drives it through /api/court/state; this screen polls that state every second.
+// The clerk console (/clerk) drives it through /api/court/state.
 
 const ACCEPTED = 6;
 
@@ -78,7 +78,7 @@ function useStage(code: string): Stage {
       }
     };
     void tick();
-    const id = setInterval(tick, 1000);
+    const id = setInterval(tick, 350);
     return () => {
       live = false;
       clearInterval(id);
@@ -177,6 +177,9 @@ export function CourtStage() {
       )}
       {fresh(stage.lapse, 30000) && <TimeLapse key={stage.lapse} />}
       {fresh(stage.hire, 20000) && <HireCard key={stage.hire} />}
+      {!PREVIEW && stage.demo === 0 && stage.mode === "scene" && (
+        <iframe className="court-warm" src="/home" title="" aria-hidden="true" tabIndex={-1} />
+      )}
       {stage.demo > 0 ? <LiveDemo key={stage.demo} stage={stage} /> :
         stage.mode === "live" && <LiveBrowser stage={stage} code={code} />}
     </div>
@@ -267,15 +270,30 @@ function LiveDemo({ stage: { demo, step, at, mode } }: { stage: Stage }) {
     if (!iframe || !flow || !action || mode !== "live" || finished.current === command) return;
     if (PREVIEW) return;
     // A repeat of step zero reuses the frame, which may now be on a job page.
-    const route = action.route ?? (step === 0 && last.current && last.current !== command ? flow.page : undefined);
-    const previous = route ? iframe.contentDocument : null;
-    if (route) iframe.src = route;
+    const restart = step === 0 && last.current && last.current !== command;
+    const previous = restart ? iframe.contentDocument : null;
+    const route = action.route;
+    let fallback: number | undefined;
+    if (route) {
+      try {
+        const w = iframe.contentDocument?.defaultView;
+        if (w && w.location.href !== "about:blank") {
+          w.history.pushState(null, "", route);
+          w.dispatchEvent(new w.PopStateEvent("popstate"));
+        }
+      } catch { /* The pathname check below handles failed navigation. */ }
+      fallback = window.setTimeout(() => {
+        if (!iframe.contentDocument?.location.pathname.startsWith(route)) iframe.src = route;
+      }, 1500);
+    } else if (restart) {
+      iframe.src = flow.page;
+    }
     last.current = command;
     const target = normalize(action.click ?? "");
     setStatus(target ? `waiting for: “${action.click}”…` : "");
     if (!target) {
       finished.current = command;
-      return;
+      return () => window.clearTimeout(fallback);
     }
 
     const deadline = Date.now() + 20000;
@@ -288,17 +306,22 @@ function LiveDemo({ stage: { demo, step, at, mode } }: { stage: Stage }) {
       }
       const doc = iframe.contentDocument;
       if (!doc || doc === previous || doc.readyState !== "complete") return;
+      if (route && !doc.location.pathname.startsWith(route)) return;
       for (const el of doc.querySelectorAll<HTMLElement>('button, a, [role="button"]')) {
         if (el.matches(":disabled, [disabled]") || el.closest('[aria-disabled="true"], [inert]')) continue;
         if (!normalize(el.textContent).includes(target) && !normalize(el.getAttribute("aria-label")).includes(target)) continue;
         window.clearInterval(timer);
+        window.clearTimeout(fallback);
         finished.current = command;
         setStatus("");
         el.click();
         return;
       }
-    }, 200);
-    return () => window.clearInterval(timer);
+    }, 120);
+    return () => {
+      window.clearInterval(timer);
+      window.clearTimeout(fallback);
+    };
   }, [step, at, mode, flow, action]);
 
   if (!flow || !action) return null;

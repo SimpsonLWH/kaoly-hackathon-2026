@@ -70,7 +70,7 @@ export function CourtClerk() {
         .then((d) => live && d.state && setStage((old) => old && old.rev >= d.state.rev ? old : d.state))
         .catch(() => undefined);
     void tick();
-    const id = setInterval(tick, 2000);
+    const id = setInterval(tick, 800);
     return () => {
       live = false;
       clearInterval(id);
