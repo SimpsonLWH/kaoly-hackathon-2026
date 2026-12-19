@@ -50,8 +50,6 @@ export function routeFeature(route: Route): Feature {
       return "team";
     case "inbox":
       return "inbox";
-    case "you":
-      return "profile";
     case "content":
       if (route.section === "logs") return "logs";
       // Notifications are the Inbox's own tab, live. Docs, decks and recordings still call the old server; only Library and People are live.

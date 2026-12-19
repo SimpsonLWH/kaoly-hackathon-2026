@@ -50,7 +50,6 @@ import { ToolPermissionsPage } from "./tool-permissions-page";
 import { TrustedPage } from "./trusted-page";
 import type { Mode, TrustedContact } from "./types";
 import { Button } from "./ui";
-import { YouPage } from "./you-page";
 import "./settings-modal.css";
 import { useFocusTrap } from "./focus-trap";
 
@@ -61,7 +60,6 @@ import { useFocusTrap } from "./focus-trap";
 
 type SectionId =
   | "general"
-  | "you"
   | "connected-accounts"
   | "email"
   | "notifications"
@@ -86,7 +84,6 @@ const TOP: Item[] = [
   { id: "connected-accounts", label: "Connected accounts", icon: "link" },
   { id: "permissions", label: "Permissions", icon: "check" },
   { id: "email", label: "Email", icon: "mail" },
-  { id: "you", label: "You", icon: "user" },
   { id: "notifications", label: "Notifications", icon: "bell" },
   { id: "privacy", label: "Privacy", icon: "shield" },
   { id: "team", label: "Team", icon: "briefcase" },
@@ -139,8 +136,6 @@ function live(id: SectionId): boolean {
       return enabled("account-export") || enabled("consent-choices") || enabled("clear-data");
     case "email":
       return enabled("email-settings");
-    case "you":
-      return enabled("profile");
     case "scheduling":
       return enabled("scheduling");
     // Your Pemble: its name and picture, with what it can do under them. Hidden until that page is on.
@@ -194,7 +189,6 @@ const HEAD: Record<SectionId, { title: string; lede?: string }> = {
     title: "Connected accounts",
     lede: "Choose what Pemblo can use from each Google account.",
   },
-  you: { title: "You", lede: "What your Pemble knows about you." },
   email: { title: "Email", lede: "How your Pemble drafts emails for you, and how it signs them." },
   notifications: { title: "Notifications", lede: "Choose what you hear about, and where it's delivered." },
   privacy: { title: "Privacy", lede: "Your data, your choices, and a fresh start." },
@@ -260,7 +254,6 @@ export function Settings(props: {
 }
 
 const MANAGE: { id: SectionId; title: string; detail: string }[] = [
-  { id: "you", title: "Profile", detail: "What your Pemble knows about you." },
   { id: "agent", title: "Your Pemble", detail: "Its name, picture, and what it can do." },
   { id: "trusted-contacts", title: "People you trust", detail: "Trusted in group threads." },
   { id: "scheduling", title: "Scheduling", detail: "How your Pemble reads your calendar and books time." },
@@ -548,8 +541,6 @@ function SectionContent(props: {
       return <NotificationsPage />;
     case "email":
       return <EmailPage />;
-    case "you":
-      return <YouPage />;
   }
   if (!state.doc) {
     return state.problem ? (

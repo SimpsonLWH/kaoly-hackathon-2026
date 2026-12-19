@@ -209,7 +209,6 @@ function Page({ route }: { route: Route }) {
             ) : (
               <GoogleConnectionsPage />
             ))}
-          {route.name === "you" && <Settings section="you" />}
           {route.name === "wiki" && <Wiki slug={route.slug} />}
           {route.name === "content" && <ContentPage route={route} />}
           {route.name === "notfound" && <NotFound />}

@@ -14,7 +14,6 @@ export type ContentSection = "library" | "docs" | "decks" | "recordings" | "peop
 // older addresses stay valid: settings.tsx maps them to the page they now belong to.
 export const SETTINGS_SECTIONS = [
   "general",
-  "you",
   "connected-accounts",
   "email",
   "notifications",
@@ -58,7 +57,6 @@ export type Route =
   | { name: "team-account"; id: string }
   | { name: "team-activity"; id: string }
   | { name: "inbox" }
-  | { name: "you" }
   | { name: "settings"; section?: SettingsSection }
   | { name: "wiki"; slug?: string }
   | { name: "content"; section: ContentSection; id?: string }
@@ -83,7 +81,6 @@ function refAlias(path: string): Route | null {
   if (p === "/assistant/settings") return { name: "settings", section: "agent" };
   const thread = /^\/assistant\/([A-Za-z0-9_-]{1,64})$/.exec(p);
   if (thread?.[1]) return { name: "job", id: thread[1] };
-  if (p === "/about-you" || p === "/about-you/profile") return { name: "you" };
   if (p === "/about-you/memories") return { name: "wiki" };
   const settings = /^\/settings\/([a-z-]+(?:\/[a-z-]+)?)$/.exec(p);
   const section = settings?.[1] ? REF_SETTINGS[settings[1]] : undefined;
@@ -113,7 +110,6 @@ export function parse(path: string): Route {
   const teamTab = /^\/team\/(integrations|members|chats|files|logs|billing|settings)\/?$/.exec(path);
   if (teamTab?.[1]) return { name: "team", tab: teamTab[1] as TeamTab };
   if (/^\/inbox\/?$/.test(path)) return { name: "inbox" };
-  if (/^\/you\/?$/.test(path)) return { name: "you" };
   const content = /^\/(library|docs|decks|recordings|people|notifications|logs)(?:\/([A-Za-z0-9_-]{1,64}))?\/?$/.exec(
     path,
   );

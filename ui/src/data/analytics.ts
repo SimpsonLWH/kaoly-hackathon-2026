@@ -41,7 +41,6 @@ export function screenOf(route: Route): Screen | null {
     case "inbox":
       return "inbox";
     case "settings":
-    case "you":
       return "settings";
     case "wiki":
       return "wiki";

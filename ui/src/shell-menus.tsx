@@ -352,9 +352,6 @@ export function AccountMenu({
           }}
         />
       )}
-      {enabled("profile") && !extrasHidden() && (
-        <Item icon="user" label="You" onEnter={closeSub} onSelect={() => pick({ name: "you" })} />
-      )}
       {enabled("settings") && (
         <Item icon="settings" label="Settings" onEnter={closeSub} onSelect={() => pick({ name: "settings" })} />
       )}
