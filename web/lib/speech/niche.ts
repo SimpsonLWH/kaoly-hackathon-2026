@@ -37,7 +37,7 @@ const KEYWORDS: Record<Exclude<Niche, "ask">, RegExp[]> = {
     /\b(sch?edul|planning|planif|tech?n?ician|technicien|slot|cr[ée]neau|booking|book\b|r[ée]serv|rendez-vous|calendar|calendrier|dispatch|agenda|double.?book|free\b|libre|dispo|available|move job|d[ée]placer|reschedul|who knows|qui conna[iî]t|skill|comp[ée]ten)/i,
   ],
   parts: [
-    /\b(parts?\b|pi[èe]ces?\b|stock|warehouse|entrep[oô]t|magasin|spare|reorder|r[ée]appro|seuil|compress|door seal|joint|gasket|van stock|v[ée]hicule|waiting for (a |an )?(part|compress)|en attente de pi[èe]ce|catalog)/i,
+    /\b(parts?\b|pi[èe]ces?\b|stock|warehouse|entrep[oô]t|magasin|spare|reorder|r[ée]appro|seuil|compres|door seal|joint|gasket|van stock|v[ée]hicule|wa?i?ting for (a |an )?(part|compres)|en attente de pi[èe]ce|catalog)/i,
   ],
   tom: [/\b(quote|quotation|devis|repair|r[ée]par|broken|broke|breakdown|panne|not cooling|ne marche|leak|fuite)/i],
 };
@@ -50,7 +50,7 @@ export function classify(text: string): Niche {
     let score = 0;
     for (const r of rules) score += (text.match(new RegExp(r.source, "gi")) ?? []).length;
     // "Which jobs wait for a compressor?" is parts even though "jobs" sounds like dispatch.
-    if (n === "parts" && /waiting for|en attente de|attendent/i.test(text) && /compress|part|pi[èe]ce|joint|seal/i.test(text)) score += 2;
+    if (n === "parts" && /wa?i?ting for|en attente de|attendent/i.test(text) && /compres|part|pi[èe]ce|joint|seal/i.test(text)) score += 2;
     if (score > bestScore) {
       best = n;
       bestScore = score;
@@ -119,7 +119,7 @@ export const SEGMENTS: [RegExp, string, string][] = [
 ];
 const BRANDS = ["Frigonord", "Glacéo", "Inoxa", "Kalda", "Polarys", "Thermaline", "Vulcane", "Liebherr", "Hoshizaki", "Electrolux", "Rational", "Foster"];
 const FAMILIES: [RegExp, string, string][] = [
-  [/\b(compress\w*)\b/i, "COMP", "compressor"],
+  [/\b(compres\w*)\b/i, "COMP", "compressor"],
   [/\b(door seals?|joints?( de porte)?|gaskets?)\b/i, "JOINT", "door seal"],
   [/\b(fans?|ventilat\w*)\b/i, "VENT", "fan"],
   [/\b(thermostats?|regulat\w*|r[ée]gulat\w*|controllers?)\b/i, "REGUL", "controller"],

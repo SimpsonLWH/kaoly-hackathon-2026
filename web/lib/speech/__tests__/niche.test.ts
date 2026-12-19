@@ -8,6 +8,7 @@ describe("niche router", () => {
     expect(classify("who is free Thursday morning in Lyon?")).toBe("dispatch");
     expect(classify("which jobs are waiting for compressors?")).toBe("parts");
     expect(classify("whats our overdeu totl")).toBe("billing");
+    expect(classify("which jobs are wating for compresors?")).toBe("parts");
   });
   it("reads filters", () => {
     const f = readFilters("chase the 5 biggest overdue invoices in Lyon from March");

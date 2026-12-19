@@ -21,7 +21,7 @@ export function partsAnswer(question: string, fr: boolean): NicheAnswer {
   const famOk = (r: { ref?: string; famille?: string }) => !f.family || (r.famille ?? "").toUpperCase() === f.family || (r.ref ?? "").toUpperCase().startsWith(`${f.family}-`);
 
   // Jobs waiting for a part (optionally a family or branch).
-  if (/waiting|wait for|attend|bloqu|blocked|en attente/i.test(q)) {
+  if (/wa?i?ting|wait for|attend|bloqu|blocked|en attente/i.test(q)) {
     const s = summarize(t.planned, t);
     const cat = new Map(t.catalogue.map((r) => [normalizeRef(r.ref), r]));
     const rows = s.matches.filter((m) => {
