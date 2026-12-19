@@ -322,6 +322,8 @@ async function billingMessages(threadId: string): Promise<Msg[]> {
     ...rows,
     "",
     "On approve: invoice draft is saved for finance. No invoice or email goes to the customer. Amounts are estimates to check, not cash in the bank.",
+    "",
+    `Want to check one job? [Ask me: was this billed?](${appLink("/billing/check")})`,
   ].join("\n");
   return [liveMessage(threadId, "live_billing", "assistant", text, Date.now() - 1000, "Billing chaser")];
 }
