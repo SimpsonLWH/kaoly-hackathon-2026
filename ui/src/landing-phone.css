@@ -1,0 +1,187 @@
+/* The landing page on a phone: the same page and the same scenes as the desktop, in the sizes landing.css already gives a
+   phone. These rules only fix what a phone's width breaks. Desktop never reads them: they all sit inside the one phone query.
+   It loads after the other landing sheets. */
+@media (max-width: 600px) {
+  /* The hero window is an iPhone in the hero's Liquid Glass: a glass body with a 9px bezel and a rounded screen, showing
+     Pemblo's own phone layout (the app's rail is its tab bar at the bottom). The screen draws the app 375px wide, zoomed to
+     fit (Landing sets --lp-hero-zoom). The phone rises over the wordmark and Pip hops onto it, as the window does on desktop;
+     the Join the waitlist button sits under it. */
+  .lp { --lp-hero-phone-top: 92px; --lp-hero-phone-w: 206px; --lp-hero-pip-size-phone: 64px; }
+  .lp .lp-hero { height: auto; min-height: 0; }
+  .lp .lp-hero-window-wrap { position: relative; inset: auto; padding: var(--lp-hero-phone-top) 0 40px; }
+  .lp .lp-hero-window {
+    width: var(--lp-hero-phone-w);
+    height: calc(var(--lp-hero-phone-w) * 2.05);
+    aspect-ratio: auto;
+    padding: 30px 0 58px;
+    border: 7px solid #121214;
+    border-radius: 40px;
+    box-sizing: border-box;
+    background: var(--surface-page);
+    background-clip: padding-box;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 0 0 0 1.2px #6e6d72, 0 0 0 2.5px #2b2b2e, 0 30px 60px -24px rgb(30 20 10 / 0.5);
+    overflow: clip;
+  }
+  .lp .lp-hero-window .lp-lights { display: none; }
+  /* The thread list is the whole screen until a thread opens, as in the app on a phone. */
+  .lp .lp-hero-window .threads:not(.has-thread) { grid-template-columns: minmax(0, 1fr) 0 0; }
+  .lp .lp-hero-window .threads:not(.has-thread) .t-side { width: auto; max-width: none; }
+  .lp .lp-hero-window > .lp-hero-app {
+    margin: 0;
+    border-radius: 0;
+    zoom: var(--lp-hero-zoom, 0.44);
+  }
+  .lp .lp-hero-window > .lp-glass-rail-real {
+    z-index: 2;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: var(--surface-page);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    zoom: var(--lp-hero-zoom, 0.44);
+  }
+  .lp .lp-hero-window .lp-glass-rail-real .rail { padding-top: 0; padding-bottom: 10px; }
+  /* The headline, the promise stack in order (however many lines the promise takes), and the iPhone follows,
+     with room above it for Pip. The wordmark stays where it is, under the iPhone, and fades as the phone rises. */
+  .lp .lp-hero-head { position: relative; inset: auto; display: flex; flex-direction: column; align-items: center; padding-top: var(--lp-hero-title-top); }
+  .lp .lp-hero .lp-title, .lp .lp-hero .lp-subline { position: relative; top: auto; left: auto; right: auto; transform: none; }
+  .lp .lp-hero .lp-subline { width: auto; margin-top: 12px; padding: 0 24px; }
+
+  /* Nothing pins on a phone. Each section is as tall as what it shows, scrolls like a phone page, and its scene plays by itself
+     once it is on screen (useSceneProgress and useSceneSequence in landing-sequence.ts). */
+  .lp .lp-scene, .lp .lp-statements, .lp .lp-b-close, .lp .lpm.lp-scene, .lp .lp-mb.lp-scene, .lp .lp-b-mac,
+  .lp .lp-overnight, .lp .lp-collab, .lp .lp-pin-trust, .lp .lp-pin-crew { height: auto; }
+  .lp :is(.lp-scene-stick, .lpm-stick, .lp-b-mac-stage, .lp-b-stage, .lp-ov-stick) { position: relative; top: auto; min-height: 0; }
+  .lp .lp-mb .lp-mb-stage { position: relative; top: auto; height: auto; padding-top: 72px; padding-bottom: 56px; }
+  .lp :is(.lp-pin-trust > .lp-section.lp-trust, .lp-pin-crew > .lpc) { position: relative; min-height: 0; }
+  /* The hero is one screen that plays on load: the window rises and Pip hops on, then the page scrolls on as usual. */
+  .lp .lp-hero-track { height: auto; }
+  .lp .lp-hero { position: relative; }
+  /* Scenes keep their final height from the start, so the page never grows under your finger while a scene plays: the magic
+     browser's window and status strip arrive into space already held for them (528px), and Your story's cards fill a panel
+     already as tall as its last card needs (407px). */
+  .lp .lp-mb .lp-mb-main { min-height: 528px; }
+  .lp .lpm-panel { min-height: 407px; box-sizing: border-box; }
+  /* The two statements share one stage and cross over in place, so the stage keeps the taller one's height. */
+  .lp .lp-statements .lp-scene-stick { padding: 88px 0 48px; }
+  .lp .lp-statement-stage { height: 560px; }
+  .lp .lp-statement { padding-top: 0; gap: 20px; }
+
+
+  /* The demos that happen on your phone (the hero, your chats with Pip, the morning card, the memory chat) play inside
+     iPhones: a near-black frame with a titanium edge, a screen with rounded corners, the status bar and Dynamic Island at the
+     top and the home indicator at the bottom (IPhoneChrome draws those). Hana's and Lisa's Macs and the magic browser stay a
+     Mac and a browser. */
+  /* Every iPhone on the page is the hero's iPhone: the same width, frame and screen scale, in a real iPhone's shape (2.05 times
+     as tall as it is wide) on every screen size. The screen draws its app
+     375px wide, zoomed to the 192px screen (0.512, as Landing sets --lp-hero-zoom for the hero). */
+  .lp :is(.lp-mb .lp-mb-chat, .lp-ov-card, .lpm-chat) {
+    position: relative;
+    box-sizing: border-box;
+    width: var(--lp-hero-phone-w);
+    height: calc(var(--lp-hero-phone-w) * 2.05);
+    max-height: none;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 30px 0 14px;
+    border: 7px solid #121214;
+    border-radius: 40px;
+    background: var(--surface-page);
+    background-clip: padding-box;
+    box-shadow: 0 0 0 1.2px #6e6d72, 0 0 0 2.5px #2b2b2e, 0 30px 60px -24px rgb(30 20 10 / 0.45);
+    overflow: clip;
+  }
+  .lp :is(.lp-mb .lp-mb-chat, .lp-ov-card, .lpm-chat) > :not(.lp-iphone-status, .lp-iphone-home) { zoom: 0.512; }
+  .lp .lp-ov-card > :not(.lp-iphone-status, .lp-iphone-home) { margin-left: 16px; margin-right: 16px; }
+  /* Ash's chat happens on Ash's Mac, so it is a Mac app window: a light title bar with traffic lights over the chat. */
+  .lp .lpp-chat { border-radius: 12px; border: 1px solid rgb(0 0 0 / 0.12); }
+  /* A Mac draws its app smaller than a phone does, so the window reads as a Mac screen next to the iPhones. */
+  .lp .lpp-chat > :not(.lp-macbar) { zoom: 0.78; }
+  .lp-macbar { display: flex; align-items: center; height: 30px; padding: 0 12px; border-bottom: 1px solid rgb(0 0 0 / 0.08); background: #ecebe8; }
+  .lp-macbar-lights { display: inline-flex; gap: 7px; }
+  .lp-macbar-lights i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.15); }
+  .lp-macbar-lights i:nth-child(2) { background: #febc2e; }
+  .lp-macbar-lights i:nth-child(3) { background: #28c840; }
+  .lp-macbar-title { flex: 1; margin-right: 47px; text-align: center; font: 600 12px/1 -apple-system, "SF Pro Text", var(--font); color: #4a4945; }
+  .lp-iphone-status {
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 16px 0 20px;
+    color: #111;
+    pointer-events: none;
+  }
+  .lp-iphone-time { font: 600 10px/1 -apple-system, "SF Pro Text", var(--font); letter-spacing: -0.01em; }
+  .lp-iphone-island { position: absolute; top: 7px; left: 50%; width: 56px; height: 17px; border-radius: 9px; background: #000; transform: translateX(-50%); }
+  .lp-iphone-icons { display: inline-flex; align-items: center; gap: 3px; fill: currentColor; transform: scale(0.72); transform-origin: right center; }
+  .lp-iphone-home { position: absolute; z-index: 5; bottom: 6px; left: 50%; width: 36%; height: 4px; border-radius: 3px; background: #111; transform: translateX(-50%); pointer-events: none; }
+
+
+
+  /* The hero app's tab bar, as on an iPhone: a floating Liquid Glass pill (blur and saturation over the app, a bright rim, a
+     soft shadow) with four tabs; the picked tab sits under a lighter glass lens and takes the accent. */
+  .lp .lp-hero-window .lp-tabbar {
+    position: absolute;
+    z-index: 4;
+    left: 10px;
+    right: 10px;
+    bottom: 18px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    height: 38px;
+    padding: 3px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: rgb(250 248 244 / 0.42);
+    backdrop-filter: blur(10px) saturate(180%);
+    -webkit-backdrop-filter: blur(10px) saturate(180%);
+    box-shadow:
+      inset 0 0 0 0.5px rgb(255 255 255 / 0.8),
+      inset 0 1px 1px rgb(255 255 255 / 0.8),
+      0 0 0 0.5px rgb(0 0 0 / 0.06),
+      0 6px 16px -4px rgb(20 12 4 / 0.22);
+  }
+  .lp .lp-tabbar-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    border-radius: 999px;
+    color: #3a3632;
+    font: 500 6.5px/1 -apple-system, "SF Pro Text", var(--font);
+    white-space: nowrap;
+  }
+  .lp .lp-tabbar-tab.is-on {
+    color: var(--lp-clay, #b2552f);
+    background: rgb(255 255 255 / 0.6);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.95), 0 1px 4px rgb(20 12 4 / 0.1);
+    font-weight: 650;
+  }
+
+  /* The waitlist form, as a phone's sign-up form: the email field and the button stacked, full width within the page's
+     gutters. */
+  .lp .lp-b-form { box-sizing: border-box; width: 100%; max-width: none; padding: 0; }
+  /* The close is at least a screen tall and grows with what it holds, so a short phone never runs its form into the footer
+     that sits over its bottom (120px clears the footer's 88). */
+  .lp .lp-b-close .lp-b-stage { position: relative; top: auto; height: auto; min-height: 100svh; padding-bottom: 120px; box-sizing: border-box; }
+  .lp .lp-b-form .lp-waitlist { align-items: stretch; }
+  .lp .lp-b-form .lp-form { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; max-width: none; }
+  .lp .lp-b-form .lp-form input { flex: none; width: 100%; height: 52px; min-width: 0; box-sizing: border-box; }
+  .lp .lp-b-form .lp-form .lp-btn { flex: none; width: 100%; height: 52px; }
+}

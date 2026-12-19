@@ -1,0 +1,226 @@
+/* Threads, the home: the sidebar and the thread. Colours come from tokens.css. */
+
+.threads { position: relative; display: grid; grid-template-columns: var(--side-w, 300px) minmax(0, 1fr); height: 100%; min-height: 0; }
+/* Collapse: the column stays mounted and slides left while the track closes, 200ms ease-out on
+   the track, the translate and the opacity. While dragged it follows the pointer 1:1 (no transition). */
+.threads:not(.resizing) { transition: grid-template-columns 200ms cubic-bezier(0, 0, 0.2, 1); }
+.threads .t-side { width: var(--side-open-w, 300px); transition: transform 200ms cubic-bezier(0, 0, 0.2, 1), opacity 200ms cubic-bezier(0, 0, 0.2, 1); }
+.threads.collapsed .t-side { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+.threads.resizing .t-side { transition: none; }
+.t-resize { position: absolute; top: 0; bottom: 0; left: calc(var(--side-w, 300px) - 6px); width: 12px; z-index: 4; cursor: col-resize; touch-action: none; }
+/* The handle (measured): a 1px line that brightens, and a 6x56 grip that fades in at the middle,
+   on hover, focus or drag, 100ms ease-out. */
+.t-resize { display: flex; align-items: center; justify-content: center; }
+.t-resize-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; transform: translateX(-50%); pointer-events: none;
+  background: color-mix(in srgb, var(--t-line) 60%, transparent); transition: background-color 100ms ease-out; }
+.t-resize-grip { position: relative; width: 6px; height: 56px; border-radius: 999px; background: var(--t-line-hover); opacity: 0; pointer-events: none; transition: opacity 100ms ease-out; }
+.t-resize:hover .t-resize-line, .t-resize:focus-visible .t-resize-line, .threads.resizing .t-resize-line { background: var(--t-line-hover); }
+.t-resize:hover .t-resize-grip, .t-resize:focus-visible .t-resize-grip, .threads.resizing .t-resize-grip { opacity: 1; }
+.t-resize:focus-visible { outline: none; }
+.t-expand { position: absolute; top: 12px; left: 12px; z-index: 4; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; color: var(--t-icon); }
+.t-expand:hover { background: var(--t-raised); color: var(--t-text); }
+.threads-main { position: relative; min-width: 0; min-height: 0; height: 100%; }
+.t-side {
+  display: flex; flex-direction: column; gap: 0; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  padding: 8px 0 20px;
+}
+/* Nothing in the column shrinks: a long list scrolls instead of squashing the chips or the search. */
+.t-side > * { flex-shrink: 0; }
+/* Pinned: the agent card and toolbar stay at the top while the list scrolls under them. */
+.t-side-top { position: sticky; top: -8px; z-index: 2; margin-top: -8px; padding: 8px 0 6px; background: var(--t-pane); }
+/* The agent card (measured): a 44px row with the avatar and a clipped name-and-preview. Motion is
+   in the marquee rules below; agent-card.tsx sets --agent-dist and --agent-dur and the data-over and
+   data-scroll flags. */
+.agent-card {
+  position: relative; overflow: hidden; width: calc(100% - 16px); height: 44px; margin: 0 8px;
+  border-radius: 8px; background: rgb(255 255 255 / 0.06);
+}
+.agent-main {
+  display: flex; align-items: center; gap: 8px; width: 100%; height: 100%;
+  padding: 0 12px 0 8px; text-align: left; min-width: 0;
+}
+.agent-viewport { position: relative; flex: 1; min-width: 0; overflow: hidden; }
+.agent-card:hover .agent-viewport { margin-right: 52px; }
+.agent-content { display: flex; flex-direction: column; width: max-content; max-width: none; }
+.agent-name { color: var(--agent, var(--agent-bean)); font: var(--ty-agent); letter-spacing: var(--ty-agent-ls); text-transform: uppercase; }
+.agent-line {
+  font: var(--ty-preview); letter-spacing: var(--ty-preview-ls); color: var(--t-text-2); white-space: nowrap;
+}
+/* Rest: a 24px fade at the right edge, only while the text overflows. */
+.agent-viewport[data-over] { mask-image: linear-gradient(to right, black calc(100% - 24px), transparent); -webkit-mask-image: linear-gradient(to right, black calc(100% - 24px), transparent); }
+/* Hover: after 600ms the mask gains a 24px fade on the left too, as the text starts to scroll. */
+.agent-card:hover .agent-viewport[data-over] { animation: agent-mask 1ms linear 600ms forwards; }
+@keyframes agent-mask {
+  to { mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent); }
+}
+/* One scroll, linear, 600ms after hover starts; it holds at its end until the pointer leaves. */
+.agent-card:hover .agent-viewport[data-over] > .agent-content[data-scroll] {
+  animation: agent-scroll var(--agent-dur, 1s) linear 600ms forwards;
+}
+@keyframes agent-scroll { from { transform: translateX(0); } to { transform: translateX(calc(var(--agent-dist, 0px) * -1)); } }
+/* Edit and share sit at the right, 24px each, 2px apart, and appear at once on hover. */
+.agent-actions { position: absolute; top: 10px; right: 8px; display: flex; gap: 2px; opacity: 0; }
+.agent-card:hover .agent-actions { opacity: 1; }
+.agent-action {
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; color: var(--t-icon);
+}
+.agent-action:hover:not(:disabled) { color: var(--t-text); background: var(--t-raised); }
+.agent-action:disabled { color: var(--t-text-3); }
+@media (prefers-reduced-motion: reduce) {
+  .agent-card:hover .agent-viewport[data-over] { animation: none; }
+  .agent-card:hover .agent-viewport[data-over] > .agent-content[data-scroll] { animation: none; }
+}
+.t-side-bar { display: flex; align-items: center; gap: 6px; padding: 12px 8px 0; height: 40px; box-sizing: content-box; }
+.t-spacer { flex: 1; }
+.t-pill:disabled { color: var(--t-text-2); }
+.t-icon-btn {
+  position: relative; display: grid; place-items: center; flex: none;
+  width: 28px; height: 28px; border-radius: 999px; color: var(--t-icon);
+}
+.t-side-bar .t-icon-btn + .t-icon-btn { margin-left: -4px; }
+.t-icon-btn:hover:not(:disabled) { color: var(--t-text); background: var(--t-raised); }
+.t-icon-btn.on { background: var(--t-raised); color: var(--t-text); }
+.t-icon-btn:disabled { opacity: 0.4; cursor: default; }
+.t-icon-btn.quiet { width: 28px; height: 28px; color: var(--t-text-3); }
+.t-icon-btn .t-unread { position: absolute; top: 6px; right: 6px; }
+.t-unread { display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: var(--agent, var(--t-unread)); flex: none; }
+/* Orange: a thread that needs you. Blue (the default): unread messages. */
+.t-unread.attn { background: rgb(234 153 46); }
+.t-collection { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.t-rows { list-style: none; margin: 0 8px; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
+.t-row {
+  display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; min-height: 32px; padding: 0 8px; border-radius: 8px;
+  text-align: left;
+}
+.t-row:hover, .t-row.on { background: var(--t-raised); }
+.t-row-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--ty-row); letter-spacing: var(--ty-row-ls); }
+.t-row-title { color: var(--t-text); unicode-bidi: isolate; }
+.t-row-preview { color: var(--t-text-3); margin-left: 8px; }
+.t-row-when { font: calc(400 + var(--w-lift)) 12px/16px var(--font); color: var(--t-text-3); flex: none; }
+.t-more { padding: 6px 12px; font: 500 13px/18px var(--font); color: var(--t-text-2); text-align: left; }
+.t-more:hover { color: var(--t-text); }
+.t-empty { font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--t-text-3); padding: 6px 12px; }
+.t-add-collection {
+  display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 8px;
+  font: calc(400 + var(--w-lift)) 15px/22px var(--font); color: var(--t-text-2); text-align: left;
+}
+.t-add-collection:disabled { cursor: default; }
+
+/* New thread (Home) */
+.new-thread { display: grid; grid-template-rows: 1fr auto; height: 100%; min-height: 0; }
+.new-greeting { align-self: center; justify-self: center; display: grid; justify-items: center; gap: 14px; text-align: center; padding: 0 24px; }
+.new-greeting .t-lead { max-width: 34em; }
+.new-composer { width: min(800px, calc(100% - 32px)); margin: 0 auto 16px; }
+
+/* The thread */
+.thread { display: grid; grid-template-rows: 56px minmax(0, 1fr) auto; height: 100%; min-height: 0; position: relative; }
+.t-thread-head { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; padding: 0 12px; min-width: 0; }
+.t-thread-title { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+.t-title {
+  font: var(--ty-title); letter-spacing: var(--ty-title-ls); color: var(--t-text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.t-title-field {
+  font: 500 15px/22px var(--font); color: var(--t-text); text-align: center;
+  background: transparent; border: 0; outline: 1px solid var(--t-line); border-radius: 8px; padding: 2px 8px;
+}
+.t-channels { display: inline-flex; align-items: center; }
+.t-channel + .t-channel { margin-left: -4px; }
+.t-channel .avatar { box-shadow: 0 0 0 2px var(--t-pane); }
+.messages { padding: 0; }
+.t-column { width: min(768px, calc(100% - 32px)); margin: 0 auto; padding: 16px 0 24px; display: flex; flex-direction: column; gap: 20px; }
+.t-day { display: flex; align-items: center; gap: 12px; margin: 4px 0; font: var(--ty-date); letter-spacing: var(--ty-date-ls); color: var(--t-text-3); }
+.t-day::before, .t-day::after { content: ""; flex: 1; height: 1px; background: var(--t-line); }
+.t-msg { display: flex; gap: 12px; align-items: flex-start; }
+.t-msg.pending { opacity: 0.6; }
+.t-msg-main { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.t-msg-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.t-name { font: 500 12px/16px var(--font); color: var(--t-text); }
+.t-time { font: var(--ty-time); letter-spacing: var(--ty-time-ls); color: var(--t-text-3); }
+.t-msg-body { font: calc(400 + var(--w-lift)) 16px/1.6 var(--font); color: var(--t-text); text-wrap: pretty; }
+.t-msg-body p + p { margin-top: 10px; }
+.t-msg-body ul { margin: 6px 0 0; padding-left: 20px; }
+.t-msg-body strong { font-weight: 600; }
+.t-msg-actions { display: flex; gap: 2px; margin-top: 2px; }
+
+.t-composer-wrap { width: min(752px, calc(100% - 32px)); margin: 0 auto 16px; }
+.composer.composer-thread {
+  width: 100%; padding: 14px 16px 10px; border-radius: 12px;
+  background: var(--t-solid); border: 1px solid var(--t-line); box-shadow: none;
+}
+.composer.composer-thread:focus-within { box-shadow: none; border-color: var(--t-text-3); }
+.composer.composer-thread textarea { font: calc(400 + var(--w-lift)) 16px/24px var(--font); color: var(--t-text); }
+.composer.composer-thread textarea::placeholder { color: var(--t-text-3); }
+.composer.composer-thread .segmented { background: var(--t-raised); }
+.composer.composer-thread .segmented button { color: var(--t-text-2); }
+.composer.composer-thread .segmented button[aria-checked="true"] { color: var(--t-text); }
+.composer.composer-thread .segmented-pill { background: var(--t-raised); }
+.thread-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.thread-tools { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.t-voice {
+  --voice-fill: var(--agent, var(--t-unread));
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; flex: none;
+  background: var(--voice-fill); color: #fff;
+}
+.t-voice:disabled { opacity: 0.45; }
+.t-voice.send-stop { background: var(--t-raised); color: var(--t-text); }
+
+/* The details panel: a card at the top right of the thread */
+.t-details {
+  position: absolute; top: 64px; right: 16px; z-index: 5; width: 330px; max-width: calc(100% - 32px);
+  max-height: calc(100% - 80px); overflow-y: auto; padding: 4px 0; border-radius: 12px;
+  background: var(--t-solid); color: var(--t-text);
+  border: 1px solid var(--t-line);
+}
+.t-detail + .t-detail { border-top: 1px solid var(--t-line); }
+.t-detail-head { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 50px; padding: 0 16px; font: calc(400 + var(--w-lift)) 15px/22px var(--font); text-align: left; }
+.t-detail-end { display: inline-flex; align-items: center; gap: 6px; font: calc(400 + var(--w-lift)) 13px/18px var(--font); color: var(--t-text-3); }
+.t-detail-end svg { transition: transform 160ms var(--ease-out); }
+.t-detail-end svg.turn { transform: rotate(90deg); }
+.t-detail-body { padding: 0 16px 14px; font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--t-text-2); display: grid; gap: 10px; }
+.t-members { display: grid; gap: 4px; }
+.t-members p { color: var(--t-text); }
+
+/* Narrow: the thread takes the page; the sidebar sits above the new thread, and hides once a
+   thread is open. Nothing scrolls sideways. */
+@media (max-width: 700px) {
+  .threads { display: block; height: 100%; overflow-y: auto; }
+  .threads.has-thread { overflow: hidden; }
+  .threads-main { height: auto; min-height: 100%; }
+  .threads.has-thread .threads-main { height: 100%; min-height: 0; }
+  .threads .t-side { width: auto; border-right: 0; border-bottom: 1px solid var(--t-line); overflow: visible; min-height: 0; }
+  .threads.has-thread .t-side, .threads.new-thread-open .t-side { display: none; }
+  /* A new thread on a phone is one column: the greeting centred, the composer at the bottom, nothing overlapping. */
+  .threads.new-thread-open .threads-main { height: 100%; min-height: 0; }
+  .threads.new-thread-open .new-thread { display: grid; grid-template-rows: 1fr auto; justify-content: stretch; min-height: 0; height: 100%; }
+  .new-thread { display: flex; flex-direction: column; justify-content: center; min-height: 60vh; padding-bottom: 16px; }
+  .new-greeting { padding: 24px 0; }
+  .t-composer-wrap, .new-composer { width: calc(100% - 32px); }
+  .t-column { width: calc(100% - 32px); }
+  .t-details { right: 8px; left: 8px; width: auto; max-width: none; }
+  /* Phone: no thread open means the list fills the screen; a thread open hides the list behind a back button. */
+  .threads.no-thread .threads-main { display: none; }
+  .threads.no-thread .t-side { min-height: 100%; }
+  .threads .t-resize { display: none; }
+  .threads.has-thread .job-header .sidebar-toggle { display: none; }
+  .threads.has-thread .job-header .back { display: inline-grid; place-items: center; width: 36px; height: 36px; margin-top: 0; border-radius: 999px; background: var(--t-raised); color: var(--t-text); flex: none; }
+  .threads .back-chevron { transform: rotate(90deg); }
+}
+
+/* The back button is a phone control only: hidden wherever the list sits beside the thread. */
+.threads .job-header .back { display: none; }
+
+/* The "Worked for" chip: the agent's accent on a tint of it, for the run summary under an agent message. */
+.worked-for { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; font: var(--ty-chip); letter-spacing: var(--ty-chip-ls); color: var(--agent, var(--t-unread)); background: color-mix(in oklch, var(--agent, var(--t-unread)) 16%, transparent); }
+/* A pinned thread carries a small pin before its unread dot. */
+.t-pin { display: inline-flex; flex: none; color: var(--text-tertiary); }
+/* The teammates a typed name matches in the share sheet. */
+.thr-matches { list-style: none; margin: 4px 0 0; padding: 0; flex-basis: 100%; display: flex; flex-direction: column; gap: 2px; }
+.thr-matches button { width: 100%; text-align: left; padding: 6px 8px; border-radius: 8px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.thr-matches button:hover, .thr-matches button:focus-visible { background: color-mix(in oklch, currentColor 8%, transparent); }
+
+/* The Inbox page is the rail and one page, with no thread list beside it. */
+
+/* The bell with the notifications panel open: a round tint, the bell in the accent colour. */
+.t-icon-btn.t-bell.on { border-radius: 50%; background: var(--alpha-accent-slate-12); color: var(--text-accent); }
+.t-icon-btn.t-bell .t-unread { top: 3px; right: 3px; }

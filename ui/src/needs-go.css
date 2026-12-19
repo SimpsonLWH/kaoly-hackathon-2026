@@ -1,0 +1,181 @@
+/* "<agent> needs your Go" above the composer. The primary option is off-white. */
+
+.needs-go {
+  width: 100%; max-width: 800px; margin: 0 auto 8px; padding: 12px; display: grid; gap: 10px;
+  border-radius: 12px; background: var(--t-solid); border: 1px solid var(--t-line); color: var(--t-text);
+}
+.needs-go-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.needs-go-kicker { display: inline-flex; align-items: center; gap: 6px; font: 500 13px/18px var(--font); color: var(--t-text-2); }
+.needs-go-actions { display: inline-flex; align-items: center; gap: 14px; }
+.needs-go-link { font: calc(400 + var(--w-lift)) 13px/18px var(--font); color: var(--t-text-2); padding: 2px 4px; border-radius: 6px; }
+.needs-go-link:hover { color: var(--t-text); background: var(--t-raised); }
+.needs-go-question { font: 600 17px/24px var(--font); color: var(--t-text); padding: 0 2px; }
+.needs-go-reason { font: calc(400 + var(--w-lift)) 13px/18px var(--font); color: var(--t-text-3); margin-top: -6px; padding: 0 2px; }
+.needs-go-options { display: grid; gap: 6px; }
+.needs-go-option {
+  height: 40px; padding: 0 14px; border-radius: 10px; text-align: left; font: calc(400 + var(--w-lift)) 15px/22px var(--font);
+  background: transparent; color: var(--t-text); border: 1px solid var(--t-line);
+}
+.needs-go-option:hover:not(:disabled) { background: var(--t-raised); }
+/* The primary option is off-white, with dark text. */
+.needs-go-option.primary { background: var(--t-primary); color: var(--t-primary-text); border-color: transparent; font-weight: 500; }
+.needs-go-option.primary:hover:not(:disabled) { background: var(--t-primary); filter: brightness(0.94); }
+.needs-go-option:disabled { opacity: 0.5; cursor: default; }
+.needs-go-problem { font: calc(400 + var(--w-lift)) 13px/18px var(--font); color: var(--t-danger); }
+.needs-go-link:focus-visible, .needs-go-option:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* The answer to a question, and the draft a send waits on, inside the same card. */
+.needs-go-preview { margin: 0; padding: 10px 12px; border-radius: 10px; font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--t-text-2); background: var(--t-raised); white-space: pre-wrap; max-height: 160px; overflow: auto; }
+.needs-go-answer { display: flex; gap: 6px; }
+.needs-go-answer input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--t-line); background: transparent; color: var(--t-text); font: calc(400 + var(--w-lift)) 15px/22px var(--font); }
+.needs-go-answer .needs-go-option { width: auto; }
+/* An approval's exact input: each value framed and inert, so nothing in it reads as the card's own words. */
+.needs-go-flags { display: grid; gap: 2px; padding: 0 2px; font: 500 13px/18px var(--font); color: var(--t-danger); list-style: none; }
+.needs-go-fields { display: grid; gap: 8px; }
+.needs-go-field { display: grid; gap: 4px; }
+.needs-go-head-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; padding: 0 2px; }
+.needs-go-label { font: 500 12px/16px var(--font); color: var(--t-text-3); overflow-wrap: anywhere; }
+/* A key is untrusted too: boxed, since no text can draw a box's edge, and fenced off so its letters can't
+   reorder the card's own words. */
+.needs-go-key { unicode-bidi: isolate; white-space: pre-wrap; padding: 0 4px; border-radius: 4px; border: 1px solid var(--t-line); }
+.needs-go-sep { color: var(--t-text-3); }
+.needs-go-type { font: 500 12px/16px var(--font); color: var(--t-text-2); }
+/* The whole value always shows: no scrolling box can hide its end. */
+.needs-go-value { display: block; unicode-bidi: isolate; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--t-line); background: var(--t-raised); font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--t-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.needs-go-rtl { unicode-bidi: isolate; text-decoration: underline dotted var(--t-danger); }
+.needs-go-mark { display: inline-block; padding: 0 4px; margin: 0 4px; border-radius: 4px; font: 500 11px/16px var(--font); color: var(--t-danger); border: 1px solid var(--t-danger); }
+.needs-go-gap { color: var(--t-text-3); }
+.needs-go-meta { font: calc(400 + var(--w-lift)) 12px/16px var(--font); color: var(--t-text-3); padding: 0 2px; }
+.needs-go-warn { color: var(--t-danger); }
+/* A card never grows past the room above the composer: past that it scrolls inside itself, values still in
+   full, and Approve and Reject stay pinned to its bottom edge so they are always in reach. */
+.needs-go:has(.needs-go-fields) { max-height: max(240px, calc(100dvh - 320px)); overflow-y: auto; overscroll-behavior: contain; }
+.needs-go:has(.needs-go-fields) .needs-go-options {
+  position: sticky; bottom: 0; z-index: 1; margin: 0 -12px; padding: 8px 12px 12px; background: var(--t-solid);
+  /* A soft edge above the pinned buttons, so a value running under them reads as more to scroll. */
+  box-shadow: 0 -12px 12px -12px color-mix(in srgb, var(--t-text) 22%, transparent);
+}
+
+/* Short windows (the owner's 1000x650): the card takes more of the height, tightens its gaps and shows the
+   draft in full before it scrolls, so it no longer covers the message above or clips the draft. Approve, Reject
+   and "Always allow this" stay pinned together at the bottom. */
+@media (max-height: 760px) {
+  .needs-go:has(.needs-go-fields) { max-height: max(280px, calc(100dvh - 230px)); padding: 10px; gap: 8px; }
+  .needs-go:has(.needs-go-fields) .needs-go-options { margin: 0 -10px; padding: 6px 10px 8px; gap: 4px; }
+  .needs-go-option { height: 36px; }
+  .needs-go-question { font-size: 16px; line-height: 22px; }
+  .needs-go-mail-row { padding: 6px 12px; }
+  .needs-go-mail-body { padding: 8px 12px 10px; }
+  .needs-go-preview { max-height: 120px; }
+}
+
+
+/* A message as a message: labelled lines, then the body as paragraphs. Labels are plain words; values are not quoted. */
+.needs-go-label { text-transform: none; }
+.needs-go-mail { border: 1px solid var(--t-line); border-radius: 10px; background: var(--t-raised); overflow: hidden; }
+.needs-go-mail-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 8px 12px; border-bottom: 1px solid var(--t-line); }
+.needs-go-mail-label { font: 500 13px/20px var(--font); color: var(--t-text-3); }
+.needs-go-mail-label .needs-go-label { font: inherit; color: inherit; }
+.needs-go-mail-cell { display: grid; gap: 2px; min-width: 0; }
+.needs-go-mail-value { unicode-bidi: isolate; font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--t-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.needs-go-mail-body { padding: 10px 12px 12px; display: grid; gap: 4px; }
+.needs-go-mail-text { display: block; unicode-bidi: isolate; font: calc(400 + var(--w-lift)) 14px/21px var(--font); color: var(--t-text); overflow-wrap: anywhere; }
+.needs-go-para { margin: 0 0 10px; white-space: pre-wrap; }
+.needs-go-para:last-child { margin-bottom: 0; }
+.needs-go-value .needs-go-para { margin: 0 0 8px; }
+@media (max-width: 520px) { .needs-go-mail-row { grid-template-columns: 1fr; gap: 0; } }
+
+/* A question Split asks: its choices stacked, the chosen one marked, and the box for your own words. */
+.ask-question { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; min-width: 0; }
+.ask-choices { display: grid; gap: 6px; }
+.ask-choice { height: auto; min-height: 40px; padding: 8px 14px; display: grid; gap: 2px; position: relative; cursor: pointer; }
+.ask-choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.ask-choice:has(input:checked) { border-color: var(--t-text-2); background: var(--t-raised); }
+.ask-choice:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.ask-choice:has(input:disabled) { opacity: 0.5; cursor: default; }
+.ask-choice-label { overflow-wrap: anywhere; white-space: pre-wrap; }
+.ask-choice-detail { font: calc(400 + var(--w-lift)) 13px/18px var(--font); color: var(--t-text-3); overflow-wrap: anywhere; white-space: pre-wrap; }
+.ask-other { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--t-line); background: transparent; color: var(--t-text); font: calc(400 + var(--w-lift)) 15px/22px var(--font); resize: vertical; }
+.ask-other:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* An approval: Approve and Reject side by side, equal; "Always allow this" is a quiet text line under them, so it is never a
+   full-width button one press from a send. The quote of what you asked sits in the line, not in a grey box, and the draft is
+   the card's one bordered layer. Text stays to a readable line length. */
+.needs-go-options.decide { display: flex; flex-wrap: wrap; gap: 8px; }
+.needs-go-options.decide .needs-go-option { flex: 1 1 0; min-width: 120px; text-align: center; }
+.needs-go-always { flex: 1 0 100%; align-self: flex-start; width: fit-content; padding: 4px 2px; border: 0; background: none; color: var(--t-text-2); font: calc(400 + var(--w-lift)) 13px/18px var(--font); text-align: left; border-radius: 6px; cursor: pointer; }
+.needs-go-always:hover:not(:disabled) { color: var(--t-text); text-decoration: underline; text-underline-offset: 3px; }
+.needs-go-always:disabled { opacity: 0.5; cursor: default; }
+.needs-go-always:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.needs-go-reason .needs-go-value { display: inline; padding: 0; border: 0; background: none; font: inherit; color: var(--t-text); }
+.needs-go-mail { background: none; }
+.needs-go-mail-text { max-width: 66ch; }
+.needs-go-notsent { margin: 0; padding: 0 2px; font: 500 13px/18px var(--font); color: var(--t-text-2); }
+.needs-go-always:active:not(:disabled) { transform: scale(0.97); }
+
+/* A payment's fields: each label beside its value, in plain words. */
+.needs-go-payment { display: grid; gap: 6px; margin: 4px 0 8px; }
+.needs-go-payment-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.needs-go-payment dt { font: var(--detail); color: var(--text-tertiary); }
+.needs-go-payment dd { margin: 0; font: var(--body); color: var(--text-primary); }
+.needs-go-word { font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--t-text); }
+.needs-go-list { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+
+.needs-go-cell { display: inline-block; unicode-bidi: isolate; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--t-line); background: var(--t-raised); color: var(--t-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.needs-go-table-wrap { overflow-x: auto; }
+.needs-go-table { border-collapse: collapse; font: var(--detail); }
+.needs-go-table th, .needs-go-table td { padding: 3px 10px 3px 0; text-align: left; vertical-align: baseline; }
+.needs-go-table th { color: var(--text-tertiary); font-weight: 500; }
+.needs-go-table td { color: var(--text-primary); }
+.needs-go-elsewhere { font: calc(400 + var(--w-lift)) 13px/18px var(--font); color: var(--t-text-2); margin: 12px 0 0; padding: 0 2px; }
+.needs-go-elsewhere-open { font: inherit; color: var(--t-text); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+
+/* A held browser request whose total Pemblo can't check: the warning is large, and the yes needs an amount or "it costs nothing". */
+.needs-go-cost {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0 4px;
+}
+.needs-go-cost-head {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.needs-go-cost-note {
+  margin: 0;
+  opacity: 0.8;
+}
+.needs-go-cost-field {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.needs-go-cost-field input {
+  font: inherit;
+  font-size: 16px;
+  padding: 8px 10px;
+  max-width: 160px;
+}
+.needs-go-page { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.needs-go-page-shot { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--t-line); pointer-events: none; user-select: none; }
+
+/* A message to send reads as a real email (owner, 11 Nov): a white sheet with dark ink in both themes, the light theme's own
+   paper, ink and hairline, while the card around it keeps the theme. Padding and type are unchanged; only fills and inks.
+   In light the card steps one shade down (the glass surface) so the white sheet still reads as its own piece. */
+.needs-go-mail {
+  --mail-paper: rgb(255 255 255);
+  --mail-ink: rgb(26 26 22);
+  --mail-ink-3: rgb(115 114 102);
+  --mail-line: rgb(236 236 233);
+  /* Dark ink on paper takes the light theme's weight: the dark theme lifts weights for light-on-dark text only. */
+  --w-lift: 0;
+  background: var(--mail-paper);
+  color: var(--mail-ink);
+}
+.needs-go-mail .needs-go-mail-row { border-bottom-color: var(--mail-line); }
+.needs-go-mail .needs-go-mail-label { color: var(--mail-ink-3); }
+.needs-go-mail .needs-go-mail-value,
+.needs-go-mail .needs-go-mail-text { color: var(--mail-ink); }
+/* :is(body, .threads) lifts these over the thread screen's own card fill (threads-web-mock.css). */
+:is(body, .threads) .needs-go:has(.needs-go-mail) { background: var(--surface-glass); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(body, .threads) .needs-go:has(.needs-go-mail) { background: var(--t-solid); } }
+:root[data-theme="dark"] :is(body, .threads) .needs-go:has(.needs-go-mail) { background: var(--t-solid); }

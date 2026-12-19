@@ -1,0 +1,129 @@
+import type { Id } from "./backend/data-model";
+import { castFor, mascotUrl } from "./agent-accent";
+import { type MyTeam, useTeamActivity, useTeamView } from "./data/teams";
+import { extrasHidden } from "./features";
+import { go } from "./router";
+import { TeamAdminPanels } from "./team-admin";
+import { activityLine } from "./team-joining";
+import { initialsOf } from "./team-members";
+import { AGENT_NAME } from "./thread-panel-model";
+import { Button } from "./ui";
+
+// Team overview: the team's routines, quick actions, the people on it, and what has happened lately.
+
+export function TeamOverview(props: { team: MyTeam }) {
+  const { members, canInvite } = useTeamView(props.team.teamId);
+  return (
+    <>
+      <h1 className="team-page-title">Team overview</h1>
+      <div className="team-overview">
+        <div className="team-overview-main">
+          {/* The setup checklist and health panel are ours alone; they stay with the extra screens. */}
+          {!extrasHidden() && <TeamAdminPanels team={props.team} />}
+          <section aria-labelledby="team-routines-h">
+            <h2 id="team-routines-h" className="team-section-title">
+              Team routines
+            </h2>
+            <p className="team-empty">No installable routines yet.</p>
+          </section>
+          <div className="team-quick" role="group" aria-label="Quick actions">
+            <span className="team-quick-label">Quick actions</span>
+            {canInvite && (
+              <Button kind="secondary" className="team-small" onClick={() => go({ name: "team", tab: "members" })}>
+                Add members
+              </Button>
+            )}
+            {canInvite && (
+              <Button kind="secondary" className="team-small" onClick={() => go({ name: "team", tab: "integrations" })}>
+                Add integration
+              </Button>
+            )}
+          </div>
+          <section aria-labelledby="team-people-h">
+            <div className="team-section-head">
+              <h2 id="team-people-h" className="team-section-title">
+                Teammates{members ? <span className="team-count"> • {members.length}</span> : null}
+              </h2>
+              <Button
+                kind="text"
+                className="team-small team-plain"
+                onClick={() => go({ name: "team", tab: "members" })}
+              >
+                View all
+              </Button>
+            </div>
+            <div className="team-people">
+              {members?.slice(0, 6).map((m) => (
+                <div className="team-person" key={m.userId}>
+                  <span className="team-person-text">
+                    <span className="team-person-name">{m.name ?? m.email ?? "Someone"}</span>
+                    {/* Their Pemble's name, as the chat sidebar's header shows yours. */}
+                    <span className="team-person-pemble">{m.pemble?.name || AGENT_NAME}</span>
+                  </span>
+                  <PembleFace character={m.pemble?.character} className="team-person-face" size={104} />
+                  <span className="team-person-mark" aria-hidden="true">
+                    {initialsOf(m.name ?? m.email)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+        <aside className="team-overview-side">
+          <Lately teamId={props.team.teamId} />
+        </aside>
+      </div>
+    </>
+  );
+}
+
+/** A day the way the reference's Activities show it: "Nov 1", with the year only when it is not this year's. */
+export function dayOf(at: number, now: number = Date.now()): string {
+  const d = new Date(at);
+  const sameYear = d.getFullYear() === new Date(now).getFullYear();
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) });
+}
+
+/** A Pemble's picture: the same mascot the chat sidebar's header shows for yours. */
+function PembleFace(props: { character: string | null | undefined; className: string; size: number }) {
+  const slug = castFor({ character: props.character ?? null }).slug;
+  return (
+    <span className={props.className} aria-hidden="true">
+      <img src={mascotUrl(slug)} alt="" width={props.size} height={props.size} />
+    </span>
+  );
+}
+
+function Lately(props: { teamId: Id<"teams"> }) {
+  const items = useTeamActivity(props.teamId);
+  return (
+    <section aria-labelledby="team-lately-h">
+      <h2 id="team-lately-h" className="team-section-title">
+        Activities
+      </h2>
+      {items && items.length === 0 && <p className="team-empty">Nothing yet.</p>}
+      <ul className="team-lately">
+        {items?.map((i) => (
+          <li key={i.id} className={i.kind === "pemble_updated" ? "team-lately-pemble" : undefined}>
+            <span className="team-lately-text">
+              {i.kind === "pemble_updated" ? (
+                <>
+                  <span className="team-lately-who">{i.actorName ?? "Someone"}</span> updated their Pemble:{" "}
+                  {i.detail || AGENT_NAME}
+                </>
+              ) : (
+                activityLine(i)
+              )}
+            </span>
+            <time className="row-detail" dateTime={new Date(i.at).toISOString()}>
+              {dayOf(i.at)}
+            </time>
+            {i.kind === "pemble_updated" && (
+              <PembleFace character={i.character} className="team-lately-face" size={40} />
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

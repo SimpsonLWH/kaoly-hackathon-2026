@@ -1,0 +1,286 @@
+/* The inbox page and the rail's bell. Colours and type come from tokens.css; nothing new is hard-coded. */
+.page.inbox-page { max-width: none; }
+.inbox-header { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
+.inbox-header-actions { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.inbox-header-actions .button:disabled { opacity: 0.5; cursor: default; }
+.inbox-tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--line-hairline); margin: 0 0 16px; overflow-x: auto; }
+.inbox-tab {
+  position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 10px 2px; margin-bottom: -1px; background: none;
+  border: 0; border-bottom: 2px solid transparent; color: var(--text-secondary); font: var(--body); cursor: pointer; white-space: nowrap;
+}
+.inbox-tab:hover { color: var(--text-primary); }
+.inbox-tab.on { color: var(--text-primary); border-bottom-color: var(--text-primary); font-weight: 600; }
+.inbox-tab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-row); }
+.inbox-tab-count {
+  min-width: 18px; height: 18px; padding: 0 6px; box-sizing: border-box; border-radius: var(--radius-pill); background: var(--accent-needs-you);
+  color: var(--text-on-amber); font: 600 11px/18px var(--font); text-align: center; font-variant-numeric: tabular-nums;
+}
+.inbox-group { margin: 0 0 8px; }
+.inbox-day { font: var(--detail); color: var(--text-tertiary); margin: 20px 0 6px; padding: 0 12px; font-weight: 500; }
+.inbox-item { border-radius: var(--radius-row); }
+.inbox-item.open { background: var(--fill-subtle); }
+.inbox-row { gap: 4px; }
+.inbox-item.open .inbox-row { background: transparent; }
+.inbox-body {
+  font: var(--body); color: var(--text-secondary); overflow-wrap: break-word;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.inbox-body.full { display: block; -webkit-line-clamp: unset; white-space: pre-wrap; color: var(--text-primary); }
+.inbox-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 12px 12px; }
+.inbox-dismiss { background: none; border: 0; padding: 6px 4px; color: var(--text-secondary); font: var(--detail); cursor: pointer; border-radius: var(--radius-row); }
+.inbox-dismiss:hover { color: var(--text-primary); }
+.inbox-dismiss:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* The bell's count sits on the rail icon, in the same corner as the rail's dot. */
+.rail-count {
+  position: absolute; top: -2px; right: -4px; min-width: 15px; height: 15px; padding: 0 4px; box-sizing: border-box;
+  border-radius: 999px; background: var(--accent-needs-you); color: var(--text-on-amber);
+  font: 600 10px/15px var(--font); text-align: center; font-variant-numeric: tabular-nums;
+}
+.inbox-page .lead { margin: 0 0 16px; }
+
+/* Words from somebody else (mail) are shown as a quotation. */
+.inbox-body.quoted { padding-left: 10px; border-left: 2px solid var(--line-hover); }
+.inbox-more { margin: 8px 12px 24px; }
+
+/* The named Inbox row in the Threads column: an icon, the name, and the count. */
+.t-nav { padding: 8px 8px 0; }
+.t-nav-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 10px; border-radius: var(--radius-row);
+  background: none; border: 0; color: var(--text-secondary); font: var(--body); text-align: left; cursor: pointer;
+}
+.t-nav-item:hover { background: var(--fill-subtle); color: var(--text-primary); }
+.t-nav-item.on { background: var(--fill-row-selected); color: var(--text-primary); font-weight: 600; }
+.t-nav-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.t-nav-label { flex: 1 1 auto; min-width: 0; }
+.nav-count {
+  min-width: 18px; height: 18px; padding: 0 6px; box-sizing: border-box; border-radius: var(--radius-pill); background: var(--accent-needs-you);
+  color: var(--text-on-amber); font: 600 11px/18px var(--font); text-align: center; font-variant-numeric: tabular-nums;
+}
+
+/* A notification closed is one line: the title, and when and what kind at the right. Open, it shows the whole message. */
+.inbox-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; width: 100%; }
+.inbox-line .content-row-title { flex: 1 1 auto; min-width: 0; }
+.inbox-line-meta { flex: none; white-space: nowrap; }
+.inbox-row { gap: 6px; }
+@media (max-width: 640px) { .inbox-line { flex-direction: column; align-items: flex-start; gap: 2px; } }
+
+/* On a phone the Inbox fills the screen, so it brings its own way back. */
+.inbox-back { display: none; }
+@media (max-width: 700px) {
+  .inbox-back {
+    display: inline-grid; place-items: center; width: 32px; height: 32px; margin-right: 8px; vertical-align: middle; border: 0;
+    border-radius: var(--radius-pill); background: var(--fill-subtle); color: var(--text-primary); cursor: pointer;
+  }
+  .inbox-back-chevron { transform: rotate(90deg); }
+}
+
+.inbox-contacts-waiting { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 10px; }
+
+/* Matched to the approved reference, measured at 1440x900: one centred 992px "Activity" column of 12px-radius cards on a
+   1px hairline, 8px apart; icon tools 28px with 8px radius; 12px chips 28px tall with 6px radius. History is an 832px column. */
+.page.inbox-page { padding: 0 0 120px; }
+.inbox-header { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 16px 0 12px; margin: 0; flex-wrap: nowrap; }
+.inbox-header h1 { margin: 0; font: 600 18px/27px var(--font); letter-spacing: 0; }
+.inbox-history-link {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 0; border-radius: 8px;
+  background: none; color: var(--text-primary); font: 500 14px/20px var(--font); cursor: pointer;
+  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.inbox-history-link:hover { background: var(--fill-subtle); }
+.inbox-icon-btn {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: none;
+  color: var(--text-primary); cursor: pointer;
+  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.inbox-icon-btn:hover:not(:disabled) { background: var(--fill-subtle); }
+.inbox-icon-btn:disabled { opacity: 0.5; cursor: default; }
+.inbox-icon-btn:focus-visible, .inbox-history-link:focus-visible, .inbox-chip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.inbox-wrap { width: min(992px, 100% - 32px); margin: 28px auto 0; }
+.inbox-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; min-height: 21px; }
+.inbox-section-head h2 { margin: 0; font: 500 14px/21px var(--font); color: var(--text-primary); }
+.inbox-bulk { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.inbox-chip {
+  display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border: 1px solid var(--line-hairline); border-radius: 6px;
+  background: var(--surface-card); color: var(--text-primary); font: 600 12px/16px var(--font); cursor: pointer; white-space: nowrap;
+  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.inbox-chip:hover:not(:disabled) { background: var(--fill-subtle); }
+.inbox-chip:disabled { opacity: 0.5; cursor: default; }
+.inbox-chip.primary { background: var(--text-primary); color: var(--surface-card); border-color: var(--text-primary); }
+.inbox-chip.primary:hover:not(:disabled) { background: var(--text-primary); opacity: 0.88; }
+.inbox-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.inbox-card {
+  display: block; padding: 12px; border: 1px solid var(--line-hairline); border-radius: 12px; background: var(--surface-card);
+}
+.inbox-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-height: 28px; }
+.inbox-card-title {
+  flex: 1 1 auto; min-width: 0; margin: 0; padding: 4px 0 0; border: 0; background: none; text-align: left; cursor: pointer;
+  color: var(--text-primary); font: 600 14px/21px var(--font);
+}
+.inbox-card-title-static { margin: 0 0 8px; font: 600 14px/21px var(--font); color: var(--text-primary); }
+.inbox-card-tools { display: inline-flex; gap: 4px; flex: none; }
+.inbox-card-body { margin: 4px 0 0; color: var(--text-secondary); font: 400 14px/21px var(--font); overflow-wrap: break-word; }
+.inbox-card-body:not(.full) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.inbox-card-body.full { white-space: pre-wrap; }
+.inbox-card-when { margin: 0 0 4px; color: var(--text-secondary); font: 500 12px/18px var(--font); }
+.inbox-card .inbox-actions { padding: 8px 0 0; gap: 6px; }
+.inbox-contacts-waiting { display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 8px; }
+.inbox-history-title { margin: 0; font: 700 30px/36px var(--font); letter-spacing: 0; }
+.inbox-history-sub { margin: 4px 0 24px; color: var(--text-secondary); font: 400 14px/20px var(--font); }
+.inbox-wrap:has(.inbox-history-title) { width: min(832px, 100% - 32px); margin-top: 32px; }
+.inbox-card.past { padding: 24px 24px; }
+.inbox-card.past .inbox-card-title { padding: 0; font-weight: 500; }
+
+/* Waiting approvals use the same card: the old one-line row becomes the card's face. */
+.approvals-list { gap: 8px; }
+.approvals-line { padding: 12px; border-radius: 12px; border-color: var(--line-hairline); background: var(--surface-card); }
+.approvals-item.open .approvals-line { padding: 12px 12px 0; border-color: transparent; background: none; }
+.approvals-line-title { font-weight: 600; }
+.approvals-line-actions .button { height: 28px; padding: 0 10px; border-radius: 6px; font: 600 12px/16px var(--font); }
+@media (max-width: 700px) { .inbox-header { padding: 0 12px; } .inbox-wrap { width: calc(100% - 24px); } }
+.inbox-wrap .approvals-list { margin-bottom: 8px; }
+.inbox-wrap .approvals-bar { background: none; padding: 0 12px 0 0; margin: 0 0 8px; }
+.inbox-wrap .approvals-line { padding: 12px 12px 12px 8px; }
+.inbox-icon-btn .inbox-back-chevron { transform: rotate(90deg); }
+
+/* Approvals as the same cards as notifications: title and tools on one line, a grey description, a small outlined action. */
+.inbox-wrap .approvals-line { display: grid; gap: 0; padding: 12px 12px 12px 12px; align-items: stretch; }
+.inbox-wrap .approvals-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.inbox-wrap .approvals-line-main { flex: 1; min-width: 0; padding: 0; background: none; text-align: left; }
+.inbox-wrap .approvals-line-main:hover { background: none; }
+.inbox-wrap .approvals-line-title { flex: 0 1 auto; max-width: none; font-weight: 600; font-size: 14px; line-height: 20px; }
+.approvals-tools { display: inline-flex; gap: 4px; flex: none; }
+.inbox-wrap .approvals-desc { margin: 6px 0 0; color: var(--text-secondary); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.inbox-wrap .approvals-line-actions { display: flex; justify-content: flex-start; gap: 8px; margin-top: 10px; padding: 0; }
+.inbox-more-menu { position: relative; margin-left: auto; }
+.inbox-header .inbox-more-menu + .inbox-history-link { margin-left: 4px; }
+.inbox-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 180px; padding: 4px; border-radius: 8px; background: var(--surface-popover, var(--surface-card)); border: 1px solid var(--line-hairline); box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); display: grid; }
+.inbox-menu button { height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: var(--text-primary); font: 500 14px var(--font); text-align: left; cursor: pointer; }
+.inbox-menu button:hover { background: var(--fill-subtle); }
+.inbox-wrap .approvals-desc .approvals-line-to, .inbox-wrap .approvals-desc .approvals-line-detail { padding: 0; margin: 0; max-width: none; white-space: normal; color: inherit; font: inherit; }
+.inbox-wrap .approvals-desc .approvals-line-detail::before { content: none; }
+
+/* The notifications panel: it fills the thread column under the toolbar (the page it replaced is gone). Measured against the
+   approved reference at 1440x900: 32px header row, a 13px "Activity" label, borderless cards of 6px 9px 8px padding on a
+   5px rhythm that tint and show a small tool box on hover. */
+.t-panel { padding: 0 8px; min-height: 0; }
+.inbox-panel { display: block; width: 100%; padding: 0; margin: 0; }
+.inbox-panel .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.inbox-ph { display: flex; align-items: center; gap: 4px; height: 32px; margin: -4px 0 4px; padding: 0 0 0 0; }
+.inbox-ph-title { flex: 1; min-width: 0; padding-left: 0; color: var(--text-secondary); font: 400 14px/20px var(--font); }
+.inbox-panel .inbox-wrap { width: auto; margin: 0; }
+.inbox-panel .inbox-section-head { margin: 4px 0 3px; min-height: 18px; }
+.inbox-panel .inbox-section-head h2 { color: var(--text-secondary); font: 400 12px/18px var(--font); }
+.inbox-panel .inbox-cards { gap: 5px; }
+.inbox-panel .inbox-card, .inbox-panel .inbox-wrap .approvals-line {
+  position: relative; padding: 6px 9px 8px; border: 0; border-radius: 10px; background: none; display: block;
+}
+.inbox-panel .inbox-card:hover, .inbox-panel .inbox-wrap .approvals-line:hover { background: var(--fill-subtle); }
+.inbox-panel .inbox-card-head { min-height: 20px; align-items: center; }
+.inbox-panel .inbox-card-title { padding: 0; font: 600 14px/20px var(--font); }
+.inbox-panel .inbox-card-date { flex: none; color: var(--text-secondary); font: 400 13px/20px var(--font); }
+.inbox-panel .inbox-card-body { margin: 3px 0 0; font: 400 14px/20px var(--font); color: var(--text-secondary); }
+.inbox-panel .inbox-card-tools {
+  position: absolute; top: 3px; right: 6px; display: none; gap: 0; padding: 1px; border: 1px solid var(--line-hairline);
+  border-radius: 10px; background: var(--surface-popover, var(--surface-card)); color: var(--text-secondary);
+}
+.inbox-panel .inbox-card:hover .inbox-card-tools, .inbox-panel .inbox-card:focus-within .inbox-card-tools { display: inline-flex; }
+.inbox-panel .inbox-card:hover .inbox-card-date, .inbox-panel .inbox-card:focus-within .inbox-card-date { visibility: hidden; }
+.inbox-panel .inbox-card-tools .inbox-icon-btn, .inbox-panel .approvals-tools .inbox-icon-btn { width: 24px; height: 24px; border-radius: 8px; color: var(--text-secondary); }
+.inbox-panel .inbox-card .inbox-actions { padding: 8px 0 0; }
+.inbox-panel .inbox-chip { height: 28px; padding: 0 14px; border-radius: 8px; font: 600 13px/16px var(--font); }
+.inbox-panel .inbox-card.past { padding: 6px 9px 8px; }
+.inbox-panel .inbox-history-title { font: 600 14px/20px var(--font); margin: 4px 0 0; }
+.inbox-panel .inbox-history-sub { margin: 0 0 8px; font: 400 13px/18px var(--font); }
+.inbox-panel .inbox-wrap:has(.inbox-history-title) { width: auto; margin-top: 0; }
+.inbox-panel .inbox-contacts-waiting { padding: 6px 9px 8px; border: 0; margin-bottom: 5px; }
+.inbox-panel .approvals-head { min-height: 20px; }
+.inbox-panel .approvals-tools { position: absolute; top: 3px; right: 6px; display: none; padding: 1px; border: 1px solid var(--line-hairline); border-radius: 8px; background: var(--surface-popover, var(--surface-card)); gap: 0; }
+.inbox-panel .approvals-line:hover .approvals-tools, .inbox-panel .approvals-line:focus-within .approvals-tools { display: inline-flex; }
+.inbox-panel .approvals-desc { margin: 3px 0 0; }
+.inbox-panel .approvals-line-actions { margin-top: 8px; }
+.inbox-panel .approvals-list { margin-bottom: 5px; gap: 5px; }
+.inbox-panel .inbox-menu { right: 0; left: auto; }
+.inbox-panel .inbox-more-menu { margin-left: auto; }
+.inbox-panel .inbox-back { display: none; }
+.inbox-panel .inbox-wrap > p.empty:has(+ .approvals-list) { display: none; }
+.inbox-panel .inbox-wrap > .empty { margin: 8px 9px; color: var(--text-secondary); font: 400 14px/20px var(--font); }
+.inbox-panel .unread-dot { display: none; }
+/* The panel's "…" menu, measured on the reference: 176px, 4px padding, 6px radius, a 1px ring and two soft shadows, no border;
+   33px rows (6px 8px, 4px radius, 14px text); greyed rows for what has nothing to act on; a hairline before Exit activity view. */
+.inbox-panel .inbox-menu {
+  top: calc(100% + 8px); min-width: 176px; padding: 4px; border: 0; border-radius: 6px; background: var(--t-popover, var(--surface-popover));
+  box-shadow: 0 0 0 1px var(--t-line), 0 2px 8px rgb(0 0 0 / 0.06), 0 0 2px rgb(0 0 0 / 0.04);
+}
+.inbox-panel .inbox-menu button {
+  height: 33px; padding: 6px 8px; border-radius: 4px; white-space: nowrap; color: var(--t-text);
+  font: calc(400 + var(--w-lift)) 14px/21px var(--font); letter-spacing: 0.28px;
+}
+.inbox-panel .inbox-menu button:hover:not(:disabled), .inbox-panel .inbox-menu button:focus-visible { background: var(--t-highlight); outline: 0; }
+.inbox-panel .inbox-menu button:disabled { color: var(--t-text-3); cursor: default; }
+.inbox-panel .inbox-menu-rule { height: 1px; margin: 4px -4px; border: 0; background: var(--t-line); }
+/* The panel, measured on the reference at 1440 (10 Nov): the count line 12px under the toolbar, 24px tall, with a 24px "…"
+   (6px radius) at the right; "Activity" 4px under it (12px text, 4px above and below); cards 4px apart, 8px padding and radius,
+   a 14px title (525) with the 12px date at the right, the 14px body 4px under it; hover tools are one 72x24 strip, 6px radius,
+   4px from the card's top and right edges, three 24px buttons with 14px glyphs. The open bell is the accent at 15%. */
+.inbox-panel .inbox-ph { height: 24px; margin: 6px 0 4px; }
+.inbox-panel .inbox-ph-title { font: calc(400 + var(--w-lift)) 14px/21px var(--font); letter-spacing: 0.28px; color: var(--t-text-2); }
+.inbox-panel .inbox-ph .inbox-icon-btn { width: 24px; height: 24px; border-radius: 6px; color: var(--t-text-2); }
+.inbox-panel .inbox-ph .inbox-icon-btn[aria-expanded="true"] { background: none; }
+.inbox-panel .inbox-section-head { margin: 0 0 4px; min-height: 26px; }
+.inbox-panel .inbox-section-head h2 { padding: 4px 0; color: var(--t-text-2); font: calc(400 + var(--w-lift)) 12px/18px var(--font); letter-spacing: 0.24px; }
+.inbox-panel .inbox-cards, .inbox-panel .approvals-list { gap: 4px; }
+.inbox-panel .inbox-card, .inbox-panel .inbox-wrap .approvals-line { padding: 8px; border-radius: 8px; }
+.inbox-panel .inbox-card-title { font: calc(525 + var(--w-lift)) 14px/19.25px var(--font); letter-spacing: 0.28px; }
+.inbox-panel .inbox-card-date { font: calc(410 + var(--w-lift)) 12px/18px var(--font); letter-spacing: 0.24px; color: var(--t-text-2); }
+.inbox-panel .inbox-card-body, .inbox-panel .approvals-desc { margin-top: 4px; font: calc(400 + var(--w-lift)) 14px/19.25px var(--font); letter-spacing: 0.28px; color: var(--t-text-2); }
+.inbox-panel .inbox-card-tools, .inbox-panel .approvals-tools { top: 4px; right: 4px; padding: 0; border: 0; border-radius: 6px; background: var(--t-pane); }
+.inbox-panel .inbox-card-tools .inbox-icon-btn, .inbox-panel .approvals-tools .inbox-icon-btn { border-radius: 6px; }
+.inbox-panel .inbox-card-tools svg, .inbox-panel .approvals-tools svg { width: 14px; height: 14px; }
+.t-side .t-icon-btn.t-bell.on { border-radius: 999px; background: color-mix(in srgb, var(--t-unread) 15%, transparent); color: var(--t-unread); }
+.inbox-panel .approvals-list { margin-bottom: 0; }
+.inbox-panel .approvals-list:empty { display: none; }
+.inbox-panel .approvals-list:not(:empty) { margin-bottom: 4px; }
+.inbox-panel .inbox-card-head, .inbox-panel .approvals-head { min-height: 0; }
+.inbox-panel .inbox-more-menu { display: flex; margin-right: 6px; }
+/* A card's action (the reference's "Answer question"): 28px, 10px sides, 6px radius, a 1px line, 12px text at 665. */
+.inbox-panel .inbox-chip { height: 28px; padding: 0 10px; border-radius: 6px; font: calc(665 + var(--w-lift)) 12px/18px var(--font); }
+/* The panel's text and menu colours, measured on the reference in both themes (11 Nov): secondary text #737266 / #919085,
+   the menu white / rgb(24 25 21) with its ring at 5% black / 8% white, the hairline rgb(244 244 240) / rgb(37 38 34), and
+   greyed rows at half opacity. Scoped to the panel; the app-wide tokens are the tokens PR's. */
+.inbox-panel {
+  --inbox-text-2: #737266; --inbox-menu-bg: #fff; --inbox-menu-rule: rgb(244 244 240);
+  --inbox-menu-shadow: 0 0 0 1px rgb(26 25 26 / 0.05), 0 2px 8px rgb(0 0 0 / 0.06), 0 0 2px rgb(0 0 0 / 0.04);
+  --inbox-tools-shadow: 0 0 0 1px rgb(26 25 26 / 0.05), 0 1px 3px rgb(0 0 0 / 0.04), 0 0 1px rgb(0 0 0 / 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .inbox-panel {
+    --inbox-text-2: #919085; --inbox-menu-bg: rgb(24 25 21); --inbox-menu-rule: rgb(37 38 34);
+    --inbox-menu-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 2px 8px rgb(0 0 0 / 0.15), 0 0 2px rgb(0 0 0 / 0.1);
+    --inbox-tools-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 1px 3px rgb(0 0 0 / 0.1), 0 0 1px rgb(0 0 0 / 0.1);
+  }
+}
+:root[data-theme="dark"] .inbox-panel {
+  --inbox-text-2: #919085; --inbox-menu-bg: rgb(24 25 21); --inbox-menu-rule: rgb(37 38 34);
+  --inbox-menu-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 2px 8px rgb(0 0 0 / 0.15), 0 0 2px rgb(0 0 0 / 0.1);
+  --inbox-tools-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 1px 3px rgb(0 0 0 / 0.1), 0 0 1px rgb(0 0 0 / 0.1);
+}
+.inbox-panel .inbox-ph-title, .inbox-panel .inbox-ph .inbox-icon-btn, .inbox-panel .inbox-section-head h2,
+.inbox-panel .inbox-card-date, .inbox-panel .inbox-card-body, .inbox-panel .approvals-desc, .inbox-panel .inbox-wrap > .empty { color: var(--inbox-text-2); }
+.inbox-panel .inbox-menu { background: var(--inbox-menu-bg); box-shadow: var(--inbox-menu-shadow); }
+.inbox-panel .inbox-menu button:disabled { color: var(--t-text); opacity: 0.5; }
+.inbox-panel .inbox-menu-rule { background: var(--inbox-menu-rule); }
+/* A hovered card: the text colour at 5%; its tools a 72x24 strip on the menu's surface with a hairline ring and a soft drop,
+   glyphs in the secondary colour at 80%. */
+.inbox-panel .inbox-card:hover, .inbox-panel .inbox-wrap .approvals-line:hover { background: color-mix(in srgb, var(--t-text) 5%, transparent); }
+.inbox-panel .inbox-card-tools, .inbox-panel .approvals-tools { background: var(--inbox-menu-bg); box-shadow: var(--inbox-tools-shadow); }
+.inbox-panel .inbox-card-tools .inbox-icon-btn, .inbox-panel .approvals-tools .inbox-icon-btn { color: color-mix(in srgb, var(--inbox-text-2) 80%, transparent); }
+/* A question card: a 16px round chat glyph where the date is, in the reference's amber, rgb(199 123 0) / rgb(234 153 46). */
+.inbox-panel { --inbox-ask: rgb(199 123 0); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .inbox-panel { --inbox-ask: rgb(234 153 46); }
+}
+:root[data-theme="dark"] .inbox-panel { --inbox-ask: rgb(234 153 46); }
+.inbox-panel .inbox-card-ask { display: inline-flex; flex: none; margin-left: auto; color: var(--inbox-ask); }
+.inbox-panel .inbox-card:hover .inbox-card-ask, .inbox-panel .inbox-card:focus-within .inbox-card-ask { visibility: hidden; }

@@ -1,0 +1,261 @@
+/* The approved web mock (palette A tokens from tokens.css).
+   Loaded last, so it wins over the earlier thread rules:
+   - the thread's messages and composer share one 720px column, centred, with the same left edge;
+   - a message is left-aligned: a 28px avatar, the name and time on one line, the body under the name;
+   - the header is Add, the centred title, then search and info (the details card floats below it);
+   - the composer is one card: @, + and a disabled check on the left, mic and a round accent send on the right;
+   - the sidebar pills are All, Unread, the agent's name, and Slack and Email (disabled until rows carry a channel). */
+
+/* One column for messages and the composer. */
+.threads-main .job .messages-inner {
+  width: min(720px, 100% - 32px); margin: 0 auto;
+}
+
+/* Header: Add, the centred title, then search and info. */
+.threads-main .job .job-header.t-thread-head {
+  position: relative; display: flex; align-items: center; gap: 4px; height: 56px; padding: 0 12px; box-sizing: border-box;
+}
+.threads-main .job .head-add {
+  display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; border-radius: 8px;
+  font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--t-text-2);
+}
+.threads-main .job .head-add:hover, .threads-main .job .head-add.on { background: var(--t-raised); color: var(--t-text); }
+/* The title is centred across the whole header, between the Add button and the right-hand icons. */
+.threads-main .job .job-header .t-thread-title {
+  position: absolute; left: 150px; right: 96px; top: 50%; transform: translateY(-50%);
+  display: flex; justify-content: center; pointer-events: none;
+}
+.threads-main .job .head-end { margin-left: auto; }
+.threads-main .job .t-thread-title > * { pointer-events: auto; min-width: 0; }
+.threads-main .job .job-header h1 { min-width: 0; }
+.threads-main .job .job-header .job-name {
+  display: block; max-width: 100%; margin: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 500 15px/22px var(--font); color: var(--t-text); letter-spacing: 0; padding: 2px 6px; border-radius: 6px;
+}
+.threads-main .job .job-header .job-name:hover { background: var(--t-raised); }
+
+/* Messages: left-aligned, no bubbles. The body sits under the name, which sits beside the avatar. */
+.threads-main .job .bubble-row, .threads-main .job .bubble-row.mine { display: flex; justify-content: flex-start; align-items: flex-start; gap: 12px; }
+/* A person's avatar is the grey initial; the agent's is its character, at 28px. */
+.threads-main .job .bubble-row:not(.agent-row) .avatar { border-radius: 8px; flex: none; background: var(--t-raised); color: var(--t-text-2); }
+.threads-main .job .agent-mark { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 8px; overflow: hidden; }
+.threads-main .job .agent-mark img { display: block; width: 28px; height: 28px; object-fit: contain; }
+.threads-main .job .bubble-stack { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; flex: 1; }
+.threads-main .job .bubble-row.mine .bubble-stack { align-items: stretch; }
+.threads-main .job .bubble { background: none; border: 0; box-shadow: none; padding: 0; max-width: none; color: var(--t-text); font: var(--ty-body); letter-spacing: var(--ty-body-ls); }
+.threads-main .job .bubble.self { background: none; box-shadow: none; color: var(--t-text); }
+.threads-main .job .bubble-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; margin-bottom: 0; }
+.threads-main .job .bubble-author { display: block; font: var(--ty-name); letter-spacing: var(--ty-name-ls); color: var(--t-text); margin: 0; }
+.threads-main .job .bubble-author.agent-tag { font: 600 12px/16px var(--font); letter-spacing: 0.14em; text-transform: uppercase; color: var(--agent, var(--agent-bean)); }
+.threads-main .job .bubble-time, .threads-main .job .bubble-from { font: var(--ty-time); letter-spacing: var(--ty-time-ls); color: var(--t-text-3); }
+.threads-main .job .bubble-from { padding: 0; }
+.threads-main .job .host { font: var(--ty-body); letter-spacing: var(--ty-body-ls); color: var(--t-text); max-width: none; }
+.threads-main .job .host-foot { margin-top: 4px; }
+.threads-main .job .t-day { margin: 4px 0 0; }
+.threads-main .job .messages-inner { gap: 22px; padding-top: 22px; }
+.threads-main .job .bubble-row .thr-actions { margin-left: 0; }
+
+/* Header icons: 32px, 6px radius, a 14px glyph in the header tone. The sidebar toggle is 8px
+   radius with its glyph at half opacity. An open ⓘ takes the raised fill, like a hover. */
+.threads-main .job .head-icon {
+  position: relative; display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 6px;
+  color: var(--icon-head); transition: background-color 80ms ease-out, color 80ms ease-out;
+}
+.threads-main .job .head-icon:hover, .threads-main .job .head-icon.on { background: var(--t-raised); color: var(--t-text); }
+.threads-main .job .head-icon.sidebar-toggle { border-radius: 8px; }
+.threads-main .job .head-icon.sidebar-toggle svg { opacity: 0.5; }
+.threads-main .job .head-icon .dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 3px; background: var(--accent-needs-you); }
+
+/* Sidebar: the filter row can hide; the pills are plain until one is chosen. */
+.t-side .t-chips { margin-top: 0; padding: 6px 8px; }
+.t-side .t-row-text { font: calc(400 + var(--w-lift)) 14px/21px var(--font); }
+.t-side .t-row-preview { color: var(--t-text-3); }
+
+/* No glass on the thread screen: every blur is off and every fill is a solid palette A token. */
+/* biome-ignore lint/complexity/noImportantStyles: no blur anywhere on this screen, whatever a component's own rule says */
+.threads, .threads * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.threads .glass, .threads .conversation, .threads .t-details, .threads .row-menu, .threads .row-card,
+.threads .needs-go, .threads .t-row-actions, .threads .job .job-name-field { background: var(--t-solid); }
+.threads .t-side { background: var(--t-pane); }
+.threads .threads-main, .threads .job .conversation { background: var(--surface-page); }
+.threads .agent-card, .threads .attach-chip, .threads .bubble.self .attach-chip { background: var(--t-raised); }
+
+/* The Mac's sidebar, on the web. */
+/* The agent card (measured): 44px, 8px radius, a dark tint of the agent's colour, no edge. The
+   character is 40px, 8px in and 6px down, its bottom clipped by the card. The name is light caps, then
+   the preview at 55% after 8px. */
+.t-side .agent-card {
+  position: relative; overflow: hidden; height: 44px; gap: 8px; padding: 0 12px 0 8px; border: 0; border-radius: 8px; outline: 0;
+  background: color-mix(in oklch, var(--agent, var(--agent-bean)) 26%, var(--t-page));
+}
+.t-side .agent-avatar { width: 40px; height: 44px; padding-top: 6px; border-radius: 0; background: none; align-self: flex-start; flex: none; }
+.t-side .agent-avatar img { display: block; width: 40px; height: 40px; }
+.t-side .agent-text { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.t-side .agent-name { flex: none; font: 600 14px/21px var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--t-text); }
+.t-side .agent-line { min-width: 0; flex: 1; font: calc(400 + var(--w-lift)) 14px/21px var(--font); letter-spacing: 0.02em; color: color-mix(in srgb, var(--t-text) 55%, transparent); }
+
+/* Talk: a 28px outline pill with the waveform and "Talk", 12px text. */
+.t-side .t-talk {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; flex: none;
+  border: 1px solid var(--t-line); background: none; color: var(--t-text); font: calc(400 + var(--w-lift)) 12px/18px var(--font); letter-spacing: 0.02em;
+}
+.t-side .t-talk:disabled { opacity: 1; cursor: default; }
+/* Filter chips (shown from the filter button): an icon before Slack, Email and the agent. */
+.t-side .t-chip { display: inline-flex; align-items: center; gap: 6px; }
+.t-chip-face { width: 16px; height: 16px; object-fit: contain; }
+
+/* Rows: the dot sits 16px in from the right edge. */
+.t-side .t-row { padding-right: 16px; }
+.t-side .t-row-text { display: flex; align-items: baseline; gap: 0; }
+.t-side .t-row-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-side .t-row-preview { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-text-3); margin-left: 8px; }
+
+/* Sections (Tasks, Recents, collection names) sit 16px below what comes before them. */
+
+/* "Took 41s · 3 sources" under an answer, and the suggested reply chips under the latest one. */
+.threads-main .job .worked-chip { display: inline-flex; align-items: center; align-self: flex-start; margin-top: 10px; padding: 6px 10px; border-radius: 8px; background: var(--accent-fill); color: var(--agent, var(--agent-bean)); font: 500 13px/18px var(--font); }
+.threads-main .job .reply-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 0 40px; }
+.threads-main .job .reply-chip { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--t-line); color: var(--t-text-2); font: calc(400 + var(--w-lift)) 13px/18px var(--font); background: none; }
+.threads-main .job .reply-chip:hover { background: var(--t-raised); color: var(--t-text); }
+
+/* Polish: a short thread starts under the header instead of floating mid-page; one name style and one avatar shape for
+   everyone; the copy row shows when you point at a message; the sidebar card and New button are quiet. */
+/* The agent's name is a hand-lettered label in capitals (the reference's, measured 11 Nov: 14px/21px, the text colour);
+   ours is our hand face (--font-hand), as on the agent's own page. People's names stay in the text face. */
+.threads-main .job .bubble-author.agent-tag {
+  font: 400 14px/21px var(--font-hand); letter-spacing: 0.1em; text-transform: uppercase; color: var(--t-text);
+}
+.threads-main .job .bubble-time, .threads-main .job .bubble-from { color: var(--t-text-2); font-variant-numeric: tabular-nums; }
+.threads-main .job .agent-mark { border-radius: 8px; background: color-mix(in oklch, var(--agent, var(--agent-bean)) 22%, transparent); }
+/* The row under an answer (new thread, share, copy) shows only on touch screens, where it takes its own room. On a pointer
+   screen the reference has none: its hover bar holds the actions, and ours are in its More menu (thread-tools.tsx). Drawn as a
+   zero-height overlay it sat on the answer's last line. */
+.threads-main .job .thr-under { display: none; }
+@media (hover: none) { .threads-main .job .thr-under { display: flex; height: auto; margin-top: 4px; opacity: 1; } }
+.threads-main .job .t-day { justify-content: flex-start; }
+.threads-main .job .t-day::before, .threads-main .job .t-day::after { display: none; }
+.threads-main .job .t-day { margin-bottom: 8px; }
+/* Privacy and access is a 28px shield alone, as the reference's; its level is in its name and its menu. */
+.threads-main .job .composer-tool-label { display: none; }
+
+/* The approved reference, measured at 1440x900: one 768px column for the messages, the composer and the audience line;
+   a short thread starts under the header; the header holds the people and Add, then the title at the left, with a
+   hairline under it; a message's avatar is 32px and its text starts 48px in. */
+.threads-main .job .messages-inner, .threads-main .job .job-composer, .threads-main .job .thread-audience {
+  width: min(768px, 100% - 32px);
+}
+.threads-main .job .messages-inner { margin: 0 auto auto; padding-top: 16px; gap: 12px; }
+.threads-main .job .job-header.t-thread-head { height: 57px; border-bottom: 1px solid var(--t-line); }
+.threads-main .job .job-header .t-thread-title {
+  position: static; transform: none; left: auto; right: auto; flex: 0 1 auto; min-width: 0; justify-content: flex-start; pointer-events: auto;
+}
+.threads-main .job .job-header .job-name { text-align: left; font: calc(500 + var(--w-lift)) 14px/20px var(--font); letter-spacing: 0; }
+.threads-main .job .bubble-row, .threads-main .job .bubble-row.mine { gap: 10px; }
+.threads-main .job .bubble-row .avatar, .threads-main .job .agent-mark, .threads-main .job .agent-mark img { width: 32px; height: 32px; }
+.threads-main .job .reply-chips { margin-left: 48px; }
+/* The thread header's left group, measured on the reference (11 Nov, 1440): 16px in, then the sidebar toggle, the people
+   and the title, 8px apart (the people's own stack-to-Add gap is 12px). */
+.threads-main .job .job-header.t-thread-head { padding: 0 12px 0 16px; gap: 8px; container: thread-head / inline-size; }
+/* Under 832px of header, the reference comes 12px in. */
+@container thread-head (max-width: 831.98px) {
+  .threads-main .job .job-header .sidebar-toggle { margin-left: -4px; }
+}
+
+/* The threads column, measured on the approved reference at 1440x900 (10 Nov): 304px with its 1px edge, everything 8px in.
+   - Agent card: 44px tall, 8px radius, the agent's tint; the character 40px, 8px in and 6px down, its foot clipped; the name
+     in caps, then the greeting on the same line at 55%, cut at the edge. Edit and share: 24px, 8px radius, 14px glyphs.
+   - Toolbar 12px under the card: New (64px, pill on the left) and its 28px chevron half, the round 28px voice button with a
+     hairline, then filter, search and the bell, 28px each and 2px apart, 14px glyphs, the bell's 6px dot on its corner.
+   - Sections 16px under the toolbar; rows 32px, 1px apart, 8px padding, the unread dot in a 20px gutter before the title.
+     Hover tools: one 48x24 strip, 6px radius, two 24px buttons, 14px glyphs, 4px from the row's end. */
+.threads .t-side { padding-right: 1px; }
+.t-side .agent-card { height: 44px; padding: 0; background: color-mix(in oklch, var(--agent, var(--agent-bean)) 26%, var(--t-page)); }
+.t-side .agent-main { padding: 0 8px; gap: 8px; align-items: center; }
+.t-side .agent-avatar { width: 40px; height: 44px; padding-top: 6px; align-self: flex-start; overflow: hidden; border-radius: 0; background: none; }
+.t-side .agent-content { flex-direction: row; align-items: baseline; gap: 8px; }
+.t-side .agent-name { flex: none; font: calc(525 + var(--w-lift)) 14px/21px var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--t-text); }
+.t-side .agent-line { font: calc(400 + var(--w-lift)) 14px/21px var(--font); letter-spacing: 0.02em; color: color-mix(in srgb, var(--t-text) 55%, transparent); }
+.t-side .agent-action { border-radius: 8px; }
+.t-side .t-side-bar { height: 28px; padding: 12px 12px 0 8px; gap: 6px; }
+.t-side .t-new { border-radius: 999px; }
+.t-side .t-new-main { gap: 6px; padding: 0 8px 0 10px; border-radius: 999px 0 0 999px; }
+.t-side .t-new-main:only-child { border-radius: 999px; }
+.t-side .t-new-chev { justify-content: center; width: 28px; padding: 0 4px 0 0; border-radius: 0 999px 999px 0; }
+.t-side .t-new-chev svg { width: 12px; height: 12px; }
+.t-side .t-talk { justify-content: center; width: 28px; height: 28px; padding: 0; gap: 0; border-radius: 999px; border: 1px solid var(--t-line); }
+.t-side .t-side-bar .t-icon-btn { color: var(--t-text-2); }
+.t-side .t-side-bar .t-icon-btn + .t-icon-btn { margin-left: -4px; }
+.t-side .t-icon-btn.t-bell .t-unread { top: 0; right: 0; width: 6px; height: 6px; background: var(--t-unread); }
+.t-side .t-chips { padding: 6px 8px; gap: 4px; margin-top: 8px; }
+.t-side .t-chip { height: 24px; padding: 0 8px; gap: 6px; border-radius: 999px; background: color-mix(in srgb, var(--t-solid) 40%, transparent); color: var(--t-text-2); }
+.t-side .t-chip.on { background: var(--t-raised); color: var(--t-text); box-shadow: none; }
+.t-side-top + .t-collection, .t-side-top + .t-chips + .t-collection { margin-top: 10px; }
+.t-side .t-row { padding: 0 8px; gap: 0; }
+.t-side .t-row-gutter { display: flex; align-items: center; width: 20px; height: 100%; padding-left: 2px; flex: none; }
+.t-side .t-row-gutter .t-unread, .t-side .t-row-gutter .t-unread.attn { background: var(--t-unread); }
+.t-side .t-row-actions { right: 4px; gap: 0; border-radius: 6px; background: var(--t-pane); }
+.t-side .t-row-actions .t-icon-btn.quiet { width: 24px; height: 24px; border-radius: 6px; }
+.t-side .t-sec-body { padding-top: 1px; }
+/* A row's text runs to the row's end under the hover tools, fading out over its last 24px instead of an ellipsis. */
+.t-side .t-row-wrap .t-row-text { padding-right: 0; }
+.t-side .t-row-title, .t-side .t-row-preview { text-overflow: clip; }
+.t-side .t-row-text { mask-image: linear-gradient(to right, black calc(100% - 24px), transparent); -webkit-mask-image: linear-gradient(to right, black calc(100% - 24px), transparent); }
+/* A section's filter and manage buttons show while the pointer is over the section (or a key is in it), as the reference. */
+@media (hover: hover) {
+  .t-side .t-collection .t-sec-btn { opacity: 0; transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms, color 150ms; }
+  .t-side .t-collection:hover .t-sec-btn, .t-side .t-collection:focus-within .t-sec-btn, .t-side .t-sec-btn.on { opacity: 1; }
+}
+/* The New button, measured on the reference (11 Nov): fill rgb(244 244 245) / rgb(37 38 34), text rgb(65 64 56) / rgb(224 224 219). */
+.t-side { --t-new-fill: rgb(244 244 245); --t-new-text: rgb(65 64 56); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .t-side { --t-new-fill: rgb(37 38 34); --t-new-text: rgb(224 224 219); }
+}
+:root[data-theme="dark"] .t-side { --t-new-fill: rgb(37 38 34); --t-new-text: rgb(224 224 219); }
+.t-side .t-new { background: var(--t-new-fill); }
+.t-side .t-new-main, .t-side .t-new-chev { color: var(--t-new-text); }
+/* The New button's chevron is the secondary colour, as the reference's: rgb(115 114 102) / rgb(145 144 133). */
+.t-side { --t-new-chev: rgb(115 114 102); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .t-side { --t-new-chev: rgb(145 144 133); }
+}
+:root[data-theme="dark"] .t-side { --t-new-chev: rgb(145 144 133); }
+.t-side .t-new-chev { color: var(--t-new-chev); }
+/* A day of messages, measured on the reference (11 Nov, 1440, both themes): the run starts 16px down; its label row (32px,
+   2px top and bottom) sticks to the top of the thread while its messages scroll under it; the label is a 28px pill
+   (0 10px, full radius, the page colour, 12px/18px secondary, 0.24px tracking) over a hairline that runs the column's
+   width at the row's middle and doesn't stick. */
+.threads-main .job .t-day-run { position: relative; display: flex; flex-direction: column; gap: 12px; padding-top: 16px; }
+.threads-main .job .t-day-run::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 32px; height: 1px; background: var(--t-line); pointer-events: none;
+}
+.threads-main .job .t-day-run > .t-day {
+  position: sticky; top: 0; z-index: 10; display: flex; justify-content: center; align-items: center; gap: 0;
+  min-height: 32px; margin: 0; padding: 2px 0; box-sizing: border-box; pointer-events: none;
+}
+.threads-main .job .t-day-run > .t-day::before, .threads-main .job .t-day-run > .t-day::after { display: none; }
+.threads-main .job .t-day time {
+  display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--t-page);
+  color: var(--t-text-2); font: calc(400 + var(--w-lift)) 12px/18px var(--font); letter-spacing: 0.24px; pointer-events: auto;
+}
+
+/* Jump to latest: scrolled up, a 28px pill floats centred 12px above the composer (the reference's, 1440 and 1000). */
+.threads-main .job .job-composer { position: relative; }
+/* The thread fades into the composer: a 24px wash of the page colour, 60% at the bottom to none, its last 8px under the box
+   (the reference's, measured 11 Nov). The box is positioned so it paints over the wash. */
+.threads-main .job .job-composer::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 8px); height: 24px; pointer-events: none;
+  background: linear-gradient(to top, color-mix(in srgb, var(--t-page) 60%, transparent), transparent);
+}
+.threads-main .job .job-composer > .composer { position: relative; }
+.threads-main .job .t-jump {
+  position: absolute; left: 0; right: 0; bottom: 100%; padding-bottom: 12px;
+  display: flex; justify-content: center; pointer-events: none; z-index: 2;
+}
+.threads-main .job .t-jump-btn {
+  pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px;
+  border: 0; border-radius: 999px; background: var(--composer-bg); color: var(--composer-muted);
+  font: calc(525 + var(--w-lift)) 12px/18px var(--font); letter-spacing: 0.24px; white-space: nowrap;
+  box-shadow: 0 0 0 1px var(--composer-ring), var(--composer-lift); cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.threads-main .job .t-jump-btn:hover { background: var(--composer-hover); color: var(--composer-ink); }

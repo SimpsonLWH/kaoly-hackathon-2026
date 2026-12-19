@@ -1,0 +1,10 @@
+.slog-row { display: grid; gap: 4px; padding: 14px 16px; border-bottom: 1px solid var(--line-hairline); }
+.slog-row:last-child { border-bottom: 0; }
+.slog-head { display: flex; justify-content: space-between; gap: 12px; font: var(--detail-strong); color: var(--text-primary); }
+.slog-when { font: var(--detail); color: var(--text-tertiary); white-space: nowrap; }
+.slog-question { margin: 0; font: var(--detail); color: var(--text-secondary); overflow-wrap: anywhere; }
+.slog-said { margin: 0; font: var(--detail); color: var(--text-primary); overflow-wrap: anywhere; }
+.slog-sources { margin: 0; font: var(--caption); color: var(--text-tertiary); overflow-wrap: anywhere; }
+.slog-actions { display: flex; justify-content: flex-end; }
+.slog-private { font: var(--caption); color: var(--text-tertiary); }
+.slog-more { display: flex; justify-content: center; margin: 16px 0; }

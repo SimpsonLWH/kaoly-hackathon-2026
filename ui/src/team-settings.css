@@ -1,0 +1,27 @@
+/* Settings → Team, API keys, Plan & billing. */
+.team-create, .team-invite { margin-top: 4px; }
+.team-link { display: flex; gap: 8px; margin: 8px 0; }
+.team-link input { flex: 1; min-width: 0; }
+.team-member { padding: 10px 0; border-bottom: 1px solid var(--line-hairline); }
+.team-member:last-child { border-bottom: 0; }
+.team-member-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* Row actions keep their words on one line; the sentence beside them is what wraps. A bare group of actions lines up from the left. */
+.team-member-head > .button { flex: none; white-space: nowrap; }
+.team-member-head[role="group"] { flex-wrap: wrap; justify-content: flex-start; }
+.team-member-controls { margin-top: 6px; padding-left: 12px; }
+.usage-total { margin: 16px 0; color: var(--text-secondary); }
+.usage-total-amount { font-size: 28px; font-weight: 600; color: var(--text-primary); margin-right: 6px; }
+.usage-row { display: grid; grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 0; }
+.usage-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.usage-bar { height: 8px; border-radius: var(--radius-pill); background: var(--fill-subtle); overflow: hidden; }
+.usage-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent-slate); }
+.usage-amount { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+@media (max-width: 480px) {
+  .usage-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .usage-bar { grid-column: 1 / -1; grid-row: 2; }
+  .team-member-controls { padding-left: 0; }
+}
+
+/* Settings → Team's apps: a small app tile (brand-icon.css) before each app's name. */
+.team-app-name { display: inline-flex; align-items: center; gap: 10px; }
+.team-app-name .brand-tile { --brand-tile: 28px; }

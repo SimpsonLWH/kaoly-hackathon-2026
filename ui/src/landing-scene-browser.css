@@ -1,0 +1,535 @@
+/* The magic browser scene (landing-scene-browser.tsx). A heading, then the app's own thread on the left and a regular browser
+   window on the right: tabs, toolbar, Google Flights, the Aerolume checkout and the inbox. The Link parts are the only
+   Link-coloured parts. Every selector sits under the scene root (.lp-mb). */
+/* Inter for the sites the magic browser shows (Google Flights and the gym), served from this site: one variable file, Latin only. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/Inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.lp-mb.lp-scene { height: 300svh; } /* the chain is timed, not scroll-length: scrolling only reveals it */
+.lp-mb .lp-mb-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 104px 24px 20px;
+  overflow: hidden;
+}
+.lp-mb .lp-mb-h { margin: 0; max-width: none; text-align: center; font-size: clamp(44px, 4.4vw, 62px); line-height: 1.02; }
+.lp-mb .lp-mb-sub { margin: 0; text-align: center; font-size: 19px; color: var(--text-secondary, #5b5148); }
+.lp-mb .lp-mb-row { display: flex; align-items: center; justify-content: center; gap: 28px; }
+.lp-mb .lp-mb-chat {
+  flex: none;
+  width: 440px;
+  height: 600px;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--line-hairline);
+  background: var(--surface-card, #fff);
+  box-shadow: 0 12px 34px rgb(10 20 36 / 0.1); /* taste-skill-ignore: the chat panel and browser chrome are outside this pass */
+}
+.lp-mb .lp-mb-chat .threads-main { height: 100%; }
+.lp-mb .lp-mb-main { display: grid; gap: 10px; flex: none; width: 900px; min-width: 0; }
+.lp-mb .lp-mb-window { margin: 0; min-width: 0; }
+.lp-mb .lp-mb-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.lp-mb .lp-mb-status .status-strip { min-width: 0; }
+.lp-mb .lp-mb-status-ctl { display: inline-flex; gap: 8px; flex: none; font: 500 12.5px/1 "Inter", system-ui, sans-serif; color: #8a4e33; }
+
+/* The browser window. */
+.lp-mb .lp-mb-browser {
+  height: 600px;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid rgb(28 25 21 / 0.14);
+  box-shadow: 0 22px 50px rgb(10 20 36 / 0.18); /* taste-skill-ignore: the chat panel and browser chrome are outside this pass */
+}
+.lp-mb .lp-mb-tabs { display: flex; align-items: flex-end; gap: 6px; height: 38px; padding: 0 12px; background: #e9e9ec; }
+.lp-mb .lp-mb-lights { display: inline-flex; gap: 7px; align-self: center; margin-right: 6px; }
+.lp-mb .lp-mb-light { display: block; width: 12px; height: 12px; border-radius: 999px; }
+.lp-mb .lp-mb-light.is-red { background: #ff5f57; }
+.lp-mb .lp-mb-light.is-amber { background: #febc2e; }
+.lp-mb .lp-mb-light.is-green { background: #28c840; }
+.lp-mb .lp-mb-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  min-width: 180px;
+  border-radius: 10px 10px 0 0;
+  background: #d9d9de;
+  font: 500 13px/1 "Inter", system-ui, sans-serif;
+  color: #3a3a42;
+  white-space: nowrap;
+}
+.lp-mb .lp-mb-tab.is-active { background: #fff; color: #1c1c20; }
+.lp-mb .lp-mb-favicon {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: #7d2e1d;
+  color: #fbf7f1;
+  font: 700 10px/1 Georgia, serif;
+}
+.lp-mb .lp-mb-toolbar { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 12px; background: #fff; border-bottom: 1px solid rgb(28 25 21 / 0.1); } /* taste-skill-ignore: the chat panel and browser chrome are outside this pass */
+.lp-mb .lp-mb-nav-btn { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: #1c1c20; flex: none; }
+.lp-mb .lp-mb-nav-btn.is-dim { color: rgb(28 28 32 / 0.3); }
+.lp-mb .lp-mb-url {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #f1f1f4;
+  font: 400 13px/1 "Inter", system-ui, sans-serif;
+  color: #1c1c20;
+}
+.lp-mb .lp-mb-url span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-mb .lp-mb-url svg { color: rgb(28 28 32 / 0.55); flex: none; }
+.lp-mb .lp-mb-take-wrap { position: relative; flex: none; display: inline-flex; }
+.lp-mb .lp-mb-take {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1.5px solid #b5623f;
+  background: transparent;
+  color: #9a4a2c;
+  font: 600 12px/1 "Inter", system-ui, sans-serif;
+  white-space: nowrap;
+  transition: background-color 180ms ease;
+}
+.lp-mb .lp-mb-take.is-hot { background: rgb(181 98 63 / 0.1); }
+.lp-mb .lp-mb-tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 4;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #1c1c20;
+  color: #fff;
+  font: 500 12px/1.3 "Inter", system-ui, sans-serif;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 180ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+.lp-mb .lp-mb-tip.is-on { opacity: 1; transform: translateY(0); }
+.lp-mb .lp-mb-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px 0 4px;
+  border-radius: 999px;
+  background: rgb(192 138 106 / 0.18);
+  font: 600 12px/1 "Inter", system-ui, sans-serif;
+  color: #6b3f2a;
+  white-space: nowrap;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.lp-mb .lp-mb-badge.is-waiting { background: #fdf0d2; color: #7a4d00; }
+.lp-mb .lp-mb-badge img { display: block; width: 20px; height: 20px; border-radius: 999px; background: #fff; }
+.lp-mb .lp-mb-viewport { position: relative; min-height: 0; overflow: hidden; background: #fff; }
+
+
+/* The browser viewport holds one site at a time, scaled into the frame. Each site is laid out at 1440px (390px on phones). */
+.lp-mb .lp-mb-viewport { position: relative; min-height: 0; overflow: hidden; background: #fff; }
+.lp-mb .lp-trip-frame { position: absolute; inset: 0; overflow: hidden; }
+.lp-mb .lp-trip-scroll { position: absolute; left: 0; top: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; background: #fff; color: #1f1f1f; font: 400 15px/1.45 "Inter", system-ui, sans-serif; box-sizing: border-box; }
+.lp-mb .lp-trip-scroll::-webkit-scrollbar { display: none; }
+.lp-mb .lp-trip-flights { min-height: 100%; background: #fff; padding-bottom: 40px; font: 400 14px/1.43 Roboto, "Helvetica Neue", Arial, sans-serif; color: #70757a; }
+.lp-mb .lp-trip-bar { display: flex; align-items: center; gap: 22px; height: 64px; padding: 0 16px; }
+.lp-mb .lp-trip-menu { width: 24px; height: 24px; display: grid; gap: 4px; align-content: center; justify-items: start; }
+.lp-mb .lp-trip-menu i { display: block; width: 18px; height: 2px; background: #5f6368; }
+.lp-mb .lp-trip-brand { font: 500 24px/1 "Google Sans", Roboto, Arial, sans-serif; letter-spacing: -0.5px; }
+.lp-mb .lp-trip-brand b:nth-child(1) { color: #4285f4; }
+.lp-mb .lp-trip-brand b:nth-child(2) { color: #ea4335; }
+.lp-mb .lp-trip-brand b:nth-child(3) { color: #fbbc04; }
+.lp-mb .lp-trip-brand b:nth-child(4) { color: #4285f4; }
+.lp-mb .lp-trip-brand b:nth-child(5) { color: #34a853; }
+.lp-mb .lp-trip-brand b:nth-child(6) { color: #ea4335; }
+.lp-mb .lp-trip-navs { display: flex; gap: 8px; }
+.lp-mb .lp-trip-navs span { height: 36px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #dadce0; border-radius: 18px; font: 500 14px/1 "Google Sans", Roboto, Arial, sans-serif; color: #3c4043; }
+.lp-mb .lp-trip-navs span.is-on { background: #e8f0fe; border-color: transparent; color: #1a73e8; }
+.lp-mb .lp-trip-search { position: relative; width: 1024px; max-width: calc(100% - 416px); margin: 0 auto; padding: 24px 0 0; }
+.lp-mb .lp-trip-pills { display: flex; gap: 6px; margin-bottom: 8px; }
+.lp-mb .lp-trip-pill { height: 36px; padding: 0 12px; border-radius: 4px; font: 400 14px/1 Roboto, Arial, sans-serif; color: #5f6368; display: inline-flex; align-items: center; }
+.lp-mb .lp-trip-fields { display: grid; grid-template-columns: minmax(0, 1fr) 0 minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 0; align-items: stretch; height: 56px; border: 1px solid #dadce0; border-radius: 4px; background: #fff; }
+.lp-mb .lp-trip-field { position: relative; display: flex; align-items: center; gap: 12px; padding: 0 12px; border: 0; border-radius: 0; min-width: 0; }
+.lp-mb .lp-trip-field + .lp-trip-field { border-left: 1px solid #dadce0; }
+.lp-mb .lp-trip-field span { font: 400 16px/1 Roboto, Arial, sans-serif; color: #202124; }
+.lp-mb .lp-trip-field input { border: 0; outline: 0; font: 400 16px/1.2 Roboto, Arial, sans-serif; color: #202124; background: transparent; padding: 0; min-width: 0; width: 100%; }
+.lp-mb .lp-trip-field.is-focus { box-shadow: inset 0 0 0 2px #1a73e8; border-radius: 4px; }
+.lp-mb .lp-trip-sugg { position: absolute; left: -1px; right: -1px; top: calc(100% + 4px); z-index: 3; margin: 0; padding: 8px 0; list-style: none; background: #fff; border-radius: 4px; box-shadow: 0 2px 6px 2px rgb(60 64 67 / 0.15), 0 1px 2px rgb(60 64 67 / 0.3); }
+.lp-mb .lp-trip-sugg li { padding: 8px 16px; font: 400 16px/1.2 Roboto, Arial, sans-serif; color: #202124; }
+.lp-mb .lp-trip-sugg li.is-on { background: #f1f3f4; }
+.lp-mb .lp-trip-swap { display: grid; place-items: center; width: 0; color: #5f6368; font-size: 18px; }
+.lp-mb .lp-trip-search-btn { height: 56px; padding: 0 24px; border: 0; border-radius: 4px; background: #1a73e8; color: #fff; font: 500 14px/1 "Google Sans", Roboto, Arial, sans-serif; cursor: pointer; transition: background-color 180ms ease; }
+.lp-mb .lp-trip-search-btn.is-hot { background: #1765cc; }
+.lp-mb .lp-trip-filters { display: flex; gap: 8px; margin-top: 12px; }
+.lp-mb .lp-trip-chip { height: 32px; padding: 0 7px 0 11px; display: inline-flex; align-items: center; gap: 4px; border: 1px solid #dadce0; border-radius: 8px; font: 500 14px/1 "Google Sans", Roboto, Arial, sans-serif; color: #3c4043; background: #fff; }
+.lp-mb .lp-trip-chip::after { content: ""; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 4px solid #5f6368; margin-left: 6px; }
+.lp-mb .lp-trip-chip.is-on { background: #e8f0fe; border-color: #e8f0fe; color: #174ea6; }
+.lp-mb .lp-trip-picker { position: absolute; left: 0; top: 100%; z-index: 4; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 760px; margin-top: 8px; padding: 16px 24px; border-radius: 8px; background: #fff; box-shadow: 0 2px 6px 2px rgb(60 64 67 / 0.15); }
+.lp-mb .lp-trip-picker h4 { margin: 0 0 8px; font: 400 16px/1.4 Roboto, Arial, sans-serif; color: #202124; text-align: center; }
+.lp-mb .lp-trip-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px 0; text-align: center; }
+.lp-mb .lp-trip-dow { font: 400 12px/1.6 Roboto, Arial, sans-serif; color: #70757a; }
+.lp-mb .lp-trip-day { display: grid; place-items: center; min-height: 44px; border: 0; border-radius: 50%; background: transparent; font: 400 14px/1 Roboto, Arial, sans-serif; color: #202124; cursor: pointer; }
+.lp-mb .lp-trip-day small { font: 400 10px/1 Roboto, Arial, sans-serif; color: #70757a; }
+.lp-mb .lp-trip-day.is-on { background: #1a73e8; color: #fff; }
+.lp-mb .lp-trip-day.is-on small { color: #d2e3fc; }
+.lp-mb .lp-trip-done { grid-column: 1 / -1; justify-self: end; height: 36px; padding: 0 24px; border: 0; border-radius: 4px; background: #1a73e8; color: #fff; font: 500 14px/1 "Google Sans", Roboto, Arial, sans-serif; cursor: pointer; }
+.lp-mb .lp-trip-results { width: min(1024px, calc(100% - 48px)); max-width: none; margin: 0 auto; padding: 16px 0 0; }
+.lp-mb .lp-trip-tabs { display: grid; grid-template-columns: 1fr 1fr; margin-top: 16px; border-radius: 8px; border: 1px solid #dadce0; overflow: hidden; }
+.lp-mb .lp-trip-tabs span { height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 500 14px/1.2 "Google Sans", Roboto, Arial, sans-serif; color: #5f6368; }
+.lp-mb .lp-trip-tabs span.is-on { background: #e8f0fe; color: #1a73e8; box-shadow: inset 0 -3px 0 #1a73e8; }
+.lp-mb .lp-trip-tabs small { font: 400 12px/1.2 Roboto, Arial, sans-serif; color: #70757a; }
+.lp-mb .lp-trip-results h3 { margin: 22px 0 4px; font: 400 22px/1.27 "Google Sans", Roboto, Arial, sans-serif; color: #202124; }
+.lp-mb .lp-trip-results .lp-trip-sub { margin: 0 0 14px; font: 400 12px/1.5 Roboto, Arial, sans-serif; color: #70757a; }
+.lp-mb .lp-trip-summary { display: flex; gap: 12px; align-items: baseline; margin-top: 16px; font: 400 22px/1.27 "Google Sans", Roboto, Arial, sans-serif; color: #202124; }
+.lp-mb .lp-trip-summary span { font: 400 14px/1.4 Roboto, Arial, sans-serif; color: #70757a; }
+.lp-mb .lp-trip-list { list-style: none; margin: 0; padding: 0; }
+.lp-mb .lp-trip-flight { display: grid; grid-template-columns: 56px 1.25fr 1.1fr 1fr 1fr 110px; gap: 12px; align-items: center; min-height: 76px; padding: 0 16px; margin-bottom: 8px; border: 1px solid #dadce0; border-radius: 8px; background: #fff; }
+.lp-mb .lp-trip-flight.is-hot { background: #f8fafd; border-color: #aecbfa; }
+.lp-mb .lp-trip-logo { width: 24px; height: 24px; border-radius: 4px; display: grid; place-items: center; font: 700 10px/1 Roboto, Arial, sans-serif; color: #fff; }
+.lp-mb .lp-trip-times { font: 400 16px/1.2 "Google Sans", Roboto, Arial, sans-serif; color: #202124; display: flex; gap: 6px; align-items: baseline; white-space: nowrap; }
+.lp-mb .lp-trip-times span { color: #70757a; }
+.lp-mb .lp-trip-carrier span { display: block; font: 400 12px/1.4 Roboto, Arial, sans-serif; color: #70757a; }
+.lp-mb .lp-trip-carrier small { display: block; font: 400 12px/1.4 Roboto, Arial, sans-serif; color: #70757a; }
+.lp-mb .lp-trip-dur span { display: block; font: 400 14px/1.4 Roboto, Arial, sans-serif; color: #3c4043; }
+.lp-mb .lp-trip-dur small { font: 400 12px/1.4 Roboto, Arial, sans-serif; color: #70757a; }
+.lp-mb .lp-trip-co2 { font: 400 12px/1.4 Roboto, Arial, sans-serif; color: #70757a; }
+.lp-mb .lp-trip-price { justify-self: end; text-align: right; font: 700 16px/1.25 "Google Sans", Roboto, Arial, sans-serif; color: #202124; font-variant-numeric: tabular-nums; }
+.lp-mb .lp-trip-price small { display: block; font: 400 12px/1.4 Roboto, Arial, sans-serif; color: #70757a; }
+.lp-mb .lp-trip-option { display: flex; justify-content: space-between; align-items: center; min-height: 72px; padding: 0 16px; margin-bottom: 8px; border: 1px solid #dadce0; border-radius: 8px; background: #fff; }
+.lp-mb .lp-trip-option strong { display: block; font: 500 14px/1.4 "Google Sans", Roboto, Arial, sans-serif; color: #3c4043; }
+.lp-mb .lp-trip-option small { color: #70757a; font: 400 12px/1.4 Roboto, Arial, sans-serif; }
+.lp-mb .lp-trip-option-price { display: flex; gap: 16px; align-items: center; }
+.lp-mb .lp-trip-option-price strong { font: 500 14px/1 "Google Sans", Roboto, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.lp-mb .lp-trip-continue { height: 36px; padding: 0 24px; border: 1px solid #dadce0; border-radius: 4px; background: #fff; color: #1a73e8; font: 500 14px/1 "Google Sans", Roboto, Arial, sans-serif; cursor: pointer; }
+.lp-mb .lp-trip-continue.is-hot { background: #e8f0fe; }
+
+/* Aerolume: an airline's own checkout, a light cabin-blue header with the steps and one card per step. */
+.lp-mb .lp-trip-aero { min-height: 100%; background: #f2f5fb; color: #1b2440; }
+.lp-mb .lp-trip-aero-bar { display: flex; align-items: center; gap: 16px; height: 64px; padding: 0 32px; background: #fff; border-bottom: 1px solid #e0e6f2; }
+.lp-mb .lp-trip-aero-bar strong { font: 700 18px/1 "Inter", system-ui, sans-serif; color: #1f3d8f; letter-spacing: -0.01em; }
+.lp-mb .lp-trip-aero-mark { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #e6edfb; }
+.lp-mb .lp-trip-aero-steps { display: flex; gap: 18px; margin: 0 0 0 auto; padding: 0; list-style: none; font-size: 14px; color: #6b7692; }
+.lp-mb .lp-trip-aero-steps li.is-on { color: #1f3d8f; font-weight: 700; }
+.lp-mb .lp-trip-aero-steps li.is-done { color: #3a7a4e; }
+.lp-mb .lp-trip-aero-body { display: grid; justify-items: center; padding: 28px 32px; }
+.lp-mb .lp-trip-card { width: 100%; max-width: 720px; display: grid; gap: 16px; padding: 24px; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgb(20 30 60 / 0.06); }
+.lp-mb .lp-trip-card h3 { margin: 0; font: 700 22px/1.2 "Inter", system-ui, sans-serif; color: #1b2440; }
+.lp-mb .lp-trip-muted { margin: 0; color: #6b7692; font-size: 14px; }
+.lp-mb .lp-trip-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.lp-mb .lp-trip-input { display: grid; gap: 6px; }
+.lp-mb .lp-trip-input span { font-size: 13px; color: #6b7692; font-weight: 600; }
+.lp-mb .lp-trip-input input { height: 44px; padding: 0 12px; border: 1px solid #cfd7e6; border-radius: 10px; font: 500 15px/1 "Inter", system-ui, sans-serif; color: #1b2440; background: #fff; }
+.lp-mb .lp-trip-aero-btn { justify-self: end; height: 44px; padding: 0 22px; border: 0; border-radius: 10px; background: #1f3d8f; color: #fff; font: 600 15px/1 "Inter", system-ui, sans-serif; cursor: pointer; transition: background-color 180ms ease, transform 160ms ease; }
+.lp-mb .lp-trip-aero-btn.is-hot { background: #173073; }
+.lp-mb .lp-trip-aero-btn:active { transform: scale(0.97); }
+.lp-mb .lp-trip-seatmap { display: grid; gap: 8px; justify-items: center; padding: 14px; border-radius: 12px; background: #f5f8fd; }
+.lp-mb .lp-trip-seatrow { display: flex; gap: 8px; align-items: center; }
+.lp-mb .lp-trip-seat { width: 36px; height: 36px; border: 1px solid #cfd7e6; border-radius: 9px; background: #fff; font: 600 13px/1 "Inter", system-ui, sans-serif; color: #3a4666; cursor: pointer; transition: background-color 160ms ease; }
+.lp-mb .lp-trip-seat.is-hot { background: #e6edfb; }
+.lp-mb .lp-trip-seat.is-on { background: #1f3d8f; border-color: #1f3d8f; color: #fff; }
+.lp-mb .lp-trip-aisle { width: 36px; text-align: center; font-size: 12px; color: #9aa5bf; }
+.lp-mb .lp-trip-option-row { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 16px; border: 1px solid #cfd7e6; border-radius: 12px; background: #fff; text-align: left; cursor: pointer; }
+.lp-mb .lp-trip-option-row.is-on { border-color: #1f3d8f; box-shadow: inset 0 0 0 1px #1f3d8f; }
+.lp-mb .lp-trip-option-row strong { display: block; font-size: 15px; }
+.lp-mb .lp-trip-option-row small { color: #6b7692; font-size: 13px; }
+.lp-mb .lp-trip-check { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; background: #e6edfb; color: #1f3d8f; font-weight: 700; }
+.lp-mb .lp-trip-pe-label { margin: 0; font: 500 14px/1.4 Inter, system-ui, sans-serif; color: #3c4043; }
+.lp-mb .lp-trip-link-box { display: grid; gap: 10px; padding: 14px; border-radius: 6px; border: 1px solid #e3e8ee; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
+.lp-mb .lp-trip-link-row { display: flex; align-items: center; gap: 12px; }
+.lp-mb .lp-trip-link-row strong { display: block; font: 500 14px/1.3 Inter, system-ui, sans-serif; color: #1a1f36; }
+.lp-mb .lp-trip-link-row small { display: block; font: 400 13px/1.4 Inter, system-ui, sans-serif; color: #697386; }
+.lp-mb .lp-trip-link-btn { display: inline-flex; align-items: center; justify-content: center; height: 32px; min-width: 56px; padding: 0 10px; border-radius: 6px; background: #00d66f; }
+.lp-mb .lp-trip-link-btn b { font: 700 15px/1 Inter, system-ui, sans-serif; color: #fff; letter-spacing: -0.2px; }
+.lp-mb .lp-trip-card-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 6px; border: 1px solid #e3e8ee; font: 400 14px/1.3 Inter, system-ui, sans-serif; color: #1a1f36; }
+.lp-mb .lp-trip-card-row.is-selected { border-color: #1a1f36; box-shadow: inset 0 0 0 1px #1a1f36; }
+.lp-mb .lp-trip-radio { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #1a1f36; box-shadow: inset 0 0 0 3px #fff; background: #1a1f36; }
+.lp-mb .lp-trip-card-name { flex: 1; font-variant-numeric: tabular-nums; }
+.lp-mb .lp-trip-card-meta { color: #697386; font-size: 13px; }
+.lp-mb .lp-trip-pay { justify-self: stretch; height: 48px; border: 0; border-radius: 10px; background: #1f3d8f; color: #fff; font: 700 15px/1 "Inter", system-ui, sans-serif; cursor: pointer; display: grid; place-items: center; }
+.lp-mb .lp-trip-pay.is-hot { background: #173073; }
+.lp-mb .lp-trip-pay.is-busy { background: #2c4aa5; }
+.lp-mb .lp-trip-spinner { width: 18px; height: 18px; border-radius: 999px; border: 2px solid rgb(255 255 255 / 0.35); border-top-color: #fff; animation: lp-trip-spin 0.8s linear infinite; }
+@keyframes lp-trip-spin { to { transform: rotate(360deg); } }
+.lp-mb .lp-trip-confirm { justify-items: center; text-align: center; padding: 32px 24px; }
+.lp-mb .lp-trip-tick { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 999px; background: #1f9d55; color: #fff; font-size: 26px; font-weight: 700; }
+.lp-mb .lp-trip-confirm p { margin: 0; color: #4a5676; font-size: 15px; }
+
+/* The inbox: a light Gmail-like list; the e-ticket opens in the same frame. */
+.lp-mb .lp-trip-gmail-app { display: flex; flex-direction: column; height: 100%; background: #fff; color: #1f1f1f; font: 400 14px/1.4 Roboto, Arial, sans-serif; }
+.lp-mb .lp-trip-gtop { display: flex; align-items: center; gap: 4px; height: 64px; padding: 0 16px 0 4px; flex: none; }
+.lp-mb .lp-trip-gicon { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #5f6368; font-size: 18px; flex: none; }
+.lp-mb .lp-trip-gicon-help { font: 400 20px/1 Roboto, Arial, sans-serif; }
+.lp-mb .lp-trip-glogo { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px 0 6px; }
+.lp-mb .lp-trip-glogo b { font: 400 22px/1 "Google Sans", Roboto, Arial, sans-serif; color: #5f6368; }
+.lp-mb .lp-trip-gsearch { position: relative; display: flex; align-items: center; gap: 8px; flex: 0 1 720px; height: 48px; margin: 0 auto 0 56px; padding: 0 8px 0 16px; border-radius: 8px; background: #eaf1fb; color: #5f6368; }
+.lp-mb .lp-trip-gsearch-text { flex: 1; font: 400 16px/1 Roboto, Arial, sans-serif; color: #5f6368; }
+.lp-mb .lp-trip-gsearch-filter { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+.lp-mb .lp-trip-gapps { display: grid; grid-template-columns: repeat(3, 4px); gap: 3px; padding: 10px; }
+.lp-mb .lp-trip-gapps i { width: 4px; height: 4px; border-radius: 50%; background: #5f6368; }
+.lp-mb .lp-trip-gavatar { display: inline-grid; place-items: center; width: 32px; height: 32px; margin-left: 8px; border-radius: 50%; background: #7b5ea7; color: #fff; font: 500 14px/1 Roboto, Arial, sans-serif; }
+.lp-mb .lp-trip-gbody { flex: 1; min-height: 0; display: grid; grid-template-columns: 256px minmax(0, 1fr) 60px; }
+.lp-mb .lp-trip-grail { padding: 8px 8px 0 8px; }
+.lp-mb .lp-trip-gcompose { display: inline-flex; align-items: center; gap: 14px; height: 56px; padding: 0 24px 0 20px; border: 0; border-radius: 16px; background: #c2e7ff; color: #001d35; font: 500 14px/1 "Google Sans", Roboto, Arial, sans-serif; box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15); }
+.lp-mb .lp-trip-grail nav { margin-top: 8px; }
+.lp-mb .lp-trip-gnav { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 12px 0 26px; border-radius: 0 16px 16px 0; font: 400 14px/1 Roboto, Arial, sans-serif; color: #1f1f1f; }
+.lp-mb .lp-trip-gnav.is-on { background: #d3e3fd; font-weight: 700; }
+.lp-mb .lp-trip-gnav b { font-size: 12px; font-weight: 700; }
+.lp-mb .lp-trip-glabels { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 12px 0 26px; margin-top: 8px; font: 500 14px/1 Roboto, Arial, sans-serif; color: #5f6368; }
+.lp-mb .lp-trip-gmain { min-width: 0; display: flex; flex-direction: column; border-top: 1px solid #e0e0e0; border-left: 1px solid #e0e0e0; border-radius: 16px 0 0 0; background: #fff; }
+.lp-mb .lp-trip-gtoolbar { display: flex; align-items: center; gap: 4px; height: 48px; padding: 0 12px; }
+.lp-mb .lp-trip-gcheck { display: inline-flex; align-items: center; gap: 0; width: 56px; color: #5f6368; }
+.lp-mb .lp-trip-gbox { display: inline-block; width: 16px; height: 16px; border: 2px solid #5f6368; border-radius: 2px; }
+.lp-mb .lp-trip-grange { margin: 0 8px 0 12px; font: 400 12px/1 Roboto, Arial, sans-serif; color: #5f6368; }
+.lp-mb .lp-trip-gtabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid #e0e0e0; }
+.lp-mb .lp-trip-gtabs span { display: flex; align-items: center; justify-content: center; gap: 6px; height: 48px; font: 500 14px/1 Roboto, Arial, sans-serif; color: #5f6368; }
+.lp-mb .lp-trip-gtabs span.is-on { color: #0b57d0; box-shadow: inset 0 -3px 0 #0b57d0; }
+.lp-mb .lp-trip-gtabs em { font-style: normal; font-size: 12px; font-weight: 500; }
+.lp-mb .lp-trip-gtabs em.is-green { color: #188038; }
+.lp-mb .lp-trip-gtabs em.is-orange { color: #b06000; }
+.lp-mb .lp-trip-glist { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+.lp-mb .lp-trip-grow { display: grid; grid-template-columns: 56px 40px 180px minmax(0, 1fr) 80px; align-items: center; height: 52px; padding-right: 16px; border-bottom: 1px solid #f1f3f4; background: #f2f6fc; font: 400 14px/1 Roboto, Arial, sans-serif; color: #5f6368; }
+.lp-mb .lp-trip-grow.is-unread { background: #fff; color: #1f1f1f; }
+.lp-mb .lp-trip-grow.is-unread .lp-trip-gfrom, .lp-mb .lp-trip-grow.is-unread .lp-trip-gsubj { font-weight: 700; }
+.lp-mb .lp-trip-grow.is-new { box-shadow: inset 3px 0 0 #0b57d0; }
+.lp-mb .lp-trip-gstar { display: inline-grid; place-items: center; color: #5f6368; }
+.lp-mb .lp-trip-gstar.is-on { color: #f4b400; }
+.lp-mb .lp-trip-gfrom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 12px; }
+.lp-mb .lp-trip-gline { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lp-mb .lp-trip-gsnip { color: #5f6368; }
+.lp-mb .lp-trip-gtime { text-align: right; font: 400 12px/1 Roboto, Arial, sans-serif; color: #5f6368; }
+.lp-mb .lp-trip-gside { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 8px; border-left: 1px solid #e0e0e0; }
+.lp-mb .lp-trip-gside > span { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+.lp-mb .lp-trip-gside i { display: block; width: 20px; height: 20px; border-radius: 4px; }
+.lp-mb .lp-trip-gside .is-cal { background: #4285f4; }
+.lp-mb .lp-trip-gside .is-keep { background: #fbbc04; }
+.lp-mb .lp-trip-gside .is-tasks { background: #1a73e8; border-radius: 50%; }
+.lp-mb .lp-trip-gside .is-contacts { background: #4285f4; border-radius: 50%; }
+.lp-mb .lp-trip-gside-add { color: #444746; }
+.lp-mb .lp-trip-greading .lp-trip-gsubject { display: flex; align-items: center; gap: 12px; padding: 12px 24px 0; }
+.lp-mb .lp-trip-greading h3 { margin: 0; font: 400 22px/1.3 "Google Sans", Roboto, Arial, sans-serif; color: #1f1f1f; }
+.lp-mb .lp-trip-glabel { padding: 2px 8px; border-radius: 4px; background: #e8eaed; font: 500 12px/1.4 Roboto, Arial, sans-serif; color: #1f1f1f; }
+.lp-mb .lp-trip-gsender { display: flex; align-items: center; gap: 12px; padding: 16px 24px; }
+.lp-mb .lp-trip-gsender strong { display: block; font: 500 14px/1.4 Roboto, Arial, sans-serif; color: #1f1f1f; }
+.lp-mb .lp-trip-gsender small { font: 400 12px/1.4 Roboto, Arial, sans-serif; color: #5f6368; }
+.lp-mb .lp-trip-gsenderavatar { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #0b57d0; color: #fff; font: 500 16px/1 Roboto, Arial, sans-serif; }
+.lp-mb .lp-trip-greading .lp-trip-ticket { padding: 8px 24px 24px; }
+.lp-mb .lp-trip-mailopen { min-height: 100%; background: #fff; }
+.lp-mb .lp-trip-mailhead { padding: 14px 24px; border-bottom: 1px solid #eceef1; font-size: 13px; color: #5f6368; }
+.lp-mb .lp-trip-ticket { display: grid; gap: 14px; padding: 26px 28px; max-width: 620px; margin: 0 auto; color: #1f1f1f; }
+.lp-mb .lp-trip-ticket h3 { margin: 0; font: 700 26px/1.2 "Inter", system-ui, sans-serif; color: #1f3d8f; }
+.lp-mb .lp-trip-kicker { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #1f3d8f; }
+.lp-mb .lp-trip-facts { width: 100%; border-collapse: collapse; font-size: 15px; }
+.lp-mb .lp-trip-facts th, .lp-mb .lp-trip-facts td { padding: 9px 0; border-bottom: 1px solid #eceef1; text-align: left; }
+.lp-mb .lp-trip-facts th { width: 32%; font-weight: 500; color: #5f6368; }
+.lp-mb .lp-trip-barcode { height: 56px; border-radius: 8px; background: repeating-linear-gradient(90deg, #1b2440 0 2px, #fff 2px 4px, #1b2440 4px 5px, #fff 5px 9px); }
+
+/* Browser defaults, from the palette. */
+.lp-mb .lp-trip-scroll ::selection { background: #d2e3fc; color: #1b2440; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-mb .lp-trip-spinner { animation-duration: 1.6s; }
+  .lp-mb .lp-trip-flight, .lp-mb .lp-trip-search-btn, .lp-mb .lp-trip-aero-btn, .lp-mb .lp-trip-seat { transition: none; }
+}
+
+/* Laptops (601-1320px): the heading starts under the nav, and the row fills the stage. The chat takes about a third, the browser
+   the rest, and both are as tall as the screen allows. The site inside scales to the frame, so nothing is cut off at the sides. */
+@media (min-width: 601px) and (max-width: 1320px) {
+  .lp-mb .lp-mb-stage { padding: 104px 24px 16px; justify-content: flex-start; --mb-row-h: max(340px, calc(100svh - 236px)); }
+  .lp-mb .lp-mb-h { font-size: clamp(36px, 4.4vw, 56px); }
+  .lp-mb .lp-mb-sub { font-size: 17px; }
+  .lp-mb .lp-mb-row { width: 100%; max-width: 1240px; align-items: stretch; gap: 20px; margin-top: 8px; }
+  .lp-mb .lp-mb-chat { width: 31%; min-width: 280px; height: var(--mb-row-h); }
+  .lp-mb .lp-mb-main { flex: 1 1 auto; width: auto; align-content: start; }
+  .lp-mb .lp-mb-browser { height: calc(var(--mb-row-h) - 34px); }
+}
+
+/* Phones (below 600px): a phone-native scene. The chat is a compact card with only Pip's latest turn and the approval card; the
+   browser is a full-width frame with a slim URL pill and Take control beside it. The site renders at 390px and is scaled into the
+   frame. Nothing below 14px. */
+@media (max-width: 600px) {
+  .lp-mb .lp-mb-stage { padding: 84px 16px 12px; gap: 8px; justify-content: flex-start; }
+  .lp-mb .lp-mb-h { font-size: 20px; white-space: nowrap; }
+  .lp-mb .lp-mb-sub { display: none; }
+  .lp-mb .lp-mb-row { flex-direction: column; align-items: stretch; gap: 8px; width: 100%; }
+  .lp-mb .lp-mb-chat { width: 100%; height: 170px; border-radius: 16px; }
+  .lp-mb .lp-mb-chat .job-header,
+  .lp-mb .lp-mb-chat .job-composer { display: none; }
+  .lp-mb .lp-mb-chat .messages { height: 100%; padding: 10px 12px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; mask-image: linear-gradient(to bottom, transparent 0, #000 28px); }
+  .lp-mb .lp-mb-chat .job .bubble-author { font-size: 14px; }
+  .lp-mb .lp-mb-main { width: 100%; }
+  .lp-mb .lp-mb-browser { width: 100%; min-width: 0; height: 480px; border-radius: 20px; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+  .lp-mb .lp-mb-tabs,
+  .lp-mb .lp-mb-badge,
+  .lp-mb .lp-mb-tip,
+  .lp-mb .lp-mb-nav-btn { display: none; }
+  .lp-mb .lp-mb-toolbar { gap: 8px; height: 52px; padding: 0 10px; min-width: 0; }
+  .lp-mb .lp-mb-url { flex: 1; min-width: 0; font-size: 14px; }
+  .lp-mb .lp-mb-take { font-size: 14px; }
+  .lp-mb .lp-mb-status, .lp-mb .lp-mb-status-ctl, .lp-mb .lp-mb-status .status-strip { font-size: 14px; }
+}
+
+/* Google Flights, light theme, laid out like the live page: a top bar with icon chips and the account tools, the illustration
+   band and the big "Flights" title, then the search card (trip, people and class selectors, From, swap, To, the date pair) with
+   the blue Explore pill sitting on the card's bottom edge. Once results show, the band goes and the card sits at the top. */
+.lp-mb .lp-gf-bar { display: flex; align-items: center; gap: 14px; height: 64px; padding: 0 16px; border-bottom: 1px solid #dadce0; background: #fff; }
+.lp-mb .lp-gf-menu { display: grid; gap: 4px; width: 18px; padding: 0 6px; }
+.lp-mb .lp-gf-menu i { display: block; height: 2px; border-radius: 1px; background: #5f6368; }
+.lp-mb .lp-gf-brand { display: inline-flex; font: 500 24px/1 "Product Sans", "Google Sans", Roboto, Arial, sans-serif; letter-spacing: -0.5px; margin-right: 8px; }
+.lp-mb .lp-gf-brand b { font-weight: 500; }
+.lp-mb .lp-gf-brand b:nth-child(1), .lp-mb .lp-gf-brand b:nth-child(4) { color: #4285f4; }
+.lp-mb .lp-gf-brand b:nth-child(2), .lp-mb .lp-gf-brand b:nth-child(6) { color: #ea4335; }
+.lp-mb .lp-gf-brand b:nth-child(3) { color: #fbbc05; }
+.lp-mb .lp-gf-brand b:nth-child(5) { color: #34a853; }
+.lp-mb .lp-gf-navs { display: flex; gap: 8px; }
+.lp-mb .lp-gf-navs span { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; border: 1px solid #dadce0; border-radius: 999px; font: 500 14px/1 "Google Sans", Roboto, Arial, sans-serif; color: #3c4043; }
+.lp-mb .lp-gf-navs span.is-on { border-color: transparent; background: #e8f0fe; color: #1967d2; }
+.lp-mb .lp-gf-icon { display: block; flex: none; color: inherit; }
+.lp-mb .lp-gf-navs .lp-gf-icon { color: #5f6368; }
+.lp-mb .lp-gf-navs .is-on .lp-gf-icon { color: #1967d2; }
+.lp-mb .lp-gf-tools { display: flex; align-items: center; gap: 20px; margin-left: auto; color: #5f6368; }
+.lp-mb .lp-gf-apps { display: grid; grid-template-columns: repeat(3, 4px); gap: 3px; }
+.lp-mb .lp-gf-apps i { width: 4px; height: 4px; border-radius: 50%; background: #5f6368; }
+.lp-mb .lp-gf-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #c9583a; color: #fff; font: 500 14px/1 Roboto, Arial, sans-serif; }
+
+.lp-mb .lp-gf-hero { position: relative; display: grid; justify-items: center; }
+.lp-mb .lp-gf-art { display: block; width: min(1100px, 100%); height: 200px; }
+.lp-mb .lp-gf-title { margin: -38px 0 0; font: 400 56px/1.1 "Google Sans", "Product Sans", Roboto, Arial, sans-serif; letter-spacing: -0.5px; color: #202124; }
+
+.lp-mb .lp-gf-search { width: min(1024px, calc(100% - 48px)); max-width: none; padding: 28px 0 0; }
+.lp-mb .lp-gf-search.is-results { padding-top: 16px; }
+.lp-mb .lp-gf-card { position: relative; padding: 8px 16px 48px; border-radius: 8px; background: #fff; box-shadow: 0 1px 3px rgb(60 64 67 / 0.3), 0 4px 8px 3px rgb(60 64 67 / 0.15); }
+.lp-mb .lp-gf-search.is-results .lp-gf-card { padding-bottom: 16px; }
+.lp-mb .lp-gf-pills { display: flex; gap: 4px; height: 48px; align-items: center; }
+.lp-mb .lp-gf-pills span { display: inline-flex; align-items: center; gap: 8px; padding: 0 4px 0 12px; font: 400 14px/1 Roboto, Arial, sans-serif; color: #3c4043; }
+.lp-mb .lp-gf-pills .lp-gf-icon { color: #5f6368; }
+.lp-mb .lp-gf-caret { color: #5f6368; margin-left: -4px; }
+.lp-mb .lp-gf-fields { display: grid; grid-template-columns: minmax(0, 1fr) 0 minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 12px; align-items: center; }
+.lp-mb .lp-gf-field { position: relative; display: flex; align-items: center; gap: 14px; height: 56px; padding: 0 16px; border: 1px solid #dadce0; border-radius: 4px; background: #fff; color: #5f6368; }
+.lp-mb .lp-gf-field.is-focus { border: 2px solid #1a73e8; padding: 0 15px; }
+.lp-mb .lp-gf-field input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; font: 400 16px/1 Roboto, Arial, sans-serif; color: #202124; }
+.lp-mb .lp-gf-field input::placeholder { color: #70757a; }
+.lp-mb .lp-gf-ring { width: 12px; height: 12px; border: 2px solid #5f6368; border-radius: 50%; flex: none; }
+.lp-mb .lp-gf-swap { position: relative; z-index: 2; display: grid; place-items: center; width: 36px; height: 36px; margin-left: -24px; border: 1px solid #dadce0; border-radius: 50%; background: #fff; color: #5f6368; }
+.lp-mb .lp-gf-split { width: 1px; height: 32px; background: #dadce0; flex: none; }
+.lp-mb .lp-gf-go { position: absolute; left: 50%; bottom: -20px; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 24px 0 16px; border: 0; border-radius: 999px; background: #1a73e8; color: #fff; font: 500 14px/1 "Google Sans", Roboto, Arial, sans-serif; transform: translateX(-50%); box-shadow: 0 1px 3px rgb(60 64 67 / 0.3), 0 4px 8px 3px rgb(60 64 67 / 0.15); transition: background-color 180ms ease; }
+.lp-mb .lp-gf-go.is-hot { background: #1765cc; }
+.lp-mb .lp-gf-search.is-results .lp-gf-go { display: none; }
+
+.lp-mb .lp-gf-below { width: min(1024px, calc(100% - 48px)); margin: 48px auto 0; }
+.lp-mb .lp-gf-ai { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; align-items: center; padding: 20px 24px; border-radius: 8px; background: #f1f4f9; }
+.lp-mb .lp-gf-ai b { font: 500 16px/1.4 "Google Sans", Roboto, Arial, sans-serif; color: #202124; }
+.lp-mb .lp-gf-ai span { grid-column: 1; font: 400 14px/1.4 Roboto, Arial, sans-serif; color: #3c4043; }
+.lp-mb .lp-gf-ai i { grid-column: 2; grid-row: 1 / span 2; padding: 10px 20px; border: 1px solid #dadce0; border-radius: 999px; background: #fff; font: 500 14px/1 "Google Sans", Roboto, Arial, sans-serif; font-style: normal; color: #1a73e8; }
+.lp-mb .lp-gf-below h3 { margin: 32px 0 16px; font: 400 22px/1.3 "Google Sans", Roboto, Arial, sans-serif; color: #202124; }
+.lp-mb .lp-gf-chips { display: flex; gap: 8px; }
+.lp-mb .lp-gf-chips span { padding: 8px 16px; border: 1px solid #dadce0; border-radius: 999px; font: 500 14px/1 "Google Sans", Roboto, Arial, sans-serif; color: #3c4043; }
+.lp-mb .lp-gf-chips span.is-on { border-color: transparent; background: #e8f0fe; color: #1967d2; }
+
+/* Compact enough that each step's whole page fits inside the browser window at laptop sizes, with no part cut off below. */
+.lp-mb .lp-gf-art { height: 120px; }
+.lp-mb .lp-gf-title { margin-top: -26px; font-size: 44px; }
+.lp-mb .lp-gf-search { padding-top: 18px; }
+.lp-mb .lp-gf-search.is-results { padding-top: 12px; }
+.lp-mb .lp-gf-search.is-results .lp-gf-card { padding: 4px 16px 12px; }
+.lp-mb .lp-gf-search.is-results .lp-gf-pills { height: 40px; }
+.lp-mb .lp-gf-search.is-results .lp-gf-field { height: 48px; }
+.lp-mb .lp-gf-below { margin-top: 40px; }
+.lp-mb .lp-gf-below h3, .lp-mb .lp-gf-chips { display: none; }
+.lp-mb .lp-trip-summary { margin-top: 8px; font-size: 20px; }
+.lp-mb .lp-trip-filters { margin-top: 8px; }
+.lp-mb .lp-trip-tabs { margin-top: 10px; }
+.lp-mb .lp-trip-tabs span { height: 40px; }
+.lp-mb .lp-trip-results h3 { margin: 12px 0 8px; font-size: 18px; }
+.lp-mb .lp-trip-results .lp-trip-sub { display: none; }
+.lp-mb .lp-trip-day { min-height: 34px; }
+.lp-mb .lp-trip-picker { padding: 12px 20px; }
+.lp-mb .lp-trip-flight { min-height: 60px; margin-bottom: 6px; }
+.lp-mb .lp-trip-seat { width: 30px; height: 30px; }
+.lp-mb .lp-trip-ticket { gap: 10px; padding: 16px 24px; }
+/* The date picker opens over the fields, the way the live page's date dialog does, so it stays inside the window. */
+.lp-mb .lp-gf-search .lp-trip-picker { top: 44px; left: 50%; transform: translateX(-50%); margin-top: 0; }
+.lp-mb .lp-trip-day { min-height: 31px; }
+.lp-mb .lp-trip-flight { min-height: 54px; }
+.lp-mb .lp-trip-results h3 { margin: 8px 0 6px; }
+.lp-mb .lp-trip-greading .lp-trip-ticket { padding: 4px 24px 12px; gap: 8px; }
+.lp-mb .lp-trip-barcode { height: 36px; }
+
+/* Google's date dialog: a header with the trip type, Reset and the date pair, two months side by side, the chosen dates as
+   blue circles joined by a light band, prices under each day (cheap ones green), and a Done pill. */
+.lp-mb .lp-gf-search .lp-trip-picker { grid-template-columns: 1fr 1fr; gap: 0 32px; width: min(820px, 100%); padding: 0 24px 16px; border-radius: 8px; box-shadow: 0 1px 3px rgb(60 64 67 / 0.3), 0 4px 8px 3px rgb(60 64 67 / 0.15); }
+.lp-mb .lp-gf-dlg-head { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; margin: 0 -24px 12px; padding: 12px 24px; border-bottom: 1px solid #dadce0; }
+.lp-mb .lp-gf-dlg-trip { display: inline-flex; align-items: center; gap: 4px; font: 400 14px/1 Roboto, Arial, sans-serif; color: #3c4043; }
+.lp-mb .lp-gf-dlg-reset { font: 500 14px/1 "Google Sans", Roboto, Arial, sans-serif; color: #1a73e8; }
+.lp-mb .lp-gf-dlg-dates { display: flex; align-items: center; gap: 12px; margin-left: auto; height: 44px; padding: 0 16px; border: 2px solid #1a73e8; border-radius: 4px; color: #5f6368; font: 400 15px/1 Roboto, Arial, sans-serif; }
+.lp-mb .lp-gf-dlg-dates .is-set { color: #202124; }
+.lp-mb .lp-gf-dlg-dates i { width: 1px; height: 24px; background: #dadce0; }
+.lp-mb .lp-trip-picker h4 { margin: 4px 0 6px; font: 500 14px/1.4 "Google Sans", Roboto, Arial, sans-serif; }
+.lp-mb .lp-trip-cal { gap: 0; }
+.lp-mb .lp-trip-dow { font: 500 11px/24px Roboto, Arial, sans-serif; }
+.lp-mb .lp-trip-day { position: relative; display: grid; grid-template-rows: auto auto; align-content: center; justify-items: center; gap: 1px; min-height: 40px; border-radius: 0; background: transparent; }
+.lp-mb .lp-trip-daynum { position: relative; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font: 400 13px/1 Roboto, Arial, sans-serif; color: #202124; }
+.lp-mb .lp-trip-day small { position: relative; z-index: 1; font: 400 9.5px/1 Roboto, Arial, sans-serif; color: #70757a; }
+.lp-mb .lp-trip-day small.is-cheap { color: #188038; font-weight: 500; }
+.lp-mb .lp-trip-day.is-on { background: transparent; color: inherit; }
+.lp-mb .lp-trip-day.is-on .lp-trip-daynum { background: #1a73e8; color: #fff; }
+.lp-mb .lp-trip-day.is-on small { color: #1a73e8; }
+.lp-mb .lp-trip-day.is-range::before, .lp-mb .lp-trip-day.is-start::before, .lp-mb .lp-trip-day.is-end::before { content: ""; position: absolute; top: 7px; height: 26px; left: 0; right: 0; background: #e8f0fe; }
+.lp-mb .lp-trip-day.is-start::before { left: 50%; }
+.lp-mb .lp-trip-day.is-end::before { right: 50%; }
+.lp-mb .lp-trip-done { height: 36px; padding: 0 24px; border-radius: 999px; margin-top: 4px; }
+
+/* Results: Google's row, with the price green when it is the lowest. */
+.lp-mb .lp-trip-flight { grid-template-columns: 32px 1.4fr 1.2fr 1fr 0.8fr 1fr 96px; gap: 16px; }
+.lp-mb .lp-trip-times { font: 400 16px/1.3 "Google Sans", Roboto, Arial, sans-serif; color: #202124; }
+.lp-mb .lp-trip-stops { font: 400 14px/1.3 Roboto, Arial, sans-serif; color: #202124; }
+.lp-mb .lp-trip-price.is-low { color: #188038; }
+
+/* Aerolume's seat map: a cabin outline with column letters, empty seats, taken seats greyed, the legroom row tinted, the chosen
+   seat filled with a tick, and a legend. */
+.lp-mb .lp-trip-seatmap { gap: 6px; padding: 16px 28px 18px; border: 2px solid #d6deec; border-radius: 48px 48px 16px 16px; background: #fbfcfe; }
+.lp-mb .lp-trip-seathead span { width: 30px; text-align: center; font: 600 11px/1 "Inter", system-ui, sans-serif; color: #7a86a3; }
+.lp-mb .lp-trip-seat { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1.5px solid #a9bbe0; border-radius: 8px 8px 5px 5px; background: #fff; font: 700 13px/1 "Inter", system-ui, sans-serif; color: #fff; }
+.lp-mb .lp-trip-seat.is-legroom { border-color: #3a6fd8; background: #eef3fd; }
+.lp-mb .lp-trip-seat.is-taken { border-color: #e1e4ea; background: #e9ebf0; }
+.lp-mb .lp-trip-seat.is-on { border-color: #1f3d8f; background: #1f3d8f; color: #fff; }
+.lp-mb .lp-trip-aisle { width: 24px; font: 500 11px/1 "Inter", system-ui, sans-serif; }
+.lp-mb .lp-trip-legend { display: flex; align-items: center; gap: 16px; margin-top: 12px; font: 400 12px/1 "Inter", system-ui, sans-serif; color: #5a6480; }
+.lp-mb .lp-trip-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.lp-mb .lp-trip-legend .lp-trip-seat { width: 14px; height: 14px; border-radius: 4px 4px 3px 3px; }
+.lp-mb .lp-trip-legend b { margin-left: auto; font-weight: 600; color: #1f3d8f; }
+
+/* The e-ticket fits the window: the note under the barcode goes. */
+.lp-mb .lp-trip-barcode + p, .lp-mb .lp-trip-ticket > p:last-child { display: none; }
+.lp-mb .lp-gf-search .lp-trip-picker { top: -96px; }
+.lp-mb .lp-trip-seatmap { justify-self: center; width: fit-content; margin: 0 auto; }
+.lp-mb .lp-trip-barcode { height: 26px; }

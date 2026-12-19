@@ -1,0 +1,27 @@
+/* Hover: every icon and button shows a caption (data-tip) and a rounded fill behind it, so it
+   reads as a button. The caption is a light box with dark text, just above the element. */
+
+/* The caption box itself; web/src/tooltip.ts places it on <body> so nothing clips it. */
+.tip-box {
+  position: fixed; z-index: 1000; width: max-content; max-width: 280px; padding: 8px 12px; border-radius: 8px;
+  font: calc(400 + var(--w-lift)) 14px/20px var(--font); text-align: left; color: #151613; background: #fafaf9;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.25); pointer-events: none;
+  transform-origin: center; animation: tip-in 150ms ease both;
+}
+.tip-box.tip-rail { animation-name: tip-in-rail; }
+/* Leaving: the same 150ms ease, reversed (tooltip.ts keeps the box for this long before hiding it). */
+.tip-box.leaving { animation: tip-out 150ms ease both; }
+.tip-box.tip-rail.leaving { animation-name: tip-out-rail; }
+@keyframes tip-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.95); } }
+@keyframes tip-out-rail { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-8px) scale(0.95); } }
+@keyframes tip-fade-out { from { opacity: 1; } to { opacity: 0; } }
+.tip-box[hidden] { display: none; }
+/* Caption enter (measured): 150ms ease, opacity 0→1 and scale .95→1; rail captions also slide 8px from the rail. */
+@keyframes tip-in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: none; } }
+@keyframes tip-in-rail { from { opacity: 0; transform: translateX(-8px) scale(0.95); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tip-box, .tip-box.tip-rail { animation-name: tip-fade; } }
+@keyframes tip-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.t-icon-btn:hover:not(:disabled), .t-pill:hover:not(:disabled) { background: var(--t-raised); }
+/* The rail's hover changes only the icon's colour, at once (the reference's); the active circle keeps its fill. */
+.rail .rail-icon:hover { color: var(--rail-icon-on); }

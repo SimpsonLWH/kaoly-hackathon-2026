@@ -1,0 +1,107 @@
+/* The threads sidebar's extras: the row's hover actions, the preview card, filter chips, the row menu.
+   The sidebar's own layout is in threads.css. */
+
+.t-count { font: calc(400 + var(--w-lift)) 12px/16px var(--font); color: var(--t-text-3); }
+.t-side-search { height: 34px; padding: 0 12px; border-radius: 8px; background: var(--t-raised); border: 1px solid var(--t-line); color: var(--t-text); font: calc(400 + var(--w-lift)) 14px/20px var(--font); outline: 0; }
+/* The chip row (measured): 6px 8px padding, 4px apart, scrolling sideways (no bar) when it runs out of room. */
+.t-chips { display: flex; flex-wrap: nowrap; gap: 4px; padding: 6px 8px; overflow-x: auto; scrollbar-width: none; }
+.t-chips::-webkit-scrollbar { display: none; }
+.t-chip { flex: none; height: 24px; padding: 0 8px; border-radius: 999px; background: transparent; color: var(--t-text-2); font: var(--ty-chip); letter-spacing: var(--ty-chip-ls); }
+.t-chip:hover { background: var(--t-raised); color: var(--t-text); }
+.t-chip.on { color: var(--t-text); background: var(--t-raised); }
+.t-spin { flex: none; width: 12px; height: 12px; border-radius: 999px; border: 2px solid var(--t-line); border-top-color: var(--t-accent); animation: t-spin 0.8s linear infinite; }
+@keyframes t-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .t-spin { animation-duration: 2.4s; } }
+.t-row-wrap { position: relative; border-radius: 8px; }
+.t-row-wrap:hover, .t-row-wrap.on { background: var(--t-raised); }
+.t-row-wrap .t-row { background: transparent; }
+.t-row-actions { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: inline-flex; gap: 2px; background: var(--t-pane-strong); border-radius: 999px; opacity: 0; pointer-events: none; }
+.t-row-wrap:hover .t-row-actions, .t-row-wrap:focus-within .t-row-actions { opacity: 1; pointer-events: auto; }
+.t-row-wrap .t-row-text { padding-right: 56px; }
+.t-row-preview { display: inline; }
+/* The row menu and the preview card are fixed to the viewport (positioned from the row), opaque, and
+   sit above everything. Their colours are solid so text behind never shows through. */
+.row-menu { position: fixed; z-index: 60; width: 232px; max-height: calc(100dvh - 24px); overflow-y: auto; padding: 6px; border-radius: 10px; background: var(--t-solid); border: 1px solid var(--t-line); color: var(--t-text); box-shadow: 0 16px 40px rgb(0 0 0 / 0.3);  transform-origin: top right; }
+.row-menu .pop-row { height: 33px; }
+.row-menu .pop-row:disabled { color: var(--t-text-3); cursor: default; }
+.row-menu .pop-row.indent { padding-left: 24px; }
+.row-menu .t-empty.indent { padding-left: 24px; }
+.row-card { position: fixed; z-index: 60; width: 300px; padding: 12px 14px; border-radius: 12px; background: var(--t-solid); border: 1px solid var(--t-line); color: var(--t-text); box-shadow: 0 16px 40px rgb(0 0 0 / 0.3); pointer-events: none; animation: row-in 160ms ease-out; }
+@keyframes row-in { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .row-menu, .row-card { animation: none; } }
+.row-card-title { unicode-bidi: isolate; font: 600 15px/20px var(--font); color: var(--t-text); margin-bottom: 6px; }
+.row-card-by { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.row-card-line { font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--t-text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The inline collection field (measured): 24px tall, 6px radius, raised fill, a light 1px ring, 8px in. */
+.t-add-form { padding: 0 14px 0 8px; }
+.t-add-form input { width: 100%; height: 24px; padding: 0 8px; border-radius: 6px; border: 0; background: var(--t-raised); box-shadow: 0 0 0 1px rgb(250 250 250 / 0.4); color: var(--t-text); font: calc(400 + var(--w-lift)) 14px/21px var(--font); outline: 0; }
+.t-add-form input::placeholder { color: var(--t-text-3); }
+.t-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.t-feed-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; }
+.t-feed-open { flex: 1; min-width: 0; display: grid; gap: 2px; text-align: left; }
+.t-muted-line { font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--t-text-3); padding: 24px; }
+.agent-avatar img { display: block; width: 40px; height: 40px; object-fit: contain; }
+.agent-avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; overflow: hidden; background: color-mix(in oklch, var(--agent, var(--agent-bean)) 22%, transparent); color: var(--agent, var(--agent-bean)); font: 600 16px/1 var(--font); flex: none; }
+.t-square { margin-top: 8px; }
+
+/* The sidebar section (measured at 1440): the heading row is 24px, 8px in from the sidebar, grey
+   14px text. Hover brightens it and slides it 16px right to show a 12px chevron (150ms). The filter and
+   manage buttons are 24px squares at the right. Rows and the empty line start 16px in. */
+.t-sec-head { display: flex; align-items: center; gap: 4px; height: 24px; margin: 0 8px; padding-right: 6px; }
+.t-sec-title {
+  position: relative; display: flex; align-items: center; flex: 1; min-width: 0; padding: 4px 0; border-radius: 6px;
+  font: calc(400 + var(--w-lift)) 14px/21px var(--font); color: var(--t-text-2); text-align: left; transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.t-sec-chev {
+  position: absolute; left: 0; top: 50%; display: grid; width: 0; height: 12px; margin-top: -6px; opacity: 0; overflow: hidden;
+  transform: rotate(90deg); transition: width 150ms cubic-bezier(0.4, 0, 0.2, 1), opacity 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.t-sec-label { transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1); }
+.t-sec-title:hover, .t-sec-title:focus-visible { color: var(--t-text); }
+.t-sec-title:hover .t-sec-chev, .t-sec-title:focus-visible .t-sec-chev, .t-sec-title.closed .t-sec-chev { opacity: 1; width: 12px; }
+.t-sec-title:hover .t-sec-label, .t-sec-title:focus-visible .t-sec-label, .t-sec-title.closed .t-sec-label { transform: translateX(16px); }
+.t-sec-title.closed .t-sec-chev { transform: none; }
+.t-sec-btn { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 6px; color: var(--t-text-2); transition: background-color 150ms, color 150ms; }
+.t-sec-btn:hover, .t-sec-btn.on { background: var(--t-raised); color: var(--t-text); }
+.t-sec-body { overflow: hidden; }
+.t-side .t-collection + .t-collection { margin-top: 16px; }
+.t-side .t-collection .t-empty { padding: 8px 16px; font: calc(400 + var(--w-lift)) 14px/21px var(--font); color: var(--t-text-3); }
+@media (prefers-reduced-motion: reduce) {
+  .t-sec-title, .t-sec-chev, .t-sec-label { transition: none; }
+}
+
+/* The heading menus (Filter Recents, Manage …), measured: 208px, 4px padding, 6px radius on the
+   popover surface, 33px rows. The filter's rows are checkbox rows: the source's icon, its name,
+   and the tick in a 32px column at the right, under a "Show in Recents" title. */
+.sec-menu { position: fixed; z-index: 60; display: grid; min-width: 208px; max-width: calc(100vw - 16px); padding: 4px; border-radius: 6px; background: var(--t-popover); color: var(--t-text); box-shadow: 0 0 0 1px var(--t-line), 0 2px 8px rgb(0 0 0 / 0.15), 0 0 2px rgb(0 0 0 / 0.1); }
+.sec-menu .pop-row { height: 33px; padding: 6px 8px; border-radius: 4px; font: calc(400 + var(--w-lift)) 14px/21px var(--font); letter-spacing: 0.28px; }
+.sec-menu .pop-row:hover, .sec-menu .pop-row:focus-visible { background: var(--t-highlight); outline: 0; }
+.sec-menu .pop-row.with-icon { gap: 8px; white-space: nowrap; }
+.sec-menu .pop-row.with-icon svg { color: var(--t-text); }
+.sec-menu .pop-row.danger, .sec-menu .pop-row.danger svg { color: var(--t-danger); }
+.sec-menu .sec-checkrow { position: relative; padding-right: 32px; }
+.sec-title { padding: 6px 8px; font: 500 12px/18px var(--font); letter-spacing: 0.24px; color: var(--t-text-2); }
+.sec-icon { display: grid; place-items: center; width: 16px; height: 16px; flex: none; color: var(--t-text); }
+.sec-icon .t-chip-face { width: 16px; height: 16px; }
+.sec-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sec-check { position: absolute; right: 8px; top: 50%; display: grid; place-items: center; width: 16px; height: 16px; margin-top: -8px; color: var(--t-text); }
+
+/* The New ⌄ control: one 28px raised pill split in two, New on the left and the destination chevron on the
+   right; each half lights on its own. */
+.t-new { display: inline-flex; align-items: center; height: 28px; border-radius: 999px; background: var(--t-raised); flex: none; }
+.t-new-main, .t-new-chev { display: inline-flex; align-items: center; height: 28px; color: var(--t-text); font: 525 12px/18px var(--font); letter-spacing: 0.02em; transition: background-color 150ms; }
+.t-new-main { gap: 6px; padding: 0 6px 0 10px; border-radius: 999px 0 0 999px; }
+/* With no destination menu beside it (features.ts), New is a whole pill. */
+.t-new-main:only-child { padding-right: 10px; border-radius: 999px; }
+.t-new-chev { padding: 0 8px 0 4px; border-radius: 0 999px 999px 0; color: var(--t-text-2); }
+.t-new-main:hover, .t-new-chev:hover, .t-new.on .t-new-chev { background: var(--t-highlight); color: var(--t-text); }
+/* "New thread destination" (measured): 177px, 4px padding, 33px rows; the tip card sits inside. */
+.new-menu { position: fixed; z-index: 60; display: grid; width: 177px; padding: 4px; border-radius: 6px; background: var(--t-popover); color: var(--t-text); box-shadow: 0 0 0 1px var(--t-line), 0 2px 8px rgb(0 0 0 / 0.15), 0 0 2px rgb(0 0 0 / 0.1); }
+.new-row { display: flex; align-items: center; gap: 8px; height: 33px; padding: 6px 8px; border-radius: 4px; text-align: left; color: var(--t-text); font: calc(400 + var(--w-lift)) 14px/21px var(--font); letter-spacing: 0.28px; }
+.new-row:hover, .new-row:focus-visible { background: var(--t-highlight); outline: 0; }
+.new-row-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.new-tip { position: relative; margin: 4px; padding: 12px 12px 12px; border-radius: 6px; background: var(--t-raised); color: var(--t-text-2); }
+.new-tip-icons { display: flex; gap: 6px; margin-bottom: 8px; color: var(--t-text-2); }
+.new-tip p { font: calc(400 + var(--w-lift)) 12px/18px var(--font); letter-spacing: 0.24px; }
+.new-tip-x { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; color: var(--t-text-2); }
+.new-tip-x:hover { background: var(--t-highlight); color: var(--t-text); }

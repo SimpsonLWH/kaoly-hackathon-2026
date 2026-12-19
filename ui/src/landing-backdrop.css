@@ -1,0 +1,30 @@
+/* The landing backdrop: one fixed layer per section colour, behind the whole page. Sections are transparent and show it.
+   The layers stack in DOM order; each later layer is revealed by its boundary's transition, set from landing-backdrop.tsx. */
+.lp { isolation: isolate; }
+.lp-bd { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.lp-bd-layer {
+  position: absolute;
+  inset: 0;
+  background-color: var(--surface-page);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  will-change: clip-path, mask-position;
+}
+/* The first layer is the base: it is always fully shown. */
+.lp-bd-layer:first-child { background-color: transparent; }
+/* A white layer carries a faint paper grain: a fractal noise over the flat white. */
+.lp-bd-paper {
+  background-color: #fbf9f5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* Under reduced motion each layer crossfades over 300ms instead of moving. */
+.lp-bd-reduce { transition: opacity 300ms ease; }
+/* Layers that start hidden, before their transition has run. */
+.lp-bd-rise, .lp-bd-brush, .lp-bd-iris, .lp-bd-wave, .lp-bd-drift, .lp-bd-arc { clip-path: inset(100% 0 0 0); }
+.lp-bd-brush { clip-path: none; mask-position: 135% 50%; }
+.lp-bd-wave { clip-path: none; mask-position: 0% 0%; mask-size: 100% 200%; mask-repeat: no-repeat; }
+.lp-bd-iris, .lp-bd-arc, .lp-bd-drift { clip-path: circle(0 at 50% 50%); }
+.lp-bd-drift { clip-path: polygon(0 0, 0 0, -30% 100%, 0 100%); }
+.lp-bd-arc { clip-path: ellipse(150% 0vh at 50% 0%); }
+.lp-bd-reduce.lp-bd-rise, .lp-bd-reduce.lp-bd-brush, .lp-bd-reduce.lp-bd-iris, .lp-bd-reduce.lp-bd-wave, .lp-bd-reduce.lp-bd-drift, .lp-bd-reduce.lp-bd-arc { clip-path: none; mask-image: none; opacity: 0; }

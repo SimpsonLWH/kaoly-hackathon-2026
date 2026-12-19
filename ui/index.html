@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf7" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141513" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Pemblo does all your work for you, and asks when it really counts." />
+    <meta property="og:description" content="Pemblo does all your work for you, and asks when it really counts." />
+    <meta property="og:title" content="Pemblo: meet your Pemble" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Pemblo" />
+    <meta property="og:url" content="https://pemblo.com/" />
+    <meta property="og:image" content="https://pemblo.com/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Pemblo: Pip beside the Pemblo wordmark, above the app saying Good morning, Ash" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Pemblo: meet your Pemble" />
+    <meta name="twitter:description" content="Pemblo does all your work for you, and asks when it really counts." />
+    <meta name="twitter:image" content="https://pemblo.com/og.jpg" />
+    <link rel="canonical" href="https://pemblo.com/" />
+    <title>Pemblo</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/NeueRegrade-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/NeueRegrade-Medium.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- What Pemblo is, for search engines and AI search (schema.org). -->
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://pemblo.com/#org", "name": "Pemblo", "url": "https://pemblo.com/", "logo": "https://pemblo.com/logo.png", "description": "Pemblo does all your work for you, and asks when it really counts."}, {"@type": "WebSite", "@id": "https://pemblo.com/#site", "name": "Pemblo", "url": "https://pemblo.com/", "publisher": {"@id": "https://pemblo.com/#org"}}, {"@type": "SoftwareApplication", "name": "Pemblo", "applicationCategory": "ProductivityApplication", "operatingSystem": "Web", "url": "https://pemblo.com/", "publisher": {"@id": "https://pemblo.com/#org"}, "description": "Pemblo is an AI assistant, your Pemble, that does your work for you: it sends your emails, books your flights, sorts your calendar, writes your notes and buys your stuff, and nothing goes out without your yes. It is in early access through a waitlist."}]}</script>
+    <!-- Shown until the app starts, so a slow link shows a calm page and a pulsing dot, not a blank screen. Inline because the
+         stylesheet may not have arrived yet; the app replaces the whole root when it mounts. -->
+    <style>
+      #boot { position: fixed; inset: 0; display: grid; place-items: center; background: rgb(251 250 247); }
+      #boot i { width: 14px; height: 14px; border-radius: 50%; background: rgb(25 25 21 / 0.35); animation: boot-pulse 1.2s ease-in-out infinite alternate; }
+      @keyframes boot-pulse { from { opacity: 0.25; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+      @media (prefers-color-scheme: dark) {
+        #boot { background: rgb(20 21 19); }
+        #boot i { background: rgb(250 250 249 / 0.4); }
+      }
+      @media (prefers-reduced-motion: reduce) { #boot i { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div id="boot" aria-hidden="true"><i></i></div>
+      <!-- The landing page's words as plain HTML, for crawlers and AI tools that do not run JavaScript. Visually hidden; the app
+           replaces it the moment it starts. Keep it to text the page itself shows. -->
+      <div style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">
+        <h1>Meet your Pemble.</h1>
+        <p>Pemblo does all your work for you, and asks when it really counts.</p>
+        <h2>Your Pemble does the work, not just the talking.</h2>
+        <h2>Nothing goes out without your yes.</h2>
+        <h2>Your Pemble can reach a friend's Mac.</h2>
+        <h2>Your Pemble has its own browser.</h2>
+        <p>It does the searching, the forms and the checkout. You just pack.</p>
+        <h2>How your morning looks with Pemblo.</h2>
+        <h2>Your Pemble remembers, and shows you where from.</h2>
+        <h2>So many Pembles to choose from.</h2>
+        <p>Every Pemble has its own style. Pick yours when you join.</p>
+        <ul>
+          <li>Pip sends your emails</li>
+          <li>Dash books your flights</li>
+          <li>Juno sorts your calendar</li>
+          <li>Moss writes your notes</li>
+          <li>Bruno buys your stuff</li>
+        </ul>
+        <h2>We're letting people in a few at a time.</h2>
+        <p>Join now to be early: the waitlist is at <a href="https://pemblo.com/">pemblo.com</a>.</p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

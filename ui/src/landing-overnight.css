@@ -1,0 +1,110 @@
+/* The overnight morning brief (landing.tsx, OvernightScene). A white card in the app's own card shape, with the text fully dark.
+   The glow behind the stack lifts the golden texture under the heading and card, so both clear 4.5:1 against it. */
+.lp-ov-stick { position: sticky; padding-top: var(--lp-size-104); }
+/* The heading stays put while the card grows under it: the stage starts its content at the top, not centred. */
+.lp-overnight .lp-ov-stick { align-content: start; }
+.lp-overnight .lp-h2 { position: relative; z-index: 1; }
+.lp-ov-wrap { position: relative; width: min(720px, 100%); margin-inline: auto; }
+.lp-ov-glow {
+  position: absolute;
+  inset: -64px -96px;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(closest-side, var(--surface-page) 62%, transparent);
+  opacity: 0.92;
+}
+.lp-ov-card {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 24px 28px 22px;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #1a1a1a;
+  text-align: left;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 18px 40px -12px rgb(40 20 10 / 0.35);
+}
+.lp-ov-head { display: flex; align-items: center; gap: 10px; }
+.lp-ov-avatar { width: 32px; height: 32px; border-radius: 50%; }
+.lp-ov-who { margin: 0; font-size: 14px; line-height: 20px; color: #1a1a1a; }
+.lp-ov-title { margin: 6px 0 14px; font-size: 22px; line-height: 28px; font-weight: 600; color: #1a1a1a; }
+.lp-ov-rows { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.lp-ov-row { overflow: hidden; }
+.lp-ov-row + .lp-ov-row .lp-ov-row-in { border-top: 1px solid #eeeae3; }
+.lp-ov-row-in { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 0; }
+/* Each source sits on its own tinted tile, like the app's connection list. */
+.lp-ov-tile { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: #f4f1ec; }
+.lp-ov-tile.is-slack { background: #f6eef6; }
+.lp-ov-tile.is-gmail { background: #fbeeec; }
+.lp-ov-tile.is-browser { background: #f7ece4; color: #9a4f2c; }
+.lp-ov-tile.is-mac { background: #ecf0f5; color: #33475e; }
+.lp-ov-icon { display: block; color: inherit; }
+.lp-ov-text { min-width: 0; }
+.lp-ov-source { margin: 0 0 2px; font-size: 14px; line-height: 18px; font-weight: 600; color: #1a1a1a; }
+.lp-ov-line { margin: 0; font-size: 16px; line-height: 22px; color: #4a4640; }
+.lp-ov-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #f2efe9;
+  color: #1a1a1a;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.lp-ov-chip.is-needs { background: #fdf0d2; color: #7a4d00; }
+.lp-ov-chip.is-done { background: #e6f4ea; color: #1e6b35; }
+.lp-ov-chip.is-waiting { background: #f8e6dc; color: #8a3f1c; }
+.lp-ov-moss { position: absolute; top: -40px; right: -22px; z-index: 2; pointer-events: none; }
+.lp-ov-moss img { display: block; width: 96px; height: 96px; }
+@media (max-width: 820px) {
+  .lp-ov-card { padding: 20px 18px 18px; }
+  .lp-ov-row-in { grid-template-columns: 36px minmax(0, 1fr); gap: 12px; }
+  .lp-ov-tile { width: 36px; height: 36px; border-radius: 10px; }
+  .lp-ov-chip { grid-column: 2; justify-self: start; }
+  .lp-ov-moss { top: -30px; right: -8px; }
+  .lp-ov-moss img { width: 72px; height: 72px; }
+}
+
+/* Live replies and the one approval. A panel opens under its row's text: replies come in as small incoming lines with a soft
+   tint, and the train opens as a compact pay card with an Approve pill that turns to Booked. Rows sit a touch tighter so the
+   open panels still fit the screen. */
+.lp-ov-row-in { padding: 9px 0; row-gap: 0; }
+.lp-ov-title { margin-bottom: 8px; }
+.lp-ov-panel { grid-column: 2 / -1; overflow: hidden; }
+.lp-ov-ins { display: grid; gap: 4px; }
+.lp-ov-in { display: flex; align-items: baseline; gap: 6px; width: fit-content; max-width: 100%; margin: 6px 0 0; padding: 6px 12px; border-radius: 4px 14px 14px 14px; background: #f3f0ea; font-size: 14px; line-height: 19px; color: #2b2925; }
+.lp-ov-ins .lp-ov-in + .lp-ov-in { margin-top: 0; }
+.lp-ov-in b { font-weight: 600; white-space: nowrap; }
+.lp-ov-pay { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 8px; padding: 10px 12px 10px 14px; border: 1px solid #ece6dc; border-radius: 12px; background: #fbf8f3; }
+.lp-ov-pay-what { display: grid; gap: 2px; min-width: 0; }
+.lp-ov-pay-what b { font-size: 14px; line-height: 18px; font-weight: 600; color: #1a1a1a; }
+.lp-ov-pay-what span { font-size: 13px; line-height: 18px; color: #5a554d; }
+.lp-ov-btn { flex: none; display: inline-flex; align-items: center; height: 32px; padding: 0 16px; border-radius: 999px; background: #1a1a1a; color: #fff; font-size: 13px; font-weight: 600; transition: background-color 200ms ease, color 200ms ease; }
+.lp-ov-btn.is-done { background: #e6f4ea; color: #1e6b35; }
+.lp-ov-wrap .lp-cursor-host { z-index: 3; }
+@media (max-width: 820px) {
+  .lp-ov-panel { grid-column: 2; }
+  .lp-ov-pay { flex-wrap: wrap; }
+}
+/* The source leads its line, so each row is one line until a reply opens under it. */
+.lp-ov-line { font-size: 15.5px; line-height: 22px; }
+.lp-ov-line .lp-ov-source { display: inline; margin: 0 4px 0 0; font-size: 15.5px; line-height: 22px; font-weight: 600; color: #1a1a1a; }
+.lp-ov-row-in { grid-template-columns: 34px minmax(0, 1fr) auto; }
+.lp-ov-tile { width: 34px; height: 34px; border-radius: 10px; }
+.lp-ov-ins { display: flex; flex-wrap: wrap; gap: 6px; }
+.lp-ov-ins .lp-ov-in, .lp-ov-ins .lp-ov-in + .lp-ov-in { margin-top: 6px; }
+.lp-ov-ticket { display: flex; align-items: center; gap: 14px; margin-top: 8px; padding: 10px 14px 10px 10px; border: 1px solid #d9eedf; border-radius: 12px; background: #f3faf5; }
+.lp-ov-qr { display: block; flex: none; border-radius: 6px; box-shadow: 0 0 0 1px #e3e0da; }
+.lp-ov-ticket .lp-ov-pay-what b { color: #1e6b35; }
+/* The card has no title row of its own: "Pip · 7:02am" leads it. On short screens the heading runs on one line, so the card and
+   whichever panel is open fit under it. */
+.lp-ov-title { display: none; }
+.lp-ov-head { margin-bottom: 6px; }
+@media (min-width: 900px) and (max-height: 820px) {
+  .lp-overnight .lp-h2 { font-size: 44px; line-height: 1.1; white-space: nowrap; }
+}

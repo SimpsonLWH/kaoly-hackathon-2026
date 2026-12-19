@@ -1,0 +1,39 @@
+/* Agents working together: request cards and Settings → Sharing. */
+.team-requests { display: grid; gap: 12px; margin: 0 auto 20px; width: 100%; max-width: 640px; }
+.team-answer { width: 100%; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-hairline); background: transparent; color: inherit; font: var(--body); resize: vertical; }
+.topic-row, .share-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 8px 0; }
+.share-row { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.topic-weight { display: block; width: 64px; height: 4px; border-radius: 2px; background: var(--fill-subtle); overflow: hidden; }
+.topic-weight > span { display: block; height: 100%; background: var(--text-accent); }
+.topic-hidden summary { cursor: pointer; font: var(--detail); color: var(--text-secondary); padding: 6px 0; }
+.share-answer { display: block; font: var(--detail); color: var(--text-secondary); margin-top: 4px; white-space: pre-wrap; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font: var(--detail); background: var(--fill-subtle); }
+.chip button { color: var(--text-secondary); }
+.inline-add { display: flex; gap: 8px; margin-top: 8px; }
+.inline-add input { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line-hairline); background: transparent; color: inherit; font: var(--body); }
+@media (max-width: 480px) {
+  .topic-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .topic-weight { display: none; }
+  .inline-add { flex-direction: column; }
+}
+
+/* A shared team account: the account line, then who may use it. */
+.team-account {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 0;
+}
+.team-account + .team-account {
+  border-top: 1px solid var(--line-hairline);
+}
+.team-account-foot {
+  margin: 0;
+}
+.team-account .team-member-head .settings-row-text {
+  flex: 1;
+  min-width: 0;
+  align-items: flex-start;
+  text-align: left;
+}

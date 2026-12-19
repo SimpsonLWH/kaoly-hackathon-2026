@@ -1,0 +1,154 @@
+/* The message style inside a thread: no bubbles, the name in small caps with the time, the body at
+   16px over 1.6. The status strip sits attached to the top of the composer, in Pemblo's accent tint. */
+
+.threads-main .job .bubble-row { gap: 12px; }
+.threads-main .job .bubble {
+  background: none; border: 0; box-shadow: none; padding: 0; max-width: none;
+  color: var(--t-text); font: var(--ty-body); letter-spacing: var(--ty-body-ls);
+}
+.threads-main .job .bubble-row .avatar { border-radius: 6px; }
+.threads-main .job .bubble.self { background: none; color: var(--t-text); }
+.threads-main .job .bubble-author,
+.threads-main .job .bubble-from,
+.threads-main .job .host-when {
+  font: var(--ty-time); letter-spacing: var(--ty-time-ls); color: var(--t-text-3);
+}
+.threads-main .job .bubble-author { font: var(--ty-name); letter-spacing: var(--ty-name-ls); text-transform: none; color: var(--t-text); margin-bottom: 0; }
+.threads-main .job .host { font: var(--ty-body); letter-spacing: var(--ty-body-ls); color: var(--t-text); }
+.threads-main .job .host.muted { color: var(--t-text-2); }
+
+.threads-main .job .status-strip {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 -1px;
+  padding: 10px 14px; border-radius: 16px 16px 0 0;
+  background: var(--composer-bg); border: 1px solid var(--composer-ring); border-bottom: 0;
+  font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--composer-ink);
+  /* The strip is part of the composer, so its words take the composer's colours, the sweep included:
+     the agent's name in its ink, the status in its muted colour (AA in both themes). */
+  --text-primary: var(--composer-ink); --text-secondary: var(--composer-muted);
+}
+.threads-main .job .status-strip-who { flex: none; color: var(--composer-ink); }
+/* The strip and the message box are one piece: the box loses its top corners and the line between
+   them, so they read as a tab on the box, not two boxes stacked. */
+.threads-main .job .job-composer:has(.status-strip) .composer,
+.threads-main .job .job-composer:has(.status-strip) .needs-go {
+  border-top-left-radius: 0; border-top-right-radius: 0;
+}
+
+.thread-problem { margin: 6px 16px 0; }
+
+/* The message hover (measured on the reference, 11 Nov): the message is a card the column's full width,
+   4px 6px padding, 12px radius (the avatar 6px in, the text 48px in); on hover it takes a soft fill, and a
+   bar sits centred on its top edge, 8px in from the right: 👍 ✅ 🎉, Add reaction and More actions, 32px
+   buttons with 14px glyphs on the page colour with a hairline, 8px radius. Both appear and go at once (no
+   transition on either). The card's 4px top and bottom padding is taken back by a negative margin. */
+.threads-main .job {
+  --t-row-hover: rgb(244 244 240 / 0.8); --t-bar-hover: rgb(244 244 245); --t-bar-hover-ink: rgb(24 24 27);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .threads-main .job {
+    --t-row-hover: rgb(37 38 34 / 0.8); --t-bar-hover: rgb(46 48 44); --t-bar-hover-ink: rgb(250 250 250);
+  }
+}
+:root[data-theme="dark"] .threads-main .job {
+  --t-row-hover: rgb(37 38 34 / 0.8); --t-bar-hover: rgb(46 48 44); --t-bar-hover-ink: rgb(250 250 250);
+}
+.threads-main .job .bubble-row { position: relative; padding: 4px 6px; margin: 0; border-radius: 12px; }
+.threads-main .job .bubble-row:hover,
+.threads-main .job .bubble-row:has(.thr-actions.open),
+.threads-main .job .bubble-row:focus-within { background: var(--t-row-hover); }
+.threads-main .job .thr-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+/* With no reaction counts under it, the actions hold only the floating bar, so they take no room: a one-line message is
+   53px tall, as the reference's (4 + 21 + 24.4 + 4). */
+@media (hover: hover) {
+  .threads-main .job .bubble-stack > .thr-actions:not(:has(.thr-counts)) { margin-top: -2px; }
+}
+.threads-main .job .thr-bar {
+  position: absolute; top: -17px; right: 8px; z-index: 2; display: flex;
+  background: var(--t-page); border: 1px solid var(--t-line); border-radius: 8px;
+  visibility: hidden;
+}
+.threads-main .job .bubble-row:hover .thr-bar,
+.threads-main .job .thr-actions.open .thr-bar,
+.threads-main .job .thr-actions:focus-within .thr-bar { visibility: visible; }
+.threads-main .job .thr-react { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--t-text); font-size: 14px; line-height: 1; }
+.threads-main .job .thr-react:hover, .threads-main .job .thr-react.on { background: var(--t-bar-hover); color: var(--t-bar-hover-ink); }
+.threads-main .job .thr-react:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+/* Reactions anyone made: a pill per emoji with its count; yours in the accent tint. */
+.threads-main .job .thr-counts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.threads-main .job .thr-count {
+  display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 999px;
+  border: 1px solid var(--t-line); color: var(--t-text-2); font: 500 12px/18px var(--font); letter-spacing: 0.19px;
+}
+.threads-main .job .thr-count:hover { background: var(--t-raised); color: var(--t-text); }
+.threads-main .job .thr-count.on { background: var(--t-accent-fill); border-color: var(--t-accent); color: var(--t-text); }
+/* Under an answer: Branch, Share and Copy, 28px, always in view. */
+.threads-main .job .thr-under { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+.threads-main .job .thr-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: var(--t-text-2); }
+.threads-main .job .thr-icon:hover, .threads-main .job .thr-icon.on { color: var(--t-text); background: var(--t-raised); }
+.threads-main .job .thr-note { font: var(--ty-chip); letter-spacing: var(--ty-chip-ls); color: var(--t-text-2); }
+
+/* The bar's popovers, drawn in the body: the menu (183px, 4px padding, 33px rows with icons) and
+   its emoji picker (296 by 340: a search row, then 12px group headings over a nine-wide grid). */
+.thr-pop {
+  position: fixed; z-index: 70; display: flex; flex-direction: column; background: var(--t-popover); color: var(--t-text);
+  border-radius: 6px; box-shadow: 0 0 0 1px var(--t-line), 0 2px 8px rgb(0 0 0 / 0.15), 0 0 2px rgb(0 0 0 / 0.1);
+}
+.thr-pop-menu { padding: 4px; }
+.thr-menu-row {
+  display: flex; align-items: center; gap: 8px; height: 33px; padding: 6px 8px; border-radius: 4px; text-align: left;
+  color: var(--t-text); font: calc(400 + var(--w-lift)) 14px/21px var(--font); letter-spacing: 0.28px; white-space: nowrap;
+}
+.thr-menu-row:hover, .thr-menu-row:focus-visible { background: var(--t-highlight); outline: 0; }
+.thr-pop-dialog { height: 340px; overflow: hidden; }
+.emoji-picker { display: flex; flex-direction: column; height: 100%; }
+.emoji-search { display: flex; align-items: center; gap: 8px; flex: none; height: 37px; padding: 0 12px; border-bottom: 1px solid var(--t-line); color: var(--t-text-3); }
+.emoji-search input { flex: 1; min-width: 0; height: 100%; padding: 8px 10px 8px 0; background: transparent; border: 0; outline: 0; color: var(--t-text); font: calc(400 + var(--w-lift)) 14px/21px var(--font); }
+.emoji-search input::placeholder { color: var(--t-text-3); }
+.emoji-search input::-webkit-search-cancel-button { display: none; }
+.emoji-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 4px 4px; overscroll-behavior: contain; }
+.emoji-head { padding: 10px 4px 4px; font: 500 12px/18px var(--font); letter-spacing: 0.24px; color: var(--t-text-3); }
+.emoji-grid { display: grid; grid-template-columns: repeat(9, 32px); }
+.emoji-cell { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; font-size: 18px; line-height: 1; }
+.emoji-cell:hover, .emoji-cell:focus-visible { background: var(--t-highlight); outline: 0; }
+.emoji-empty { padding: 12px 8px; font: calc(400 + var(--w-lift)) 13px/18px var(--font); color: var(--t-text-3); }
+
+.threads-main .job .t-day { margin: 8px 0 0; }
+
+/* The agent's avatar in a message: the mascot, round, cropped to its face. */
+
+/* The typing tab (measured on the reference, 11 Nov, the owner's recording at 31 s): 12px in from each side of the box,
+   31px of it above the box's top edge and the rest tucked under it, 12px top corners, no border. Its fill is the agent's
+   colour mixed into the page (--typing-mix). The agent peeks up 12px in from the left, its top 7.5px down, cut by the
+   box's edge; the line starts 45px in, 12px/18px, muted, the name in the hand face at the reference's cap height (8.5px),
+   its letters as far apart as the reference's (1.5-3px; our face's letters are wider, so the name runs longer). */
+.threads-main .job .typing-tab {
+  position: relative; z-index: 0; height: 44px; margin: 0 12px -13px; padding: 7px 12px 0 45px; overflow: hidden;
+  border-radius: 12px 12px 0 0;
+  background: color-mix(in srgb, var(--agent, var(--agent-bean)) var(--typing-mix), var(--composer-bg));
+}
+.threads-main .job .job-composer > .typing-tab + .composer { z-index: 1; }
+.threads-main .job .typing-tab-mascot { position: absolute; left: 10px; top: 7.5px; width: 28px; height: 28px; }
+/* The line rests muted, its three dots shown; about once a second a bright band sweeps it left to right (measured frame by
+   frame: each point lit for about 300ms, the band crossing about 1050px a second, 0.98s apart, the first about 0.31s
+   after the tab comes in). The band is the text colour. */
+.threads-main .job .typing-tab-line {
+  display: inline-block; max-width: 100%; vertical-align: top;
+  font: calc(400 + var(--w-lift)) 12px/18px var(--font); color: transparent;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: linear-gradient(90deg, var(--composer-muted) 0 393px, var(--composer-ink) 550px, var(--composer-muted) 707px 100%)
+    -707px 0 / 1100px 100% no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+  animation: typing-sweep 0.98s linear 0.31s infinite backwards;
+}
+.threads-main .job .typing-tab-who {
+  font: 400 14.25px/18px var(--font-hand); letter-spacing: normal; text-transform: uppercase;
+}
+@keyframes typing-sweep {
+  0% { background-position: -707px 0; }
+  44.4%, 100% { background-position: -250px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .threads-main .job .typing-tab-line { animation: none; background: none; color: var(--composer-muted); }
+}
+/* Scrolled up while it shows, Jump to latest rides 12px above the tab, not over it. */
+.threads-main .job .job-composer:has(> .typing-tab) .t-jump { padding-bottom: 43px; }

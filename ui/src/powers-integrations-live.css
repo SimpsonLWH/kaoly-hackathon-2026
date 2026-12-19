@@ -1,0 +1,100 @@
+/* Powers > Integrations, measured from the reference (ui-map/powers-tabs/MEASURED.md, 1440x900, both themes).
+   Search 36 high, 8px corners; chips 33 high, pill; headings 16/24; cards 312x64 in three columns 12 apart, 8px corners, a hairline,
+   10 by 12 in, a 40px mark, the name 14/21 medium over one line 14/21 muted. */
+
+:root {
+  --pi-chip-on: rgb(244 244 240);
+  --pi-connected: rgb(34 139 74);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --pi-chip-on: rgb(37 38 34);
+    --pi-connected: rgb(92 201 128);
+  }
+}
+:root[data-theme="dark"] {
+  --pi-chip-on: rgb(37 38 34);
+  --pi-connected: rgb(92 201 128);
+}
+
+.pi { display: grid; max-width: 960px; }
+.pi-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--line-hairline);
+  border-radius: 8px;
+  background: var(--surface-card);
+  color: var(--text-tertiary);
+}
+.pi-search:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pi-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font: calc(400 + var(--w-lift)) 14px/21px var(--font);
+}
+.pi-search input::placeholder { color: var(--text-tertiary); }
+
+.pi-chips { display: flex; gap: 2px; margin-top: 12px; }
+.pi-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 33px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary);
+  font: 500 14px/21px var(--font);
+  cursor: pointer;
+}
+.pi-chip:hover { background: var(--fill-subtle); }
+.pi-chip.on { background: var(--pi-chip-on); }
+.pi-chip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pi-chip-count { color: var(--text-tertiary); font-weight: calc(400 + var(--w-lift)); font-size: 12px; }
+
+.pi-empty { margin: 24px 0 0; color: var(--text-tertiary); font: calc(400 + var(--w-lift)) 14px/21px var(--font); }
+.pi-section { margin-top: 16px; }
+.pi-section + .pi-section { margin-top: 40px; }
+.pi-heading { margin: 0 0 24px; font: 600 16px/24px var(--font); letter-spacing: -0.01em; color: var(--text-primary); }
+.pi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1100px) { .pi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .pi-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.pi-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--line-hairline);
+  border-radius: 8px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  text-align: left;
+  font: inherit;
+}
+button.pi-card { cursor: pointer; }
+button.pi-card:hover { background: var(--fill-subtle); }
+button.pi-card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pi-mark { display: grid; place-items: center; flex: none; width: 40px; height: 40px; }
+.pi-text { display: grid; min-width: 0; flex: 1; }
+.pi-name { font: 500 14px/21px var(--font); color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pi-line { font: calc(400 + var(--w-lift)) 14px/21px var(--font); color: var(--text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pi-connected { display: inline-flex; align-items: center; gap: 6px; }
+.pi-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pi-connected); flex: none; }
+
+/* The tab's page: 960 wide (the reference's x=380 to 1340 at 1440), the title at y=32, the search 24 under the lede. */
+.powers-page.pw-integrations { max-width: 960px; padding-top: 0; margin-top: -4px; }
+/* With the sub-nav folded (701-1023) the page's top padding is already the reference's 32 under the 56 bar, so no lift. */
+@media (min-width: 701px) and (max-width: 1023px) { .powers-page.pw-integrations { margin-top: 0; } }
+.pw-integrations .pw-head { margin-bottom: 24px; }

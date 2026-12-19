@@ -1,0 +1,190 @@
+/* The Team area: overview and members, inside the shared page frame. */
+/* The Team area at the approved reference's measured values (ui-map/team/SPEC.md): the page 32px in from the 224 sub-nav,
+   32px from the top, up to 1096 wide; the overview two columns (main, then a 384 column) 32 apart, stacking when narrow. */
+.section-main:has(> .team-page) { padding: 32px 32px 120px 32px; }
+.section-main > .team-page { max-width: 1096px; margin: 0; padding: 0; }
+.team-page-title { font: 600 24px/33.6px var(--font); letter-spacing: -0.025em; margin: 0 0 24px; }
+.team-section-title { font: 600 16px/24px var(--font); letter-spacing: normal; margin: 0 0 16px; }
+/* The title and View all share the row's top edge, as the reference's do (h3 and link both at y 345). */
+.team-section-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+.team-section-head .team-section-title { margin: 0; }
+.team-count { color: var(--text-tertiary); }
+.team-empty { display: grid; place-items: center; margin: 0; padding: 32px; border: 1px dashed var(--line-hairline); border-radius: 12px; font: calc(400 + var(--w-lift)) 14px/21px var(--font); color: var(--text-tertiary); }
+.team-overview { display: grid; grid-template-columns: minmax(0, 1fr) 384px; gap: 32px; align-items: start; }
+.team-overview-main { display: grid; gap: 32px; min-width: 0; }
+.team-quick { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 16px; border-radius: 12px; background: var(--team-quick); }
+.team-quick-label { margin-right: auto; font: calc(400 + var(--w-lift)) 14px/21px var(--font); color: var(--text-tertiary); }
+/* The small buttons: 32 tall, 12/18 medium, a hairline edge on 6px corners (View all has no edge). */
+.button.team-small { min-height: 0; height: 32px; padding: 0 12px; gap: 6px; border: 1px solid var(--line-hairline); border-radius: 6px; background: transparent; box-shadow: none; color: var(--text-primary); font: 500 12px/18px var(--font); letter-spacing: 0.02em; }
+.button.team-small:hover { background: var(--sub-hover); }
+.button.team-small.team-plain { border-color: transparent; }
+.team-people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.team-person { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 128px; padding: 16px; border-radius: 12px; background: var(--surface-card); box-shadow: var(--team-card-ring); min-width: 0; }
+.team-person-text { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.team-person-name { font: 500 14px/21px var(--font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The Pemble's name in spaced, muted caps, as the chat sidebar's header shows it. */
+.team-person-pemble { font: 500 12px/21px var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The Pemble drawn large in the bottom-right corner and cut by the card's edge, as the reference draws its assistant (about 100x110). */
+.team-person-face { position: absolute; right: -6px; bottom: -14px; width: 104px; height: 104px; pointer-events: none; }
+.team-person-face img, .team-lately-face img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.team-person-mark { position: relative; z-index: 1; grid-column: 1; grid-row: 2; align-self: end; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 25%; background: var(--sub-on); color: var(--text-primary); font: 500 10px/15px var(--font); }
+.team-lately { list-style: none; margin: 0; padding: 0; }
+.team-lately li { display: grid; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--line-hairline); font: calc(400 + var(--w-lift)) 14px/21px var(--font); }
+.team-lately li:last-child { border-bottom: 0; }
+.team-lately li.team-lately-pemble { grid-template-columns: minmax(0, 1fr) 48px; column-gap: 12px; }
+.team-lately-pemble .team-lately-text, .team-lately-pemble time { grid-column: 1; }
+.team-lately-who { font-weight: 500; }
+.team-lately-face { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 48px; height: 48px; padding: 4px; box-sizing: border-box; border-radius: 8px; border: 1px solid var(--line-hairline); background: var(--surface-card); }
+.team-lately time { font: calc(400 + var(--w-lift)) 12px/18px var(--font); color: var(--text-tertiary); }
+:root { --team-quick: rgb(244 244 240 / 0.5); --team-card-ring: 0 0 0 1px rgb(26 25 26 / 0.05), 0 1px 3px rgb(0 0 0 / 0.04), 0 0 1px rgb(0 0 0 / 0.04); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --team-quick: rgb(37 38 34 / 0.5); --team-card-ring: 0 0 0 1px rgb(255 255 255 / 0.08), 0 1px 3px rgb(0 0 0 / 0.1); }
+}
+:root[data-theme="dark"] { --team-quick: rgb(37 38 34 / 0.5); --team-card-ring: 0 0 0 1px rgb(255 255 255 / 0.08), 0 1px 3px rgb(0 0 0 / 0.1); }
+@media (max-width: 1279px) {
+  .team-overview { grid-template-columns: minmax(0, 1fr); }
+  .team-people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .section-main:has(> .team-page) { padding: 24px 16px 96px; }
+  .team-quick-label { flex-basis: 100%; }
+  .team-people { grid-template-columns: minmax(0, 1fr); }
+}
+
+
+/* The left column: the team switcher on top, a faint line above Settings. */
+.team-switch { position: relative; padding: 0 0 14px; }
+.team-switch-button { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--text-primary); font: 600 18px/27px var(--font); letter-spacing: -0.025em; cursor: pointer; }
+.team-switch-button:hover { background: var(--fill-subtle); }
+.team-switch-mark { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border-radius: 25%; background: var(--accent-slate); color: var(--text-on-dark); font: 500 9px/13px var(--font); letter-spacing: 0.02em; }
+.team-switch-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-switch-button > svg { flex: none; }
+.team-switch-menu { position: absolute; z-index: 20; top: calc(100% + 2px); left: 8px; min-width: 240px; padding: 4px; border: 1px solid var(--line-hairline); border-radius: 12px; background: var(--surface-card); box-shadow: 0 8px 24px var(--fill-subtle); }
+.team-switch-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 9px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-primary); font: var(--detail); text-align: left; cursor: pointer; }
+.team-switch-item:hover { background: var(--fill-subtle); }
+.team-switch-create { justify-content: flex-start; border-top: 1px solid var(--line-hairline); border-radius: 0 0 8px 8px; margin-top: 4px; }
+/* Members */
+.team-members-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.team-lede { margin: -16px 0 24px; font: var(--detail); color: var(--text-secondary); }
+.team-table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--line-hairline); border-radius: 14px; overflow: hidden; font: var(--detail); }
+.team-table th { text-align: left; font: var(--detail); color: var(--text-tertiary); padding: 12px 16px; border-bottom: 1px solid var(--line-hairline); }
+.team-table td { padding: 12px 16px; border-bottom: 1px solid var(--line-hairline); vertical-align: middle; min-width: 0; }
+.team-table tr:last-child td { border-bottom: 0; }
+.team-who { display: inline-flex; align-items: center; gap: 12px; font: var(--detail-strong); }
+/* The small initials circle on a light fill: dark letters, not the white the logo avatar uses. */
+.team-avatar.small { width: 28px; height: 28px; font: var(--caption); background: var(--fill-row-selected); color: var(--text-primary); }
+.team-role { display: inline-block; padding: 2px 10px; border: 1px solid var(--line-hairline); border-radius: 999px; font: var(--caption); color: var(--text-secondary); }
+.team-actions { text-align: right; width: 1%; white-space: nowrap; }
+.team-invited td { color: var(--text-secondary); }
+.team-invite-panel { display: grid; gap: 14px; max-width: 480px; margin: 0 0 24px; padding: 16px; border: 1px solid var(--line-hairline); border-radius: 14px; background: var(--surface-card); }
+.team-invite-field { display: grid; gap: 6px; font: var(--detail-strong); }
+.team-invite-field input { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line-hairline); background: transparent; color: inherit; font: var(--body); }
+.team-invite-field small { font: var(--caption); color: var(--text-tertiary); font-weight: 400; }
+.team-invite-actions { display: flex; justify-content: flex-end; gap: 8px; }
+@media (max-width: 640px) {
+  .team-members-head { flex-direction: column; }
+  /* One row per person: avatar and name, the email under the name, the role chip and the menu at the right. */
+  .team-table, .team-table tbody { display: block; }
+  .team-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  /* biome-ignore lint/correctness/noInvalidGridAreas: both rows are three cells (who, role, act; email, role, act) */
+  .team-table tr { display: grid; grid-template-columns: minmax(0, 1fr) 84px minmax(32px, auto); grid-template-areas: "who role act" "email role act"; align-items: center; column-gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line-hairline); }
+  .team-table tr:last-child { border-bottom: 0; }
+  .team-table td { padding: 0; border: 0; }
+  .team-table td:nth-child(1) { grid-area: who; min-width: 0; }
+  .team-table td.team-col-email { grid-area: email; padding-left: 40px; font: var(--caption); color: var(--text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .team-table td:nth-child(3) { grid-area: role; justify-self: end; }
+  .team-table td.team-actions { grid-area: act; width: auto; }
+  .team-who { max-width: 100%; }
+}
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.team-invite-dialog { position: relative; width: min(440px, calc(100vw - 32px)); display: grid; gap: 14px; }
+.team-invite-x { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--text-secondary); cursor: pointer; }
+.team-invite-x:hover { background: var(--fill-subtle); }
+.team-lede-inline { margin: -8px 0 0; font: var(--detail); color: var(--text-secondary); }
+.team-invite-field select { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line-hairline); background: var(--surface-card); color: var(--text-primary); font: var(--detail); }
+.team-role { display: inline-flex; align-items: center; gap: 6px; }
+.team-problem-list { list-style: none; margin: 0; padding: 0; }
+
+.team-int-bar { display: flex; gap: 12px; margin: 20px 0 14px; }
+.team-int-search { flex: 1; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--line-hairline); border-radius: 12px; color: var(--text-tertiary); }
+.team-int-search input { flex: 1; min-width: 0; height: 40px; background: none; border: 0; outline: 0; color: var(--text-primary); font: var(--body); }
+.team-int-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+.team-int-tabs button { padding: 6px 14px; border: 0; border-radius: 999px; background: none; color: var(--text-secondary); font: var(--body); cursor: pointer; }
+.team-int-tabs button[aria-selected="true"] { background: var(--fill-subtle); color: var(--text-primary); }
+.team-int-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.team-int-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--line-hairline); border-radius: 12px; background: none; color: var(--text-primary); text-align: left; cursor: pointer; min-width: 0; }
+.team-int-card[aria-expanded="true"] { background: var(--fill-subtle); }
+.team-int-text { display: flex; flex-direction: column; min-width: 0; }
+.team-int-name { font: var(--body); font-weight: 500; }
+.team-int-detail { font: var(--detail); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-empty { margin-top: 24px; }
+.team-overview .team-empty { margin: 0; }
+.team-plan-card { margin-top: 20px; padding: 20px; border: 1px solid var(--line-hairline); border-radius: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.team-plan-name { font: 600 22px/28px var(--font); margin: 0; }
+@media (max-width: 860px) { .team-int-bar { flex-wrap: wrap; } .team-int-search { flex-basis: 100%; } }
+.team-danger .button { color: var(--text-needs-you); }
+
+.team-general { display: flex; flex-direction: column; gap: 16px; padding: 20px; }
+.team-general-name { font: var(--body); font-weight: 500; margin: 0; }
+.team-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.team-field input, .team-field textarea { padding: 10px 12px; border: 1px solid var(--line-hairline); border-radius: 10px; background: none; color: var(--text-primary); font: var(--body); resize: vertical; }
+.team-general-look { display: flex; flex-wrap: wrap; gap: 32px; }
+.team-avatar-row { display: flex; align-items: center; gap: 12px; }
+.team-avatar { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; overflow: hidden; color: var(--text-on-dark); font: 600 16px/1 var(--font); }
+.team-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.team-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.team-swatch { width: 32px; height: 32px; border-radius: 8px; border: 0; cursor: pointer; }
+.team-swatch[aria-checked="true"] { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.team-card { border: 1px solid var(--line-hairline); border-radius: 14px; }
+.team-page .team-lede-inline { margin-bottom: 4px; }
+.team-page .settings-group .settings-group-title { font: 600 17px/24px var(--font); color: var(--text-primary); margin: 28px 0 10px; padding: 0; }
+.team-page .settings-card { background: none; border: 1px solid var(--line-hairline); border-radius: 14px; }
+.team-card-head { display: flex; flex-direction: column; gap: 4px; }
+.team-card-title { font: 600 17px/24px var(--font); color: var(--text-primary); margin: 0; }
+.team-card-head .row-detail { margin: 0; }
+.team-permissions { display: flex; flex-direction: column; gap: 16px; padding: 20px; }
+.team-radios { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.team-radios .settings-label { margin: 0; }
+.team-radios .row-detail { margin: 0; }
+.team-radio { display: inline-flex; align-items: center; gap: 10px; background: none; border: 0; padding: 4px 0; color: var(--text-secondary); font: var(--body); cursor: pointer; }
+.team-radio[aria-checked="true"] { color: var(--text-primary); }
+.team-radio-dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--text-tertiary); display: inline-grid; place-items: center; }
+.team-radio[aria-checked="true"] .team-radio-dot { border-color: var(--text-primary); }
+.team-radio[aria-checked="true"] .team-radio-dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--text-primary); }
+.team-radio:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.team-swatch { display: inline-grid; place-items: center; color: var(--text-on-dark); }
+.team-avatar-row .button svg { margin-right: 6px; }
+.team-page .settings-group { margin-bottom: 20px; }
+
+/* Organisation: search above the company list, "Show more" under it, and the set-up form before any team exists. */
+.team-search { display: flex; align-items: center; gap: 8px; max-width: 360px; margin: 0 0 16px; padding: 8px 12px; border: 1px solid var(--line-hairline); border-radius: 10px; color: var(--text-tertiary); }
+.team-search input { flex: 1; min-width: 0; border: 0; background: none; outline: 0; color: var(--text-primary); font: var(--detail); }
+.team-search:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.team-more { display: flex; justify-content: center; margin: 16px 0 0; }
+.team-org-start { display: grid; gap: 12px; max-width: 524px; margin: 0 0 24px; padding: 20px; border: 1px solid var(--line-hairline); border-radius: 14px; justify-items: start; }
+.team-org-title { margin: 0; font: 600 17px/24px var(--font); }
+.team-org-field { display: grid; gap: 6px; width: 100%; font: var(--detail); color: var(--text-secondary); }
+.team-org-field input { padding: 9px 12px; border: 1px solid var(--line-hairline); border-radius: 10px; background: none; color: var(--text-primary); font: var(--detail); }
+
+/* The admin's set-up checklist and health counts on the Team overview. */
+.team-steps { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line-hairline); border-radius: 14px; background: var(--surface-card); }
+.team-step { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line-hairline); font: var(--detail); }
+.team-step:last-child { border-bottom: 0; }
+.team-step-mark { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border: 1px solid var(--line-hairline); border-radius: 50%; font-size: 12px; color: var(--text-secondary); }
+.team-step.done .team-step-mark { background: var(--fill-subtle); }
+.team-step.done .team-step-label { color: var(--text-secondary); }
+.team-step-label { flex: 1; min-width: 0; }
+.team-health { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 0 0 8px; }
+.team-health > div { padding: 12px 16px; border: 1px solid var(--line-hairline); border-radius: 14px; background: var(--surface-card); min-width: 0; }
+.team-health dt { font: var(--caption); color: var(--text-tertiary); }
+.team-health dd { margin: 2px 0 0; font: var(--detail-strong); overflow-wrap: anywhere; }
+@media (max-width: 800px) {
+  .team-step { flex-wrap: wrap; }
+  .team-step-label { flex-basis: calc(100% - 40px); }
+}
+.team-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 0 0 16px; }
+@media (max-width: 800px) { .team-filters > label { flex: 1 1 140px; } }
+@media (min-width: 701px) and (max-width: 1023px) {
+  .section-main:has(> .team-page) { padding: 32px 32px 120px; }
+  .team-switch { padding: 0; }
+}

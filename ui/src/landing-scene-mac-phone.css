@@ -1,0 +1,167 @@
+/* The phone story: three cards in a column, Pip hopping between them. Text is 14px at the smallest. */
+.lpp { padding: 72px 16px 88px; }
+.lpp-head { margin: 0 0 28px; font-size: clamp(30px, 9vw, 40px); line-height: 1.08; text-wrap: balance; }
+.lpp-story { display: flex; flex-direction: column; width: 100%; max-width: 420px; margin: 0 auto; }
+
+.lpp-step { opacity: 0; transform: translateY(18px); transition: opacity 520ms var(--lp-ease-out), transform 520ms var(--lp-ease-out); }
+.lpp-step.is-in { opacity: 1; transform: none; }
+.lpp-tag { margin: 0 0 10px; font: 600 13px/1 var(--font); letter-spacing: 0.12em; text-transform: uppercase; color: #5a5853; }
+
+/* Ash's chat: the thread view in a card, its height set by its messages. */
+.lpp-chat {
+  border-radius: 18px;
+  border: 1px solid var(--line-hairline);
+  background: var(--surface-card, #fff);
+  box-shadow: 0 18px 40px rgb(10 20 36 / 0.12);
+  overflow: hidden;
+}
+.lpp-chat .threads-main { display: flex; flex-direction: column; }
+.lpp-chat .threads-main .job { height: auto; }
+
+/* Between cards: Pip hops across the gap, from the side it came from. */
+.lpp-gap { position: relative; height: 80px; }
+.lpp-pip { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; opacity: 0; }
+.lpp-pip-l { --fx: -110px; }
+.lpp-pip-r { --fx: 110px; }
+.lpp-gap.is-in .lpp-pip { opacity: 1; animation: lpp-hop 1100ms var(--lp-ease-out) 200ms both; }
+@keyframes lpp-hop {
+  0% { transform: translate3d(var(--fx), 0, 0) scale(1, 1); }
+  45% { transform: translate3d(0, -34px, 0) scale(0.96, 1.06); }
+  75% { transform: translate3d(0, 3px, 0) scale(1.08, 0.92); }
+  100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+}
+
+/* Hana's screen: 300px tall, the top right of her desktop. */
+.lpp-screen {
+  position: relative;
+  height: 300px;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--line-hairline);
+  background: linear-gradient(180deg, #f3ead8 0%, #e9e3c9 58%, #c9d2b8 100%);
+  box-shadow: 0 18px 40px rgb(10 20 36 / 0.12);
+}
+.lpp-menubar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  background: rgb(255 255 255 / 0.72);
+  font: 600 14px/1 var(--font);
+  color: #1c1c1e;
+}
+.lpp-menubar span:last-child { font-weight: 500; }
+
+/* The request banner: Hana's cursor taps Allow once, then the banner clears. */
+.lpp-banner {
+  position: absolute;
+  top: 50px;
+  left: 12px;
+  right: 12px;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgb(10 20 36 / 0.16);
+}
+.lpp-banner p { margin: 0; font: 400 14px/1.4 var(--font); color: #1c1c1e; }
+.lpp-banner b { font-weight: 700; }
+.lpp-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 10px; }
+.lpp-btn {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-hairline);
+  background: #fff;
+  font: 500 14px/1.2 var(--font);
+  color: #1c1c1e;
+}
+.lpp-btn.is-primary { background: #1c1c1e; border-color: #1c1c1e; color: #fff; }
+.lpp-allow { position: relative; display: inline-flex; }
+.lpp-cursor {
+  position: absolute;
+  left: 52%;
+  top: 56%;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.25));
+}
+.lpp-step.is-in .lpp-cursor { animation: lpp-cursor 900ms var(--lp-ease-out) 500ms both; }
+.lpp-step.is-in .lpp-allow .lpp-btn.is-primary { animation: lpp-press 180ms ease-out 1500ms both; }
+.lpp-step.is-in .lpp-banner { animation: lpp-clear 420ms var(--lp-ease-out) 1900ms both; }
+@keyframes lpp-cursor {
+  from { opacity: 0; transform: translate3d(64px, 46px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes lpp-press { to { transform: scale(0.95); } }
+@keyframes lpp-clear { to { opacity: 0; transform: translate3d(0, -6px, 0); } }
+
+/* After the tap: the clay edge glow under the menu bar, and the working pill under the notch. */
+.lpp-glow {
+  position: absolute;
+  top: 36px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 0 6px var(--lp-clay), inset 0 0 26px rgb(214 110 70 / 0.45);
+}
+.lpp-pill {
+  position: absolute;
+  top: 46px;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+  border-radius: 999px;
+  background: rgb(28 28 30 / 0.94);
+  color: #fff;
+  font: 500 14px/1 var(--font);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%);
+}
+.lpp-pill img { border-radius: 999px; }
+.lpp-stop { padding: 5px 10px; border-radius: 999px; background: #fff; color: #1c1c1e; font-weight: 600; }
+.lpp-step.is-in .lpp-glow { animation: lpp-fade 500ms ease 2000ms both; }
+.lpp-step.is-in .lpp-pill { animation: lpp-fade 420ms var(--lp-ease-out) 2100ms both; }
+@keyframes lpp-fade { to { opacity: 1; } }
+
+/* The Finder row, cropped to the bottom of the screen. */
+.lpp-finder {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 150px;
+  z-index: 2;
+  padding: 8px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--line-hairline);
+}
+.lpp-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; font: 400 14px/1.2 var(--font); color: #1c1c1e; }
+.lpp-row.is-picked { background: rgb(214 110 70 / 0.18); font-weight: 600; }
+
+/* Reduced motion: the finished state, no movement. */
+@media (prefers-reduced-motion: reduce) {
+  .lpp-step, .lpp-gap { transition: none; }
+  .lpp-step.is-in .lpp-cursor, .lpp-step.is-in .lpp-banner, .lpp-step.is-in .lpp-allow .lpp-btn.is-primary,
+  .lpp-gap.is-in .lpp-pip, .lpp-step.is-in .lpp-glow, .lpp-step.is-in .lpp-pill { animation: none; }
+  .lpp-cursor { display: none; }
+  .lpp-banner { display: none; }
+  .lpp-glow, .lpp-pill { opacity: 1; }
+  .lpp-pip { opacity: 1; }
+}

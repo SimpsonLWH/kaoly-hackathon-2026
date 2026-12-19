@@ -1,0 +1,175 @@
+/* The Library (library.tsx): the sub-nav tree (My files, Collections, Shared with me),
+   a search field, the collections grid, and the file table with its two selects and the list and
+   grid toggle. The New menu sits top-right. Colours and type are the app tokens (tokens.css). */
+
+.lib-page { display: flex; flex-direction: column; gap: 0; max-width: 1094px; margin: 0 auto; }
+
+.lib-search {
+  display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; margin: 28px 0 0;
+  border-radius: 10px; background: var(--surface-field); border: 1px solid var(--t-line); color: var(--t-icon);
+}
+.lib-search input {
+  flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent;
+  color: var(--t-text); font: var(--ty-preview);
+}
+.lib-search:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.lib-search input::placeholder { color: var(--field-placeholder); }
+
+.lib-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.lib-head h2 { font: var(--ty-section-lg); color: var(--t-text); }
+.lib-head p { font: var(--ty-preview); color: var(--t-text-3); margin: 2px 0 0; }
+.lib-collections { margin-top: 36px; }
+
+/* Collections: tiles of a coloured-free folder icon, a name and the count. */
+.lib-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 16px; }
+.lib-tile {
+  position: relative; display: flex; align-items: center; border-radius: 12px; text-align: left;
+  background: var(--t-solid); border: 1px solid var(--t-line); color: var(--t-text); min-width: 0;
+  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.lib-tile-main { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; padding: 14px; border-radius: inherit; text-align: left; color: inherit; }
+/* The tile "..." (28px), shown on hover, focus or while its menu is open. */
+.lib-tile-menu { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); }
+.lib-tile-more {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: var(--t-text-2);
+  background: var(--t-raised); opacity: 0; transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.lib-tile:hover .lib-tile-more, .lib-tile:focus-within .lib-tile-more, .lib-tile-more[aria-expanded="true"] { opacity: 1; }
+.lib-tile-more:hover { color: var(--t-text); }
+@media (hover: none) { .lib-tile-more { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lib-tile, .lib-tile-more { transition: none; } }
+.lib-row-main:disabled { cursor: default; }
+.lib-tile:hover { background: var(--t-raised); }
+.lib-tile.on { border-color: var(--t-accent); }
+.lib-tile-icon {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px;
+  background: var(--t-raised); color: var(--t-icon);
+}
+.lib-tile-text { display: flex; flex-direction: column; min-width: 0; }
+.lib-tile-name { font: var(--ty-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-tile-count { font: var(--ty-time); color: var(--t-text-3); }
+
+/* The files heading row: title on the left, the selects and the view toggle on the right. */
+.lib-files-head { align-items: center; margin-top: 36px; margin-bottom: 8px; }
+.lib-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.lib-select {
+  height: 32px; padding: 0 28px 0 12px; border-radius: 8px; border: 1px solid var(--t-line);
+  background: var(--t-solid); color: var(--t-text); font: var(--ty-chip); cursor: pointer;
+}
+.lib-views { display: flex; border: 1px solid var(--t-line); border-radius: 8px; overflow: hidden; }
+.lib-icon-btn {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--t-icon);
+}
+.lib-icon-btn:hover { color: var(--t-text); background: var(--t-raised); }
+.lib-views .lib-icon-btn { border-radius: 0; }
+.lib-views .lib-icon-btn.on { background: var(--t-raised); color: var(--t-text); }
+.lib-sub-head { font: var(--ty-section); color: var(--t-text-3); margin: 24px 0 4px; }
+
+/* The file table: a row per file with a hairline between rows. */
+.lib-rows { list-style: none; margin: 0; padding: 0; }
+.lib-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--t-line); }
+.lib-row:last-child { border-bottom: 1px solid var(--t-line); }
+.lib-row-main {
+  display: flex; flex: 1; min-width: 0; align-items: center; gap: 12px; padding: 17px 8px; text-align: left;
+  color: var(--t-text); border-radius: 8px;
+}
+.lib-row-main:hover { background: var(--t-raised); }
+.lib-row-main:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.lib-row-icon { flex: none; display: grid; place-items: center; color: var(--t-icon); }
+.lib-row-text { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.lib-row-title { font: var(--ty-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-row-sub { font: var(--ty-preview); color: var(--t-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-type {
+  flex: none; padding: 2px 8px; border-radius: 6px; background: var(--t-raised); color: var(--t-text-2);
+  font: var(--ty-chip);
+}
+.lib-date { flex: none; width: 104px; text-align: right; font: var(--ty-date); color: var(--t-text-3); }
+.lib-google {
+  flex: none; margin-right: 8px; padding: 4px 8px; border-radius: 6px; color: var(--t-text-2); font: var(--ty-time);
+  text-decoration: none; white-space: nowrap;
+}
+.lib-google:hover { background: var(--t-raised); color: var(--t-text); }
+.lib-google:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.lib-rows.grid .lib-google { margin: 0 8px 8px; align-self: flex-start; }
+.lib-move {
+  opacity: 0; transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  flex: none; max-width: 150px; height: 28px; margin-right: 8px; border-radius: 6px; border: 1px solid var(--t-line);
+  background: var(--t-solid); color: var(--t-text-2); font: var(--ty-time);
+}
+
+/* Grid view: the same rows as cards. */
+.lib-rows.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.lib-rows.grid .lib-row { flex-direction: column; align-items: stretch; border: 1px solid var(--t-line); border-radius: 12px; }
+.lib-rows.grid .lib-row-main { flex-direction: column; align-items: flex-start; }
+.lib-rows.grid .lib-date { width: auto; text-align: left; }
+.lib-rows.grid .lib-move { margin: 0 8px 8px; max-width: none; }
+
+/* Pop menus: solid, 6px radius and hairline ring. */
+.lib-new { position: relative; }
+.lib-new-btn { cursor: pointer; border: 1px solid var(--t-line); }
+.lib-menu-wrap { position: relative; }
+.lib-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; min-width: 200px; padding: 6px;
+  border-radius: 8px; background: var(--t-pane); box-shadow: 0 0 0 1px var(--t-line), 0 8px 24px rgb(0 0 0 / 0.25);
+  display: flex; flex-direction: column;
+}
+.lib-menu-right { left: auto; right: 0; }
+.lib-menu-item { height: 34px; padding: 0 10px; border-radius: 6px; text-align: left; color: var(--t-text); font: var(--ty-row); white-space: nowrap; }
+.lib-menu-item:hover { background: var(--t-raised); }
+.lib-menu-item.danger { color: var(--t-danger); }
+
+/* Sub-nav: the "+" beside the Collections heading. */
+
+@media (max-width: 700px) {
+  .lib-files-head { flex-direction: column; align-items: stretch; }
+  .lib-controls { justify-content: flex-start; }
+  .lib-date { display: none; }
+  .lib-rows.grid { grid-template-columns: 1fr; }
+  /* The list and grid views look the same on a phone (one column), so the switch goes. */
+  .lib-views { display: none; }
+  .lib-controls { flex-wrap: nowrap; }
+  .lib-controls .lib-select { flex: 1; min-width: 0; min-height: 44px; }
+  /* A file's title gets the whole row; the collection select and the Google link sit on a line of their own under it. */
+  .lib-row { flex-wrap: wrap; }
+  .lib-row-main { flex-basis: 100%; }
+  .lib-move { flex: 1; max-width: none; height: 44px; margin: 0 8px 10px 38px; }
+  .lib-google { margin: 0 8px 10px 38px; }
+}
+
+/* The move-to-collection select shows while a row is hovered or focused (always on touch). */
+.lib-row:hover .lib-move, .lib-row:focus-within .lib-move { opacity: 1; }
+@media (hover: none) { .lib-move { opacity: 1; } }
+
+/* The two controls beside New: a bordered square button, and the search that moves up inside a collection. */
+.lib-new-btn { border-radius: 8px; }
+.lib-more-btn { border-radius: 8px; border: 1px solid var(--t-line); }
+.lib-search-top { height: 32px; margin: 0 8px 0 0; width: 240px; }
+.lib-collection-head { align-items: center; margin-top: 28px; }
+.lib-collection-head h1 { font: var(--ty-section-lg); font-size: 24px; color: var(--t-text); margin: 0; }
+.lib-head h2.lib-content-label { color: var(--t-text-3); font: var(--ty-title); }
+.lib-select { border-color: transparent; background: transparent; color: var(--t-text-2); }
+.lib-select:hover { color: var(--t-text); }
+
+
+/* On a phone the tabs sit in one row with no indent, so folder icons on some of them looks uneven: none carry one. */
+@media (max-width: 700px) { .sub.sub-library .sub-item svg { display: none; } }
+.sub.sub-library .sub-group-label { color: var(--t-text-2); }
+
+/* A Google file open beside the list (flag drive.embed): the viewer is the last child of the page; the list narrows to the first column
+   and the viewer takes the second, down the page's full height. */
+.lib-page.lib-split { display: grid; grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.4fr); column-gap: 16px; max-width: none; align-content: start; }
+.lib-split > * { grid-column: 1; min-width: 0; }
+.lib-split > .lib-viewer { grid-column: 2; grid-row: 1 / span 12; }
+.lib-viewer {
+  position: sticky; top: 0; display: flex; flex-direction: column; height: calc(100dvh - 96px); min-height: 360px;
+  border: 1px solid var(--t-line); border-radius: 12px; background: var(--t-solid); overflow: hidden;
+}
+.lib-viewer-head { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; border-bottom: 1px solid var(--t-line); }
+.lib-viewer-title { flex: 1; min-width: 0; font: var(--ty-title); color: var(--t-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-viewer-head .lib-google { margin-right: 0; }
+.lib-viewer-note { margin: 0; padding: 10px 14px; font: var(--ty-preview); color: var(--t-text-2); background: var(--t-raised); border-bottom: 1px solid var(--t-line); }
+.lib-viewer-frame { flex: 1; width: 100%; border: 0; background: var(--t-solid); }
+@media (max-width: 900px) {
+  .lib-page.lib-split { display: flex; flex-direction: column; }
+  .lib-viewer { position: static; height: 70dvh; }
+}

@@ -1,0 +1,462 @@
+/* Settings: a centred panel over the dimmed app. Colours are tokens only (see
+   css-tokens.test.ts). Everything is scoped under .settings-modal so the older settings rules in
+   app.css don't reach it. No backdrop blur: the scrim is a plain dim. */
+
+.settings-root { position: fixed; inset: 0; z-index: 60; }
+
+.settings-scrim { position: absolute; inset: 0; background: var(--scrim); }
+
+.settings-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(925px, calc(100vw - 32px));
+  height: min(720px, calc(100dvh - 48px));
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--line-hairline);
+  border-radius: 16px;
+  background: var(--surface-page);
+  color: var(--text-primary);
+}
+.settings-modal:focus,
+.settings-modal:focus-visible { outline: none; }
+
+.settings-modal .settings-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.settings-modal .settings-close:hover { background: var(--fill-subtle); color: var(--text-primary); }
+.settings-modal .settings-close:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* The left column */
+.settings-modal .settings-nav {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 12px 16px;
+  border-right: 1px solid var(--line-hairline);
+  background: var(--surface-rail);
+}
+.settings-modal .settings-nav-caps {
+  margin: 0 0 10px;
+  padding: 0 12px;
+  font: 500 12px/18px var(--font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.settings-modal .settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 37px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: calc(400 + var(--w-lift)) 15px/20px var(--font);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.settings-modal .settings-nav-item:hover { background: var(--fill-subtle); color: var(--text-primary); }
+.settings-modal .settings-nav-item.on { background: var(--fill-row-selected); color: var(--text-primary); }
+.settings-modal .settings-nav-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.settings-modal .settings-nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.settings-modal .settings-nav-chev { color: var(--text-tertiary); flex: none; }
+.settings-modal .settings-nav-rule { height: 1px; margin: 12px 12px; background: var(--line-hairline); }
+.settings-modal .settings-nav-pins { margin-top: auto; display: grid; gap: 8px; padding-top: 16px; }
+.settings-modal .settings-pin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-hairline);
+  border-radius: 12px;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font: calc(400 + var(--w-lift)) 15px/20px var(--font);
+  cursor: pointer;
+}
+.settings-modal .settings-pin:hover { background: var(--fill-subtle); }
+.settings-modal .settings-pin.on { background: var(--fill-row-selected); }
+.settings-modal .settings-pin:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.settings-modal .settings-pin-label { display: inline-flex; align-items: center; gap: 10px; }
+.settings-modal .settings-pin-glyphs { display: inline-flex; align-items: center; gap: 6px; color: var(--text-tertiary); }
+.settings-modal .settings-pin-value { color: var(--text-secondary); font-size: 14px; }
+
+/* The right column */
+.settings-modal .settings-body {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 44px 48px 56px;
+  display: grid;
+  align-content: start;
+  gap: 0;
+}
+.settings-modal .settings-head { display: grid; gap: 8px; padding-right: 40px; margin-bottom: 28px; }
+.settings-modal .settings-title { margin: 0; font: 600 22px/28px var(--font); letter-spacing: -0.02em; color: var(--text-primary); }
+.settings-modal .settings-lede { margin: 0; max-width: 560px; font: calc(400 + var(--w-lift)) 14px/21px var(--font); color: var(--text-secondary); text-wrap: pretty; }
+
+/* Sections and their rows: hairlines between groups, rows of label + caption + control */
+:is(.settings-modal, .settings-sheet) .settings-group { display: grid; gap: 0; padding: 0; margin-top: 32px; border-top: 0; }
+:is(.settings-modal, .settings-sheet) .settings-group:first-of-type { margin-top: 0; }
+:is(.settings-modal, .settings-sheet) .settings-group-title {
+  margin: 0 0 10px;
+  padding: 0;
+  font: 600 15px/22px var(--font);
+  color: var(--text-primary);
+}
+:is(.settings-modal, .settings-sheet) .settings-card { display: grid; gap: 0; background: var(--fill-subtle); border: 1px solid var(--line-hairline); border-radius: var(--radius-card); padding: 2px 20px; box-shadow: none; }
+:is(.settings-modal, .settings-sheet) .settings-card > * + * { border-top: 1px solid var(--line-hairline); }
+:is(.settings-modal, .settings-sheet) .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 0; padding: 16px 0; }
+:is(.settings-modal, .settings-sheet) .settings-row.stacked { flex-direction: column; align-items: stretch; gap: 8px; }
+:is(.settings-modal, .settings-sheet) .settings-row.stacked .settings-control { flex: 1 1 auto; justify-content: stretch; width: 100%; }
+:is(.settings-modal, .settings-sheet) .settings-row-text { display: grid; gap: 4px; min-width: 0; }
+:is(.settings-modal, .settings-sheet) .settings-row-icon + .settings-row-text { flex: 1; }
+:is(.settings-modal, .settings-sheet) .settings-row-icon { display: grid; place-items: center; flex: none; width: 24px; height: 24px; color: var(--text-secondary); margin-right: -12px; }
+:is(.settings-modal, .settings-sheet) .settings-label { font: 500 15px/21px var(--font); color: var(--text-primary); }
+:is(.settings-modal, .settings-sheet) .row-detail { font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--text-secondary); text-wrap: pretty; }
+:is(.settings-modal, .settings-sheet) .settings-control { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: none; }
+:is(.settings-modal, .settings-sheet) .settings-foot { margin: 12px 0 0; font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--text-secondary); text-wrap: pretty; padding: 0; }
+:is(.settings-modal, .settings-sheet) .empty { margin: 0; font: calc(400 + var(--w-lift)) 14px/21px var(--font); color: var(--text-secondary); }
+
+/* The styled dropdown (settings-select.tsx) */
+:is(.settings-modal, .settings-sheet) .settings-select-wrap { position: relative; }
+:is(.settings-modal, .settings-sheet) .settings-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: auto;
+  min-width: 148px;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-hairline);
+  border-radius: 8px;
+  background: var(--surface-popover);
+  color: var(--text-primary);
+  font: calc(400 + var(--w-lift)) 14px/20px var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+:is(.settings-modal, .settings-sheet) .settings-select:hover { border-color: var(--text-tertiary); }
+:is(.settings-modal, .settings-sheet) .settings-select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+:is(.settings-modal, .settings-sheet) .settings-select-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(.settings-modal, .settings-sheet) .settings-select-chev { color: var(--text-secondary); flex: none; }
+:is(.settings-modal, .settings-sheet) .settings-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 5;
+  min-width: 100%;
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--line-hairline);
+  border-radius: 12px;
+  background: var(--surface-popover);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--scrim) 25%, transparent), 0 8px 24px color-mix(in srgb, var(--scrim) 35%, transparent);
+}
+:is(.settings-modal, .settings-sheet) .settings-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--text-primary);
+  font: calc(400 + var(--w-lift)) 14px/20px var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+:is(.settings-modal, .settings-sheet) .settings-menu-item.active { background: var(--fill-subtle); }
+:is(.settings-modal, .settings-sheet) .settings-menu-check { color: var(--text-secondary); }
+
+/* Toggles keep their look; segmented controls are the slim variant: a hairline track, a soft pill on the chosen step */
+:is(.settings-modal, .settings-sheet) .switch { flex: none; }
+:is(.settings-modal, .settings-sheet) .segmented { padding: 2px; background: var(--field-segment-track-slim); box-shadow: inset 0 0 0 1px var(--line-hairline); }
+:is(.settings-modal, .settings-sheet) .segmented button { padding: 0 12px; height: 28px; display: inline-flex; align-items: center; font: 500 13px/1 var(--font); color: var(--text-secondary); opacity: 1; }
+:is(.settings-modal, .settings-sheet) .segmented button.on { color: var(--text-primary); }
+:is(.settings-modal, .settings-sheet) .segmented-pill { background: var(--line-hover); box-shadow: none; }
+
+/* A dropdown with a leading glyph (the approval default's shield) */
+:is(.settings-modal, .settings-sheet) .settings-select-icon { display: inline-flex; color: var(--text-secondary); flex: none; }
+:is(.settings-modal, .settings-sheet) .settings-select-icon + .settings-select-value { flex: 1; }
+
+/* A second heading inside a page (General's "Permissions and access"), after a hairline */
+.settings-modal .settings-subhead { display: grid; gap: 8px; margin-top: 40px; padding-top: 48px; border-top: 1px solid var(--line-hairline); margin-bottom: 28px; }
+.settings-modal .settings-subhead + .settings-group { margin-top: 0; border-top: 0; padding-top: 0; }
+
+
+/* A › page on its own (Trusted contacts, Scheduling, Credentials, Plan & Billing): a centred card on
+   the page, like trusted contacts. The agent page sets its own layout. */
+.settings-page { height: 100%; overflow-y: auto; padding: 88px 16px 80px; box-sizing: border-box; }
+.settings-sheet {
+  display: grid;
+  align-content: start;
+  max-width: 832px;
+  margin: 0 auto;
+  padding: 0;
+  box-sizing: border-box;
+  color: var(--text-primary);
+}
+.settings-sheet .settings-head { display: grid; gap: 8px; margin-bottom: 24px; }
+.settings-sheet .settings-title { margin: 0; font: 600 24px/32px var(--font); letter-spacing: -0.02em; color: var(--text-primary); }
+.settings-sheet .settings-lede { margin: 0; font: calc(400 + var(--w-lift)) 15px/23px var(--font); color: var(--text-secondary); text-wrap: pretty; }
+
+.settings-back .settings-back-icon { transform: rotate(180deg); }
+.settings-back { display: none; align-items: center; gap: 2px; height: 44px; margin: 0 0 8px -8px; padding: 0 8px; color: var(--text-secondary); font: 500 15px/1 var(--font); }
+@media (max-width: 760px) {
+  .settings-modal {
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .settings-modal .settings-nav {
+    padding: 56px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+    border-right: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .settings-modal { grid-template-rows: minmax(0, 1fr); }
+  .settings-modal[data-drill="list"] .settings-body,
+  .settings-modal[data-drill="section"] .settings-nav { display: none; }
+  .settings-modal .settings-back { display: inline-flex; }
+  .settings-modal .settings-nav-item { width: 100%; height: 44px; padding: 0 10px; }
+  .settings-modal .settings-body { padding: 52px 16px calc(40px + env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain; }
+  .settings-modal .settings-head { padding-right: 0; }
+  .settings-modal .settings-select { width: 100%; }
+  .settings-modal .settings-row { flex-wrap: wrap; }
+  .settings-modal .settings-control { justify-content: flex-start; width: 100%; }
+  /* A row that only shows a value keeps it beside its label, at the right, instead of under it. */
+  .settings-modal .settings-row:has(> .settings-control > .settings-value) { flex-wrap: nowrap; }
+  .settings-modal .settings-row:has(> .settings-control > .settings-value) .settings-control { width: auto; flex: none; justify-content: flex-end; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-modal .settings-nav-item,
+  .settings-modal .settings-close { transition: none; }
+}
+
+/* Connected Accounts (connected-accounts.tsx): one bordered card of rows (logo tile, name
+   and a line under it, then the status and buttons), and "Connect one more" with its menu. */
+:root { --accounts-connected: rgb(34 139 74); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --accounts-connected: rgb(92 201 128); }
+}
+:root[data-theme="dark"] { --accounts-connected: rgb(92 201 128); }
+.accounts { display: grid; justify-items: start; gap: 16px; }
+.accounts-card { justify-self: stretch; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line-hairline); border-radius: 12px; overflow: hidden; }
+/* A Google account: its icon and email, one switch per product, and Disconnect at the bottom right. */
+.google-card { justify-self: stretch; border: 1px solid var(--line-hairline); border-radius: 12px; overflow: hidden; }
+.google-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; padding: 20px; }
+.google-products { margin: 0; padding: 0; list-style: none; }
+.google-product { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; border-top: 1px solid var(--line-hairline); }
+.google-product-name { display: inline-flex; align-items: center; gap: 12px; font: calc(400 + var(--w-lift)) 16px/22px var(--font); color: var(--text-primary); }
+.google-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--line-hairline); }
+.google-card-foot-buttons { display: inline-flex; gap: 8px; }
+.google-card-foot-buttons .accounts-button[aria-pressed="true"] { background: var(--fill-subtle); border-color: var(--text-primary); }
+.google-card-foot .accounts-line { flex: 1 1 220px; }
+.accounts-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; padding: 22px 20px; }
+.accounts-row + .accounts-row { border-top: 1px solid var(--line-hairline); }
+.accounts-logo { --brand-tile: 48px; }
+.accounts-text { display: grid; gap: 4px; flex: 1 1 200px; min-width: 0; }
+.accounts-name { font: 500 16px/22px var(--font); color: var(--text-primary); overflow-wrap: anywhere; }
+.accounts-line { font: calc(400 + var(--w-lift)) 15px/22px var(--font); color: var(--text-secondary); text-wrap: pretty; }
+.accounts-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; flex: none; margin-left: auto; }
+.accounts-on { display: inline-flex; align-items: center; gap: 6px; font: calc(400 + var(--w-lift)) 16px/22px var(--font); color: var(--accounts-connected); }
+.accounts-soon { font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--text-tertiary); }
+.accounts-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 15px;
+  border: 1px solid var(--line-hairline);
+  border-radius: 8px;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font: 500 14px/20px var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.accounts-button:hover { background: var(--fill-subtle); }
+.accounts-button:disabled { opacity: 0.5; cursor: default; }
+.accounts-button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.accounts-more { position: relative; }
+.accounts-more-button { padding: 0 16px; }
+.accounts-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 5;
+  min-width: max(100%, 300px);
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--line-hairline);
+  border-radius: 10px;
+  background: var(--surface-popover);
+  box-sizing: border-box;
+}
+.accounts-menu-item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 6px; color: var(--text-primary); font: calc(400 + var(--w-lift)) 15px/22px var(--font); white-space: nowrap; cursor: pointer; }
+.accounts-menu-item.active { background: var(--fill-subtle); }
+.accounts-menu-item.off { cursor: default; }
+.accounts-menu-item.off :is(.accounts-menu-name, .brand-icon, .brand-letter) { opacity: 0.5; }
+.accounts-menu-name { flex: 1; }
+.accounts-menu-note { margin-left: 16px; font: calc(400 + var(--w-lift)) 13px/18px var(--font); color: var(--text-tertiary); }
+@media (max-width: 640px) {
+  .accounts-row { flex-wrap: wrap; gap: 14px; padding: 16px; }
+  .accounts-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
+}
+
+/* Privacy choices: the switch stays on the row's right on a phone, its touch target is 44px tall, and the clear button reads when it waits for the email. */
+@media (max-width: 860px) {
+  .settings-modal .settings-row[data-row^="consent-"] { flex-wrap: nowrap; }
+  .settings-modal .settings-row[data-row^="consent-"] .settings-control { width: auto; flex: none; }
+}
+@media (pointer: coarse) {
+  .settings-row[data-row^="consent-"] .switch::after { content: ""; position: absolute; inset: -9px -4px; }
+}
+.settings-row[data-row="clear-data-go"] .button:disabled { opacity: 1; color: var(--text-tertiary); }
+
+/* On a phone the steps and text buttons in a settings page are real touch targets */
+@media (max-width: 760px) {
+  :is(.settings-modal, .settings-sheet) .segmented button,
+  :is(.settings-modal, .settings-sheet) .button-text { min-height: 44px; }
+}
+
+/* A paragraph at the top of a section reads as body text with room under it, not as a heading. */
+:is(.settings-modal, .settings-sheet) .settings-lead { font-size: 14px; line-height: 1.5; margin: 0 0 24px; }
+
+/* Scheduling as a page of cards, at the approved reference's measured values (ui-map/settings-scheduling): 704 wide,
+   the title 24/33.6 at the top, the lede 14/21 muted under it, then each group a white card 32px apart (16px corners, a
+   faint ring, 24px in) with its title 20/29 inside. */
+.settings-sheet.settings-sheet-cards { max-width: 704px; }
+.settings-sheet.settings-sheet-cards .settings-head { gap: 4px; margin-bottom: 32px; }
+.settings-sheet.settings-sheet-cards .settings-title { font: 600 24px/33.6px var(--font); letter-spacing: -0.025em; }
+.settings-sheet.settings-sheet-cards .settings-lede { font: calc(400 + var(--w-lift)) 14px/21px var(--font); letter-spacing: 0.02em; color: var(--text-tertiary); }
+.settings-sheet.settings-sheet-cards .settings-group {
+  margin-top: 32px; padding: 24px; border-radius: 16px; background: var(--surface-card); box-shadow: var(--sheet-card-ring);
+}
+.settings-sheet.settings-sheet-cards .scheduling { display: grid; gap: 32px; }
+.settings-sheet.settings-sheet-cards .scheduling > .settings-group { margin-top: 0; }
+/* The reference opens on the calendars, then the working hours. */
+.settings-sheet.settings-sheet-cards .scheduling > .settings-group[aria-label="Calendars"] { order: -1; }
+/* The group's note reads as the card's lede, under its title, 24px above the rows. */
+.settings-sheet.settings-sheet-cards .settings-group > .settings-foot { order: 1; margin: 6px 0 0; }
+.settings-sheet.settings-sheet-cards .settings-group > .settings-card { order: 2; margin-top: 24px; }
+.settings-sheet.settings-sheet-cards .settings-group-title { margin: 0; font: 600 20px/29px var(--font); letter-spacing: -0.025em; }
+.settings-sheet.settings-sheet-cards .settings-card { padding: 0; border: 0; border-radius: 0; background: none; }
+/* Rows in a card sit 24px apart with no rule between them. */
+.settings-sheet.settings-sheet-cards .settings-card { gap: 24px; }
+.settings-sheet.settings-sheet-cards .settings-card > * + * { border-top: 0; }
+.settings-sheet.settings-sheet-cards .settings-card > .settings-row { padding: 0; }
+.settings-sheet.settings-sheet-cards .settings-label { font: calc(400 + var(--w-lift)) 14px/14px var(--font); letter-spacing: 0.02em; }
+.settings-sheet.settings-sheet-cards .row-detail { margin-top: 3px; font: calc(400 + var(--w-lift)) 14px/21px var(--font); letter-spacing: 0.02em; color: var(--text-tertiary); }
+.settings-sheet.settings-sheet-cards .settings-foot { letter-spacing: 0.02em; font: calc(400 + var(--w-lift)) 14px/21px var(--font); color: var(--text-tertiary); }
+:root { --sheet-card-ring: 0 0 0 1px rgb(26 25 26 / 0.05), 0 1px 3px rgb(0 0 0 / 0.04), 0 0 1px rgb(0 0 0 / 0.04); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --sheet-card-ring: 0 0 0 1px rgb(255 255 255 / 0.08), 0 1px 3px rgb(0 0 0 / 0.1); }
+}
+:root[data-theme="dark"] { --sheet-card-ring: 0 0 0 1px rgb(255 255 255 / 0.08), 0 1px 3px rgb(0 0 0 / 0.1); }
+
+/* Working hours as windows (measured): a 1px box on a 6px corner over the faint fill; each window a 46px row, 12 by 16
+   in, with Edit at the right in 12/18 muted; Add window a 36px row, centred, 12/18 medium muted. */
+.hours-box { display: grid; border: 1px solid var(--line-hairline); border-radius: 6px; background: var(--hours-fill); overflow: hidden; }
+.hours-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; min-height: 46px;
+  box-sizing: border-box; border-bottom: 1px solid var(--line-hairline); text-align: left; color: var(--text-primary);
+  font: calc(400 + var(--w-lift)) 14px/21px var(--font); letter-spacing: 0.02em; transition: background-color 150ms cubic-bezier(0, 0, 0.2, 1);
+}
+.hours-row:hover { background: var(--hours-hover); }
+.hours-row-edit { font: calc(400 + var(--w-lift)) 12px/18px var(--font); letter-spacing: 0.02em; color: var(--text-tertiary); }
+.hours-add {
+  display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 12px;
+  font: 500 12px/18px var(--font); letter-spacing: 0.02em; color: var(--text-tertiary);
+  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.hours-add:hover { color: var(--text-primary); }
+.hours-editor { margin-top: 16px; }
+:root { --hours-fill: rgb(244 244 240 / 0.5); --hours-hover: rgb(244 244 240 / 0.69); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --hours-fill: rgb(37 38 34 / 0.5); --hours-hover: rgb(37 38 34 / 0.71); }
+}
+:root[data-theme="dark"] { --hours-fill: rgb(37 38 34 / 0.5); --hours-hover: rgb(37 38 34 / 0.71); }
+
+/* Scheduling's dropdowns while our extra screens are hidden (measured): 240x36 at the right of their row (176 below 1024 wide), 6px corners, a 1px line,
+   4 by 12 in, 14/21, on the card's surface; the row's note wraps at 400 (464 below 1024) to leave them room. */
+.settings-sheet.settings-sheet-cards .scheduling-exact .settings-select {
+  width: 240px; min-width: 0; height: 36px; padding: 4px 12px; gap: 8px; border-radius: 6px;
+  border-color: var(--sched-select-line); background: var(--surface-card); font: calc(400 + var(--w-lift)) 14px/21px var(--font); letter-spacing: 0.02em;
+}
+.settings-sheet.settings-sheet-cards .scheduling-exact .settings-select:hover { border-color: var(--sched-select-line); background: var(--hours-hover); }
+.settings-sheet.settings-sheet-cards .scheduling-exact .settings-row:has(.settings-select) { align-items: flex-start; }
+.settings-sheet.settings-sheet-cards .scheduling-exact .settings-row:has(.settings-select) .row-detail { max-width: 400px; }
+.settings-sheet.settings-sheet-cards .scheduling-exact .settings-select-wrap { flex: none; }
+@media (max-width: 1023px) {
+  .settings-sheet.settings-sheet-cards .scheduling-exact .settings-select { width: 176px; }
+  .settings-sheet.settings-sheet-cards .scheduling-exact .settings-row:has(.settings-select) .row-detail { max-width: 464px; }
+}
+:root { --sched-select-line: rgb(236 236 233); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --sched-select-line: rgb(39 40 37); }
+}
+:root[data-theme="dark"] { --sched-select-line: rgb(39 40 37); }
+
+/* Scheduling's Calendars card while our extra screens are hidden (measured): per account a 6px box on the faint fill
+   with a hairline; the address on top in 12/18 at half strength, 8 by 16 in; each calendar a row 16 in with its name
+   14/20, a Primary tag (12/18, 2 by 6, 4px corners, raised fill) and the switch at the right; Show N more a 36px row,
+   12/18 medium muted, a hairline above it. */
+.cal-picks { display: grid; gap: 12px; }
+.cal-box { display: grid; border: 1px solid var(--line-hairline); border-radius: 6px; background: var(--hours-fill); overflow: hidden; }
+.cal-account { margin: 0; padding: 8px 16px; font: 400 12px/18px var(--font); color: var(--text-primary); opacity: 0.5; }
+.cal-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px;
+  border-top: 1px solid var(--line-hairline);
+}
+.cal-name { display: flex; align-items: center; gap: 8px; min-width: 0; font: calc(400 + var(--w-lift)) 14px/20px var(--font); letter-spacing: 0.02em; color: var(--text-primary); overflow-wrap: anywhere; }
+.cal-tag { flex: none; padding: 2px 6px; border-radius: 4px; background: var(--cal-tag-fill); font: calc(410 + var(--w-lift)) 12px/18px var(--font); letter-spacing: 0.02em; color: var(--text-tertiary); }
+.cal-more {
+  height: 36px; padding: 0 12px; border-top: 1px solid var(--line-hairline); font: 500 12px/18px var(--font);
+  letter-spacing: 0.02em; color: var(--text-tertiary); transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.cal-more:hover { color: var(--text-primary); }
+:root { --cal-tag-fill: rgb(244 244 240); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --cal-tag-fill: rgb(37 38 34); }
+}
+:root[data-theme="dark"] { --cal-tag-fill: rgb(37 38 34); }

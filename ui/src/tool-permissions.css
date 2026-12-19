@@ -1,0 +1,4 @@
+/* The Permissions page reuses the Connected accounts card and row styles (settings-modal.css). */
+.tool-row { padding: 16px 20px; }
+.tool-row .accounts-name { font-size: 15px; }
+@media (max-width: 640px) { .tool-row { gap: 12px; padding: 14px 16px; } }

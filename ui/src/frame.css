@@ -1,0 +1,326 @@
+/* The frame, from its measured layout: the 56px icon rail, the 230px
+   sub-nav column, the centred 1000px content, the popovers. Colours are tokens (tokens.css, generated
+   from apple/SplitDesign/scripts/tokens.json). Every surface is solid, the backdrop and floating pieces
+   (details card, menus, search, preview) included: no glass, no gradient. The font is Pemblo's (app.css --font). */
+
+:root {
+  --t-text: var(--text-primary);
+  --t-text-2: var(--text-secondary);
+  --t-text-3: var(--text-tertiary);
+  --t-icon: var(--icon-default);
+  --t-line: var(--line-hairline);
+  --t-line-hover: var(--line-hover);
+  --t-raised: var(--surface-raised);
+  --t-pane: var(--surface-rail);
+  /* Floating pieces (menus, preview card, details card): solid, a step up from the page. */
+  --t-pane-strong: var(--surface-glass);
+  --t-solid: var(--surface-card);
+  --t-page: var(--surface-page);
+  --t-link: var(--text-accent);
+  --t-accent: var(--text-accent);
+  --t-accent-fill: rgb(59 130 246 / 0.16);
+  --t-unread: #3b82f6;
+  --t-danger: #e75127;
+  --t-primary: var(--button-primary);
+  --t-primary-text: var(--button-primary-text);
+  /* Menus (Radix, measured): the popover surface, the highlighted row (rgb 46 48 44 on
+     dark popover: 10 percent of the text colour over it), the credit meter's blue, the dim
+     behind a dialog. */
+  --t-popover: var(--surface-popover);
+  --t-highlight: color-mix(in srgb, var(--t-text) 10%, var(--surface-popover));
+  --t-meter: rgb(5 112 199);
+  --t-scrim: rgb(20 21 19 / 0.7);
+  /* Type roles (measured): the variable weights mapped onto Neue Regrade's static
+     weights (665 to 600, 525 to 500, 405 and 410 to 400), with the corrected tracking per role. */
+  /* Type roles (measured): the variable weights mapped onto Neue Regrade's static
+     weights (665 to 600, 525 to 500, 405 and 410 to 400), with the corrected tracking per role. */
+  --ty-display: 600 24px/34px var(--font);  --ty-display-ls: -0.91px;
+  --ty-page: 600 18px/27px var(--font);     --ty-page-ls: -0.56px;
+  --ty-section-lg: 600 20px/29px var(--font); --ty-section-lg-ls: -0.80px;
+  --ty-section: 500 14px/21px var(--font);  --ty-section-ls: 0.40px;
+  --ty-label: 400 14px/21px var(--font);    --ty-label-ls: 0.52px;
+  --ty-title: 500 14px/21px var(--font);    --ty-title-ls: 0;
+  --ty-row: 400 14px/21px var(--font);      --ty-row-ls: 0.52px;
+  --ty-preview: 400 14px/21px var(--font);  --ty-preview-ls: 0.47px;
+  --ty-body: 400 15px/24.375px var(--font); --ty-body-ls: 0.45px;
+  --ty-body-h: 600 15px/22.5px var(--font); --ty-body-h-ls: -0.25px;
+  --ty-name: 600 14px/21px var(--font);     --ty-name-ls: 0.34px;
+  --ty-date: 400 14px/21px var(--font);     --ty-date-ls: 0.47px;
+  --ty-time: 400 12px/18px var(--font);     --ty-time-ls: 0.40px;
+  --ty-chip: 500 12px/18px var(--font);     --ty-chip-ls: 0.19px;
+  --ty-small: 500 10px/15px var(--font);    --ty-small-ls: 0.30px;
+  --ty-caps: 500 12px/18px var(--font);     --ty-caps-ls: 0.60px;
+  /* The agent's name in the sidebar card: uppercase, Neue 500, +0.28px. */
+  --ty-agent: 500 12px/16px var(--font);    --ty-agent-ls: 0.28px;
+  color-scheme: light dark;
+}
+
+/* A pane: a solid card (cards, sidebars and the composer). No blur. */
+.pane {
+  background: var(--t-solid);
+  border: 1px solid var(--t-line);
+  border-radius: 12px;
+}
+
+/* Floating pieces (details card, menus, search, preview): solid, no blur, as mock A. */
+.glass {
+  background: var(--surface-glass);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid var(--t-line);
+  border-radius: 12px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: var(--surface-sheet); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+.frame { display: grid; grid-template-columns: 56px minmax(0, 1fr); height: 100%; color: var(--t-text); }
+.stage { position: relative; min-width: 0; height: 100%; overflow: hidden; }
+.stage .page-frame { height: 100%; }
+.page-loading { display: grid; place-items: center; height: 100%; }
+
+/* ---------- The rail ---------- */
+
+/* The rail, at the approved reference's measured values (ui-map/foryou/MEASURED.md, both themes): 32px circles at x=12 on a 40px
+   pitch, 12px from the top and 8px from the bottom; 16px icons in the muted colour, Search's at half the text colour; the
+   active circle filled; hover turns the icon to the text colour at once; focus is a 2px ring at 40%. */
+:root {
+  --rail-icon: rgb(115 114 102);
+  --rail-icon-search: rgb(23 23 23 / 0.5);
+  --rail-icon-on: rgb(23 23 23);
+  --rail-on: rgb(237 238 232);
+  --rail-focus: rgb(38 38 38 / 0.4);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --rail-icon: rgb(145 144 133);
+    --rail-icon-search: rgb(250 250 250 / 0.5);
+    --rail-icon-on: rgb(250 250 250);
+    --rail-on: rgb(34 35 31);
+    --rail-focus: rgb(250 250 250 / 0.4);
+  }
+}
+:root[data-theme="dark"] {
+  --rail-icon: rgb(145 144 133);
+  --rail-icon-search: rgb(250 250 250 / 0.5);
+  --rail-icon-on: rgb(250 250 250);
+  --rail-on: rgb(34 35 31);
+  --rail-focus: rgb(250 250 250 / 0.4);
+}
+.rail {
+  display: flex; flex-direction: column; justify-content: space-between;
+  width: 56px; height: 100%; padding: 12px 0 8px;
+  background: var(--t-pane);
+  border-right: 1px solid var(--t-line);
+}
+.rail-top, .rail-bottom { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.rail-icon {
+  position: relative; display: grid; place-items: center;
+  width: 32px; height: 32px; border-radius: 999px; color: var(--rail-icon);
+}
+.rail-icon[aria-label="Search"] { color: var(--rail-icon-search); }
+.rail-icon:hover, .rail-icon[aria-label="Search"]:hover { color: var(--rail-icon-on); }
+.rail-icon.on { background: var(--rail-on); color: var(--rail-icon-on); }
+.rail-icon:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--rail-focus); }
+@media (min-width: 701px) {
+  .rail-icon > svg { width: 16px; height: 16px; }
+}
+.rail-dot {
+  position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 999px;
+  background: var(--t-unread);
+}
+/* A routine is running: a small pulse where the count would be. Opacity only; a still dot under reduced motion. */
+.rail-running {
+  position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 999px; background: var(--accent-needs-you);
+  animation: rail-running 1.6s ease-in-out infinite;
+}
+@keyframes rail-running { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .rail-running { animation: none; } }
+.rail-pop-wrap { position: relative; }
+
+/* A clear layer under an open menu: a press outside lands here and closes the menu (Radix does the same). */
+.pop-scrim { position: fixed; inset: 0; z-index: 30; }
+.pop-row.with-icon { justify-content: flex-start; gap: 12px; }
+.pop-row.with-icon svg { color: var(--t-text-2); }
+.pop-row:disabled { color: var(--t-text-3); cursor: default; }
+.pop-row:disabled:hover { background: none; }
+.pop-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; height: 36px; padding: 0 12px; border-radius: 8px;
+  font: calc(400 + var(--w-lift)) 14px/20px var(--font); text-align: left;
+}
+.pop-row:hover { background: var(--t-raised); }
+.pop-row.danger { color: var(--t-danger); }
+.pop-rule { height: 1px; background: var(--t-line); margin: 6px 0; }
+
+/* ---------- Section pages: sub-nav column and content ---------- */
+
+/* The sub-nav column, at the approved reference's measured values (ui-map/powers, team, library, wiki MEASURED.md): 204 wide,
+   12px from the rail; the title 18/27 at y=15; items 33px (6px 8px, radius 6) on a 35px pitch, 14/21 in the muted colour,
+   16px icons with the text 8px after; the active item filled; hover tints at 60% over .15s; a divider is a 188px hairline. */
+:root {
+  --sub-text: rgb(115 114 102);
+  --sub-text-on: rgb(26 26 22);
+  --sub-on: rgb(244 244 240);
+  --sub-hover: rgb(244 244 240 / 0.6);
+  --sub-rule: rgb(236 236 233 / 0.6);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sub-text: rgb(145 144 133);
+    --sub-text-on: rgb(250 250 249);
+    --sub-on: rgb(37 38 34);
+    --sub-hover: rgb(37 38 34 / 0.6);
+    --sub-rule: rgb(39 40 37 / 0.6);
+  }
+}
+:root[data-theme="dark"] {
+  --sub-text: rgb(145 144 133);
+  --sub-text-on: rgb(250 250 249);
+  --sub-on: rgb(37 38 34);
+  --sub-hover: rgb(37 38 34 / 0.6);
+  --sub-rule: rgb(39 40 37 / 0.6);
+}
+/* The sub-nav column is the reference's 224 (x 56 to 280): items 204 wide at x 68, 12 in on the left and 8 on the right. */
+.section { display: grid; grid-template-columns: 224px minmax(0, 1fr); height: 100%; }
+.section.bare { grid-template-columns: minmax(0, 1fr); }
+.sub {
+  padding: 15px 8px 15px 12px; overflow-y: auto; min-height: 0;
+}
+/* The page list: transparent on desktop (the column lays it out), one scrolling row of chips on a phone. */
+.sub-list { display: contents; }
+.sub-title { margin: 0 0 14px; padding: 0; font: 600 18px/27px var(--font); letter-spacing: -0.025em; color: var(--sub-text-on); }
+.sub-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; height: 33px; margin-bottom: 2px; padding: 6px 8px;
+  border-radius: 6px; text-align: left; box-sizing: border-box;
+  font: calc(400 + var(--w-lift)) 14px/21px var(--font); letter-spacing: 0.02em; color: var(--sub-text);
+  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  /* A long page title stays on one line and ends in an ellipsis, so rows never overlap. */
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sub-item > svg { flex: none; width: 16px; height: 16px; color: currentColor; }
+.sub-item:hover { background: var(--sub-hover); color: var(--sub-text-on); }
+.sub-item.on, .sub-item.on:hover { background: var(--sub-on); color: var(--sub-text-on); }
+.sub-item.indent { padding-left: 32px; }
+.sub-divider { border: 0; width: 188px; height: 1px; margin: 6px 8px 8px; background: var(--sub-rule); }
+.section-main { position: relative; overflow-y: auto; height: 100%; padding: 36px 32px 120px; min-width: 0; }
+.section-main > * { max-width: 1000px; margin-left: auto; margin-right: auto; }
+.section-right { position: absolute; top: 11px; right: 10px; display: flex; align-items: center; gap: 8px; }
+.section-right > * { max-width: none; }
+
+/* ---------- Common controls ---------- */
+
+.t-h1 { font: 600 28px/34px var(--font); letter-spacing: -0.02em; color: var(--t-text); }
+.t-lead { font: calc(400 + var(--w-lift)) 15px/22px var(--font); color: var(--t-text-2); }
+.t-empty { font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--t-text-3); padding: 12px 0; }
+.t-pill {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px;
+  border-radius: 999px; background: var(--t-raised); color: var(--t-text);
+  font: 500 12px/1 var(--font); white-space: nowrap;
+}
+.t-primary-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 16px;
+  border-radius: 8px; background: var(--t-primary); color: var(--t-primary-text); font: 500 14px/1 var(--font);
+}
+.t-primary-btn:disabled { opacity: 0.45; }
+.t-link { color: var(--t-link); text-decoration: underline; text-underline-offset: 2px; }
+.t-card { padding: 20px 22px; }
+.t-caps { font: 500 12px/16px var(--font); letter-spacing: 0.04em; text-transform: uppercase; color: var(--t-text-3); }
+
+/* The column folds below 1024 (measured, ui-map/subnav-collapse): a 56px bar across the top holds a 28px button
+   (x=68, 8px corners, muted, filled on hover) and the section's title or the team switcher; the button opens the page
+   list as a 224px panel 4px under it (white on the ring with soft shadows, 6px corners, 8 in), with no backdrop. */
+.sub-menu-button { display: none; }
+@media (min-width: 701px) and (max-width: 1023px) {
+  .section { grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px minmax(0, 1fr); }
+  .sub { position: relative; z-index: 30; display: flex; align-items: center; gap: 8px; height: 56px; box-sizing: border-box; padding: 0 12px; overflow: visible; }
+  .sub-menu-button {
+    display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 8px; color: var(--sub-text);
+    transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .sub-menu-button:hover, .sub.open .sub-menu-button { background: var(--sub-on); color: var(--sub-text-on); }
+  .sub-menu-button:focus-visible { outline: 0; box-shadow: 0 0 0 2px var(--rail-focus, rgb(38 38 38 / 0.4)); }
+  .sub-title { margin: 0; }
+  .sub-list { display: none; }
+  .sub.open .sub-list {
+    display: block; position: fixed; z-index: 60; left: 68px; top: 46px; width: 224px; box-sizing: border-box; padding: 8px;
+    border-radius: 6px; background: var(--surface-card);
+    box-shadow: 0 0 0 1px var(--sub-panel-ring), 0 4px 16px rgb(0 0 0 / 0.07), 0 1px 3px rgb(0 0 0 / 0.04);
+    animation: sub-panel-in 150ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  .sub.open .sub-divider { width: 192px; }
+  .section-main { padding-top: 32px; }
+}
+@keyframes sub-panel-in { from { opacity: 0; transform: translateY(-2px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sub.open .sub-list { animation: none; } }
+:root { --sub-panel-ring: rgb(26 25 26 / 0.05); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sub-panel-ring: rgb(255 255 255 / 0.08); } }
+:root[data-theme="dark"] { --sub-panel-ring: rgb(255 255 255 / 0.08); }
+
+/* ---------- Phone: the rail becomes a bar along the bottom, sub-nav wraps ---------- */
+
+@media (max-width: 700px) {
+  .frame { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 56px; }
+  .rail {
+    order: 2; flex-direction: row; justify-content: space-between; align-items: center;
+    width: 100%; height: 56px; padding: 0 6px; border-right: 0; border-top: 1px solid var(--t-line);
+  }
+  .rail-top, .rail-bottom { flex-direction: row; gap: 4px; min-width: 0; }
+  /* Ten icons at 40px are 400px+ and a 393px phone clipped More off the right edge; they shrink to fit. */
+  .rail-icon { flex: 0 1 40px; min-width: 0; width: 40px; height: 40px; }
+  .section { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .sub {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px 16px;
+    border-right: 0; border-bottom: 1px solid var(--t-line); overflow: visible;
+  }
+  .sub-title { width: 100%; padding: 0 0 4px; }
+  /* One row that scrolls sideways, never wrapped lines of tabs; group headings (Collections) have nothing to show there. */
+  .sub-list { display: flex; flex-wrap: nowrap; gap: 6px; width: 100%; overflow-x: auto; scrollbar-width: none; padding-right: 28px; scroll-padding-right: 28px; -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent); mask-image: linear-gradient(to right, black calc(100% - 28px), transparent); }
+  .sub-list::-webkit-scrollbar { display: none; }
+  .sub-list .sub-group { display: none; }
+  .sub-list .sub-divider { display: none; }
+  .sub-item { flex: none; width: auto; height: 30px; line-height: 30px; padding: 0 10px; font-size: 14px; }
+  .sub-item.indent { padding-left: 10px; }
+  .section-main { padding: 24px 16px 96px; }
+  .section-right { position: static; justify-content: flex-end; margin-bottom: 12px; }
+}
+
+/* Palette A, dark (the default with the OS in dark): no gradient behind the message column. The page, rail, card, sheet and
+   line colours are tokens.css's (the reference's measured values); only the panes and fields below are set here, after it. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --backdrop: var(--surface-page); color-scheme: dark; }
+}
+:root[data-theme="dark"] { --backdrop: var(--surface-page); color-scheme: dark; }
+body { background: var(--surface-page); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface-glass: #171816; --surface-material: #171816; --surface-field: rgb(24 25 21 / 1); --surface-raised: #252622;
+    --field-text: #fafaf9; --field-placeholder: rgb(166 166 158 / 0.6);
+  }
+}
+:root[data-theme="dark"] {
+  --surface-glass: #171816; --surface-material: #171816; --surface-field: rgb(24 25 21 / 1); --surface-raised: #252622;
+  --field-text: #fafaf9; --field-placeholder: rgb(166 166 158 / 0.6);
+}
+
+/* Sub-nav group headings (Section nav entries with a heading): small caps, with an optional control. */
+.sub-group { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 12px 6px; }
+.sub-group-label { font: var(--ty-section); letter-spacing: 0.02em; color: var(--t-text-3); }
+
+/* ---------- Touch: bigger tap targets, same look ----------
+   The small controls keep their drawn size; an invisible area around each makes it easier to hit on a phone. Buttons that sit in
+   a tight group grow up and down only (so a neighbour is never hit by mistake); a lone control grows all round to 44px. */
+@media (max-width: 700px), (pointer: coarse) {
+  .agent-action, .t-icon-btn, .t-sec-btn, .t-chip, .fy-more, .fy-tool, .pw-more, .thr-icon, .wiki-chat-close { position: relative; }
+  .agent-action::after, .t-icon-btn::after, .t-sec-btn::after, .t-chip::after, .fy-more::after, .fy-tool::after, .pw-more::after, .thr-icon::after, .wiki-chat-close::after,
+  .powers-switch::after {
+    content: ""; position: absolute; inset: -10px;
+  }
+  /* In a group: up and down 10px, sideways no further than the gap. */
+  .agent-action::after, .fy-tool::after, .fy-more::after, .t-icon-btn::after, .t-sec-btn::after { inset: -10px -1px; }
+  .t-icon-btn::after { inset: -8px -1px; }
+  /* The chip bar clips what pokes out of it, and has 6px of padding. */
+  .t-chip::after { inset: -6px -3px; }
+  .pw-more::after, .thr-icon::after, .wiki-chat-close::after { inset: -8px; }
+  .powers-switch::after { inset: -14px -8px; }
+}

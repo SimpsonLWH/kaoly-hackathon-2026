@@ -1,0 +1,171 @@
+/* Brand colours for BrandIcon (brand-icon.tsx). Each is the brand's own hex, as Simple Icons lists it,
+   or the colours of the brand's full-colour logo. The light theme is the default; in dark, marks that
+   are black (or nearly) take the brand's white variant so they stay legible on dark tiles, and
+   Intercom's pale cyan, which vanishes on white, uses its black variant in light. */
+:root {
+  --brand-whatsapp: #25d366;
+  --brand-telegram: #26a5e4;
+  --brand-imessage: #34da50;
+  --brand-slack-red: #e01e5a;
+  --brand-slack-blue: #36c5f0;
+  --brand-slack-green: #2eb67d;
+  --brand-slack-yellow: #ecb22e;
+  --brand-apple: #000000;
+  --brand-google-red: #ea4335;
+  --brand-google-blue: #4285f4;
+  --brand-google-yellow: #fbbc05;
+  --brand-google-green: #34a853;
+  --brand-gmail: #ea4335;
+  --brand-google-calendar: #4285f4;
+  --brand-google-sheets: #34a853;
+  --brand-google-drive-blue: #2684fc;
+  --brand-google-drive-blue-dark: #0066da;
+  --brand-google-drive-green: #00ac47;
+  --brand-google-drive-green-dark: #00832d;
+  --brand-google-drive-red: #ea4335;
+  --brand-google-drive-yellow: #ffba00;
+  --brand-google-contacts-head: #4285f4;
+  --brand-google-contacts-body: #1a73e8;
+  --brand-google-analytics: #e37400;
+  --brand-google-meet: #00897b;
+  --brand-notion: #000000;
+  --brand-github: #181717;
+  --brand-gitlab: #fc6d26;
+  --brand-dropbox: #0061ff;
+  --brand-linkedin: #0a66c2;
+  --brand-outlook: #0078d4;
+  --brand-salesforce: #00a1e0;
+  --brand-x: #000000;
+  --brand-zoom: #0b5cff;
+  --brand-youtube: #ff0000;
+  --brand-airtable: #18bfff;
+  --brand-asana: #f06a6a;
+  --brand-box: #0061d5;
+  --brand-brex: #212121;
+  --brand-calcom: #292929;
+  --brand-calendly: #006bff;
+  --brand-clickup: #7b68ee;
+  --brand-coda: #f46a54;
+  --brand-cursor: #000000;
+  --brand-fathom: #9187ff;
+  --brand-hubspot: #ff7a59;
+  --brand-intercom: #000000;
+  --brand-jira: #0052cc;
+  --brand-linear: #5e6ad2;
+  --brand-posthog: #000000;
+  --brand-quickbooks: #2ca01c;
+  --brand-sentry: #362d59;
+  --brand-stripe: #635bff;
+  --brand-supabase: #3fcf8e;
+  --brand-xero: #13b5ea;
+  --brand-google-docs: #4285f4;
+  --brand-todoist: #e44332;
+  --brand-monday: #fb275d;
+  --brand-front: #a857f1;
+  --brand-fireflies: #7c4dff;
+  --brand-affinity: #1e0e1d;
+  --brand-gong: #7121db;
+  --brand-ramp: #0c0a08;
+  --brand-attio: #000000;
+  --brand-lemlist: #316bff;
+  --brand-plaid: #000000;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --brand-apple: #ffffff;
+    --brand-notion: #ffffff;
+    --brand-github: #ffffff;
+    --brand-x: #ffffff;
+    --brand-brex: #ffffff;
+    --brand-calcom: #ffffff;
+    --brand-cursor: #ffffff;
+    --brand-posthog: #ffffff;
+    --brand-sentry: #ffffff;
+    --brand-intercom: #6afdef;
+  }
+}
+:root[data-theme="dark"] {
+  --brand-apple: #ffffff;
+  --brand-notion: #ffffff;
+  --brand-github: #ffffff;
+  --brand-x: #ffffff;
+  --brand-brex: #ffffff;
+  --brand-calcom: #ffffff;
+  --brand-cursor: #ffffff;
+  --brand-posthog: #ffffff;
+  --brand-sentry: #ffffff;
+  --brand-intercom: #6afdef;
+}
+
+.brand-icon { display: block; flex: none; }
+/* Single-colour marks in colour mode: the path fills with currentColor, set to the brand's token. */
+.brand-whatsapp { color: var(--brand-whatsapp); }
+.brand-telegram { color: var(--brand-telegram); }
+.brand-imessage { color: var(--brand-imessage); }
+.brand-apple { color: var(--brand-apple); }
+.brand-gmail { color: var(--brand-gmail); }
+.brand-google-calendar { color: var(--brand-google-calendar); }
+.brand-google-sheets { color: var(--brand-google-sheets); }
+.brand-google-analytics { color: var(--brand-google-analytics); }
+.brand-google-meet { color: var(--brand-google-meet); }
+.brand-notion { color: var(--brand-notion); }
+.brand-github { color: var(--brand-github); }
+.brand-gitlab { color: var(--brand-gitlab); }
+.brand-dropbox { color: var(--brand-dropbox); }
+.brand-linkedin { color: var(--brand-linkedin); }
+.brand-outlook { color: var(--brand-outlook); }
+.brand-salesforce { color: var(--brand-salesforce); }
+.brand-x { color: var(--brand-x); }
+.brand-zoom { color: var(--brand-zoom); }
+.brand-youtube { color: var(--brand-youtube); }
+.brand-airtable { color: var(--brand-airtable); }
+.brand-asana { color: var(--brand-asana); }
+.brand-box { color: var(--brand-box); }
+.brand-brex { color: var(--brand-brex); }
+.brand-calcom { color: var(--brand-calcom); }
+.brand-calendly { color: var(--brand-calendly); }
+.brand-clickup { color: var(--brand-clickup); }
+.brand-coda { color: var(--brand-coda); }
+.brand-cursor { color: var(--brand-cursor); }
+.brand-fathom { color: var(--brand-fathom); }
+.brand-hubspot { color: var(--brand-hubspot); }
+.brand-intercom { color: var(--brand-intercom); }
+.brand-jira { color: var(--brand-jira); }
+.brand-linear { color: var(--brand-linear); }
+.brand-posthog { color: var(--brand-posthog); }
+.brand-quickbooks { color: var(--brand-quickbooks); }
+.brand-sentry { color: var(--brand-sentry); }
+.brand-stripe { color: var(--brand-stripe); }
+.brand-supabase { color: var(--brand-supabase); }
+.brand-xero { color: var(--brand-xero); }
+.brand-google-docs { color: var(--brand-google-docs); }
+.brand-todoist { color: var(--brand-todoist); }
+.brand-monday { color: var(--brand-monday); }
+.brand-front { color: var(--brand-front); }
+.brand-fireflies { color: var(--brand-fireflies); }
+.brand-affinity { color: var(--brand-affinity); }
+.brand-gong { color: var(--brand-gong); }
+.brand-ramp { color: var(--brand-ramp); }
+.brand-attio { color: var(--brand-attio); }
+.brand-lemlist { color: var(--brand-lemlist); }
+.brand-plaid { color: var(--brand-plaid); }
+
+/* Brand files (web/public/apps): the brand's own symbol, drawn as an image at the icon's size. Mono greys
+   it; a black mark (`brand-invert`) turns white in dark mode, as its one-colour counterpart does. */
+.brand-file { display: block; flex: none; object-fit: contain; }
+.brand-file-mono { filter: grayscale(1); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand-invert { filter: invert(1); }
+}
+:root[data-theme="dark"] .brand-invert { filter: invert(1); }
+
+/* An app with no mark: its initial, in the tile's ink. */
+.brand-letter { display: block; font-weight: 600; line-height: 1; color: var(--t-text-2); }
+
+/* The app tile: a dark rounded square, a hairline rim, the colour mark centred. Sized by --brand-tile. */
+.brand-tile {
+  --brand-tile: 40px;
+  display: grid; place-items: center; flex: none; width: var(--brand-tile); height: var(--brand-tile);
+  border-radius: calc(var(--brand-tile) * 0.25); border: 1px solid var(--t-line); background: var(--t-raised);
+}

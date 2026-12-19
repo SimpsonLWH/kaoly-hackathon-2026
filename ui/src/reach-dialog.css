@@ -1,0 +1,113 @@
+/* The "Other ways to reach <agent>" dialog (reach-dialog.tsx). Measured at 1440 wide:
+   the card is 540px, the hero 218px with a 152px character tile and five 56px channel tiles at a 50px
+   pitch (alternating 6px lift), rows with 40px icon tiles, 16px titles and 14px grey descriptions.
+   Colours are Pemblo's tokens; the scrim is the page colour at 70 percent, with no blur. */
+
+.reach-scrim {
+  position: fixed; inset: 0; z-index: 80;
+  background: color-mix(in srgb, var(--t-page) 70%, transparent);
+}
+
+.reach-dialog {
+  position: fixed; inset: 0; z-index: 81; margin: auto;
+  width: min(540px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 240px);
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 16px; background: var(--t-solid); border: 1px solid var(--t-line); color: var(--t-text);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+  outline: 0;
+}
+/* The dialog takes focus on open; app.css gives every :focus-visible a 10px radius, so restate 16px. */
+.reach-dialog:focus-visible { outline: 0; border-radius: 16px; }
+
+.reach-title {
+  flex-shrink: 0; padding: 24px 24px 16px;
+  font: 600 16px/24px var(--font); letter-spacing: -0.025em; color: var(--t-text);
+}
+
+.reach-close {
+  position: absolute; top: 16px; right: 16px; display: grid; place-items: center;
+  width: 16px; height: 16px; color: var(--t-text-2); opacity: 0.7;
+}
+.reach-close:hover { opacity: 1; }
+.reach-close:focus-visible, .reach-button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+.reach-body { min-height: 0; flex: 1; overflow-y: auto; padding: 0 24px 24px; }
+
+/* The hero: the character over the channel tiles. */
+.reach-hero {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 218px; margin-top: 4px; border-radius: 12px;
+  background: color-mix(in srgb, var(--t-raised) 50%, transparent);
+}
+/* The character tile fades in over 550ms on the captured spring curve (linear(), from its own
+   animation). Reduced motion skips it. */
+.reach-character {
+  position: relative; z-index: 0; width: 152px; height: 152px; border-radius: 25%; overflow: hidden;
+  background: var(--reach-accent);
+  animation: reach-fade 550ms linear(0 0%, 0.0126 1.8518518518518519%, 0.0461 3.7037037037037037%, 0.0947 5.555555555555555%, 0.1536 7.407407407407407%, 0.219 9.25925925925926%, 0.2876 11.11111111111111%, 0.3572 12.962962962962962%, 0.4258 14.814814814814813%, 0.4919 16.666666666666664%, 0.5546 18.518518518518515%, 0.6131 20.370370370370367%, 0.6671 22.222222222222218%, 0.7163 24.07407407407407%, 0.7606 25.92592592592592%, 0.8002 27.77777777777777%, 0.8352 29.629629629629623%, 0.8658 31.481481481481474%, 0.8924 33.33333333333333%, 0.9153 35.18518518518518%, 0.9348 37.03703703703704%, 0.9512 38.88888888888889%, 0.9649 40.74074074074075%, 0.9762 42.5925925925926%, 0.9854 44.44444444444446%, 0.9927 46.29629629629631%, 0.9985 48.14814814814817%, 1.0029 50.000000000000014%, 1.0063 51.85185185185187%, 1.0086 53.703703703703724%, 1.0102 55.55555555555557%, 1.0112 57.40740740740742%, 1.0117 59.259259259259274%, 1.0117 61.11111111111113%, 1.0115 62.962962962962976%, 1.0111 64.81481481481482%, 1.0105 66.66666666666667%, 1.0097 68.51851851851852%, 1.009 70.37037037037037%, 1.0081 72.22222222222221%, 1.0073 74.07407407407406%, 1.0065 75.92592592592591%, 1.0058 77.77777777777776%, 1.005 79.6296296296296%, 1.0044 81.48148148148145%, 1.0037 83.33333333333331%, 1.0032 85.18518518518516%, 1.0027 87.03703703703701%, 1.0022 88.88888888888887%, 1.0018 90.74074074074073%, 1.0015 92.59259259259258%, 1.0012 94.44444444444443%, 1.0009 96.29629629629629%, 1 98.14814814814815%, 1 100%) both;
+}
+@keyframes reach-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .reach-character { animation: none; } }
+.reach-character img { position: absolute; left: 9px; top: 18px; width: 134px; height: 134px; }
+
+.reach-stack { position: relative; z-index: 10; display: flex; align-items: flex-end; margin-top: -40px; }
+.reach-tile {
+  position: relative; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px;
+  background: var(--t-solid); color: var(--t-text);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.25), 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+.reach-tile:nth-child(n + 2) { margin-left: -6px; }
+.reach-tile:nth-child(odd) { margin-bottom: 6px; }
+
+/* One row per way to reach the agent. */
+.reach-row { display: flex; gap: 16px; padding-top: 24px; }
+.reach-row-icon {
+  display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 8px;
+  border: 1px solid var(--t-line); background: var(--t-page); color: var(--t-text);
+}
+.reach-row-body {
+  display: grid; gap: 16px; flex: 1; min-width: 0; padding-bottom: 24px;
+  border-bottom: 1px solid color-mix(in srgb, var(--t-line) 70%, transparent);
+}
+.reach-row-body.last { border-bottom: 0; }
+.reach-row-head { display: grid; gap: 4px; }
+.reach-row-head h3 { font: 600 16px/24px var(--font); letter-spacing: -0.025em; color: var(--t-text); }
+.reach-row-head p { margin: 0; font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--t-text-2); }
+.reach-row-head a { color: var(--t-text); text-decoration: underline; text-underline-offset: 2px; }
+.reach-row-actions { display: grid; gap: 12px; justify-items: start; }
+.reach-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.reach-beta {
+  margin-left: 8px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--t-line);
+  font: 500 11px/18px var(--font); color: var(--t-text-2); vertical-align: 2px;
+}
+
+.reach-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 16px;
+  border-radius: 8px; border: 1px solid var(--t-line); background: transparent; color: var(--t-text);
+  font: 500 14px/20px var(--font);
+}
+.reach-button:not(:disabled):hover { background: var(--t-raised); }
+.reach-button:disabled { opacity: 0.5; cursor: default; }
+
+.reach-caption { margin: 0; font: calc(400 + var(--w-lift)) 13px/18px var(--font); color: var(--t-text-3); }
+
+/* The header's pill of channel dots (ReachTrigger). */
+/* The pill: 90 by 28, a 62px stack of four 20px dots starting 4px in, each 6px over the last. */
+.reach-trigger {
+  display: flex; align-items: center; justify-content: flex-start; width: 34px; height: 28px; padding-left: 4px;
+  border-radius: 999px; background: transparent;
+}
+.reach-trigger:hover { background: var(--t-raised); }
+.reach-trigger:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.reach-dot {
+  display: grid; place-items: center; flex-shrink: 0; width: 20px; height: 20px; border-radius: 999px;
+  border: 1px solid var(--t-line); background: var(--t-solid); margin-left: -6px;
+}
+.reach-dot:first-child { margin-left: 0; }
+
+/* Brand marks are BrandIcon (brand-icon.tsx), coloured by the tokens in brand-icon.css. */
+.reach-app-mark { display: block; border-radius: 22%; }
+.reach-row-brand { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; }
+.reach-row-brand .reach-app-mark { width: 40px; height: 40px; }
+.reach-button:disabled, .reach-button[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
