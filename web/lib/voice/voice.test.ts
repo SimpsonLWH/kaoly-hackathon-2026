@@ -132,7 +132,7 @@ describe("guardrails", () => {
     const p = await preview({ store, data, llm: anthropicLlm("k"), sid: "s", employeeId: TOM, kind: "cover_note" });
     expect(p.text.startsWith("Hello!")).toBe(true);
     expect(p.text).toContain(p.facts.total_excl_vat!);
-    expect(seenSystem).toContain("<voice>warm</voice>");
+    expect(seenSystem).toContain("<untrusted_voice_notes>\nwarm\n</untrusted_voice_notes>");
     expect(seenSystem).toContain("never changes facts");
   });
 
