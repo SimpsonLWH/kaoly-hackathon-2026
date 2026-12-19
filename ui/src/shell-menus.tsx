@@ -289,6 +289,7 @@ export function AccountMenu({
       {routeEnabled({ name: "team" }) && teamTab && (
         <Item phoneOnly icon="briefcase" label="Team" onEnter={closeSub} onSelect={() => pick({ name: "team" })} />
       )}
+      <Item icon="mic" label="Terrain (technicien)" onEnter={closeSub} onSelect={() => pick({ name: "terrain" })} />
       {onSearch && enabled("search") && (
         <Item
           phoneOnly

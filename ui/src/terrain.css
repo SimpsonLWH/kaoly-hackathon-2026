@@ -1,0 +1,40 @@
+/* The technician page: phone first, one big mic, a note box, a photo, one result card. Uses the app's own tokens. */
+.terrain-page { display: grid; gap: 20px; max-width: 520px; margin: 0 auto; }
+.terrain-head { gap: 14px; }
+.emp-head.terrain-head { flex-direction: row; align-items: center; text-align: left; }
+.terrain-face { flex: none; width: 64px; height: 64px; display: grid; place-items: center; }
+.terrain-head .team-page-title { margin: 0; }
+
+.terrain-mic-wrap { display: grid; justify-items: center; gap: 10px; padding: 8px 0; }
+.terrain-mic {
+  width: 132px; height: 132px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer;
+  background: var(--button-primary); color: var(--text-on-primary); box-shadow: var(--team-card-ring);
+  transition: transform 0.15s;
+}
+.terrain-mic:active:not(:disabled) { transform: scale(0.96); }
+.terrain-mic:disabled { opacity: 0.45; }
+.terrain-mic[data-on] { background: var(--text-needs-you); }
+.terrain-mic:focus-visible { outline: 3px solid var(--line-hairline); outline-offset: 3px; }
+.terrain-mic-label { font: 600 17px/24px var(--font); }
+
+.terrain-note { display: grid; gap: 6px; }
+.terrain-note-label { font: 500 14px/20px var(--font); color: var(--text-secondary); }
+.terrain-note textarea {
+  width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-hairline);
+  background: var(--surface-card); color: var(--text-primary); font: 400 17px/24px var(--font); resize: vertical;
+}
+
+.terrain-photo-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.terrain-photo { position: relative; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.terrain-photo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.terrain-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; box-shadow: var(--team-card-ring); }
+
+.button.terrain-big { min-height: 52px; padding: 0 20px; font-size: 17px; border-radius: 12px; }
+.button.terrain-send { width: 100%; }
+
+.terrain-result { display: grid; gap: 10px; padding: 20px; border-radius: 12px; background: var(--surface-card); box-shadow: var(--team-card-ring); }
+.terrain-result-line { margin: 0; font: 600 19px/27px var(--font); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.terrain-result-sub { margin: 0; font: 400 15px/22px var(--font); color: var(--text-secondary); }
+.terrain-stock { margin: 0; justify-self: start; }
+.terrain-actions { display: grid; gap: 10px; margin-top: 6px; }
+.terrain-actions .button { width: 100%; }

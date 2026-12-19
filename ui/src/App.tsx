@@ -19,6 +19,7 @@ import { InviteOnlyGate } from "./invite-only";
 import { SlowLoad } from "./load-trouble";
 import { NotFound } from "./not-found";
 import { QuotesWaiting } from "./quotes-waiting";
+import { TerrainPage } from "./terrain-page";
 import { PageBoundary } from "./page-boundary";
 import { SignIn } from "./pages";
 import { RailBadgesProvider } from "./rail-badges";
@@ -221,6 +222,7 @@ function Page({ route }: { route: Route }) {
           {route.name === "billing-check" && <BillingCheck />}
           {route.name === "content" && <ContentPage route={route} />}
           {route.name === "quotes-waiting" && <QuotesWaiting />}
+          {route.name === "terrain" && <TerrainPage />}
           {route.name === "hire-vote" && <HireVote />}
           {route.name === "work-doc" && <WorkDocPage id={route.id} />}
           {route.name === "notfound" && <NotFound />}

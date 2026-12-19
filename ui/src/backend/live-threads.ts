@@ -235,7 +235,7 @@ function readWords(): Record<string, string> {
 export function caseWords(caseId: string): string | null {
   return readWords()[caseId] ?? null;
 }
-function rememberWords(caseId: string, text: string): void {
+export function rememberWords(caseId: string, text: string): void {
   try {
     localStorage.setItem(WORDS_KEY, JSON.stringify({ ...readWords(), [caseId]: text.slice(0, 2000) }));
   } catch {

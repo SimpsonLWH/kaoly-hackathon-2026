@@ -37,6 +37,7 @@ export function routeFeature(route: Route): Feature {
     case "new":
     case "job":
     case "quotes-waiting":
+    case "terrain":
     case "billing-check":
     case "work-doc":
     case "notfound":
