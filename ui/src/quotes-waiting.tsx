@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import { StillFace } from "./agent-face";
 import { eur, rememberCase } from "./backend/live";
 import { go } from "./router";
 import { Section } from "./shell";
 import { Button } from "./ui";
 import "./team-page.css";
+import "./employee-page.css";
 import "./quotes-waiting.css";
 
 // Quotes that were drafted and never sent, from the company's own quote file. A judge picks one and Tom works it.
@@ -17,15 +19,24 @@ interface Waiting {
   value_cents: number;
   showcase: boolean;
 }
-type SortKey = "value" | "age";
+
+const WARM_AFTER_DAYS = 21;
 
 const dateEn = (d: string | null) =>
   d ? new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Unknown";
 
+function AgeChip({ days }: { days: number | null }) {
+  if (days === null) return <span className="team-feed-chip">Age unknown</span>;
+  return (
+    <span className="team-feed-chip" data-chip={days > WARM_AFTER_DAYS ? "asked" : undefined}>
+      {days} {days === 1 ? "day" : "days"}
+    </span>
+  );
+}
+
 export function QuotesWaiting() {
   const [data, setData] = useState<{ quotes: Waiting[]; count: number; total_cents: number } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: "value", desc: true });
   const [busy, setBusy] = useState<string | null>(null);
 
   useEffect(() => {
@@ -35,12 +46,22 @@ export function QuotesWaiting() {
       .catch(() => setProblem("The quote list did not load. Try again in a moment."));
   }, []);
 
-  const rows = useMemo(() => {
-    if (!data) return [];
-    const val = (q: Waiting) => (sort.key === "value" ? q.value_cents : (q.age_days ?? 0));
-    const rest = data.quotes.filter((q) => !q.showcase).sort((a, b) => (sort.desc ? val(b) - val(a) : val(a) - val(b)));
-    return [...data.quotes.filter((q) => q.showcase), ...rest];
-  }, [data, sort]);
+  const view = useMemo(() => {
+    if (!data || data.quotes.length === 0) return null;
+    const age = (q: Waiting) => q.age_days ?? -1;
+    const oldest = data.quotes.reduce((a, b) => (age(b) > age(a) ? b : a));
+    const featured = data.quotes.find((q) => q.showcase) ?? oldest;
+    const groups = new Map<string, Waiting[]>();
+    for (const q of data.quotes) {
+      if (q.id === featured.id) continue;
+      groups.set(q.work_type_label, [...(groups.get(q.work_type_label) ?? []), q]);
+    }
+    const sum = (qs: Waiting[]) => qs.reduce((s, q) => s + q.value_cents, 0);
+    const grouped = [...groups.entries()]
+      .map(([label, qs]) => ({ label, quotes: qs.sort((a, b) => b.value_cents - a.value_cents), total: sum(qs) }))
+      .sort((a, b) => b.total - a.total);
+    return { featured, oldestDays: oldest.age_days, grouped };
+  }, [data]);
 
   async function work(id: string) {
     setBusy(id);
@@ -61,77 +82,104 @@ export function QuotesWaiting() {
     }
   }
 
-  function header(key: SortKey, label: string) {
-    const on = sort.key === key;
-    return (
-      <th scope="col" aria-sort={on ? (sort.desc ? "descending" : "ascending") : "none"}>
-        <button
-          type="button"
-          className="waiting-sort"
-          onClick={() => setSort({ key, desc: on ? !sort.desc : true })}
-        >
-          {label}
-          {on ? (sort.desc ? " ↓" : " ↑") : ""}
-        </button>
-      </th>
-    );
-  }
-
   return (
     <Section title="Quotes waiting" bare>
       <div className="team-page waiting-page">
-        <h1 className="team-page-title">
-          {data
-            ? `${data.count} quotes were drafted and never sent · ${eur(data.total_cents)} face value`
-            : "Quotes waiting"}
-        </h1>
-        <p className="team-lede">
-          Face value is the drafted price before VAT, not money in the bank. Pick one: Tom reviews it, lists what is
-          missing and puts it in your approvals at its original price.
-        </p>
+        <header className="emp-head waiting-head">
+          <span className="waiting-face">
+            <StillFace face="tom" size={72} />
+          </span>
+          <div className="emp-head-text">
+            <p className="emp-role">Tom · Repair quotes</p>
+            <h1 className="team-page-title emp-name">
+              {data ? `${data.count} quotes nobody sent` : "Quotes nobody sent"}
+            </h1>
+            {data && (
+              <p className="emp-does">
+                {eur(data.total_cents)} drafted, before VAT. Pick one and Tom gets it ready for your OK.
+              </p>
+            )}
+          </div>
+        </header>
+
         {problem && (
           <p className="problem" role="alert">
             {problem}
           </p>
         )}
         {!data && !problem && <p className="empty">Loading…</p>}
-        {data && (
-          <table className="team-table waiting-table">
-            <thead>
-              <tr>
-                <th scope="col">Job</th>
-                <th scope="col">Asked for</th>
-                {header("age", "Waiting")}
-                {header("value", "Value")}
-                <th scope="col">
-                  <span className="visually-hidden">Action</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((q) => (
-                <tr key={q.id} className={q.showcase ? "waiting-showcase" : undefined}>
-                  <td>
-                    {q.showcase && <span className="waiting-pin">Showcase</span>}
-                    <span className="waiting-work">{q.work_type_label}</span>
-                    <span className="waiting-branch">{q.branch_label}</span>
-                  </td>
-                  <td>{dateEn(q.requested)}</td>
-                  <td>{q.age_days === null ? "Unknown" : `${q.age_days} days`}</td>
-                  <td className="waiting-value">{eur(q.value_cents)}</td>
-                  <td className="waiting-act">
-                    <Button
-                      kind={q.showcase ? "primary" : "secondary"}
-                      disabled={busy !== null}
-                      onClick={() => void work(q.id)}
-                    >
-                      {busy === q.id ? "Starting…" : "Let Tom work this one"}
-                    </Button>
-                  </td>
-                </tr>
+
+        {data && view && (
+          <>
+            <section className="team-counter waiting-stats" aria-label="Quotes nobody sent, in numbers">
+              <span className="team-counter-stat">
+                <span className="team-counter-value">{data.count}</span>
+                <span className="team-counter-label">quotes</span>
+              </span>
+              <span className="team-counter-stat">
+                <span className="team-counter-value">{eur(data.total_cents)}</span>
+                <span className="team-counter-label">drafted</span>
+              </span>
+              <span className="team-counter-stat">
+                <span className="team-counter-value">{view.oldestDays === null ? "Unknown" : `${view.oldestDays} days`}</span>
+                <span className="team-counter-label">oldest</span>
+              </span>
+            </section>
+
+            <section className="waiting-featured" aria-labelledby="waiting-featured-h">
+              <div className="waiting-featured-text">
+                <span className="waiting-kicker">Waiting longest</span>
+                <h2 id="waiting-featured-h" className="waiting-featured-title">
+                  {view.featured.work_type_label}
+                </h2>
+                <p className="waiting-featured-meta">
+                  {view.featured.branch_label} · asked {dateEn(view.featured.requested)} <AgeChip days={view.featured.age_days} />
+                </p>
+              </div>
+              <div className="waiting-featured-side">
+                <span className="waiting-featured-value">{eur(view.featured.value_cents)}</span>
+                <Button kind="primary" disabled={busy !== null} onClick={() => void work(view.featured.id)}>
+                  {busy === view.featured.id ? "Starting…" : "Let Tom work this one"}
+                </Button>
+              </div>
+            </section>
+
+            <section className="waiting-groups" aria-labelledby="waiting-rest-h">
+              <h2 id="waiting-rest-h" className="team-section-title">
+                The other {data.count - 1}<span className="team-count"> • by job type, biggest first</span>
+              </h2>
+              {view.grouped.map((g) => (
+                <details className="waiting-group" key={g.label} open>
+                  <summary className="waiting-group-head">
+                    <span className="waiting-group-name">
+                      {g.label} <span className="team-count">({g.quotes.length})</span>
+                    </span>
+                    <span className="waiting-group-total">{eur(g.total)}</span>
+                  </summary>
+                  <ul className="waiting-rows">
+                    {g.quotes.map((q) => (
+                      <li className="waiting-row" key={q.id}>
+                        <span className="waiting-row-where">
+                          {q.branch_label}
+                          <span className="waiting-row-date">asked {dateEn(q.requested)}</span>
+                        </span>
+                        <AgeChip days={q.age_days} />
+                        <span className="waiting-row-value">{eur(q.value_cents)}</span>
+                        <Button
+                          kind="text"
+                          className="team-small team-plain waiting-row-act"
+                          disabled={busy !== null}
+                          onClick={() => void work(q.id)}
+                        >
+                          {busy === q.id ? "Starting…" : "Let Tom work it →"}
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               ))}
-            </tbody>
-          </table>
+            </section>
+          </>
         )}
       </div>
     </Section>
