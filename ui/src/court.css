@@ -220,6 +220,42 @@
   text-align: center;
   overflow: auto;
 }
+.court-lapse {
+  inset: 3% 4%;
+  padding: 3vh 3vw;
+  background: linear-gradient(120deg, #321c0f, #180d06);
+  gap: 3vh;
+}
+.court-lapse-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4vw;
+  text-align: left;
+  font: 500 clamp(16px, 1.4vw, 23px)/1.35 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.court-lapse-grid h2 {
+  font: bold clamp(24px, 2.3vw, 42px)/1.2 Georgia, serif;
+  margin: 0 0 2vh;
+  padding-bottom: 1.5vh;
+  border-bottom: 1px solid #ffd9a066;
+}
+.court-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 3vh 1.6vw;
+  align-items: center;
+  margin: 0;
+}
+.court-facts dt {
+  color: #ffd9a0;
+  text-align: right;
+  font-size: clamp(24px, 2.4vw, 42px);
+  font-weight: 700;
+}
+.court-facts dd { margin: 0; }
+.court-facts small { display: block; opacity: 0.84; font-size: 0.9em; }
 .court-lapse-date {
   font-size: clamp(36px, 7vw, 84px);
   line-height: 1.15;
@@ -232,15 +268,15 @@
   margin: 0;
 }
 .court-lapse-counter {
-  display: flex;
-  gap: 40px;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+  margin-bottom: 1vh;
   font-size: 18px;
 }
 .court-lapse-counter strong {
   display: block;
-  font-size: 40px;
+  font-size: clamp(28px, 2.7vw, 46px);
   font-family: system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   color: #fff;
@@ -249,7 +285,7 @@
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  justify-content: center;
+  margin: 2.5vh 0;
 }
 .court-hire-chip {
   padding: 4px 12px;
@@ -261,12 +297,19 @@
 }
 .court-lapse-feed {
   list-style: none;
-  margin: 0;
+  margin: 1vh 0 0;
   padding: 0;
   font-family: system-ui, sans-serif;
-  font-size: 16px;
+  font-size: clamp(16px, 1.25vw, 22px);
   display: grid;
-  gap: 6px;
+  gap: 1.2vh;
+}
+.court-lapse-feed li {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 .court-lapse-feed time {
   opacity: 0.6;
@@ -300,6 +343,20 @@
   border: 0;
   background: #fff;
 }
+.court-live[hidden] { display: none; }
+.court-status {
+  position: fixed;
+  z-index: 11;
+  bottom: 12px;
+  right: 12px;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+  background: rgb(31 16 8 / 0.93);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font: 14px/1.4 system-ui, sans-serif;
+}
+.court-status strong, .court-status span { color: #ffd9a0; }
 
 @keyframes court-drop {
   from {
@@ -363,6 +420,8 @@
     inset: 16px;
     padding: 18px;
   }
+  .court-lapse-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .court-facts { gap: 16px 12px; }
   .court-hire {
     inset: auto 16px 16px;
     padding: 18px;
@@ -372,7 +431,8 @@
 
 /* Clerk console: phone first, big touch targets. */
 .clerk {
-  min-height: 100dvh;
+  height: 100dvh;
+  overflow-y: auto;
   box-sizing: border-box;
   padding: 16px;
   background: #1f1008;
@@ -413,7 +473,8 @@
 }
 .clerk-buttons {
   display: grid;
-  gap: 12px;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
 }
 .clerk-buttons button {
   min-height: 64px;
@@ -427,10 +488,43 @@
   touch-action: manipulation;
 }
 .clerk-buttons .clerk-main {
-  min-height: 110px;
+  min-height: 88px;
   font-size: 28px;
   background: #8c3a48;
 }
+.clerk-buttons .clerk-case {
+  background: #f6eedc;
+  color: #2a2117;
+  text-align: left;
+  letter-spacing: normal;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font: bold 20px/1.2 Georgia, serif;
+}
+.clerk-case span {
+  font: 800 13px system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  color: #7a2a34;
+  margin-right: 8px;
+}
+.clerk-case[aria-current] { box-shadow: inset 0 0 0 3px #d9b56a; }
+.clerk-buttons small {
+  display: block;
+  margin-top: 4px;
+  letter-spacing: normal;
+  font: 500 14px/1.3 system-ui, sans-serif;
+}
+.clerk-flow {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.clerk-flow strong, .clerk-flow p, .clerk-main, .clerk-flow button:only-of-type { grid-column: 1 / -1; }
+.clerk-flow strong { color: #ffd9a0; }
+.clerk-flow p { margin: 0; font-size: 15px; }
+.clerk-flow button { font-size: 16px; min-height: 50px; }
+.clerk-main small { font-size: 17px; }
 .clerk-buttons .clerk-reset {
   background: #525d6a;
 }

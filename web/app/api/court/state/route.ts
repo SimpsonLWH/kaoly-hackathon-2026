@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getStore } from "@/lib/store";
-import { ACTIONS, readStage, validCode, writeStage, type StageAction } from "./stage";
+import { ACTIONS, readStage, validCase, validCode, writeStage } from "./stage";
 
 export const dynamic = "force-dynamic";
 
@@ -11,12 +11,13 @@ export async function GET(req: Request) {
   return NextResponse.json({ state: await readStage(getStore(), code) }, { headers: { "cache-control": "no-store" } });
 }
 
-// POST /api/court/state { code, action: "next" | "toggle" | "lapse" | "hire" | "reset" }
-// The code is the one shown on the court screen. Only stage state changes; no business data is touched.
+// POST /api/court/state { code, action, n? }
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => ({}))) as { code?: unknown; action?: unknown };
-  if (!validCode(body.code)) return NextResponse.json({ error: "code needed" }, { status: 403 });
-  if (!ACTIONS.includes(body.action as StageAction)) return NextResponse.json({ error: "bad action" }, { status: 400 });
-  const state = await writeStage(getStore(), body.code, body.action as StageAction);
+  const body = await req.json().catch(() => null);
+  if (!validCode(body?.code)) return NextResponse.json({ error: "code needed" }, { status: 403 });
+  const action = ACTIONS.find((a) => a === body.action);
+  if (!action) return NextResponse.json({ error: "bad action" }, { status: 400 });
+  if (action === "case" && !validCase(body.n)) return NextResponse.json({ error: "bad case" }, { status: 400 });
+  const state = await writeStage(getStore(), body.code, action, Date.now(), body.n);
   return NextResponse.json({ state });
 }
