@@ -73,14 +73,14 @@ export const GUIDE_THREAD: Partial<Record<Employee, string>> = {
 const RULES: [Employee, RegExp][] = [
   // A clear repair request starts a quote, even when phrased as a question.
   ["tom", /\b(broke|broken|died|not working|stopped working|not cooling|ne marche|ne fonctionne|en panne|repair (a|an|my|our|the)\b|r[ée]parer (un|une|le|la|mon|ma|notre))/i],
-  // Any other question goes to Ask the company before the keyword rules below.
-  ["ask", /^(?!\s*(?:can|could|would|will) you\b|\s*please\b|\s*(?:pouvez|pourriez|peux|pourrais)[- ])(?:\s*(?:why|how|what|which|who|when|where|do|does|did|is|are|was|were|can|could|should|have|has|pourquoi|comment|combien|quel|quelle|quels|quelles|qui|quand|o[uù]|est-ce|avons-nous|a-t-on|y a-t-il)\b|.*\?\s*$)/i],
   ["billing", /\b(invoic|factur|billing|bill\b|unpaid|impay|overdue|en retard|relance|reminder|payment|paiement|cash)/i],
   [
     "dispatch",
     /\b(schedul|planning|planif|technician|technicien|slot|cr[ée]neau|booking|book\b|r[ée]serv|rendez-vous|calendar|calendrier|dispatch|agenda)/i,
   ],
   ["parts", /\b(parts?\b|pi[èe]ces?\b|stock|blocked|bloqu|en attente|warehouse|entrep[oô]t|magasin|spare)/i],
+  // Any other question goes to Ask the company, before Tom's keywords ("how many quotes…?" is not a repair).
+  ["ask", /^(?!\s*(?:can|could|would|will) you\b|\s*please\b|\s*(?:pouvez|pourriez|peux|pourrais)[- ])(?:\s*(?:why|how|what|which|who|when|where|do|does|did|is|are|was|were|can|could|should|have|has|pourquoi|comment|combien|quel|quelle|quels|quelles|qui|quand|o[uù]|est-ce|avons-nous|a-t-on|y a-t-il)\b|.*\?\s*$)/i],
   [
     "tom",
     /\b(quote|quotation|devis|repair|r[ée]par|broken|broke|breakdown|panne|freezer|cong[ée]lateur|fridge|frigo|chambre froide|cold room|leak|fuite|not cooling|refroidit|died|en panne)/i,
