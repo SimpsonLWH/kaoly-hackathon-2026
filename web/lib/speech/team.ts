@@ -102,7 +102,15 @@ export async function askCompany(question: string, lang: Lang): Promise<TeamResu
     action: { label: fr ? "Ouvrir le wiki" : "Open the wiki", target: "wiki" },
   };
   // Speech: the first sentence of the answer, then a pointer to the screen.
-  const say = `${firstSentences(full, 1)} ${fr ? "Les détails sont à l'écran." : "The details are on your screen."}`;
+  // The first line only: a list after "…:" stays on the card.
+  const lead = String(r.answer ?? "")
+    .replace(/\s?\[[a-z0-9-]+#[^\]]*\]/g, "")
+    .replace(/[*_`#>]/g, "")
+    .split(/\n|\s-\s/)
+    .map((x) => x.trim())
+    .find(Boolean) ?? full;
+  const first = firstSentences(lead, 1).replace(/:\s*$/, ".");
+  const say = `${first} ${fr ? "Les détails sont à l'écran." : "The details are on your screen."}`;
   return teamResult(who, say, lang, true, card);
 }
 
