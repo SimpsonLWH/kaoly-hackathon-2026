@@ -70,6 +70,9 @@ function pagesFor(question: string, opts: { employee?: string; limit?: number })
   return { hits, pages: broad, broad: true };
 }
 
+// Fact marks alone are not a sentence.
+const FACT_MARKS = /\[[a-z0-9_-]+#\d+\]/g;
+
 /** At most this many sentences or list lines reach the reader. */
 export const MAX_UNITS = 4;
 
@@ -82,7 +85,7 @@ export function capUnits(text: string, max = MAX_UNITS): string {
   let out = "";
   for (const m of text.matchAll(UNIT)) {
     if (!m[0]) break;
-    if (m[0].trim()) n += 1;
+    if (m[0].replace(FACT_MARKS, "").trim()) n += 1;
     if (n > max) break;
     out += m[0];
   }
@@ -242,7 +245,7 @@ export async function* askWikiStream(
           const cut = m.index + m[0].length;
           const sentence = buf.slice(0, cut);
           buf = buf.slice(cut);
-          if (sentence.trim()) units += 1;
+          if (sentence.replace(FACT_MARKS, "").trim()) units += 1;
           if (units > MAX_UNITS) { full = true; break; }
           const add = pass(sent ? sentence : sentence.trimStart());
           if (add === null) {

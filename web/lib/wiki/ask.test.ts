@@ -90,5 +90,6 @@ describe("wiki ask: tidy", () => {
     expect(capUnits("A. B. C. D. E.")).toBe("A. B. C. D.");
     expect(capUnits("Three problems:\n- one\n- two\n- three\n- four")).toBe("Three problems:\n- one\n- two\n- three");
     expect(dedupeMarks("x [p#1] [p#1] [p#2]")).toBe("x [p#1] [p#2]");
+    expect(capUnits("Intro.\n- a. [p#1]\n- b.\n- c.")).toBe("Intro.\n- a. [p#1]\n- b.\n- c.");
   });
 });
