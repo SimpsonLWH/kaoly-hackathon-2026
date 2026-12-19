@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 
+// Imports ui/src, so web/tsconfig.json excludes *.ui.test.ts (Vercel builds web without React). Vitest still runs it.
 // Ported from PR #6 (Lewis): the UI shows the same booking day the server stored, and Approve sits above the line items.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { forgetShared, LIVE_QUERIES } from "../../../../ui/src/backend/live";
