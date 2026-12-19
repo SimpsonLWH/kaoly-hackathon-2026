@@ -1,5 +1,9 @@
 // Email rail configuration from environment variables. No secret value is ever returned by `emailStatus`.
-//   EMAIL_PROVIDER          "resend" | "mock" (default "mock")
+//   EMAIL_PROVIDER          "resend" | "cloudflare" | "mock" (default "mock")
+//   CF_EMAIL_WEBHOOK_SECRET "whsec_..." secret the Cloudflare Email Worker signs inbound events with (cloudflare mode)
+//   CF_EMAIL_SEND_URL       Worker send endpoint, e.g. "https://brevane-email.<sub>.workers.dev/send" (cloudflare mode)
+//   CF_EMAIL_SEND_TOKEN     Bearer token for the Worker send endpoint (cloudflare mode)
+//   EMAIL_OUTBOUND_ALLOWLIST Comma-separated recipients that outbound may reach. Unset = any verified thread sender
 //   RESEND_API_KEY          Resend API key (resend mode)
 //   RESEND_WEBHOOK_SECRET   "whsec_..." signing secret of the Resend webhook (resend mode)
 //   EMAIL_MOCK_SECRET       HMAC secret for signed mock webhooks (mock mode). Unset = mock inbound off.
@@ -15,6 +19,7 @@ import { getStore } from "../store";
 import type { OutboundConfig } from "./outbound";
 import { mockProvider } from "./providers/mock";
 import { resendProvider } from "./providers/resend";
+import { cloudflareProvider } from "./providers/cloudflare";
 import { type SvixVerifier, webCryptoSvixVerifier } from "./providers/svixVerify";
 import type { EmailProvider } from "./types";
 
@@ -27,6 +32,7 @@ export function outboundConfig(env: Env): OutboundConfig {
     from,
     fromName: env.EMAIL_FROM_NAME ?? "Tom at Brévane (demo)",
     domain: (env.EMAIL_DOMAIN ?? from.split("@")[1] ?? "").toLowerCase(),
+    allowlist: env.EMAIL_OUTBOUND_ALLOWLIST?.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean),
   };
 }
 
@@ -38,6 +44,11 @@ export function providerFromEnv(env: Env, sdkVerifier?: (secret: string) => Svix
     const verifier = sdkVerifier ? sdkVerifier(env.RESEND_WEBHOOK_SECRET) : webCryptoSvixVerifier(env.RESEND_WEBHOOK_SECRET);
     return resendProvider({ apiKey: env.RESEND_API_KEY, verifier });
   }
+  if (kind === "cloudflare") {
+    if (!env.CF_EMAIL_WEBHOOK_SECRET || !env.CF_EMAIL_SEND_URL || !env.CF_EMAIL_SEND_TOKEN) return null;
+    const verifier = sdkVerifier ? sdkVerifier(env.CF_EMAIL_WEBHOOK_SECRET) : webCryptoSvixVerifier(env.CF_EMAIL_WEBHOOK_SECRET);
+    return cloudflareProvider({ verifier, sendUrl: env.CF_EMAIL_SEND_URL, sendToken: env.CF_EMAIL_SEND_TOKEN });
+  }
   if (kind === "mock") return env.EMAIL_MOCK_SECRET ? mockProvider(env.EMAIL_MOCK_SECRET) : null;
   return null;
 }
@@ -45,15 +56,19 @@ export function providerFromEnv(env: Env, sdkVerifier?: (secret: string) => Svix
 export function emailStatus(env: Env) {
   const out = outboundConfig(env);
   const provider = env.EMAIL_PROVIDER ?? "mock";
-  const inboundReady = provider === "resend" ? !!(env.RESEND_API_KEY && env.RESEND_WEBHOOK_SECRET) : !!env.EMAIL_MOCK_SECRET;
+  const real = provider === "resend" || provider === "cloudflare";
+  const inboundReady =
+    provider === "resend" ? !!(env.RESEND_API_KEY && env.RESEND_WEBHOOK_SECRET)
+    : provider === "cloudflare" ? !!(env.CF_EMAIL_WEBHOOK_SECRET && env.CF_EMAIL_SEND_URL && env.CF_EMAIL_SEND_TOKEN)
+    : !!env.EMAIL_MOCK_SECRET;
   return {
     provider,
     inbound_ready: inboundReady,
-    outbound_enabled: out.enabled && provider === "resend" && inboundReady && !!out.from,
+    outbound_enabled: out.enabled && real && inboundReady && !!out.from,
     kill_switch: !out.enabled,
     domain_configured: !!out.domain,
     /** Live email is real only when a real provider, domain and switch are all set. */
-    mode: provider === "resend" && inboundReady && out.domain ? "live_email" : "sandbox",
+    mode: real && inboundReady && out.domain ? "live_email" : "sandbox",
   } as const;
 }
 

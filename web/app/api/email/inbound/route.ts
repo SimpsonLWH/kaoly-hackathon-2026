@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     { body, headers, ip: headers["x-forwarded-for"]?.split(",")[0]?.trim() },
     {
       store,
-      provider: providerFromEnv(env, env.EMAIL_PROVIDER === "resend" ? sdkVerifier : undefined),
+      provider: providerFromEnv(env, env.EMAIL_PROVIDER === "resend" || env.EMAIL_PROVIDER === "cloudflare" ? sdkVerifier : undefined),
       ownDomain: (env.EMAIL_DOMAIN ?? env.EMAIL_FROM?.split("@")[1])?.toLowerCase(),
       requireAuth: env.EMAIL_REQUIRE_AUTH !== "false",
       createCase: env.EMAIL_ALLOW_NEW_CASES === "true" ? defaultCreateCase(store) : undefined,

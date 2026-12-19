@@ -1,0 +1,17 @@
+name = "brevane-email"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+WEBHOOK_URL = "https://kaoly-brevane.vercel.app/api/email/inbound"
+SEND_DOMAIN = "brevane.pemblo.com"
+ALLOWED_TO = "ash@pemblo.com"
+
+[[send_email]]
+name = "EMAIL"
+
+[observability]
+enabled = true
+
+# Secrets (wrangler secret put): WEBHOOK_SECRET, SEND_TOKEN

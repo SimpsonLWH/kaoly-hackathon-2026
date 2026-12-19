@@ -20,6 +20,8 @@ export interface OutboundConfig {
   from: string;
   fromName?: string;
   domain: string;
+  /** When set, outbound reaches only these addresses (lower case). */
+  allowlist?: string[];
 }
 
 export interface ReplyRequest {
@@ -35,7 +37,7 @@ export type ReplyOutcome =
   | { status: "simulated"; record: OutboundRecord }
   | { status: "already"; record: OutboundRecord }
   | { status: "in_progress" }
-  | { status: "refused"; reason: "no_thread" | "data_address" | "rate_limited" | "too_large" | "bad_request" | "not_configured" }
+  | { status: "refused"; reason: "no_thread" | "data_address" | "rate_limited" | "too_large" | "bad_request" | "not_configured" | "not_allowed" }
   | { status: "failed"; record: OutboundRecord };
 
 export interface OutboundDeps {
@@ -78,6 +80,7 @@ export async function sendReply(req: ReplyRequest, deps: OutboundDeps): Promise<
   const thread = await store.get<CaseThread>(keys.thread(req.case_id));
   if (!thread?.sender) return { status: "refused", reason: "no_thread" };
   if (await isDataAddress(thread.sender)) return { status: "refused", reason: "data_address" };
+  if (config.allowlist?.length && !config.allowlist.includes(thread.sender.toLowerCase())) return { status: "refused", reason: "not_allowed" };
 
   const recKey = keys.outbound(req.idempotency_key);
   const existing = await store.get<OutboundRecord>(recKey);
