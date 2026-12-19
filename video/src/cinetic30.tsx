@@ -1,11 +1,11 @@
-import { AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Camera, drift } from "./kit/camera";
 import { ease } from "./kit/motion";
 import { FACE_COLOR, StillFace } from "./face";
 import { eur, quote } from "./data";
 import { QuoteScene, TeamHireCaptions, TeamHireScene } from "./preview";
 
-// The 30-second cut, built with the Cinetic kit's camera and motion curves (src/kit, MIT). Script, one line per shot:
+// The 30-second cut, all Remotion, built with the Cinetic kit's camera and motion curves (src/kit, MIT). Script, one line per shot:
 // Brévane can't hire anyone. / Four AI employees join; the parts gap gets a hire. / Tom turns a freezer request into
 // a €250.42 quote a person approves. / The quote goes out on the same email thread, PDF attached. / €250 a month each.
 // / So it hires software.
@@ -71,6 +71,59 @@ function EmailScene() {
   );
 }
 
+// Clean kinetic type on paper: words rise one by one with a short blur that clears on arrival (Cinetic landBlur).
+function Words({ text, start, size = 92, gap = 5, weight = 500 }: { text: string; start: number; size?: number; gap?: number; weight?: number }) {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  return (
+    <div style={{ display: "flex", gap: size * 0.26, font: `${weight} ${size}px/1.1 var(--font)`, letterSpacing: "-0.02em", color: "var(--text-primary)" }}>
+      {text.split(" ").map((w, i) => {
+        const s = spring({ frame: f - start - i * gap, fps, config: { damping: 20, mass: 0.7 } });
+        return (
+          <span key={i} style={{ display: "inline-block", opacity: s, transform: `translateY(${(1 - s) * size * 0.5}px)`, filter: `blur(${(1 - s) * 8}px)` }}>
+            {w}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function OpeningScene() {
+  const f = useCurrentFrame();
+  const out = interpolate(f, [78, 90], [0, 1], clamp);
+  return (
+    <AbsoluteFill className="stage" style={{ alignItems: "center", justifyContent: "center" }}>
+      <div style={{ opacity: 1 - out, transform: `translateY(${-out * 30}px)`, filter: `blur(${out * 6}px)` }}>
+        <Words text="Brévane can't hire anyone." start={6} size={104} gap={6} />
+      </div>
+    </AbsoluteFill>
+  );
+}
+
+function ClosingScene() {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const faces = ["tom", "billing", "dispatch", "parts"] as const;
+  const sign = interpolate(f, [40, 54], [0, 1], clamp);
+  return (
+    <AbsoluteFill className="stage" style={{ alignItems: "center", justifyContent: "center", gap: 44 }}>
+      <Words text="So it hires software." start={2} size={104} gap={5} />
+      <div style={{ display: "flex", gap: 26 }}>
+        {faces.map((k, i) => {
+          const s = spring({ frame: f - 24 - i * 3, fps, config: { damping: 13 } });
+          return (
+            <div key={k} style={{ opacity: s, transform: `translateY(${(1 - s) * 30}px) scale(${0.8 + 0.2 * s})` }}>
+              <StillFace face={k} size={72} t={f / 30} />
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ font: "500 30px/1 var(--font)", color: "var(--text-secondary)", opacity: sign, transform: `translateY(${(1 - sign) * 10}px)` }}>Team Edina · kaoly-brevane.vercel.app</div>
+    </AbsoluteFill>
+  );
+}
+
 function PriceScene() {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -114,7 +167,9 @@ export function Cinetic30() {
   return (
     <AbsoluteFill style={{ background: "#FDFDFC" }}>
       <Sequence from={T.open} durationInFrames={T.team}>
-        <OffthreadVideo src={staticFile("remix/opening.mp4")} muted />
+        <Camera cam={{ zoom: 1 + 0.04 * (f / 90) }}>
+          <OpeningScene />
+        </Camera>
       </Sequence>
       <Sequence from={T.team} durationInFrames={T.quote - T.team}>
         <Camera keys={[{ f: 0, zoom: 1.08 }, { f: 90, zoom: 1, curve: ease.out }, { f: HIRE - 10, zoom: 1 }, { f: HIRE + 12, zoom: 1.35, x: 75, y: 60, curve: ease.inOut }, { f: HIRE + 40, zoom: 1.35, x: 75, y: 60 }, { f: 205, zoom: 1.02, curve: ease.inOut }]}>
@@ -140,7 +195,9 @@ export function Cinetic30() {
         </Camera>
       </Sequence>
       <Sequence from={T.close} durationInFrames={T.end - T.close}>
-        <OffthreadVideo src={staticFile("remix/closing.mp4")} muted />
+        <Camera cam={{ zoom: 1.03 - 0.03 * Math.min(1, (f - T.close) / 45) }}>
+          <ClosingScene />
+        </Camera>
       </Sequence>
 
       <Audio src={staticFile("audio/music.mp3")} startFrom={Math.round(9.33 * 30)} volume={musicVol} />
