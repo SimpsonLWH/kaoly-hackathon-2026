@@ -1,0 +1,48 @@
+{
+  "exhibit": "DV26-01718",
+  "verified_at": "2026-12-19T13:12:00+01:00",
+  "quote": {
+    "devis_id": "DV26-01718",
+    "agence": "Gennevilliers",
+    "objet": "Remplacement équipement",
+    "date_demande": "2026-11-25",
+    "montant_ht": 8963.75,
+    "statut": "a_envoyer",
+    "date_envoi": null,
+    "date_reponse": null,
+    "origine": "commercial",
+    "redige_par": "E013",
+    "intervention_liee": null
+  },
+  "drafter": {
+    "matricule": "E013",
+    "nom": "Bruno Guillot",
+    "poste": "Commercial terrain",
+    "site": "Gennevilliers"
+  },
+  "beat": [
+    {
+      "step": 1,
+      "actor": "Tom",
+      "action": "finds a priced draft that never went out",
+      "quote_state": "a_envoyer"
+    },
+    {
+      "step": 2,
+      "actor": "Tom",
+      "action": "asks the named drafter (Bruno Guillot, E013) whether it is still valid",
+      "reply": "simulated in the demo"
+    },
+    {
+      "step": 3,
+      "actor": "Tom",
+      "action": "on confirmation, puts it in the approval queue",
+      "quote_state": "ready_for_review"
+    }
+  ],
+  "do_not_claim": [
+    "no claim that Tom recovered 8964 EUR (the amount is quote value ex VAT, not revenue)",
+    "no claim about why it was never sent (the record is silent)",
+    "no claim that Tom sent it or prevented a delay"
+  ]
+}
