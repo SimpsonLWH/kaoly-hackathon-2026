@@ -36,7 +36,8 @@ export function humansFromStaff(staff: StaffRec[], asOf = "2026-12-01"): Employe
     .filter((s) => !s.end || s.end > asOf)
     .map((s) => ({
       id: humanId(s), kind: "human" as const, name: `${s.first_name} ${s.last_name}`, role: s.role,
-      branch: s.branch ?? undefined, source_id: s.id, status: "active" as const, hired_at: s.start ?? undefined,
+      branch: s.branch ?? undefined, source_id: s.id,
+      manager_id: s.manager ?? undefined, service: s.service, site: s.site, status: "active" as const, hired_at: s.start ?? undefined,
     }));
 }
 

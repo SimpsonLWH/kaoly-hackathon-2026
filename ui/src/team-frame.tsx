@@ -11,6 +11,7 @@ import { Section } from "./shell";
 import { DEFAULT_COLOR } from "./team-general";
 import { TeamLogs } from "./team-logs";
 import { initialsOf, TeamMembers } from "./team-members";
+import { ChartListSwitch, TeamChart } from "./team-chart";
 import { OrgMembers, useEveryoneTeamId } from "./team-org";
 import { TeamOverview } from "./team-overview";
 import { TeamSettingsPage } from "./team-settings-page";
@@ -55,12 +56,17 @@ function TeamFrame(props: { teams: MyTeam[]; team: MyTeam; pick: (id: string) =>
       <div className="team-page">
         {props.tab === "logs" ? (
           <TeamLogs key={team.teamId} team={team} />
+        ) : props.tab === "org" ? (
+          <TeamChart key={team.teamId} />
         ) : props.tab === "members" ? (
-          team.teamId === everyone ? (
+          <>
+          <ChartListSwitch value="members" />
+          {team.teamId === everyone ? (
             <OrgMembers key={team.teamId} team={team} />
           ) : (
             <TeamMembers key={team.teamId} team={team} />
-          )
+          )}
+          </>
         ) : props.tab === "chats" ? (
           <TeamThreads key={team.teamId} team={team} />
         ) : props.tab === "files" ? (
@@ -83,12 +89,12 @@ function navFor(tab: TeamTab | undefined, logs: boolean) {
     label,
     icon,
     divider,
-    on: tab === to,
+    on: tab === to || (to === "org" && tab === "members"),
     onClick: () => go(to ? { name: "team" as const, tab: to } : { name: "team" as const }),
   });
   return [
     page("Team overview", undefined),
-    page("Members", "members"),
+    page("Org chart", "org"),
     // The reference's team pages have no Chats or Files; they stay with the extra screens.
     ...(extrasHidden() ? [] : [page("Chats", "chats"), page("Files", "files")]),
     ...(logs ? [page("Logs", "logs")] : []),

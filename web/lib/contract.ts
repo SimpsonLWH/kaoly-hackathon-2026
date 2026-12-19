@@ -21,6 +21,9 @@ export interface Employee {
   role: string;
   branch?: Branch;
   source_id?: string; // matricule or initials from rh data
+  manager_id?: string; // source_id of the human manager (rh/salaries.csv "manager")
+  service?: string; // department ("Technique", "Finance", ...)
+  site?: string; // "Gennevilliers" | "Vénissieux"
   status: "active" | "paused" | "not_hired";
   hired_at?: string;
   origin_story?: string;

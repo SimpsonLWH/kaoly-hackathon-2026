@@ -2,7 +2,7 @@
 // caller's session. The agent model only rephrases "say"; numbers come from here. "employee" names who answered,
 // so the call dialog shows that employee's face and name.
 import { getCaseView, intakeBakery, keys, type CaseView, type TomDeps } from "../tom/machine";
-import { statusText, type Lang } from "./reply";
+import { quoteCard, statusText, type Lang } from "./reply";
 import type { ToolName } from "./agent";
 import { askCompany, blockedParts, dispatchStatus, hirePartsCoordinator, teamResult, unbilledVisits, type TeamResult } from "./team";
 
@@ -20,9 +20,10 @@ export interface ToolArgs {
   confirmed?: boolean;
 }
 
-function withCase(r: TeamResult, v: CaseView | null): ToolResult {
+function withCase(r: TeamResult, v: CaseView | null, lang: Lang): ToolResult {
   return {
     ...r,
+    card: r.card ?? (v ? quoteCard(v, lang) : null),
     case_id: v?.case.id ?? null,
     case_code: v?.meta.case_code ?? null,
     quote_state: v?.quote.state ?? null,
@@ -36,24 +37,24 @@ export async function runTool(deps: TomDeps, sessionId: string, name: ToolName, 
   switch (name) {
     case "start_repair_quote": {
       const r = await intakeBakery(deps, sessionId);
-      if (!r.ok) return withCase(teamResult("tom", fr ? "Je n'ai pas pu ouvrir le dossier." : "I could not open the case.", lang, false), null);
-      return withCase(teamResult("tom", statusText(r.view, lang), lang), r.view);
+      if (!r.ok) return withCase(teamResult("tom", fr ? "Je n'ai pas pu ouvrir le dossier." : "I could not open the case.", lang, false), null, lang);
+      return withCase(teamResult("tom", statusText(r.view, lang), lang), r.view, lang);
     }
     case "quote_status": {
       const caseId = await deps.store.get<string>(keys.sessionCase(sessionId));
       const v = caseId ? await getCaseView(deps.store, caseId) : null;
-      if (!v) return withCase(teamResult("tom", fr ? "Aucun devis pour l'instant. Dites-moi ce qui est en panne." : "No quote yet. Tell me what has broken down.", lang, false), null);
-      return withCase(teamResult("tom", statusText(v, lang), lang), v);
+      if (!v) return withCase(teamResult("tom", fr ? "Aucun devis pour l'instant. Dites-moi ce qui est en panne." : "No quote yet. Tell me what has broken down.", lang, false), null, lang);
+      return withCase(teamResult("tom", statusText(v, lang), lang), v, lang);
     }
     case "ask_company":
-      return withCase(await askCompany(String(args.question ?? args.description ?? ""), lang), null);
+      return withCase(await askCompany(String(args.question ?? args.description ?? ""), lang), null, lang);
     case "unbilled_visits":
-      return withCase(await unbilledVisits(sessionId, lang), null);
+      return withCase(await unbilledVisits(sessionId, lang), null, lang);
     case "dispatch_status":
-      return withCase(await dispatchStatus(sessionId, lang), null);
+      return withCase(await dispatchStatus(sessionId, lang), null, lang);
     case "blocked_parts":
-      return withCase(await blockedParts(lang), null);
+      return withCase(await blockedParts(lang), null, lang);
     case "hire_parts_coordinator":
-      return withCase(await hirePartsCoordinator(sessionId, args.confirmed === true, lang), null);
+      return withCase(await hirePartsCoordinator(sessionId, args.confirmed === true, lang), null, lang);
   }
 }

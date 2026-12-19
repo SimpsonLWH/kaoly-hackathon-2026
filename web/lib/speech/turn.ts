@@ -3,7 +3,8 @@
 // classifies it into a fixed schema; every other answer is written by code or by the guarded wiki answerer.
 import { accept, getCaseView, intakeBakery, keys, type CaseView, type TomDeps } from "../tom/machine";
 import { ruleIntent, type EmailIntent } from "../tom/llm";
-import { replyText, type Lang, type SpokenAction } from "./reply";
+import { quoteCard, replyText, type Lang, type SpokenAction } from "./reply";
+import type { Card } from "./card";
 import {
   HIRE_RE,
   TEAM,
@@ -36,6 +37,8 @@ export interface TurnResult {
   employee: Member;
   employee_name: string;
   employee_role: string;
+  /** Details for the screen; the reply text never reads them. */
+  card: Card | null;
 }
 
 // Words that mean "my machine broke" even when the model says "other" (for example a greeting first).
@@ -47,9 +50,9 @@ export async function runTurn(deps: TomDeps, sessionId: string, rawText: string,
   const transcript = rawText.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, MAX_TRANSCRIPT_CHARS);
   const base = (employee: Member) => ({ transcript, language: lang, employee, employee_name: TEAM[employee].name, employee_role: TEAM[employee].role[lang] });
   const done = (action: SpokenAction, intent: TurnResult["intent"], view: CaseView | null): TurnResult => {
-    return { ...base("tom"), intent, action, reply: replyText(action, view, lang), case_id: view?.case.id ?? null, view };
+    return { ...base("tom"), intent, action, reply: replyText(action, view, lang), case_id: view?.case.id ?? null, view, card: view ? quoteCard(view, lang) : null };
   };
-  const team = (action: TeamAction, r: TeamResult): TurnResult => ({ ...base(r.employee), intent: "none", action, reply: r.say, case_id: null, view: null });
+  const team = (action: TeamAction, r: TeamResult): TurnResult => ({ ...base(r.employee), intent: "none", action, reply: r.say, case_id: null, view: null, card: r.card });
   if (!transcript) return done("no_speech", "none", null);
 
   // A yes right after "hire the Parts coordinator?" hires it. Nothing else does.
