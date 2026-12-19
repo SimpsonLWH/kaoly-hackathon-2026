@@ -9,7 +9,12 @@ import "./court.css";
 
 const ACCEPTED = 6;
 
+// The clerk preview iframe loads /court?preview=1: it mirrors the stage but never repeats its clicks.
+const PREVIEW = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("preview");
+
 function roomCode(): string {
+  const previewCode = window.frameElement?.getAttribute("data-clerk-code");
+  if (previewCode && /^\d{4}$/.test(previewCode)) return previewCode;
   try {
     const saved = localStorage.getItem("court:code");
     if (saved && /^[0-9]{4}$/.test(saved)) return saved;
@@ -173,12 +178,80 @@ export function CourtStage() {
       {fresh(stage.lapse, 30000) && <TimeLapse key={stage.lapse} />}
       {fresh(stage.hire, 20000) && <HireCard key={stage.hire} />}
       {stage.demo > 0 ? <LiveDemo key={stage.demo} stage={stage} /> :
-        stage.mode === "live" && <iframe className="court-live" src="/" title="Kaoly, live" />}
+        stage.mode === "live" && <LiveBrowser stage={stage} code={code} />}
     </div>
   );
 }
 
 const normalize = (text: string | null) => (text ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+
+function runOp(doc: Document, op: Stage["op"], text: string) {
+  const win = doc.defaultView;
+  if (!win || doc.URL === "about:blank") return false;
+  const enabled = (el: HTMLElement) => !el.matches(":disabled, [disabled]") && !el.closest('[aria-disabled="true"], [inert]');
+  if (op === "back") win.history.back();
+  else if (op === "reload") win.location.reload();
+  else if (op === "approve") {
+    const button = Array.from(doc.querySelectorAll<HTMLElement>('button, a, [role="button"]')).find((el) =>
+      enabled(el) && [el.textContent, el.getAttribute("aria-label")].some((v) => normalize(v).startsWith("approve")));
+    if (!button) return false;
+    button.click();
+  } else if (op === "prompt") {
+    const ta = Array.from(doc.querySelectorAll("textarea")).find((el) =>
+      el.getClientRects().length && win.getComputedStyle(el).visibility === "visible");
+    if (!ta || !enabled(ta) || ta.readOnly) return false;
+    if (ta.value !== text) {
+      Object.getOwnPropertyDescriptor(win.HTMLTextAreaElement.prototype, "value")?.set?.call(ta, text);
+      ta.dispatchEvent(new win.Event("input", { bubbles: true }));
+      return false; // Let the controlled composer render its enabled Send button.
+    }
+    const send = ta.form?.querySelector<HTMLButtonElement>('button[type="submit"][aria-label="Send"]');
+    if (send) {
+      if (!enabled(send)) return false;
+      send.click();
+    } else {
+      ta.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    }
+  }
+  return true;
+}
+
+function LiveBrowser({ stage: { url, op, opAt, text }, code }: { stage: Stage; code: string }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const lastOp = useRef(0);
+  const [status, setStatus] = useState("");
+  useEffect(() => {
+    if (PREVIEW) return;
+    setStatus("");
+    if (!op || !opAt || lastOp.current === opAt) return;
+    // A scene toggle or preview resize remounts this frame. Don't resend or approve twice.
+    const key = `court:last-op:${code}`;
+    try {
+      if (sessionStorage.getItem(key) === String(opAt)) return;
+    } catch { /* Storage may be unavailable. */ }
+    setStatus(`waiting for ${op === "prompt" ? "Send" : op}…`);
+    const deadline = Date.now() + 20000;
+    const timer = window.setInterval(() => {
+      const doc = frame.current?.contentDocument;
+      const expired = Date.now() >= deadline;
+      if (!expired && (!doc || !runOp(doc, op, text))) return;
+      window.clearInterval(timer);
+      lastOp.current = opAt;
+      try {
+        sessionStorage.setItem(key, String(opAt));
+      } catch { /* The ref still covers this mount. */ }
+      setStatus(expired ? "not found — try again" : "");
+    }, 200);
+    return () => window.clearInterval(timer);
+  }, [opAt, op, text, url, code]);
+
+  return <>
+    <iframe className="court-live" key={url} ref={frame} src={url || "/"} title="Kaoly, live" />
+    {!PREVIEW && <div className="court-status" role="status">
+      <strong>LIVE · {url || "/"}</strong>{status && <span> · {status}</span>}
+    </div>}
+  </>;
+}
 
 function LiveDemo({ stage: { demo, step, at, mode } }: { stage: Stage }) {
   const flow = CASES.find((c) => c.n === demo);
@@ -192,6 +265,7 @@ function LiveDemo({ stage: { demo, step, at, mode } }: { stage: Stage }) {
     const iframe = frame.current;
     const command = `${step}:${at}`;
     if (!iframe || !flow || !action || mode !== "live" || finished.current === command) return;
+    if (PREVIEW) return;
     // A repeat of step zero reuses the frame, which may now be on a job page.
     const route = action.route ?? (step === 0 && last.current && last.current !== command ? flow.page : undefined);
     const previous = route ? iframe.contentDocument : null;
@@ -231,7 +305,7 @@ function LiveDemo({ stage: { demo, step, at, mode } }: { stage: Stage }) {
   return (
     <>
       <iframe key={demo} ref={frame} hidden={mode !== "live"} className="court-live" src={flow.page} title="Kaoly, live" />
-      {mode === "live" && <div className="court-status" role="status">
+      {!PREVIEW && mode === "live" && <div className="court-status" role="status">
         <strong>CASE {demo} · {flow.name.toUpperCase()}</strong> — step {step + 1} of {flow.steps.length} · {action.label}
         {status && <span> · {status}</span>}
       </div>}

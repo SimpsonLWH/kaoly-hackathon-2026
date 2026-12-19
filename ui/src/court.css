@@ -347,8 +347,9 @@
 .court-status {
   position: fixed;
   z-index: 11;
-  bottom: 12px;
+  top: 12px;
   right: 12px;
+  overflow-wrap: anywhere;
   max-width: calc(100% - 24px);
   pointer-events: none;
   background: rgb(31 16 8 / 0.93);
@@ -429,127 +430,130 @@
   }
 }
 
-/* Clerk console: phone first, big touch targets. */
-.clerk {
-  height: 100dvh;
-  overflow-y: auto;
-  box-sizing: border-box;
-  padding: 16px;
+/* Clerk console */
+.clerk-wrap {
+  --gold: #ffd9a0;
+  --muted: #cbb9a7;
+  --line: #594133;
+  --control: 48px;
   background: #1f1008;
   color: #f3e6d3;
-  font-family: system-ui, sans-serif;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  font: 14px/1.4 system-ui, sans-serif;
+}
+.clerk-preview { display: none; }
+.clerk {
+  box-sizing: border-box;
+  height: 100dvh;
+  overflow-y: auto;
   max-width: 520px;
   margin: 0 auto;
-}
-.clerk h1 {
-  margin: 0;
-  font-family: Georgia, serif;
-  font-size: 22px;
-}
-.clerk-code {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 14px;
-}
-.clerk-code input {
-  font-size: 32px;
-  letter-spacing: 0.3em;
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 2px solid #6b3f22;
-  background: #2b170b;
-  color: #ffd9a0;
-  width: 100%;
-  box-sizing: border-box;
-}
-.clerk-now {
-  margin: 0;
-  font-size: 15px;
-  opacity: 0.85;
-}
-.clerk-buttons {
+  padding: 16px 16px max(20px, env(safe-area-inset-bottom));
   display: grid;
-  gap: 8px;
+  align-content: start;
   grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  scrollbar-color: var(--line) transparent;
 }
-.clerk-buttons button {
-  min-height: 64px;
-  border-radius: 12px;
-  border: 0;
-  background: #3f5482;
-  color: #fff;
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+.clerk header, .clerk-code, .clerk-progress {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.clerk h1 { margin: 0; font: bold 26px Georgia, serif; }
+.clerk label, .clerk-progress strong, .clerk-case span, .clerk-main span {
+  font: 700 11px/1.3 system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+.clerk p, .clerk small, .clerk-progress span {
+  margin: 0;
+  font: 400 13px/1.4 system-ui, sans-serif;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.clerk .clerk-now { margin-top: -9px; }
+.clerk .clerk-error { color: #ffb3b3; }
+.clerk section, .clerk-buttons { display: grid; gap: 7px; }
+.clerk form, .clerk-row { display: flex; gap: 6px; }
+.clerk button, .clerk input {
+  min-width: 0;
+  min-height: var(--control);
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: inherit;
+  background: #322117;
+  padding: 6px 9px;
+  font: 650 12px/1.3 system-ui, sans-serif;
+  cursor: pointer;
   touch-action: manipulation;
 }
-.clerk-buttons .clerk-main {
-  min-height: 88px;
-  font-size: 28px;
-  background: #8c3a48;
+.clerk input {
+  background: #170d07;
+  font-size: 16px;
+  font-weight: 400;
+  cursor: text;
+  caret-color: var(--gold);
 }
-.clerk-buttons .clerk-case {
-  background: #f6eedc;
-  color: #2a2117;
-  text-align: left;
-  letter-spacing: normal;
-  padding: 10px 14px;
-  border-radius: 6px;
-  font: bold 20px/1.2 Georgia, serif;
+.clerk input::placeholder { color: #b19e8e; }
+.clerk-code input {
+  width: 96px;
+  text-align: center;
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.16em;
 }
-.clerk-case span {
-  font: 800 13px system-ui, sans-serif;
-  letter-spacing: 0.06em;
-  color: #7a2a34;
-  margin-right: 8px;
-}
-.clerk-case[aria-current] { box-shadow: inset 0 0 0 3px #d9b56a; }
-.clerk-buttons small {
-  display: block;
-  margin-top: 4px;
-  letter-spacing: normal;
-  font: 500 14px/1.3 system-ui, sans-serif;
-}
-.clerk-flow {
+.clerk form input, .clerk-row button { flex: 1; }
+.clerk form button { width: 72px; }
+.clerk button:disabled { opacity: 0.52; cursor: default; }
+.clerk :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.clerk .clerk-main {
   display: grid;
-  grid-template-columns: 2fr 3fr;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 5px;
+  text-align: left;
+  background: #8c3a48;
+  color: #fff;
+  padding: 16px;
+  border-color: transparent;
 }
-.clerk-flow strong, .clerk-flow p, .clerk-main, .clerk-flow button:only-of-type { grid-column: 1 / -1; }
-.clerk-flow strong { color: #ffd9a0; }
-.clerk-flow p { margin: 0; font-size: 15px; }
-.clerk-flow button { font-size: 16px; min-height: 50px; }
-.clerk-main small { font-size: 17px; }
-.clerk-buttons .clerk-reset {
-  background: #525d6a;
+.clerk-main strong { font-size: 22px; }
+.clerk-main small { color: #ffede7; font-size: 14px; }
+.clerk .clerk-cases { gap: 0; border-top: 1px solid var(--line); }
+.clerk .clerk-case {
+  display: grid;
+  grid-template-columns: 65px 1fr;
+  align-items: baseline;
+  text-align: left;
+  font: bold 17px/1.3 Georgia, serif;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 7px 4px;
 }
-.clerk-buttons button:disabled {
-  opacity: 0.45;
+.clerk-case small { grid-column: 2; }
+.clerk-case[aria-current] { background: #493120; }
+.clerk-approve small { margin-left: 6px; }
+.clerk-more { border-top: 1px solid var(--line); }
+.clerk-more summary { cursor: pointer; line-height: var(--control); }
+.clerk-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 12px; }
+.clerk-origin { margin: 12px 0; }
+.clerk-origin h2 { margin: 0; font-size: 16px; }
+@media (hover: hover) {
+  .clerk button:enabled:hover { background-color: #493120; }
+  .clerk .clerk-main:enabled:hover { background-color: #a24454; }
 }
-.clerk-origin {
-  border-radius: 12px;
-  padding: 14px;
-  background: #f6eedc;
-  color: #2a2117;
-}
-.clerk-origin h2 {
-  margin: 0 0 6px;
-  font-size: 17px;
-}
-.clerk-origin p {
-  margin: 4px 0;
-}
-.clerk-error {
-  color: #ffb3b3;
-  margin: 0;
-}
-.clerk-help {
-  font-size: 13px;
-  opacity: 0.6;
-  margin: 0;
+@media (min-width: 980px) {
+  .clerk-wrap {
+    --control: 38px;
+    display: grid;
+    grid-template-columns: minmax(0, 470px) minmax(0, 1fr);
+    min-height: 100dvh;
+  }
+  .clerk { max-width: none; margin: 0; padding: 18px 22px; }
+  .clerk-preview { display: block; height: 100dvh; position: sticky; top: 0; }
+  .clerk-preview-box { overflow: hidden; position: relative; width: 100%; height: 100%; background: #1f1008; }
+  .clerk-preview iframe { position: absolute; top: 0; left: 0; }
 }
