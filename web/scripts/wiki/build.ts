@@ -275,7 +275,7 @@ for (const r of pieces) {
   partsByVisit.set(r.intervention_id, a);
 }
 const partsSellCents = (visitId: string) =>
-  sum((partsByVisit.get(visitId) ?? []).map((r) => (toCents(catByRef.get(r.ref_piece)?.prix_vente_ht) ?? 0) * (Number(r.quantite) || 1)));
+  sum((partsByVisit.get(visitId) ?? []).map((r) => Math.round((toCents(catByRef.get(r.ref_piece)?.prix_vente_ht) ?? 0) * (Number(r.quantite) || 1))));
 const labourCents = (minutes: number | null, rateCents: number) => {
   const halfHours = Math.max(2, Math.ceil((minutes ?? 60) / 30));
   return halfHours * (rateCents / 2);
@@ -843,7 +843,7 @@ const CONSUMABLE = new Set(["FLUID", "FILTR", "JOINT", "SONDE", "THERM", "CONTA"
     return !!m && daysBetween(eq.date_mise_en_service, vd[0]) <= m * 30.4;
   });
   const unclaimed = elig.filter((r) => !claimed.has(`${r.intervention_id}|${r.ref_piece}`));
-  const credit = sum(unclaimed.map((r) => (toCents(catByRef.get(r.ref_piece)?.prix_achat_ht) ?? 0) * (Number(r.quantite) || 1) + 6500));
+  const credit = sum(unclaimed.map((r) => Math.round((toCents(catByRef.get(r.ref_piece)?.prix_achat_ht) ?? 0) * (Number(r.quantite) || 1)) + 6500));
   fact(p, `${elig.length} logged non-consumable parts were fitted on same-brand machines within the manufacturer warranty period; ${unclaimed.length} have no claim. Potential credit (buy price + €65 labour allowance): ${eur(credit)} HT.`, [ref(F.pieces, "rows:all"), ref(F.parc, "cols:marque,date_mise_en_service"), ref(F.catalogue, "col:prix_achat_ht"), docRef("context-en/documents/garanties_fabricants.md", "flat labor allowance"), docRef("context-en/documents/garanties_fabricants.md", "Not covered"), ...sample(unclaimed, 3).map((r) => ref(F.pieces, r.intervention_id, r.ref_piece))], credit, "cents");
   fact(p, "Claims must be filed within 60 days of replacing the part; after that, automatic rejection.", [docRef("context-en/documents/garanties_fabricants.md", "within 60 days")]);
   p.related = ["topic-stock", "contradiction-missed-warranties"];
