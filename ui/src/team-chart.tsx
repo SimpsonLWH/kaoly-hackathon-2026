@@ -3,6 +3,7 @@ import { AgentFace, faceColor, StillFace } from "./agent-face";
 import { type FaceKey, faceKeyOf, useMood } from "./agent-mood";
 import { api } from "./backend/api";
 import { useMutation, useQuery } from "./backend/react";
+import { openEmployee, pageFace } from "./employee-link";
 import { go } from "./router";
 import { initialsOf } from "./team-members";
 import { Button, Segmented } from "./ui";
@@ -23,6 +24,8 @@ type Person = {
   manager_id?: string;
   site?: string;
   origin_story?: string;
+  /** Hired by the vote: role title of the manager this employee sits next to. */
+  seat?: string;
 };
 
 type Approval = { id: string; kind: string; owner: string; title: string; amount_cents: number; state: string };
@@ -160,7 +163,7 @@ function buildTree(all: Person[]): { root: TNode | null; byId: Map<string, TNode
   const make = (p: Person, parent: TNode | null): TNode => {
     const n: TNode = { id: p.id, kind: "person", name: p.name, sub: en(p.role), person: p, parent, kids: [], pinned: false };
     byId.set(n.id, n);
-    for (const a of agents.filter((x) => OWNER_ROLE[x.id] === p.role)) {
+    for (const a of agents.filter((x) => (OWNER_ROLE[x.id] ?? x.seat) === p.role)) {
       const an: TNode = { id: a.id, kind: "agent", name: a.name, sub: a.role === a.name ? "AI employee" : a.role, person: a, parent: n, kids: [], pinned: true };
       byId.set(an.id, an);
       n.kids.push(an);
@@ -907,9 +910,16 @@ function Panel(props: {
               {ctx.busy === "hire" ? "Hiring…" : "Hire Parts coordinator"}
             </Button>
           ) : (
-            <Button kind="secondary" className="team-small" onClick={() => props.onReply(node.id)}>
-              Open thread
-            </Button>
+            <>
+              {pageFace(node.id) && (
+                <Button kind="secondary" className="team-small" onClick={() => openEmployee(pageFace(node.id) as FaceKey)}>
+                  Open page
+                </Button>
+              )}
+              <Button kind="secondary" className="team-small" onClick={() => props.onReply(node.id)}>
+                Open thread
+              </Button>
+            </>
           )}
         </span>
       )}

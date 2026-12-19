@@ -226,7 +226,7 @@ export function faceColor(face: FaceKey): string {
 export function StillFace({ face, size }: { face: FaceKey; size: number }) {
   return (
     <span className="agent-still" style={{ position: "relative", display: "inline-block", width: size, height: size }} aria-hidden="true">
-      <img src={`/faces/${face}.svg`} alt="" width={size} height={size} style={{ display: "block", objectFit: "contain" }} />
+      <img src={`/faces/${face}.png`} alt="" width={size} height={size} style={{ display: "block", objectFit: "contain" }} />
       <RoleBadge face={face} size={size * 1.4} working={false} />
     </span>
   );
