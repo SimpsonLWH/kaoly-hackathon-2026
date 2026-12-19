@@ -158,15 +158,18 @@ function TeamSwitcher(props: { teams: MyTeam[]; team: MyTeam; pick: (id: string)
                 {t.teamId === props.team.teamId && <TIcon name="tick" size={16} />}
               </button>
             ))}
-          <button
-            type="button"
-            role="menuitem"
-            className="team-switch-item team-switch-create"
-            onClick={() => void create()}
-          >
-            <TIcon name="plus" size={16} />
-            <span>Create team</span>
-          </button>
+          {/* Brévane is the one team in this demo: a new team would exist only in this tab, so Create team stays with the extra screens. */}
+          {!extrasHidden() && (
+            <button
+              type="button"
+              role="menuitem"
+              className="team-switch-item team-switch-create"
+              onClick={() => void create()}
+            >
+              <TIcon name="plus" size={16} />
+              <span>Create team</span>
+            </button>
+          )}
         </div>
       )}
     </div>

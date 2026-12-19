@@ -74,7 +74,7 @@ const BASE_QUERIES: Record<string, Answer> = {
   "attachments:forThread": () => [],
 
   // The team.
-  "teams:mine": () => [{ teamId: TEAM._id, name: TEAM.name, role: "owner" }],
+  "teams:mine": () => [{ teamId: TEAM._id, name: TEAM.name, role: "member" }],
   "teams:get": () => TEAM,
   "teams:members": () => TEAMMATES,
   "teamContacts:list": () => CONTACTS,

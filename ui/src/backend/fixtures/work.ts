@@ -15,10 +15,10 @@ const ME = { userId: OWNER._id, name: OWNER.name };
 
 // Threads you share with teammates; every other thread is only yours.
 const SHARED: Record<string, { userId: string; name: string }[]> = {
-  thread_notes: [{ userId: "user_rowan", name: "Rowan Diaz" }],
+  thread_notes: [{ userId: "user_rowan", name: "Julie Laine" }],
   thread_hiring: [
-    { userId: "user_imani", name: "Imani Okafor" },
-    { userId: "user_teo", name: "Teo Lindqvist" },
+    { userId: "user_imani", name: "Lina Poirier" },
+    { userId: "user_teo", name: "Rachid Masson" },
   ],
 };
 
@@ -186,7 +186,7 @@ const NOTES = [
     id: "note_1",
     text: "Client calls go on the shared calendar, never a personal one.",
     at: NOW - 2 * DAY,
-    by: { userId: "user_rowan", name: "Rowan Diaz" },
+    by: { userId: "user_rowan", name: "Julie Laine" },
     shared: true,
     canRemove: true,
   },
@@ -200,9 +200,9 @@ const NOTES = [
   },
   {
     id: "note_3",
-    text: "Brand files live in Drive > Northgate > Brand, updated each quarter.",
+    text: "Brand files live in Drive > Brévane > Brand, updated each quarter.",
     at: NOW - 11 * DAY,
-    by: { userId: "user_imani", name: "Imani Okafor" },
+    by: { userId: "user_imani", name: "Lina Poirier" },
     shared: false,
     canRemove: true,
   },
@@ -272,7 +272,7 @@ export const QUERIES: Record<string, Answer> = {
   "integrations:catalog": () => CATALOG,
 
   // Team.
-  "teams:listMine": () => [{ teamId: TEAM_ID, name: TEAM.name, role: "owner", color: COLOR, logoUrl: null }],
+  "teams:listMine": () => [{ teamId: TEAM_ID, name: TEAM.name, role: "member", color: COLOR, logoUrl: null }],
   "teams:members": () => PEOPLE,
   "teams:details": () => ({
     teamId: TEAM_ID,
@@ -314,7 +314,7 @@ export const QUERIES: Record<string, Answer> = {
     versions: [{ version: "2.14.0", count: 3 }, { version: "2.13.2", count: 1 }],
     newestVersion: "2.14.0",
     unknownVersion: 0,
-    behind: [{ name: "Teo Lindqvist", version: "2.13.2" }],
+    behind: [{ name: "Rachid Masson", version: "2.13.2" }],
     failedJobs: 0,
     failedJobsCapped: false,
     connectionsNeedingReconnect: 0,

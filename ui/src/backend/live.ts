@@ -1,3 +1,5 @@
+import { hireParts, partsHire, teamActivity, teamAudit } from "./live-team";
+
 // Live answers from the Brévane API (web/app/api), served from the same origin. Every call sends the visitor's
 // session cookie (kaoly_sid), so the feed, the counters and the cases are this visitor's own.
 //
@@ -278,8 +280,8 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
     return {
       teamId: "team_northgate",
       name: "Brévane",
-      role: "owner",
-      abilities: [],
+      role: "member",
+      abilities: ["audit_log.read"],
       memberCount: n,
       maxMembers: n,
       autoConnect: true,
@@ -289,6 +291,9 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
     };
   },
   "teams:pendingInvites": async () => [],
+  "teamsJoin:activity": () => teamActivity(),
+  "teamsAudit:audit": (args) => teamAudit(args),
+  "kaoly:partsHire": () => partsHire(),
   "teamsJoin:listRequestsAwaitingMyReview": () => approvalCards(),
   "inbox:list": () => inboxRows(),
   "inbox:unreadCount": async () => ({ count: (await feed()).length }),
@@ -310,6 +315,7 @@ export const LIVE_WRITES: Record<string, (args: Args) => Promise<unknown>> = {
   "teamsJoin:ignoreRequest": (args) =>
     post(`/api/approvals/${encodeURIComponent(String(args.requestId))}/reject`, { reason: "Rejected on Home" }),
   "messages:startThread": (args) => tellTom(args),
+  "kaoly:hireParts": () => hireParts(),
 };
 
 /** The home composer's words, sent to Tom as a typed turn (POST /api/speech/turn, no voice). A repair request opens this
