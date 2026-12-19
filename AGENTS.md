@@ -2,7 +2,7 @@
 
 ## Repository owner workflow
 
-Persist research findings, reproducible calculations, caveats, and product decisions in `analysis/`. The owner requests that current and future analysis updates be committed and pushed to this repository. See `analysis/README.md` for the working analysis; preserve unrelated changes and never commit secrets.
+Persist research findings, reproducible calculations, caveats, product decisions, ideas, and user/assistant project discussion in `analysis/`. Keep `analysis/conversation.md` and `analysis/decisions-and-ideas.md` current, distinguishing proposals from confirmed decisions. Exclude internal instructions, credentials, and runtime metadata. The owner requests that current and future analysis updates be committed and pushed to this repository. See `analysis/README.md` for the working analysis; preserve unrelated changes and never commit secrets.
 
 You are assisting a 2-person team during **Kaoly Hackathon 2026** (`10:00–17:30 GMT+1`, Saturday 19 Dec 2026, Paris).
 

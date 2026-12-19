@@ -4,6 +4,13 @@
 
 Keep future research findings, reproducible calculations, assumptions, and product decisions in this directory. The repository owner has authorized committing and pushing analysis updates to this repository. Preserve unrelated work and never commit credentials.
 
+## Discussion and decisions
+
+- [Conversation archive](conversation.md): user requests, assistant replies, and progress updates through the request to publish all chats.
+- [Decisions, ideas, and open questions](decisions-and-ideas.md): confirmed instructions, proposed product directions, corrections, and remaining choices.
+
+The owner reports that Ash has been added to the repository. The shared quote desk and ML model remain proposals; no final product choice or implementation has been approved in the discussion so far.
+
 ## Reproduce the financial exploration
 
 From the repository root, using Python's standard library:
