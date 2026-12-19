@@ -15,8 +15,8 @@ export async function listQueue(sid: string | null, o: QueueOptions = {}): Promi
   const store = getStore();
   const stored = await readApprovals(store, sid);
   const a = getBillingAnalysis();
-  const cand = await listItems(store, a, { category: "candidate_unbilled", limit: o.billingLimit ?? 10 });
-  const over = await listItems(store, a, { category: "billed_overdue", limit: o.overdueLimit ?? 5 });
+  const cand = await listItems(store, a, { category: "candidate_unbilled", limit: o.billingLimit ?? 10, session_id: sid });
+  const over = await listItems(store, a, { category: "billed_overdue", limit: o.overdueLimit ?? 5, session_id: sid });
   let items = [...stored, ...cand.items.map((x) => x.item as ApprovalItem), ...over.items.map((x) => x.item as ApprovalItem)];
   if (o.state) items = items.filter((i) => i.state === o.state);
   return items;

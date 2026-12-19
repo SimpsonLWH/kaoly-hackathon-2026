@@ -3,12 +3,12 @@
 import type { ApprovalItem, FeedEvent, Handoff, LedgerEvent, Mode, SourceRef, Store } from "../contract";
 import type { BillingAnalysis } from "./detect";
 import { K as SK } from "../store/keys";
-import { appendFeed, recordLedger } from "../store/events";
+import { appendFeed, once, recordLedger } from "../store/events";
 import { BILLING_OWNER, TOM, findRow, rowToItem, type BillingRow, type Trace } from "./items";
 
 export const KEYS = {
-  decision: (rowId: string) => `billing:decision:${rowId}`,
-  approval: (itemId: string) => `approval:${itemId}`,
+  // Decisions are per visitor session: one visitor's approve never changes another visitor's card.
+  decision: (sid: string, rowId: string) => `billing:decision:${sid}:${rowId}`,
   ledgerIdem: (k: string) => `billing:ledger:${k}`, // copy of the ledger event body, for read-back
   ledgerTotal: (cat: string) => SK.counter(cat), // global counter (foundation recordLedger)
   handoff: (id: string) => `handoff:${id}`,
@@ -23,7 +23,7 @@ export interface Decision { state: "approved" | "rejected"; ts: string; session_
 
 export interface ActionResult {
   ok: boolean;
-  status: 200 | 404 | 409;
+  status: 200 | 401 | 404 | 409;
   error?: string;
   already?: boolean; // true when this call changed nothing because the decision already existed
   item?: ApprovalItem;
@@ -60,15 +60,15 @@ export function cashRiskNote(a: BillingAnalysis, client: string) {
   };
 }
 
-function feed(row: BillingRow, kind: FeedEvent["kind"], label: string, ts: string, session: string | null, simulated: boolean, mode: Mode, extra: Partial<FeedEvent["ref"]> = {}, to: string[] = []): FeedEvent {
+function feed(row: BillingRow, kind: FeedEvent["kind"], label: string, ts: string, session: string, simulated: boolean, mode: Mode, extra: Partial<FeedEvent["ref"]> = {}, to: string[] = []): FeedEvent {
   return {
-    id: `evt_billing_${kind}_${row.id}`, ts, actor: BILLING_OWNER, to, kind, label,
+    id: `evt_billing_${kind}_${session}_${row.id}`, ts, actor: BILLING_OWNER, to, kind, label,
     ref: { customer_id: row.client, item_id: `appr_${row.id}`, ...extra },
     simulated, mode, correlation_id: `billing:${row.id}`, session_id: session, sources: row.evidence,
   };
 }
 
-async function applyApprovalEffects(store: Store, a: BillingAnalysis, row: BillingRow, d: Decision) {
+async function applyApprovalEffects(store: Store, a: BillingAnalysis, row: BillingRow, d: Decision & { session_id: string }) {
   const item = { ...rowToItem(row), state: "approved" as const, session_id: d.session_id };
   const isDraft = row.category === "candidate_unbilled";
   const ev: LedgerEvent = {
@@ -78,10 +78,14 @@ async function applyApprovalEffects(store: Store, a: BillingAnalysis, row: Billi
     amount_cents: isDraft ? row.amount_cents : row.ttc_cents,
     label: isDraft ? `Candidate invoice prepared for visit ${row.visit_id} (demo, not cash)` : `Reminder prepared for overdue invoice ${row.invoice_id} (demo, not cash)`,
     ts: d.ts,
-    session_id: null, // shared aggregate
+    session_id: null, // shared aggregate: one event per item, whoever approves first
   };
+  // The global counter moves once per item (bounded by the item count), never once per visitor.
   const written = await recordLedgerOnce(store, ev);
-  await store.set(KEYS.approval(item.id), item);
+  // This visitor's own view counts the item once for this session.
+  await once(store, `billing:session-ledger:${d.session_id}:${row.id}`, async () => {
+    await store.incrBy(SK.counterSession(d.session_id, ev.category), ev.amount_cents);
+  });
   await emitOnce(store, feed(row, "approved", `Operator approved ${item.title}`, d.ts, d.session_id, false, "live_on_synthetic_data"));
   await emitOnce(store, feed(row, isDraft ? "invoice_drafted" : "reminder_drafted",
     isDraft ? `Sandbox invoice draft recorded for ${row.visit_id}; nothing issued` : `Sandbox reminder draft recorded for ${row.invoice_id}; nothing sent`,
@@ -101,12 +105,16 @@ async function applyApprovalEffects(store: Store, a: BillingAnalysis, row: Billi
   return { item, ledger_event: stored, ledger_written: written, handoff: await store.get<Handoff>(KEYS.handoff(hoId)) };
 }
 
+const NO_SESSION: ActionResult = { ok: false, status: 401, error: "no_session", cash_collected_cents: 0 };
+
 export async function approve(store: Store, a: BillingAnalysis, id: string, opts: { session_id?: string | null; now?: string } = {}): Promise<ActionResult> {
   const row = findRow(a, id);
   if (!row) return { ok: false, status: 404, error: "not_found", cash_collected_cents: 0 };
-  const d: Decision = { state: "approved", ts: opts.now ?? new Date().toISOString(), session_id: opts.session_id ?? null };
-  const won = await store.setIfAbsent(KEYS.decision(row.id), d);
-  const current = won ? d : (await store.get<Decision>(KEYS.decision(row.id)))!;
+  const sid = opts.session_id;
+  if (!sid) return NO_SESSION;
+  const d = { state: "approved" as const, ts: opts.now ?? new Date().toISOString(), session_id: sid };
+  const won = await store.setIfAbsent(KEYS.decision(sid, row.id), d);
+  const current = won ? d : { ...(await store.get<Decision>(KEYS.decision(sid, row.id)))!, session_id: sid };
   if (current.state === "rejected") return { ok: false, status: 409, error: "already_rejected", item: { ...rowToItem(row), state: "rejected" }, cash_collected_cents: 0 };
   // Re-run effects with the first decision: each is idempotent, so a crash mid-way is safe to retry.
   const fx = await applyApprovalEffects(store, a, row, current);
@@ -116,35 +124,41 @@ export async function approve(store: Store, a: BillingAnalysis, id: string, opts
 export async function reject(store: Store, a: BillingAnalysis, id: string, opts: { session_id?: string | null; now?: string; reason?: string } = {}): Promise<ActionResult> {
   const row = findRow(a, id);
   if (!row) return { ok: false, status: 404, error: "not_found", cash_collected_cents: 0 };
-  const d: Decision = { state: "rejected", ts: opts.now ?? new Date().toISOString(), session_id: opts.session_id ?? null, reason: opts.reason?.slice(0, 500) };
-  const won = await store.setIfAbsent(KEYS.decision(row.id), d);
-  const current = won ? d : (await store.get<Decision>(KEYS.decision(row.id)))!;
+  const sid = opts.session_id;
+  if (!sid) return NO_SESSION;
+  const d: Decision = { state: "rejected", ts: opts.now ?? new Date().toISOString(), session_id: sid, reason: opts.reason?.slice(0, 500) };
+  const won = await store.setIfAbsent(KEYS.decision(sid, row.id), d);
+  const current = won ? d : (await store.get<Decision>(KEYS.decision(sid, row.id)))!;
   if (current.state === "approved") return { ok: false, status: 409, error: "already_approved", item: { ...rowToItem(row), state: "approved" }, cash_collected_cents: 0 };
-  const item = { ...rowToItem(row), state: "rejected" as const, session_id: current.session_id };
-  await store.set(KEYS.approval(item.id), item);
-  await emitOnce(store, feed(row, "rejected", `Operator rejected ${item.title}${current.reason ? `: ${current.reason}` : ""}`, current.ts, current.session_id, false, "live_on_synthetic_data"));
+  const item = { ...rowToItem(row), state: "rejected" as const, session_id: sid };
+  await emitOnce(store, feed(row, "rejected", `Operator rejected ${item.title}${current.reason ? `: ${current.reason}` : ""}`, current.ts, sid, false, "live_on_synthetic_data"));
   return { ok: true, status: 200, already: !won, item, ledger_event: null, ledger_written: false, handoff: null, cash_collected_cents: 0 };
 }
 
-/** Items for the approval surface, with the stored decision merged in. */
-export async function listItems(store: Store, a: BillingAnalysis, opts: { category?: "candidate_unbilled" | "billed_overdue"; limit?: number; offset?: number } = {}) {
+/** Items for the approval surface, with this session's decision merged in. No session: all pending. */
+export async function listItems(store: Store, a: BillingAnalysis, opts: { category?: "candidate_unbilled" | "billed_overdue"; limit?: number; offset?: number; session_id?: string | null } = {}) {
   const limit = Math.min(Math.max(opts.limit ?? 25, 1), 200);
   const off = Math.max(opts.offset ?? 0, 0);
   const rows: BillingRow[] = opts.category === "billed_overdue" ? a.overdue : a.candidates;
   const page = rows.slice(off, off + limit);
   const out = [];
   for (const r of page) {
-    const dec = await store.get<Decision>(KEYS.decision(r.id));
+    const dec = opts.session_id ? await store.get<Decision>(KEYS.decision(opts.session_id, r.id)) : null;
     out.push({ item: { ...rowToItem(r), state: dec?.state ?? "pending" }, row: r });
   }
   return { total: rows.length, offset: off, limit, items: out };
 }
 
-export async function ledgerTotals(store: Store) {
+/** Global totals (distinct items, once each), plus this session's own totals when a session is given. */
+export interface LedgerTotals { billable_candidate: number; overdue_cash: number; cash_collected_cents: number; session?: Record<string, number> }
+export async function ledgerTotals(store: Store, sessionId: string | null = null): Promise<LedgerTotals> {
   const cats = ["billable_candidate", "overdue_cash"] as const;
-  const totals: Record<string, number> = {};
+  const totals = { billable_candidate: 0, overdue_cash: 0 };
   for (const c of cats) totals[c] = (await store.get<number>(KEYS.ledgerTotal(c))) ?? 0;
-  return { ...totals, cash_collected_cents: 0 };
+  if (!sessionId) return { ...totals, cash_collected_cents: 0 };
+  const mine: Record<string, number> = {};
+  for (const c of cats) mine[c] = (await store.get<number>(SK.counterSession(sessionId, c))) ?? 0;
+  return { ...totals, session: mine, cash_collected_cents: 0 };
 }
 
 /** visit -> contract -> invoice trace for one visit, invoice or item id. */

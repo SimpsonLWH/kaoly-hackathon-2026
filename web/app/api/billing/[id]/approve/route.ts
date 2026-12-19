@@ -9,6 +9,7 @@ export const runtime = "nodejs";
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   const store = getBillingStore();
-  const r = await approve(store, getBillingAnalysis(), decodeURIComponent(id), { session_id: sessionIdFrom(req) });
-  return NextResponse.json({ ...r, ledger: await ledgerTotals(store) }, { status: r.status });
+  const sid = sessionIdFrom(req);
+  const r = await approve(store, getBillingAnalysis(), decodeURIComponent(id), { session_id: sid });
+  return NextResponse.json({ ...r, ledger: await ledgerTotals(store, sid) }, { status: r.status });
 }

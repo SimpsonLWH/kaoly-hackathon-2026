@@ -97,47 +97,67 @@ describe("candidate detection", () => {
 });
 
 describe("approval", () => {
-  it("double approve writes one ledger event and one handoff", async () => {
+  it("decisions are per session; the global ledger counts each item once", async () => {
     const { a } = fixture();
     const store = createMemoryStore();
     const r1 = await approve(store, a, "appr_bc_INT-IDF-2026-00001", { session_id: "s1", now: "2026-12-19T10:00:00Z" });
-    const r2 = await approve(store, a, "appr_bc_INT-IDF-2026-00001", { session_id: "s2", now: "2026-12-19T10:00:01Z" });
-    expect(r1.ok && r2.ok).toBe(true);
+    const r1b = await approve(store, a, "appr_bc_INT-IDF-2026-00001", { session_id: "s1", now: "2026-12-19T10:00:01Z" });
+    const r2 = await approve(store, a, "appr_bc_INT-IDF-2026-00001", { session_id: "s2", now: "2026-12-19T10:00:02Z" });
+    expect(r1.ok && r1b.ok && r2.ok).toBe(true);
     expect(r1.already).toBe(false);
-    expect(r2.already).toBe(true);
+    expect(r1b.already).toBe(true);
+    expect(r2.already).toBe(false);
     expect(r2.ledger_written).toBe(false);
     const ledger = await store.range<LedgerEvent>(KEYS.LEDGER, 0, -1);
     expect(ledger).toHaveLength(1);
     expect(ledger[0].category).toBe("billable_candidate");
     expect(await ledgerTotals(store)).toEqual({ billable_candidate: 24250, overdue_cash: 0, cash_collected_cents: 0 });
+    expect((await ledgerTotals(store, "s1")).session).toEqual({ billable_candidate: 24250, overdue_cash: 0 });
+    expect((await ledgerTotals(store, "s2")).session).toEqual({ billable_candidate: 24250, overdue_cash: 0 });
+    expect((await ledgerTotals(store, "s3")).session).toEqual({ billable_candidate: 0, overdue_cash: 0 });
     expect(await store.range(KEYS.handoffsTo("emp_tom_01"), 0, -1)).toHaveLength(1);
     expect(r1.handoff?.kind).toBe("cash_risk_note");
     const feed = await store.range<FeedEvent>(KEYS.feedSession("s1"), 0, -1);
     expect(feed.map((f) => f.kind)).toEqual(["approved", "invoice_drafted", "handoff"]);
     expect(feed.every((f) => typeof f.simulated === "boolean" && f.mode)).toBe(true);
+    expect((await store.range<FeedEvent>(KEYS.feedSession("s2"), 0, -1)).map((f) => f.kind)).toEqual(["approved", "invoice_drafted", "handoff"]);
+    // Another visitor still sees the card pending.
+    const s3 = await listItems(store, a, { session_id: "s3" });
+    expect(s3.items.find((i) => i.row.id === "bc_INT-IDF-2026-00001")!.item.state).toBe("pending");
+    const s1 = await listItems(store, a, { session_id: "s1" });
+    expect(s1.items.find((i) => i.row.id === "bc_INT-IDF-2026-00001")!.item.state).toBe("approved");
+  });
+  it("refuses a decision without a session", async () => {
+    const { a } = fixture();
+    const store = createMemoryStore();
+    expect((await approve(store, a, "od_FA3")).status).toBe(401);
+    expect((await reject(store, a, "od_FA3", { session_id: null })).status).toBe(401);
+    expect(await store.range(KEYS.LEDGER, 0, -1)).toHaveLength(0);
   });
   it("concurrent approves still write once", async () => {
     const { a } = fixture();
     const store = createMemoryStore();
-    await Promise.all([1, 2, 3].map(() => approve(store, a, "od_FA3")));
+    await Promise.all(["s1", "s1", "s2"].map((sid) => approve(store, a, "od_FA3", { session_id: sid })));
     const ledger = await store.range<LedgerEvent>(KEYS.LEDGER, 0, -1);
     expect(ledger).toHaveLength(1);
     expect(ledger[0].category).toBe("overdue_cash");
     expect(ledger[0].amount_cents).toBe(12000);
+    expect((await ledgerTotals(store)).overdue_cash).toBe(12000);
   });
-  it("reject blocks a later approve and writes no ledger", async () => {
+  it("reject blocks a later approve in the same session only", async () => {
     const { a } = fixture();
     const store = createMemoryStore();
-    expect((await reject(store, a, "bc_LY26-0002", { reason: "billed by hand" })).ok).toBe(true);
-    const r = await approve(store, a, "bc_LY26-0002");
+    expect((await reject(store, a, "bc_LY26-0002", { session_id: "s1", reason: "billed by hand" })).ok).toBe(true);
+    const r = await approve(store, a, "bc_LY26-0002", { session_id: "s1" });
     expect(r.status).toBe(409);
     expect(await store.range(KEYS.LEDGER, 0, -1)).toHaveLength(0);
-    const list = await listItems(store, a);
+    const list = await listItems(store, a, { session_id: "s1" });
     expect(list.items.find((i) => i.row.id === "bc_LY26-0002")!.item.state).toBe("rejected");
+    expect((await approve(store, a, "bc_LY26-0002", { session_id: "s2" })).ok).toBe(true);
   });
   it("returns 404 for unknown ids", async () => {
     const { a } = fixture();
-    expect((await approve(createMemoryStore(), a, "nope")).status).toBe(404);
+    expect((await approve(createMemoryStore(), a, "nope", { session_id: "s1" })).status).toBe(404);
   });
 });
 
