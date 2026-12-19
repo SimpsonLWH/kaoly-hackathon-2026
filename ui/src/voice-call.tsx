@@ -22,7 +22,14 @@ import { go } from "./router";
 // instead and the turn goes to POST /api/speech/turn with the home composer's routing pick.
 
 type Lang = "fr" | "en";
-type Line = { role: "user" | "agent"; text: string; id: number; who?: string };
+type CardTarget = "approvals" | "quote" | "billing" | "dispatch" | "parts" | "wiki";
+type Card = {
+  title: string;
+  rows: { label: string; amount?: string; date?: string }[];
+  note?: string;
+  action?: { label: string; target: CardTarget; id?: string };
+};
+type Line = { role: "user" | "agent"; text: string; id: number; who?: string; face?: FaceKey; card?: Card | null };
 type Activity = { id: number; text: string; caseId: string | null };
 type ToolResult = {
   ok?: boolean;
@@ -33,6 +40,8 @@ type ToolResult = {
   case_code?: string | null;
   quote_state?: string | null;
   total_eur_excl_vat?: number | null;
+  say?: string;
+  card?: Card | null;
 };
 
 const FIRST: Record<Lang, string> = {
@@ -87,6 +96,48 @@ export function openCall(): void {
 }
 
 let nextId = 1;
+
+/** Moves the app to a card's page. */
+function openTarget(t: string, id?: string | null): void {
+  if (t === "quote" && id) go({ name: "job", id });
+  else if (t === "billing") go({ name: "job", id: "thread_billing" });
+  else if (t === "dispatch") go({ name: "job", id: "thread_dispatch" });
+  else if (t === "parts") go({ name: "job", id: "thread_parts" });
+  else if (t === "wiki") go({ name: "wiki" });
+  else go({ name: "home" });
+}
+
+/** The details of an answer, under its spoken line: title, up to three rows and one action. */
+function TurnCard({ card, face, onOpen }: { card: Card; face: FaceKey; onOpen: (c: Card) => void }) {
+  return (
+    <div className="voice-call-card">
+      <div className="voice-call-card-head">
+        <AgentFace face={face} size={28} label={MEMBER[face].name} fallback={<span className="voice-call-card-dot" />} />
+        <span className="voice-call-card-who">{MEMBER[face].name}</span>
+      </div>
+      <h3 className="voice-call-card-title">{card.title}</h3>
+      {card.rows.length > 0 && (
+        <ul className="voice-call-card-rows">
+          {card.rows.slice(0, 3).map((r, i) => (
+            <li key={i}>
+              <span className="voice-call-card-label">
+                {r.label}
+                {r.date ? ` · ${r.date}` : ""}
+              </span>
+              {r.amount && <span className="voice-call-card-amount">{r.amount}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {card.note && card.rows.length === 0 && <p className="voice-call-card-note">{card.note}</p>}
+      {card.action && (
+        <button type="button" className="chip-toggle voice-call-card-action" onClick={() => onOpen(card)}>
+          {card.action.label} →
+        </button>
+      )}
+    </div>
+  );
+}
 const euro = (n: number) => `€${n.toFixed(2)}`;
 
 function activityText(name: string, r: ToolResult): string | null {
@@ -161,6 +212,8 @@ function CallDialog({ onClose }: { onClose: () => void }) {
   const speakerRef = useRef<FaceKey | null>(null);
   speakerRef.current = speaker;
   const lastCase = useRef<string | null>(null);
+  // The last tool result: the next agent line shows its "say" (digits, not spelled-out words) and its card.
+  const pending = useRef<{ say: string; card: Card | null; face: FaceKey } | null>(null);
   const face: FaceKey = speaker ?? "tom";
 
   const onTool = useCallback(async (name: string, params: Record<string, unknown>): Promise<string> => {
@@ -185,6 +238,7 @@ function CallDialog({ onClose }: { onClose: () => void }) {
       );
       const j = (await res.json()) as ToolResult;
       if (isFace(j.employee)) setSpeaker(j.employee);
+      if (j.say) pending.current = { say: j.say, card: j.card ?? null, face: isFace(j.employee) ? j.employee : owner };
       if (j.case_id) {
         rememberCase(j.case_id);
         lastCase.current = j.case_id;
@@ -202,12 +256,7 @@ function CallDialog({ onClose }: { onClose: () => void }) {
   // open_in_app runs only here: it moves the app to a page and ends nothing.
   const openInApp = useCallback((params: Record<string, unknown>): string => {
     const t = String(params.target ?? "");
-    if (t === "quote" && lastCase.current) go({ name: "job", id: lastCase.current });
-    else if (t === "billing") go({ name: "job", id: "thread_billing" });
-    else if (t === "dispatch") go({ name: "job", id: "thread_dispatch" });
-    else if (t === "parts") go({ name: "job", id: "thread_parts" });
-    else if (t === "wiki") go({ name: "wiki" });
-    else go({ name: "home" });
+    openTarget(t, lastCase.current);
     return JSON.stringify({ ok: true, say: t === "approvals" || !t ? "The home screen with the approvals is open." : `The ${t} page is open.` });
   }, []);
 
@@ -219,10 +268,18 @@ function CallDialog({ onClose }: { onClose: () => void }) {
     onMessage: (m) => {
       if (!m.message) return;
       const user = m.source === "user";
-      const who = user ? undefined : speakerRef.current ? MEMBER[speakerRef.current].name : "AI team";
+      if (user) {
+        setLines((l) => [...l, { role: "user", text: m.message, id: nextId++ }]);
+        return;
+      }
+      // After a tool result, show our "say" (digits, €) and its card, not the spoken words ("one thousand nine hundred…").
+      const p = pending.current;
+      pending.current = null;
+      const face = p?.face ?? speakerRef.current ?? undefined;
+      const who = face ? MEMBER[face].name : "AI team";
       // Voice tags (<Gabe>…</Gabe>) pick the voice; they are not words to show.
-      const text = m.message.replace(/<\/?Gabe>/gi, "").trim();
-      setLines((l) => [...l, { role: user ? "user" : "agent", text, id: nextId++, who }]);
+      const text = p?.say ?? m.message.replace(/<\/?Gabe>/gi, "").trim();
+      setLines((l) => [...l, { role: "agent", text, id: nextId++, who, face, card: p?.card ?? null }]);
     },
     onError: () => {
       setError("The voice line had a problem.");
@@ -324,7 +381,10 @@ function CallDialog({ onClose }: { onClose: () => void }) {
       if (!res.ok || !j.ok) throw new Error();
       const who: FaceKey = isFace(j.employee) ? j.employee : owner;
       setSpeaker(who);
-      setLines((l) => [...l, { role: "agent", text: String(j.reply ?? ""), id: nextId++, who: MEMBER[who].name }]);
+      setLines((l) => [
+        ...l,
+        { role: "agent", text: String(j.say ?? j.reply ?? ""), id: nextId++, who: MEMBER[who].name, face: who, card: (j.card as Card | null) ?? null },
+      ]);
       if (j.case_id) {
         rememberCase(j.case_id);
         lastCase.current = j.case_id;
@@ -408,10 +468,22 @@ function CallDialog({ onClose }: { onClose: () => void }) {
             </p>
           ) : (
             lines.map((l) => (
-              <p key={l.id} className={`voice-call-line ${l.role}`}>
-                {l.who && <strong>{l.who}: </strong>}
-                {l.text}
-              </p>
+              <div key={l.id} className={`voice-call-turn ${l.role}`}>
+                <p className={`voice-call-line ${l.role}`}>
+                  {l.who && <strong>{l.who}: </strong>}
+                  {l.text}
+                </p>
+                {l.card && (
+                  <TurnCard
+                    card={l.card}
+                    face={l.face ?? "tom"}
+                    onOpen={(c) => {
+                      onClose();
+                      openTarget(c.action!.target, c.action!.id ?? lastCase.current);
+                    }}
+                  />
+                )}
+              </div>
             ))
           )}
         </div>
