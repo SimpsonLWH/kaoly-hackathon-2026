@@ -458,6 +458,18 @@ export type GroupCard = {
   verdict?: { word: string; tone: "bad" | "good" | "mid" | "none" };
   employees: string[];
   facts: number;
+  claim?: ClaimView;
+};
+/** A claim card: what someone said, the number they gave, and the number the page's facts show. */
+export type ClaimView = {
+  quote: string;
+  by: string;
+  said: { value: string; unit: string } | { words: string };
+  data: { value: string; unit: string; extra?: string } | null;
+  /** Both sides on one scale (same unit): the bar lengths, 0 to 1. */
+  bars?: { said: number; data: number };
+  /** Shown when there is no data figure: the page's own data line. */
+  note?: string;
 };
 export type BranchRow = { label: string; paris: string; lyon: string; from: { slug: string; title: string }[] };
 export type GroupView = {
@@ -611,6 +623,67 @@ const VERDICT_SHORT: Record<string, string> = {
   not_measurable: "Can't tell",
 };
 
+// Per contradiction: the plain quote (when the raw one uses jargon), and where its two numbers sit in the
+// claim and finding facts. Every number shown is read out of the page text by these patterns.
+type ClaimSpec = {
+  quote?: string;
+  said: { re: RegExp; unit: string } | { words: string };
+  data?: { re: RegExp; unit: string; extra?: RegExp };
+};
+const CLAIM_SPEC: Record<string, ClaimSpec> = {
+  "contradiction-dso": { quote: "Customers pay in about 50 days.", said: { re: /around (\d+) days/, unit: "days" }, data: { re: /DSO ≈ (\d+) days/, unit: "days" } },
+  "contradiction-quote-turnaround": { quote: "Quotes used to go out in 2 days.", said: { re: /in (\d+) days/, unit: "days" }, data: { re: /Median request→sent is (\d+) days/, unit: "days" } },
+  "contradiction-bill-everything": {
+    quote: "I'm sure we bill everything we do.",
+    said: { words: "Everything billed" },
+    data: { re: /^(\d+) completed/, unit: "visits with no invoice", extra: /(€[\d,]+)(?:\.\d+)? excl\. VAT/ },
+  },
+  "contradiction-app-invoicing-speed": { quote: "Since the app, Paris invoices go out at D+2.", said: { re: /D\+(\d+) instead/, unit: "days" }, data: { re: /Paris with app (\d+) d/, unit: "days" } },
+  "contradiction-chains-pay-late": { said: { re: /(90, 120) days/, unit: "days" }, data: { re: /median (\d+) days/, unit: "days" } },
+  "contradiction-lyon-confort-billing": { quote: "We sometimes bill the call-out fee to contract customers.", said: { words: "Sometimes" }, data: { re: /^(\d+) Lyon/, unit: "wrong invoices" } },
+  "contradiction-duplicate-initials": { said: { re: /(two) pairs/, unit: "pairs" }, data: { re: /shows (\d+) groups/, unit: "pairs" } },
+  "contradiction-technician-turnover": { quote: "Ten technicians left in two years.", said: { re: /(ten) departures/, unit: "left" }, data: { re: /^(\d+) technical/, unit: "left" } },
+  "contradiction-first-visit-fix": { quote: "We fix about 80% of breakdowns on the first visit.", said: { re: /about (\d+%)/, unit: "fixed first time" }, data: { re: /Paris completed breakdown visits resolved on the visit: ([\d.]+%)/, unit: "fixed first time" } },
+  "contradiction-lyon-return-visits": { said: { words: "Half of Paris" }, data: { re: /Lyon ([\d.]+) vs Paris/, unit: "return visits per breakdown, same as Paris" } },
+  "contradiction-monday-missed-calls": { quote: "On Mondays between 8 a.m. and 10 a.m., we lose one call out of three.", said: { re: /(one call out of three)/, unit: "" }, data: { re: /: ([\d.]+%) of \d+ calls unanswered/, unit: "missed" } },
+  "contradiction-arrival-time-calls": { quote: "Half of the calls are to find out when the technician is coming.", said: { re: /(Half) of the calls/, unit: "of calls" }, data: { re: /'suivi_intervention' is ([\d.]+%)/, unit: "of tagged calls" } },
+  "contradiction-missed-warranties": { quote: "I feel like we miss half of them.", said: { re: /miss (half)/, unit: "missed" }, data: { re: /; ([\d.]+%) of eligible/, unit: "missed", extra: /(€[\d,]+) potential/ } },
+  "contradiction-lyon-missing-charges": { said: { re: /(a third) of/, unit: "missing" }, data: { re: /^([\d.]+%) of Lyon/, unit: "missing" } },
+  "contradiction-duplicate-customers": { said: { words: "Twice, even three times" }, data: { re: /^(\d+) SIRETs repeat/, unit: "repeated company IDs in Paris" } },
+  "contradiction-lyon-profitability": { said: { words: "More profitable" } },
+};
+const WORD_NUM: Record<string, number> = { half: 50, "a third": 100 / 3, two: 2, ten: 10 };
+const numOf = (v: string) => WORD_NUM[v.toLowerCase()] ?? (Number(v.replace(/[^\d.]/g, "")) || NaN);
+const shortWho = (s: string) =>
+  s.replace(/\s*\([^)]*\)/g, "").split(/[;,]/)[0]!.replace(/\bfield sales rep\b/, "a field sales rep").trim();
+
+function claimOf(p: ApiPage): ClaimView | undefined {
+  const c = p.contradiction;
+  if (!c) return undefined;
+  const spec = CLAIM_SPEC[p.slug];
+  const quote = plain(spec?.quote ?? c.claim.split(/(?<=\.)\s/)[0] ?? c.claim);
+  let said: ClaimView["said"] = { words: "" };
+  if (spec && "re" in spec.said) {
+    const m = spec.said.re.exec(c.claim);
+    said = m?.[1] ? { value: m[1].replace(", ", "–"), unit: spec.said.unit } : { words: "" };
+  } else if (spec && "words" in spec.said) said = { words: spec.said.words };
+  let data: ClaimView["data"] = null;
+  if (spec?.data) {
+    const m = spec.data.re.exec(c.finding);
+    const x = spec.data.extra?.exec(c.finding)?.[1];
+    if (m?.[1] && !BLOCKED.test(m[1])) data = { value: /^\d{4,}$/.test(m[1]) ? fmt(Number(m[1])) : m[1], unit: spec.data.unit, ...(x ? { extra: x } : {}) };
+  }
+  let bars: ClaimView["bars"];
+  if (data && "value" in said && said.unit === data.unit) {
+    const a = numOf(said.value.split("–")[0] ?? "");
+    const b = numOf(data.value);
+    const top = Math.max(a, b);
+    if (top > 0 && Number.isFinite(a) && Number.isFinite(b)) bars = { said: a / top, data: b / top };
+  }
+  const note = !data && p.prose?.data ? plain(p.prose.data.text) : undefined;
+  return { quote, by: shortWho(c.claimed_by), said, data, ...(bars ? { bars } : {}), ...(note ? { note } : {}) };
+}
+
 const firstWords = (s: string) => s.toLowerCase().split(/\s+/).slice(0, 2).join(" ");
 
 function cardsOf(pages: ApiPage[]): GroupCard[] {
@@ -639,6 +712,7 @@ function cardsOf(pages: ApiPage[]): GroupCard[] {
       ...(v ? { verdict: { word: VERDICT_SHORT[v] ?? v, tone: VERDICT_TONE[v] ?? "none" } } : {}),
       employees: p.employees,
       facts: p.facts.length,
+      ...(p.contradiction ? { claim: claimOf(p)! } : {}),
     };
   });
 }

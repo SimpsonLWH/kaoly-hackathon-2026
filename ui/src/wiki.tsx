@@ -19,6 +19,7 @@ import {
 } from "./data/wiki";
 import { mascotUrl } from "./agent-accent";
 import { AgentFace } from "./agent-face";
+import { ClaimCard } from "./claim-card";
 import { faceKeyOf } from "./agent-mood";
 import type { GlyphName } from "./glyphs";
 import { TIcon } from "./glyphs";
@@ -1242,16 +1243,17 @@ function AskChips({ label, questions }: { label: string; questions: string[] }) 
 function CardGrid({ cards, big = 0, dept = false }: { cards: GroupCard[]; big?: number; dept?: boolean }) {
   const lead = cards.slice(0, big);
   const rest = cards.slice(big);
+  const grid = cards.some((c) => c.claim) ? "wiki-cards wiki-cards-claims" : "wiki-cards";
   return (
     <>
       {lead.length > 0 && (
-        <div className="wiki-cards wiki-cards-big">
+        <div className={`${grid} wiki-cards-big`}>
           {lead.map((c) => (
             <PageCard key={c.slug} card={c} big />
           ))}
         </div>
       )}
-      <div className="wiki-cards">
+      <div className={grid}>
         {rest.map((c) => (
           <PageCard key={c.slug} card={c} employee={dept ? DEPT_EMPLOYEE[c.apiSlug] : undefined} />
         ))}
@@ -1262,6 +1264,7 @@ function CardGrid({ cards, big = 0, dept = false }: { cards: GroupCard[]; big?: 
 
 function PageCard({ card, big = false, employee }: { card: GroupCard; big?: boolean; employee?: string | undefined }) {
   const nav = useContext(WikiNavContext);
+  if (card.claim) return <ClaimCard card={card} claim={card.claim} big={big} onOpen={() => nav.onOpen(card.slug)} />;
   return (
     <div className={`wiki-card${big ? " wiki-card-big" : ""}`}>
       <button type="button" className="wiki-card-open" onClick={() => nav.onOpen(card.slug)}>
