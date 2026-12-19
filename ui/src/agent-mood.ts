@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 // starts an action, so a face never shows work that did not happen.
 
 export type FaceKey = "tom" | "billing" | "dispatch" | "parts";
-export type Mood = "idle" | "working" | "waiting" | "happy" | "talking";
+export type Mood = "idle" | "working" | "waiting" | "happy" | "talking" | "listening";
 
 const BY_ID: Record<string, FaceKey> = {
   emp_tom_01: "tom",
@@ -40,6 +40,7 @@ const DONE_QUOTE = new Set(["approved", "sent", "accepted"]);
 const inflight: Record<FaceKey, number> = { tom: 0, billing: 0, dispatch: 0, parts: 0 };
 const happyUntil: Record<FaceKey, number> = { tom: 0, billing: 0, dispatch: 0, parts: 0 };
 const talking: Record<FaceKey, boolean> = { tom: false, billing: false, dispatch: false, parts: false };
+const listening: Record<FaceKey, boolean> = { tom: false, billing: false, dispatch: false, parts: false };
 const quotes = new Map<string, string>();
 let pendingOwners = new Set<FaceKey>();
 
@@ -102,8 +103,17 @@ export function setTalking(key: FaceKey, on: boolean): void {
   changed();
 }
 
+/** Whether `key` is listening to the person in a live voice conversation. */
+export function setListening(key: FaceKey, on: boolean): void {
+  if (listening[key] === on) return;
+  listening[key] = on;
+  changed();
+}
+
 export function moodOf(key: FaceKey): Mood {
   if (talking[key]) return "talking";
+  if (inflight[key] > 0) return "working";
+  if (listening[key]) return "listening";
   const states = [...quotes.values()];
   if (inflight[key] > 0 || (key === "tom" && states.some((s) => WORKING_QUOTE.has(s)))) return "working";
   if (happyUntil[key] > Date.now()) return "happy";
