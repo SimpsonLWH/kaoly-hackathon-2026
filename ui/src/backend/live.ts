@@ -173,6 +173,9 @@ function plainCard(i: Any): { title: string; detail: string; note: string } {
   const who = KIND_OWNER[i.owner]?.replace(/,.*$/, "") ?? i.owner;
   const sources = i.evidence?.length ?? 0;
   const detail = `${who} needs your OK · ${eur(i.amount_cents)} · ${sources} source${sources === 1 ? "" : "s"}`;
+  if (i.kind === "quote" && /^Send this \d+-day-old quote/.test(String(i.title))) {
+    return { title: String(i.title), detail, note: "On approve: the quote goes to the customer. Dispatch books it once they accept." };
+  }
   if (i.kind === "quote") {
     const machine = String(i.title).split(": ").slice(1).join(": ").trim();
     const what = MACHINE[machine.toLowerCase()] ?? (machine ? `${machine} repair` : "repair");
