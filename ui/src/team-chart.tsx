@@ -356,7 +356,11 @@ export function ChartListSwitch(props: { value: "org" | "members" }) {
           { value: "org", label: "Chart" },
           { value: "members", label: "List" },
         ]}
-        onChange={(v) => go({ name: "team", tab: v })}
+        onChange={(v) => {
+          document.querySelector(".section-main")?.scrollTo({ top: 0 });
+          window.scrollTo({ top: 0 });
+          go({ name: "team", tab: v });
+        }}
       />
     </div>
   );
@@ -453,7 +457,7 @@ export function TeamChart() {
   const MIN_SCALE = 0.72;
   const wrap = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState(0);
-  const [zoom, setZoom] = useState<number | "fit">("fit");
+  const [zoom, setZoom] = useState<number | "fit" | "all">("fit");
   const [dragging, setDragging] = useState(false);
   const dragRef = useRef<{ x: number; left: number } | null>(null);
   const centeredRef = useRef(false);
@@ -466,7 +470,8 @@ export function TeamChart() {
     return () => ro.disconnect();
   }, [people]);
   const fitScale = layout && room ? Math.min(1, room / layout.width) : 1;
-  const scale = zoom === "fit" ? Math.max(MIN_SCALE, fitScale) : zoom;
+  const minZoom = Math.min(0.5, Math.max(0.15, fitScale));
+  const scale = zoom === "fit" ? Math.max(MIN_SCALE, fitScale) : zoom === "all" ? Math.max(0.15, fitScale) : zoom;
   const scaledW = layout ? layout.width * scale : 0;
   const canPan = !!layout && room > 0 && scaledW > room + 1;
   useEffect(() => {
@@ -477,9 +482,26 @@ export function TeamChart() {
     }
     centeredRef.current = true;
   }, [layout, room, scaledW]);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el || !openId) return;
+    const raf = requestAnimationFrame(() => {
+      const panel = el.querySelector<HTMLElement>(".chart-panel");
+      if (!panel) return;
+      const wRect = el.getBoundingClientRect();
+      const pRect = panel.getBoundingClientRect();
+      const pad = 12;
+      if (pRect.right > wRect.right - pad) {
+        el.scrollLeft += Math.ceil(pRect.right - wRect.right + pad);
+      } else if (pRect.left < wRect.left + pad) {
+        el.scrollLeft -= Math.ceil(wRect.left + pad - pRect.left);
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [openId, layout, scale]);
   const stepZoom = (delta: number) => {
     const cur = scale;
-    const next = Math.round(Math.min(1.25, Math.max(0.5, cur + delta)) * 20) / 20;
+    const next = Math.round(Math.min(1.25, Math.max(minZoom, cur + delta)) * 20) / 20;
     setZoom(next);
   };
   const onWrapPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -654,7 +676,7 @@ export function TeamChart() {
       </div>
       {layout && (canPan || zoom !== "fit") && (
         <div className="chart-zoom-bar" role="group" aria-label="Chart zoom">
-          <button type="button" className="chart-zoom-btn" aria-label="Zoom out" onClick={() => stepZoom(-0.1)} disabled={scale <= 0.5}>
+          <button type="button" className="chart-zoom-btn" aria-label="Zoom out" onClick={() => stepZoom(-0.1)} disabled={scale <= minZoom + 0.005}>
             −
           </button>
           <button
@@ -672,8 +694,11 @@ export function TeamChart() {
           {fitScale < MIN_SCALE && (
             <button
               type="button"
-              className={`chart-zoom-btn${zoom !== "fit" && Math.abs(scale - fitScale) < 0.02 ? " on" : ""}`}
-              onClick={() => setZoom(Math.max(0.5, Math.floor(fitScale * 100) / 100))}
+              className={`chart-zoom-btn${zoom === "all" ? " on" : ""}`}
+              onClick={() => {
+                setZoom("all");
+                if (wrap.current) wrap.current.scrollLeft = 0;
+              }}
             >
               Fit all
             </button>

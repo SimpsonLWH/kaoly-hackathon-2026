@@ -104,6 +104,17 @@ export function routeRequest(text: string): Employee {
 type Msg = { _id: string; _creationTime: number; threadId: string; role: "user" | "assistant"; status: "final" | "streaming"; text: string; createdAt: number; finalAt: number; agentLabel?: string };
 
 const local = new Map<string, Msg[]>();
+// A call thread opened at once in this tab, and the case the server then made for it.
+const caseOf = new Map<string, string>();
+/** The case a call thread now shows, once the server made it; null before that or for any other thread. */
+export const aliasCase = (threadId: string): string | null => caseOf.get(threadId) ?? null;
+/** Cases shown under a call thread of this tab (kept out of Recents so the call is listed once). */
+export const aliasedCases = (): Set<string> => new Set(caseOf.values());
+let lastSend: { text: string; at: number; threadId: string } | null = null;
+// Timelines a visitor opened under a case.
+const openTimelines = new Set<string>();
+/** Whether the case's step list is open (it starts folded). */
+export const timelineOpen = (caseId: string): boolean => openTimelines.has(caseId);
 const localThreads = new Map<string, { _id: string; title: string; createdAt: number; updatedAt: number }>();
 let seq = 0;
 
@@ -131,6 +142,8 @@ export function onLocalChange(fn: (threadId: string) => void): () => void {
 }
 const changedLocal = (threadId: string) => {
   for (const fn of localListeners) fn(threadId);
+  // A call thread showing this case hears it too.
+  for (const [call, c] of caseOf) if (c === threadId) for (const fn of localListeners) fn(call);
 };
 /** Asks whoever shows this thread to read its messages again (a case revealing its steps one by one). */
 export const pingThread = (threadId: string) => changedLocal(threadId);
@@ -140,6 +153,13 @@ const revealFrom = new Map<string, number>();
 /** When this tab opened the case, for its step-by-step reveal; null for any other case. */
 export function revealStart(caseId: string): number | null {
   return revealFrom.get(caseId) ?? null;
+}
+const revealSeen = new Set<string>();
+/** The reveal clock starts when the case is first readable, so no step is skipped while the store catches up. */
+export function revealBegin(caseId: string): void {
+  if (!revealFrom.has(caseId) || revealSeen.has(caseId)) return;
+  revealSeen.add(caseId);
+  revealFrom.set(caseId, Date.now());
 }
 
 /** A reply that is still being written: empty at first, its text replaced as it grows, then final. */
@@ -288,18 +308,38 @@ export async function startRouted(text: string, rememberCase: (id: string) => vo
   }
   const who = routeRequest(text);
   if (who === "tom") {
-    // Each send is its own request: the same words sent twice open two cases.
-    const turn = await tomTurn(text, crypto.randomUUID());
-    if (turn.case_id) {
-      revealFrom.set(turn.case_id, Date.now());
-      rememberWords(turn.case_id, text);
-      rememberCase(turn.case_id);
-      return { threadId: turn.case_id };
-    }
-    const id = openLocalThread("tom", `Tom: ${short(text)}`);
-    say(id, "user", text);
-    say(id, "assistant", turn.reply || "Tom needs a few more words about the repair.", "Tom");
-    say(id, "assistant", `Quotes drafted and never sent are on [one list](${appLink("/quotes/waiting")}). Pick one and I will work it.`, "Tom");
+    // The same words sent again within a few seconds (a double press) stay one case.
+    const now = Date.now();
+    if (lastSend && lastSend.text === text && now - lastSend.at < 4000) return { threadId: lastSend.threadId };
+    // The thread opens at once with the call and Tom thinking; the case takes it over when the server answers.
+    const hhmm = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
+    const id = openLocalThread("call", `New call · ${hhmm}`);
+    lastSend = { text, at: now, threadId: id };
+    say(id, "user", `**Call logged by you**\n\n${text}`);
+    const thinking = sayLive(id, "Tom");
+    thinking.write("Tom is reading the call…");
+    void (async () => {
+      try {
+        // Each send is its own request: the same words sent twice open two cases.
+        const turn = await tomTurn(text, crypto.randomUUID());
+        if (turn.case_id) {
+          revealFrom.set(turn.case_id, Date.now());
+          rememberWords(turn.case_id, text);
+          rememberCase(turn.case_id);
+          caseOf.set(id, turn.case_id);
+          const t = localThreads.get(id);
+          if (t) t.updatedAt = Date.now();
+          // The address follows the case, without a second page change.
+          if (typeof window !== "undefined" && location.pathname === `/job/${id}`) history.replaceState(history.state, "", `/job/${turn.case_id}`);
+          changedLocal(id);
+          return;
+        }
+        thinking.end(turn.reply || "Tom needs a few more words about the repair.");
+        say(id, "assistant", `Quotes drafted and never sent are on [one list](${appLink("/quotes/waiting")}). Pick one and I will work it.`, "Tom");
+      } catch (e) {
+        thinking.end(`Tom did not answer: ${(e as Error).message}. Try again in a moment.`);
+      }
+    })();
     return { threadId: id };
   }
   // The thread opens at once; the answer streams into it.
@@ -357,7 +397,8 @@ async function answerIn(threadId: string, asked: Employee, text: string): Promis
 }
 
 /** The thread composer. A case goes to Tom; an AI employee thread to that employee; any other live thread to Ask the company. */
-export async function sendInThread(threadId: string, text: string, rememberCase: (id: string) => void): Promise<unknown> {
+export async function sendInThread(given: string, text: string, rememberCase: (id: string) => void): Promise<unknown> {
+  const threadId = caseOf.get(given) ?? given;
   if (threadId.startsWith("case_") || threadId.startsWith("tom_")) {
     say(threadId, "user", text);
     // Tom's face thinks while the turn runs; his reply then shows at a reading pace.
@@ -530,6 +571,13 @@ export async function runAction(action: string): Promise<string> {
     case "reject":
       await postJson(`/api/approvals/${id}/reject`, { reason: "Rejected in thread" });
       return "Rejected.";
+    case "toggle-timeline": {
+      const caseId = decodeURIComponent(id);
+      if (openTimelines.has(caseId)) openTimelines.delete(caseId);
+      else openTimelines.add(caseId);
+      changedLocal(caseId);
+      return "";
+    }
     case "case-approve":
       await postJson(`/api/cases/${id}/approve`, {});
       return "Quote approved.";
