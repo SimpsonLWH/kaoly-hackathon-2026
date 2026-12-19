@@ -7,12 +7,14 @@ export function parseTheme(v: unknown): Theme {
   return v === "light" || v === "dark" ? v : "system";
 }
 
-// The theme this browser picked, or "system". Storage can be missing or blocked.
+// The theme this browser picked, or light: the site is light for every visitor until they pick another. Storage can be
+// missing or blocked.
 export function savedTheme(): Theme {
   try {
-    return parseTheme(localStorage.getItem(THEME_KEY));
+    const saved = parseTheme(localStorage.getItem(THEME_KEY));
+    return saved === "system" ? "light" : saved;
   } catch {
-    return "system";
+    return "light";
   }
 }
 

@@ -704,7 +704,7 @@ export function Bubble({
       <span className="agent-mark">
         <AgentFace
           face={faceKeyOfText(message.text)}
-          size={32}
+          size={44}
           fallback={<img src={mascot} alt="" width={32} height={32} />}
         />
       </span>

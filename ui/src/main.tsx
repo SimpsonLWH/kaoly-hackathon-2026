@@ -23,8 +23,8 @@ installChunkReload();
 
 // The theme picked in Settings → Appearance, before the first paint.
 // The reference follows the system theme and has no Theme setting; ours (Settings, Theme) is one of the extra screens.
-// While they are hidden the page follows the system, but a saved choice is kept for when Theme comes back.
-if (extrasHidden()) document.documentElement.removeAttribute("data-theme");
+// While they are hidden the page is light whatever the system says, and a saved choice is kept for when Theme comes back.
+if (extrasHidden()) document.documentElement.setAttribute("data-theme", "light");
 else applyTheme(savedTheme());
 if (!extrasHidden()) followThemeFromOtherTabs();
 installTooltips();

@@ -304,7 +304,7 @@ function ThreadsSidebar({
             ) : (
               <AgentFace
                 face="tom"
-                size={40}
+                size={56}
                 fallback={
                   <img
                     src={mascotUrl(look.slug)}

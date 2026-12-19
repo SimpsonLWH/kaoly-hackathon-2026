@@ -92,7 +92,7 @@ function PembleFace(props: {
   const img = <img src={mascotUrl(slug)} alt="" width={props.size} height={props.size} />;
   return (
     <span className={props.className} aria-hidden="true">
-      {props.face ? <AgentFace face={props.face} size={props.size} fallback={img} /> : img}
+      {props.face ? <AgentFace face={props.face} size={120} fallback={img} /> : img}
     </span>
   );
 }

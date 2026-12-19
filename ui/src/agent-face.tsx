@@ -1,24 +1,26 @@
 import { Component, type ReactNode, useEffect, useState } from "react";
 import { createVisi, Visi, type VisiStore } from "visi-react";
 import { type FaceKey, type Mood, useMood } from "./agent-mood";
+import "./agent-face.css";
 
 // A live face for an AI employee (visi-react), in the slot and size of its mascot picture. Each employee has its own figure
-// in the warm tan and brown of the mascot. The face follows the employee's real state (agent-mood.ts). visi draws still
+// with its own shape and colour. The face follows the employee's real state (agent-mood.ts). visi draws still
 // frames when the system asks for reduced motion. Without WebGL, past the live-face budget, or on any error, the mascot
 // picture shows instead.
 
-type Look = { figure: "visitor" | "lantern" | "keeper" | "sprout"; stops: string[] };
+type Look = { figure: "sprout" | "flame" | "sentinel" | "warden"; spikiness: number; stops: string[] };
 
-// Crown to body. Tom keeps the bean's tan and cream; the others are its neighbours: caramel, terracotta, olive tan.
+// Crown to body. Each employee has its own head shape, spikes and colour, so no two look alike: Tom a round coral head,
+// Billing chaser a spiky gold drop, Dispatch a smooth teal block, Parts coordinator a green dome.
 const LOOKS: Record<FaceKey, Look> = {
-  tom: { figure: "visitor", stops: ["#d9ab8a", "#c08a6a", "#a8735a", "#e9d6c0", "#7a4e36"] },
-  billing: { figure: "lantern", stops: ["#dcae74", "#c9934f", "#ad7a3e", "#eedcbc", "#7d5428"] },
-  dispatch: { figure: "keeper", stops: ["#cf9078", "#b8735a", "#9c5d47", "#ecd5c6", "#6e3d2c"] },
-  parts: { figure: "sprout", stops: ["#bfab7c", "#a99566", "#8d7a50", "#e6dcc2", "#5f5233"] },
+  tom: { figure: "sprout", spikiness: 0.15, stops: ["#ff9a6b", "#ff7a4d", "#f2603a", "#ffd2b8", "#c4462a"] },
+  billing: { figure: "flame", spikiness: 0.55, stops: ["#ffd84d", "#ffc21f", "#f2a900", "#fff0b3", "#c98a00"] },
+  dispatch: { figure: "sentinel", spikiness: 0.05, stops: ["#4fd6e0", "#1fb8c9", "#0f97b0", "#b8f0f2", "#0b6e86"] },
+  parts: { figure: "warden", spikiness: 0.3, stops: ["#8ee07a", "#5cc94a", "#3fae3a", "#d4f5c6", "#2a7f2e"] },
 };
 
 // The feeling each mood shows, and the turn visi's activity for that mood gives the colours (listening +40, thinking
-// -40, speaking -20 degrees). Each feeling's colours are turned back by that much first, so the face stays tan.
+// -40, speaking -20 degrees). Each feeling's colours are turned back by that much first, so the face keeps its colour.
 const MOOD_FEELING = { idle: "neutral", happy: "delighted", working: "curious", waiting: "calm", talking: "warm" } as const;
 const ACTIVITY_TURN: Record<(typeof MOOD_FEELING)[Mood], number> = {
   neutral: 0,
@@ -28,7 +30,7 @@ const ACTIVITY_TURN: Record<(typeof MOOD_FEELING)[Mood], number> = {
   warm: 20,
 };
 
-// Every feeling gets the character's colours, so a feeling visi picks while easing between two is tan too.
+// Every feeling gets the character's colours, so a feeling visi picks while easing between two keeps the colour too.
 const OTHER_FEELINGS = ["unsure", "startled", "angry", "deflated", "docile", "disdainful"] as const;
 
 /** A hex colour turned round the YIQ wheel by `degrees`, as visi turns colours, and its saturation lowered by `mute`. */
@@ -50,15 +52,15 @@ function turnedHex(hex: string, degrees: number, mute: number): string {
   return `#${c(y + 0.956 * i2 + 0.621 * q2)}${c(y - 0.272 * i2 - 0.647 * q2)}${c(y - 1.106 * i2 + 1.703 * q2)}`;
 }
 
-// visi drifts every colour round the wheel a little all the time; muted colours keep that drift subtle.
-const MUTE = 0.45;
+// visi drifts every colour round the wheel a little all the time; a little muting keeps the drift from reading as a new colour.
+const MUTE = 0.1;
 
 function makeVisi(key: FaceKey): VisiStore {
-  const { figure, stops } = LOOKS[key];
+  const { figure, spikiness, stops } = LOOKS[key];
   const feelings: Record<string, string[]> = {};
   for (const [f, turn] of Object.entries(ACTIVITY_TURN)) feelings[f] = stops.map((h) => turnedHex(h, turn, MUTE));
   for (const f of OTHER_FEELINGS) feelings[f] = stops.map((h) => turnedHex(h, 0, MUTE));
-  return createVisi({ figure, restingMood: "neutral", spikiness: 0.15, ballWhileWorking: false, colours: { feelings } });
+  return createVisi({ figure, restingMood: "neutral", spikiness, ballWhileWorking: false, colours: { feelings } });
 }
 
 // Each face holds a WebGL context and browsers keep about 16, so only this many faces are live at once.
@@ -109,7 +111,7 @@ function LiveFace({ face, size, label }: { face: FaceKey; size: number; label: s
   useEffect(() => apply(v, mood), [v, mood]);
   return (
     <span className="agent-face" style={{ display: "block", width: size, height: size, flex: "none" }}>
-      <Visi visi={v} framing={size > 64 ? "bust" : "face"} label={label} />
+      <Visi visi={v} framing="face" label={label} />
     </span>
   );
 }
