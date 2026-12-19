@@ -244,7 +244,7 @@ export function CourtClerk() {
         </details>
       </main>
       <aside className="clerk-preview">
-        {preview && <iframe key={ready ? code : ""} data-clerk-code={ready ? code : undefined} src="/court" title="Court preview" />}
+        {preview && <iframe key={ready ? code : ""} data-clerk-code={ready ? code : undefined} src="/court?preview=1" title="Court preview" />}
       </aside>
     </div>
   );
