@@ -44,7 +44,7 @@ function TeamCard({ id, i }: { id: string; i: number }) {
 
 const TEAM_ORDER = ["Direction", "Commerce", "Service client", "Technique", "Installation", "Planification", "Logistique", "Finance", "Bureau d'études", "RH", "Informatique", "Qualité"];
 const TEAM_EN: Record<string, string> = {
-  Direction: "Leadership", Commerce: "Sales", "Service client": "Customer service", Technique: "Technicians", Installation: "Installation",
+  Direction: "Leadership", Commerce: "Sales", "Service client": "Support", Technique: "Technicians", Installation: "Installation",
   Planification: "Planning", Logistique: "Logistics", Finance: "Finance", "Bureau d'études": "Engineering", RH: "People", Informatique: "IT", Qualité: "Quality",
 };
 const AI_TEAM: Record<string, FaceKey> = { Commerce: "tom", Finance: "billing", Planification: "dispatch", Logistique: "parts" };
