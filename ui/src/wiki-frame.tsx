@@ -4,7 +4,7 @@ import { pageGroups } from "./agent-helpers";
 import { AgentFace } from "./agent-face";
 import { type FaceKey, faceKeyOf, setTalking, track } from "./agent-mood";
 import { streamBrain, tidyAnswer } from "./data/answer-stream";
-import { appSlugOf, type BrainAnswer, employeeOf, navIconOf, useWikiPages } from "./data/wiki";
+import { apiSlugOf, appSlugOf, type BrainAnswer, employeeOf, navIconOf, useWikiPages } from "./data/wiki";
 import { useReveal } from "./use-reveal";
 import { TIcon } from "./glyphs";
 import { Prose } from "./markdown";
@@ -202,6 +202,8 @@ function WikiChat({
     setText("");
     // On an AI employee's page, the answer keeps to what that employee knows, in that employee's face; else Tom's.
     const employee = (await employeeOf(current).catch(() => null)) ?? undefined;
+    // The open page goes first in what the brain reads, so "this team" means this page.
+    const page = (await apiSlugOf(current).catch(() => null)) ?? undefined;
     const face = faceKeyOf(employee) ?? "tom";
     setSent((list) => [...list, { text: words, face, live: "", answer: undefined }]);
     const update = (change: (m: (typeof sent)[number]) => Partial<(typeof sent)[number]>) =>
@@ -212,7 +214,7 @@ function WikiChat({
       first();
       setTalking(face, true);
       update(() => ({ live }));
-    }).catch(() => null);
+    }, page).catch(() => null);
     first();
     setTalking(face, false);
     update(() => ({ answer }));
@@ -287,7 +289,14 @@ function WikiChat({
  * source files are the hover text). */
 function ChatAnswer({ face, live, answer }: { face: FaceKey; live: string; answer: BrainAnswer | null | undefined }) {
   const done = answer !== undefined;
-  const { text, sources } = answer ? tidyAnswer(answer.answer, answer.citations) : tidyAnswer(live);
+  const { pages } = useWikiPages();
+  const tidy = answer ? tidyAnswer(answer.answer, answer.citations) : tidyAnswer(live);
+  const text = tidy.text;
+  // Every source shows a page title: a mark the answer did not name takes the page's own title, or is left out.
+  const pageOf = (slug: string) => appSlugOf(slug.replace(/^live-/, ""));
+  const sources = tidy.sources
+    .map((s) => ({ ...s, title: s.title || pages?.find((p) => p.slug === pageOf(s.slug))?.title || "" }))
+    .filter((s) => s.title);
   const shown = useReveal(text, !done);
   const thinking = !done && !live;
   return (
@@ -321,7 +330,7 @@ function ChatAnswer({ face, live, answer }: { face: FaceKey; live: string; answe
               type="button"
               className="wiki-chat-link"
               title={s.files.join(" · ")}
-              onClick={() => go(openRoute(appSlugOf(s.slug)))}
+              onClick={() => go(openRoute(pageOf(s.slug)))}
             >
               {s.title} →
             </button>

@@ -5,8 +5,13 @@ import type { BrainAnswer } from "./wiki";
 
 /** Asks the brain and calls `onText` with the answer so far as each checked sentence arrives. Answers the whole
  * answer with its citations. A server without streaming answers JSON; that works too. */
-export function streamBrain(question: string, employee: string | undefined, onText: (text: string) => void): Promise<BrainAnswer> {
-  return streamAnswer("/api/wiki/ask", employee ? { question, employee } : { question }, onText);
+export function streamBrain(
+  question: string,
+  employee: string | undefined,
+  onText: (text: string) => void,
+  page?: string,
+): Promise<BrainAnswer> {
+  return streamAnswer("/api/wiki/ask", { question, ...(employee ? { employee } : {}), ...(page ? { page } : {}) }, onText);
 }
 
 /** One AI employee's answer from their own slice (POST /api/employee/<id>/ask?stream=1), streamed the same way. */
@@ -81,7 +86,7 @@ export function tidyAnswer(
         const f = s.key ? `${s.file} (${s.key})` : s.file;
         if (!files.includes(f) && files.length < 4) files.push(f);
       }
-    return { n: i + 1, slug, title: titleOf(slug) || slug, files };
+    return { n: i + 1, slug, title: titleOf(slug), files };
   });
   return { text: text.trim(), sources };
 }
