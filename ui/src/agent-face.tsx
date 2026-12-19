@@ -223,11 +223,11 @@ export function faceColor(face: FaceKey): string {
 }
 
 /** A still face with its role badge: the drawn picture, no WebGL slot. For long lists where many faces show at once. */
-export function StillFace({ face, size }: { face: FaceKey; size: number }) {
+export function StillFace({ face, size, badge = true }: { face: FaceKey; size: number; badge?: boolean }) {
   return (
     <span className="agent-still" style={{ position: "relative", display: "inline-block", width: size, height: size }} aria-hidden="true">
       <img src={`/faces/${face}.png`} alt="" width={size} height={size} style={{ display: "block", objectFit: "contain" }} />
-      <RoleBadge face={face} size={size * 1.4} working={false} />
+      {badge && <RoleBadge face={face} size={size * 1.4} working={false} />}
     </span>
   );
 }

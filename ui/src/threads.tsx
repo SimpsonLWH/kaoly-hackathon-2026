@@ -582,7 +582,7 @@ function ThreadsSidebar({
                     className="t-row t-emp-row"
                     onClick={() => go({ name: "team-employee", id: e.id })}
                   >
-                    <StillFace face={e.face} size={20} />
+                    <StillFace face={e.face} size={28} badge={false} />
                     <span className="t-row-text">
                       <span className="t-row-title">{e.name}</span>
                       <span className="t-row-preview">{e.role}</span>
