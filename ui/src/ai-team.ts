@@ -7,6 +7,12 @@ import { useQuery } from "./backend/react";
 
 export type AiMember = { id: string; face: FaceKey; name: string; role: string; line: string; hiredToday: boolean };
 
+/** One plain line per role the hiring engine can add. */
+const HIRE_LINE: Partial<Record<string, string>> = {
+  warranty: "Finds warranty credit nobody claimed",
+  renewals: "Renews contracts before they end",
+};
+
 type ApiEmployee = { id: string; name: string; role: string; status: string; hired_at?: string; service?: string };
 
 export const BASE_AI: AiMember[] = [
@@ -28,7 +34,7 @@ export function aiTeam(list: ApiEmployee[] | null | undefined): AiMember[] {
     .flatMap((e): AiMember[] => {
       const face = faceKeyOf(e.id) ?? faceKeyOf(e.name);
       if (!face) return [];
-      return [{ id: e.id, face, name: e.name, role: e.role, line: e.service ? `AI employee · ${e.service}` : "AI employee", hiredToday: today(e.hired_at) }];
+      return [{ id: e.id, face, name: e.name, role: e.role, line: HIRE_LINE[face] ?? "AI employee", hiredToday: today(e.hired_at) }];
     });
   return [...base, ...extra];
 }
