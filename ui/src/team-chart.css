@@ -1,93 +1,107 @@
-/* The org chart. Cards follow the Team overview's teammate card (.team-person): same surface, ring, radius and type. */
+/* The org chart. Cards follow the Team overview's teammate card (.team-person): same surface, ring, radius and type. 8px grid. */
 .team-page:has(> .chart) { max-width: none; }
 .chart { position: relative; }
-.chart-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
-.chart-title { margin-bottom: 4px; }
+.chart-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+.chart-title { margin-bottom: 8px; }
 .chart-counts { margin: 0; font: 400 14px/21px var(--font); color: var(--text-secondary); }
 .chart-switch { flex: none; }
-.chart-switch + * { margin-top: 0; }
 
-.chart-scroll { overflow: auto; padding: 4px 4px 24px; margin: 0 -4px; }
-.chart-canvas { display: flex; flex-direction: column; align-items: center; gap: 28px; width: max-content; min-width: 100%; }
-.chart-top { display: flex; align-items: center; gap: 12px; position: relative; }
-.chart-top::after { content: ""; position: absolute; left: 50%; top: 100%; height: 28px; border-left: 1px solid var(--line-hairline); }
-.chart-top > .chart-card:first-child { width: 260px; }
+.chart-tree { display: flex; flex-direction: column; align-items: center; }
+.chart-root { position: relative; width: min(320px, 100%); }
+.chart-root::after { content: ""; position: absolute; left: 50%; top: 100%; height: 24px; border-left: 1px solid var(--line-hairline); }
 
-.chart-branches { display: flex; align-items: flex-start; gap: 24px; border-top: 1px solid var(--line-hairline); padding-top: 20px; }
-.chart-branch { display: flex; flex-direction: column; gap: 12px; }
-.chart-branch-lyon { padding-left: 24px; border-left: 1px dashed var(--line-hairline); }
-.chart-branch-name { display: flex; align-items: center; gap: 8px; margin: 0; font: 500 12px/18px var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary); }
-.chart-tag { display: inline-grid; place-items: center; padding: 0 8px; border-radius: 999px; font: 500 11px/18px var(--font); letter-spacing: 0.04em; }
-.chart-tag-paris { background: var(--fill-subtle); color: var(--text-primary); }
+/* One row of departments, joined to the CEO by a thin line with rounded elbows. */
+.chart-depts { --gap: 16px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); width: 100%; margin-top: 48px; align-items: stretch; }
+.chart-dept { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 12px; background: var(--surface-card); box-shadow: var(--team-card-ring); min-width: 0; }
+.chart-dept::before { content: ""; position: absolute; top: -24px; left: calc(var(--gap) / -2); right: calc(var(--gap) / -2); height: 24px; border-top: 1px solid var(--line-hairline); }
+.chart-dept::after { content: ""; position: absolute; top: -24px; left: 50%; height: 24px; border-left: 1px solid var(--line-hairline); }
+.chart-dept:first-child::before { left: 50%; border-left: 1px solid var(--line-hairline); border-top-left-radius: 12px; }
+.chart-dept:nth-child(5)::before { right: 50%; border-right: 1px solid var(--line-hairline); border-top-right-radius: 12px; }
+.chart-dept:first-child::after, .chart-dept:nth-child(5)::after { display: none; }
+.chart-dept-open { box-shadow: var(--team-card-ring), 0 0 0 2px var(--text-primary); }
+.chart-dept-hit { display: flex; flex-direction: column; gap: 8px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 8px; }
+.chart-dept-hit:focus-visible, .chart-card-hit:focus-visible, .chart-card-click:focus-visible, .chart-chip:focus-visible { outline: 2px solid var(--text-accent); outline-offset: 2px; }
+.chart-dept-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chart-dept-title { font: 600 16px/24px var(--font); letter-spacing: -0.01em; }
+.chart-dept-head { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 8px; }
+.chart-dept-count { display: flex; justify-content: space-between; gap: 8px; font: 400 12px/18px var(--font); color: var(--text-secondary); }
+.chart-chevron { color: var(--text-tertiary); }
+.chart-dept:hover { background: var(--fill-subtle); }
+
+.chart-node-text { display: flex; flex-direction: column; min-width: 0; }
+.chart-node-name { font: 500 14px/21px var(--font); }
+.chart-node-role { margin: 0; font: 400 12px/18px var(--font); color: var(--text-secondary); }
+.chart-note { font: 400 12px/18px var(--font); color: var(--text-tertiary); }
+
+.chart-tag { flex: none; display: inline-grid; place-items: center; padding: 0 8px; border-radius: 999px; font: 500 11px/18px var(--font); letter-spacing: 0.02em; }
+.chart-tag-paris { background: var(--fill-subtle); color: var(--text-secondary); }
 .chart-tag-lyon { background: var(--accent-slate); color: var(--text-on-dark); }
-.chart-branch-lyon .chart-column > .chart-card:first-child { box-shadow: var(--team-card-ring), inset 3px 0 0 var(--accent-slate); }
-.chart-columns { display: flex; align-items: flex-start; gap: 16px; }
-.chart-column { width: 240px; display: flex; flex-direction: column; gap: 6px; }
-.chart-column-count { margin: 0 0 2px 4px; font: 400 12px/18px var(--font); color: var(--text-tertiary); }
 
-.chart-list { list-style: none; margin: 0; padding: 0 0 0 14px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid var(--line-hairline); }
-.chart-column > .chart-list { padding-left: 12px; margin-left: 8px; }
-.chart-item { display: flex; flex-direction: column; gap: 6px; position: relative; }
-.chart-item::before { content: ""; position: absolute; left: -14px; top: 26px; width: 10px; border-top: 1px solid var(--line-hairline); }
-.chart-item > .chart-list { margin-left: 10px; }
-
-.chart-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 64px; padding: 12px 14px; border-radius: 12px; background: var(--surface-card); box-shadow: var(--team-card-ring); min-width: 0; overflow: hidden; }
-.chart-card-small { min-height: 52px; padding: 8px 12px; }
-.chart-card-hit { position: absolute; inset: 0; z-index: 2; border: 0; padding: 0; background: transparent; border-radius: inherit; cursor: pointer; }
-.chart-card-hit:focus-visible { outline: 2px solid var(--text-accent); outline-offset: 2px; }
-.chart-card:hover { background: var(--fill-subtle); }
-.chart-card-on { box-shadow: var(--team-card-ring), 0 0 0 2px var(--text-accent); }
-.chart-node-text { display: flex; flex-direction: column; min-width: 0; position: relative; z-index: 1; }
-.chart-node-name { font: 500 14px/21px var(--font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chart-node-role { margin: 0; font: 400 12px/18px var(--font); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chart-node-note { font: 500 11px/16px var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary); }
-.chart-card .chart-mark { grid-column: 2; grid-row: 1; align-self: center; }
-
-/* AI employees: their live face and a soft glow in the accent colour. */
-.chart-card-ai { min-height: 72px; box-shadow: var(--team-card-ring), 0 0 0 1px color-mix(in srgb, var(--text-accent) 50%, transparent), 0 4px 24px color-mix(in srgb, var(--text-accent) 35%, transparent); }
-.chart-card-ai .chart-node-role { color: var(--text-accent); }
-.chart-face { width: 56px; height: 56px; margin: -8px -6px -8px 0; display: grid; place-items: center; }
+/* AI employees: face, a ring in the accent colour and a soft glow. */
+.chart-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chart-chip { display: inline-flex; align-items: center; gap: 8px; padding: 0 8px 0 0; height: 32px; border: 0; border-radius: 999px; background: var(--surface-card); color: var(--text-accent); font: 500 12px/18px var(--font); white-space: nowrap; cursor: pointer; box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-accent) 50%, transparent), 0 2px 12px color-mix(in srgb, var(--text-accent) 30%, transparent); }
+.chart-chip .chart-face { margin-left: 4px; }
+.chart-chip-off { color: var(--text-secondary); background: var(--fill-subtle); box-shadow: 0 0 0 1px var(--line-hairline); }
+.chart-chip-off .chart-face { opacity: 0.5; filter: grayscale(1); }
+.chart-chip-note { font: 500 11px/16px var(--font); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-tertiary); }
+.chart-face { flex: none; display: grid; place-items: center; overflow: visible; }
 .chart-face img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.chart-card-off { box-shadow: var(--team-card-ring); background: var(--fill-subtle); }
-.chart-card-off .chart-face, .chart-card-off .chart-node-text { opacity: 0.55; filter: grayscale(1); }
+
+/* The open department: its teams as an even grid of equal cards. */
+.chart-grid-wrap { order: 99; grid-column: 1 / -1; margin-top: 8px; padding: 24px; border-radius: 16px; background: var(--fill-subtle); }
+.chart-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 16px; }
+.chart-grid > li { display: flex; }
+.chart-card { position: relative; display: flex; flex-direction: column; gap: 8px; width: 100%; min-height: 112px; padding: 16px; border: 0; border-radius: 12px; background: var(--surface-card); box-shadow: var(--team-card-ring); color: inherit; font: inherit; text-align: left; min-width: 0; }
+.chart-card-wide { min-height: 0; }
+.chart-card-click { cursor: pointer; }
+.chart-card-click:hover, .chart-card:has(> .chart-card-hit:hover) { background: color-mix(in srgb, var(--surface-card) 92%, var(--text-primary)); }
+.chart-card-hit { position: absolute; inset: 0; z-index: 1; border: 0; padding: 0; background: transparent; border-radius: inherit; cursor: pointer; }
+.chart-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.chart-mix { margin-top: auto; font: 400 12px/18px var(--font); color: var(--text-tertiary); }
+.chart-stack { margin-top: auto; display: flex; gap: 4px; }
+.chart-stack .team-person-mark, .chart-dept-head .team-person-mark, .chart-roster .team-person-mark { grid-column: auto; grid-row: auto; }
+.chart-card-ai { box-shadow: var(--team-card-ring), 0 0 0 1px color-mix(in srgb, var(--text-accent) 50%, transparent), 0 4px 24px color-mix(in srgb, var(--text-accent) 30%, transparent); }
+.chart-card-ai .chart-node-role { color: var(--text-accent); }
+.chart-card-ai .chart-face { margin: -4px -4px 0 0; }
+.chart-card-off { background: var(--surface-card); box-shadow: var(--team-card-ring); }
+.chart-card-off .chart-face, .chart-card-off .chart-node-name, .chart-card-off .chart-node-role { opacity: 0.5; }
+.chart-card-off .chart-face { filter: grayscale(1); }
 .chart-card-off .chart-node-role { color: var(--text-secondary); }
-.chart-hire { position: relative; z-index: 3; grid-column: 1 / -1; justify-self: start; }
-.chart-card-lit { animation: chart-lit 1.6s ease-out 1; }
+.chart-hire-row { position: relative; z-index: 2; margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chart-lit { animation: chart-lit 1.6s ease-out 1; }
 @keyframes chart-lit {
-  0% { box-shadow: var(--team-card-ring), 0 0 0 1px var(--text-accent), 0 0 0 0 color-mix(in srgb, var(--text-accent) 60%, transparent); }
-  40% { box-shadow: var(--team-card-ring), 0 0 0 1px var(--text-accent), 0 0 0 10px color-mix(in srgb, var(--text-accent) 0%, transparent), 0 6px 30px color-mix(in srgb, var(--text-accent) 45%, transparent); }
+  0% { box-shadow: 0 0 0 1px var(--text-accent), 0 0 0 0 color-mix(in srgb, var(--text-accent) 60%, transparent); }
+  40% { box-shadow: 0 0 0 1px var(--text-accent), 0 0 0 12px color-mix(in srgb, var(--text-accent) 0%, transparent), 0 8px 32px color-mix(in srgb, var(--text-accent) 45%, transparent); }
 }
 
-.chart-group { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 12px; border: 0; border-radius: 12px; background: var(--surface-card); box-shadow: var(--team-card-ring), 4px 4px 0 -1px var(--surface-card), 4px 4px 0 0 var(--line-hairline); color: inherit; text-align: left; cursor: pointer; font: inherit; }
-.chart-group:hover { background: var(--fill-subtle); }
-.chart-group:focus-visible { outline: 2px solid var(--text-accent); outline-offset: 2px; }
-.chart-group-mark { display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 4px; border-radius: 25%; background: var(--sub-on); font: 500 11px/15px var(--font); }
-.chart-chevron { font: 400 16px/1 var(--font); color: var(--text-tertiary); }
-
-.chart-panel { position: fixed; z-index: 30; top: 16px; right: 16px; bottom: 16px; width: min(360px, calc(100vw - 32px)); overflow: auto; padding: 20px; border-radius: 16px; background: var(--surface-card); box-shadow: var(--team-card-ring), 0 12px 40px rgb(10 20 36 / 0.14); }
-.chart-panel-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
-.chart-panel-name { margin: 0; font: 600 18px/27px var(--font); letter-spacing: -0.02em; }
-.chart-panel-close { width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--text-secondary); font: 400 20px/1 var(--font); cursor: pointer; }
+.chart-panel { position: fixed; z-index: 30; top: 16px; right: 16px; bottom: 16px; width: min(360px, calc(100vw - 32px)); overflow: auto; padding: 24px; border-radius: 16px; background: var(--surface-card); box-shadow: var(--team-card-ring), 0 12px 40px rgb(10 20 36 / 0.14); }
+.chart-panel-close { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--text-secondary); font: 400 20px/1 var(--font); cursor: pointer; }
 .chart-panel-close:hover { background: var(--fill-subtle); }
-.chart-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 16px 0; font: 400 13px/19px var(--font); }
+.chart-panel-name { margin: 0 40px 0 0; font: 600 18px/27px var(--font); letter-spacing: -0.02em; }
+.chart-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; margin: 16px 0; font: 400 13px/19px var(--font); }
 .chart-facts dt { color: var(--text-tertiary); }
 .chart-facts dd { margin: 0; }
 .chart-panel-story { font: 400 14px/21px var(--font); color: var(--text-secondary); }
-.chart-panel .chart-panel-h { margin: 20px 0 8px; }
+.chart-panel .chart-panel-h { margin: 24px 0 8px; }
+.chart-roster { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; }
+.chart-roster button { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 8px; width: 100%; padding: 8px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.chart-roster button:hover { background: var(--fill-subtle); }
 
+@media (max-width: 1100px) {
+  .chart-depts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .chart-dept::before, .chart-dept::after { display: none; }
+  .chart-root::after { display: none; }
+  .chart-depts { margin-top: 24px; }
+}
 @media (max-width: 700px) {
-  .chart-head { flex-direction: column; }
-  .chart-scroll { overflow: visible; margin: 0; padding: 0; }
-  .chart-canvas { width: 100%; align-items: stretch; }
-  .chart-top { flex-direction: column; align-items: stretch; }
-  .chart-top > .chart-card:first-child { width: auto; }
-  .chart-top::after { display: none; }
-  .chart-branches, .chart-columns { flex-direction: column; align-items: stretch; }
-  .chart-branch-lyon { padding-left: 0; border-left: 0; border-top: 1px dashed var(--line-hairline); padding-top: 20px; }
-  .chart-column { width: auto; }
+  .chart-head { flex-direction: column; margin-bottom: 24px; }
+  .chart-root { width: 100%; }
+  .chart-depts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .chart-grid-wrap { order: var(--open); padding: 8px; margin-top: 0; }
+  .chart-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .chart-card { min-height: 0; }
   .chart-panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 70vh; }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .chart-card-lit { animation: none; }
+  .chart-lit { animation: none; }
 }
