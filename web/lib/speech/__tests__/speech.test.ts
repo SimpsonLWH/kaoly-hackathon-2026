@@ -65,3 +65,19 @@ describe("limits and language", () => {
     expect(normalizeLang(null, "mon congélateur est en panne")).toBe("fr");
   });
 });
+
+describe("realtime agent tools", () => {
+  it("start, status and early accept come from the pipeline", async () => {
+    const { runTool } = await import("../tools");
+    const d = deps();
+    const none = await runTool(d, "sess_tool", "get_quote_status", "en");
+    expect(none.ok).toBe(false);
+    const s = await runTool(d, "sess_tool", "start_repair_case", "fr");
+    expect(s.quote_state).toBe("ready_for_review");
+    expect(s.total_eur_excl_vat).toBeGreaterThan(0);
+    expect(s.approved_by_human).toBe(false);
+    const a = await runTool(d, "sess_tool", "accept_quote", "en");
+    expect(a.ok).toBe(false);
+    expect(a.quote_state).toBe("ready_for_review");
+  });
+});

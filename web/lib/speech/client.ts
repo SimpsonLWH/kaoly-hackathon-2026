@@ -112,3 +112,7 @@ export function useTomVoice(opts: { onTurn?: (t: VoiceTurn) => void; speak?: boo
 
   return { state, turns, error, micAvailable, start, stop, sendText };
 }
+
+// Realtime conversation (preferred). Push-to-talk above stays as the fallback path.
+export { TomVoiceProvider, useTomConversation, browserLang, TOM_AI_LABEL } from "./conversation";
+export type { Line, ToolEvent } from "./conversation";

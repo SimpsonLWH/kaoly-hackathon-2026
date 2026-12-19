@@ -16,3 +16,18 @@ export async function takeChars(store: Store, chars: number, now = new Date()): 
   const n = await store.incrBy(`speech:tts_chars:${now.toISOString().slice(0, 10)}`, chars);
   return n <= DAILY_TTS_CHARS;
 }
+
+export const CONVERSATIONS_PER_WINDOW = 4; // per visitor session, per 10 minutes
+export const DAILY_CONVERSATIONS = 40; // whole site, each capped at MAX_CONVERSATION_SECONDS
+export const TOOL_CALLS_PER_WINDOW = 30;
+
+export async function takeConversation(store: Store, sessionId: string, now = new Date()): Promise<"ok" | "session" | "daily"> {
+  const s = await store.incrBy(`speech:convs:${sessionId}:${Math.floor(now.getTime() / WINDOW_MS)}`, 1);
+  if (s > CONVERSATIONS_PER_WINDOW) return "session";
+  const d = await store.incrBy(`speech:convs_day:${now.toISOString().slice(0, 10)}`, 1);
+  return d > DAILY_CONVERSATIONS ? "daily" : "ok";
+}
+
+export async function takeToolCall(store: Store, sessionId: string, now = Date.now()): Promise<boolean> {
+  return (await store.incrBy(`speech:tools:${sessionId}:${Math.floor(now / WINDOW_MS)}`, 1)) <= TOOL_CALLS_PER_WINDOW;
+}
