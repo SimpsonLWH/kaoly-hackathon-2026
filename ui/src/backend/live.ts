@@ -54,10 +54,13 @@ import { run } from "./mock-data";
 import {
   actionLink,
   appLink,
+  aliasCase,
+  aliasedCases,
   caseWords,
   guideMessages,
   pingThread,
   revealStart,
+  timelineOpen,
   isLocalThread,
   localMessages,
   localThreadDoc,
@@ -389,9 +392,11 @@ async function recentThreads(): Promise<Any[]> {
   const opened = FIXTURE_THREADS.filter((t) => seen[t._id]).map((t) => ({ ...t, pinned: false, updatedAt: seen[t._id] }));
   // Only cases this browser opened or created: shared feed cases (other visitors') stay out of Recents.
   const mine = new Set(rememberedCases());
+  const shownAsCall = aliasedCases();
   // Email cases are shared for the stage: every visitor sees them.
   const cases = (await caseThreads()).filter(
-    (t) => !String(t._id).startsWith("case_") || mine.has(String(t._id)) || t.origin === "email",
+    (t) =>
+      !shownAsCall.has(String(t._id)) && (!String(t._id).startsWith("case_") || mine.has(String(t._id)) || t.origin === "email"),
   );
   return [...cases, ...opened].sort((a, b) => b.updatedAt - a.updatedAt);
 }
@@ -454,17 +459,13 @@ async function caseMessages(id: string): Promise<Any[]> {
       ...(m.from === "customer" ? {} : { agentLabel: from }),
     });
   }
-  // A case this tab just opened shows its steps one at a time (about one a second), then the quote card.
-  const STEP_MS = 1100;
+  // A case this tab just opened shows its messages one at a time (about 0.6 s apart), then the quote card.
+  const STEP_MS = 600;
   const allEvents: Any[] = (view.events ?? []).filter(
     (e: Any, _i: number, list: Any[]) =>
       !(/marked approved; no email sent/i.test(e.label) && list.some((x: Any) => /approved for sending/i.test(x.label))),
   );
-  const started = revealStart(id);
-  const shownSteps = started === null ? allEvents.length : Math.min(allEvents.length, Math.floor((Date.now() - started) / STEP_MS) + 1);
-  const revealing = shownSteps < allEvents.length;
-  if (revealing) setTimeout(() => pingThread(id), STEP_MS);
-  const q = revealing ? null : view.quote;
+  const q = view.quote;
   if (q && (q.state === "blocked_chasing" || q.state === "new" || q.state === "triaging")) {
     out.push({
       ...message(id, `quote_${id}`, "assistant", `**Waiting for one detail.** Tom asked ${view.meta?.machine_type ? "a question" : "which machine is down"} and will quote as soon as the answer arrives.`, at(q.requested_at) + 1),
@@ -502,18 +503,36 @@ async function caseMessages(id: string): Promise<Any[]> {
     ].join("\n");
     out.push({ ...message(id, `quote_${q.id}`, "assistant", text, at(q.ready_at ?? q.requested_at) + 1), agentLabel: "Tom" });
   }
-  const events: Any[] = allEvents.slice(0, shownSteps);
-  if (events.length) {
-    const lines = events.map(
+  // Order: the call, then each message by time, then the quote card; the folded step list closes the case record.
+  const steps = out
+    .filter((m) => !String(m._id).startsWith("quote_"))
+    .sort((x, y) => x.createdAt - y.createdAt)
+    .concat(out.filter((m) => String(m._id).startsWith("quote_")));
+  const base = at(view.case?.created_at ?? view.quote?.requested_at);
+  steps.forEach((m, i) => {
+    m.createdAt = base + i * 10;
+    m._creationTime = m.createdAt;
+  });
+  const started = revealStart(id);
+  const shown = started === null ? steps.length : Math.min(steps.length, Math.floor((Date.now() - started) / STEP_MS) + 1);
+  const revealing = shown < steps.length;
+  const record = steps.slice(0, shown);
+  if (revealing) {
+    setTimeout(() => pingThread(id), STEP_MS);
+    // Tom keeps thinking until the last message is in.
+    record.push({ ...message(id, `thinking_${id}`, "assistant", "", base + shown * 10), status: "streaming", agentLabel: "Tom" });
+  } else if (allEvents.length) {
+    const open = timelineOpen(id);
+    const lines = allEvents.map(
       (e) =>
-        `- ${new Date(at(e.ts)).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} ${feedSentence(e.label, actorName(list, e.actor))}`,
+        `- ${new Date(at(e.ts)).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })} ${feedSentence(e.label, actorName(list, e.actor))}`,
     );
-    const last = Math.max(...events.map((e) => at(e.ts)));
-    out.push(message(id, `timeline_${id}`, "assistant", `**Timeline**\n\n${lines.join("\n")}`, last + 2));
+    const toggle = `[${open ? "Hide timeline" : `Show timeline (${allEvents.length} steps)`}](${actionLink(`toggle-timeline:${id}`)})`;
+    record.push(message(id, `timeline_${id}`, "assistant", open ? `${toggle}\n\n${lines.join("\n")}` : toggle, base + steps.length * 10 + 5));
   }
   // Words typed in this thread come after the case record.
-  const typed = localMessages(id).map((m, i) => ({ ...m, createdAt: Date.now() + i }));
-  return [...out, ...typed].sort((a, b) => b.createdAt - a.createdAt);
+  const typed = revealing ? [] : localMessages(id).map((m, i) => ({ ...m, createdAt: Date.now() + i }));
+  return [...record, ...typed].sort((a, b) => b.createdAt - a.createdAt);
 }
 
 const isCase = (args: Args) => typeof args.threadId === "string" && args.threadId.startsWith("case_");
@@ -566,10 +585,19 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
     isCase(args)
       ? caseView(String(args.threadId)).then((v) => (v ? caseThread(v) : null))
       : isLocalThread(String(args.threadId))
-        ? Promise.resolve(localThreadDoc(String(args.threadId)))
+        ? (() => {
+            const alias = aliasCase(String(args.threadId));
+            const doc = localThreadDoc(String(args.threadId));
+            // A call thread takes its case's title once the case exists.
+            return alias
+              ? caseView(alias).then((v) => (v && doc ? { ...doc, title: caseThread(v).title } : doc))
+              : Promise.resolve(doc);
+          })()
         : null,
   "messages:list": (args) => {
     const id = String(args.threadId ?? "");
+    const alias = aliasCase(id);
+    if (alias) return caseMessages(alias);
     if (FIXTURE_THREADS.some((t) => t._id === id)) markVisited(id);
     if (isCase(args) && !rememberedCases().includes(id)) void caseView(id).then((v) => v && rememberCase(id));
     if (isCase(args)) return caseMessages(id);
