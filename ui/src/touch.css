@@ -43,11 +43,10 @@ button, [role="button"], [role="tab"], [role="menuitem"], summary {
     padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
     grid-template-rows: minmax(0, 1fr) calc(56px + env(safe-area-inset-bottom, 0px));
   }
-  .rail { height: calc(56px + env(safe-area-inset-bottom, 0px)); padding: 0 6px env(safe-area-inset-bottom, 0px); }
-  /* Four places and More; the rest are in the More menu. */
+  .rail { height: calc(56px + env(safe-area-inset-bottom, 0px)); padding: 0 6px env(safe-area-inset-bottom, 0px); justify-content: space-around; }
+  /* Primary destinations and More share the bar; hidden extras do not reserve a slot. */
   .rail-more { display: none; }
-  .rail-top { flex: 3; justify-content: space-around; gap: 0; }
-  .rail-bottom { flex: 2; justify-content: space-around; gap: 0; }
+  .rail-top, .rail-bottom { display: contents; }
   .rail-icon:not(.rail-more) { flex: 0 1 64px; width: 64px; height: 48px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
   .rail-label { display: block; white-space: nowrap; font: 500 10px/12px var(--font); letter-spacing: 0.01em; }
   .menu-row.phone-only { display: flex; }
