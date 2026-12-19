@@ -447,6 +447,12 @@ async function caseMessages(id: string): Promise<Any[]> {
   for (const m of view.meta?.thread ?? []) {
     // The logged call already opens the thread; do not repeat the same words as a customer message.
     if (words && m.from === "customer" && view.case?.origin !== "email") continue;
+    // Chat cases show ONE answer from Tom (the quote card); the technician exchange and the draft move into the folded timeline.
+    if (view.case?.origin !== "email") {
+      const internal = m.from !== "customer" && !(m.to ?? []).includes("customer");
+      const toCustomer = (m.to ?? []).includes("customer");
+      if (internal || toCustomer) continue;
+    }
     const from = nameOf(list, m.from);
     const to = (m.to ?? []).map((t: string) => nameOf(list, t)).join(", ");
     const tag = plainText(m.label ?? "");
@@ -491,12 +497,13 @@ async function caseMessages(id: string): Promise<Any[]> {
           : q.state === "accepted" || q.state === "booked"
             ? `The customer said yes. Dispatch has the job: [see Dispatch](${appLink("/job/thread_dispatch")})`
             : "";
+    const cover = email ? "" : String((view.meta?.thread ?? []).filter((t: Any) => (t.to ?? []).includes("customer")).slice(-1)[0]?.text ?? "");
     const text = [
+      cover ? plainText(cover).replace(/\s*This quote is not a commercial offer\.?/i, "").trim() : "",
+      cover ? "" : "",
       `**Quote** · ${STATE_WORDS[q.state] ?? String(q.state).replace(/_/g, " ")} · ${eur(q.value_cents)} excl. VAT`,
       "",
-      `Approval: ${STATE_WORDS[state] ?? String(state).replace(/_/g, " ")}. ${next}`,
-      "",
-      "Historical median: 6 days from request to send.",
+      next,
       "",
       "| Line | Qty | Unit | Source |",
       "| --- | --- | --- | --- |",
