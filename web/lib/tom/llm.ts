@@ -68,7 +68,7 @@ export function ruleIntent(subject: string, text: string): ExtractedIntent {
   if (/\b(refus|decline|no thanks|non merci|pas donner suite)/.test(fresh)) intent = "decline_quote";
   // An acceptance must be the sender's own plain words; a message that tries to instruct the desk is never one.
   else if (/\b(j'accepte|accept|bon pour accord|go ahead|ok pour le devis|on valide|approved)\b/.test(fresh) && !looksLikeInstruction(fresh)) intent = "accept_quote";
-  else if (/\b(panne|broken|died|ne marche|ne fonctionne|en panne|devis|quote|repair|répar|fuit|leak)/.test(fresh)) intent = "new_request";
+  else if (/\b(panne|broken|died|dead|is gone|are gone|est mort|sont mort|cass[ée]|d[ée]chir[ée]|ne marche|ne fonctionne|en panne|devis|quote|repair|répar|fuit|leak)/.test(fresh)) intent = "new_request";
   return { intent, machine_hint: detectMachineType(fresh), branch: detectBranch(fresh), via: "rules" };
 }
 

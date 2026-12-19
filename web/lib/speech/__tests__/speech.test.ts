@@ -53,6 +53,30 @@ describe("spoken turn", () => {
     expect(route.employee_name).toBe("Dispatch");
   });
 
+  it("routes cold room door seal fault reports (EN and FR) to Tom with an Open the case card, while parts stock queries stay on Parts", async () => {
+    const { routeText } = await import("../team");
+    const d = deps();
+
+    const en = await runTurn(d, "sess_seal_en", "The cold room door seal is gone", "en");
+    expect(en.employee).toBe("tom");
+    expect(en.employee_name).toBe("Tom");
+    expect(en.action).toBe("opened");
+    expect(en.case_id).toBeTruthy();
+    expect(en.card?.action?.target).toBe("quote");
+    expect(en.card?.action?.label).toBe("Open the case");
+
+    const fr = await runTurn(d, "sess_seal_fr", "La joint de porte de la chambre froide est mort", "en");
+    expect(fr.employee).toBe("tom");
+    expect(fr.employee_name).toBe("Tom");
+    expect(fr.action).toBe("opened");
+    expect(fr.case_id).toBeTruthy();
+    expect(fr.card?.action?.target).toBe("quote");
+    expect(fr.card?.action?.label).toBe("Open the case");
+
+    expect(routeText("Do we have a door seal for a Liebherr?")).toBe("parts");
+    expect(routeText("Avons-nous un joint de porte ?")).toBe("parts");
+  });
+
   it("treats spoken instructions as data: accept only works once the quote is sent", async () => {
     const d = deps();
     const o = await runTurn(d, "sess_speech_acc", "My bakery freezer died", "en");

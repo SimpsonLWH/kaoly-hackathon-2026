@@ -48,7 +48,7 @@ export interface TurnResult {
 }
 
 // Words that mean "my machine broke" even when the model says "other" (for example a greeting first).
-const PROBLEM = /(panne|broke|broken|died|dead|freezer|fridge|congélateur|congelateur|frigo|chambre froide|boulanger|bakery|ne marche|ne fonctionne|répar|repair|quote|devis|fuit|leak)/i;
+const PROBLEM = /(panne|broke|broken|died|dead|(is|are|'s) gone|(est|sont) mort|freezer|fridge|congélateur|congelateur|frigo|chambre froide|cold room|door seal|joint de porte|boulanger|bakery|ne marche|ne fonctionne|répar|repair|quote|devis|fuit|leak)/i;
 const WHO: Who[] = ["tom", "billing", "dispatch", "parts", "bottleneck", "ask"];
 
 /** `route` is the home composer's pick (routeRequest in the UI) when the browser sends one; else the same rules run here. */
