@@ -2,6 +2,11 @@
 export type Branch = "paris" | "lyon";
 export type Mode = "live_email" | "live_on_synthetic_data" | "sandbox" | "historical_replay";
 
+/** Sandbox and replay events never happened for real, so they always carry simulated: true. */
+export function labelSimulated<T extends { mode: Mode; simulated: boolean }>(ev: T): T {
+  return ev.mode === "sandbox" || ev.mode === "historical_replay" ? { ...ev, simulated: true } : ev;
+}
+
 /** Pointer to the raw row that backs a claim. */
 export interface SourceRef {
   file: string; // path under data/, e.g. "commerce/devis.csv"

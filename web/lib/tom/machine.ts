@@ -14,6 +14,7 @@ import { emit, feedKeys, DISPATCH, TOM } from "./feed";
 import { detectBranch, detectMachineType, type EquipmentProfile, type TomData } from "./evidence";
 import type { Llm } from "./llm";
 import { ruleLlm } from "./llm";
+import { voiceStyle } from "../voice/profile";
 import { renderQuotePdf } from "./quotePdf";
 
 // ---------- types ----------
@@ -386,7 +387,7 @@ async function triage(deps: TomDeps, caseId: string): Promise<Result> {
       machine_type: m.machine_type ?? "",
       likely_part: familyName(profile.top_family),
       question: "Which exact part reference should the quote use?",
-    }, fallback);
+    }, fallback, await voiceStyle(store, c.session_id));
     m.thread.push({ id: `msg_${crypto.randomUUID()}`, ts: now().toISOString(), from: TOM, to: tech ? [tech.id] : [], kind: "chase", text: chaseText, simulated: true, label: "Not delivered (sandbox)" });
     await store.set(keys.meta(c.id), m);
     await emit(store, {
@@ -462,7 +463,7 @@ async function draft(deps: TomDeps, caseId: string, profile: EquipmentProfile): 
   await store.set(keys.quote(q.id), q);
 
   const fallback = `Here is a demo quote for your ${m.machine_type ?? "machine"}: ${euros(q.value_cents)} excl. VAT. Reply "I accept" to go ahead. This is a demo quote, not a commercial offer.`;
-  const cover = await llm.phrase("cover_note", { machine_type: m.machine_type ?? "", total_excl_vat: euros(q.value_cents), how_to_accept: 'reply "I accept"', disclaimer: "Demo quote, not a commercial offer" }, fallback);
+  const cover = await llm.phrase("cover_note", { machine_type: m.machine_type ?? "", total_excl_vat: euros(q.value_cents), how_to_accept: 'reply "I accept"', disclaimer: "Demo quote, not a commercial offer" }, fallback, await voiceStyle(store, c.session_id));
   m.thread.push({ id: `draft_${q.id}`, ts: q.ready_at, from: TOM, to: ["customer"], kind: "outbound", text: cover, simulated: false, label: "Draft, awaiting review" });
 
   const approvalId = `appr_${q.id}`;
@@ -634,7 +635,7 @@ export async function accept(deps: TomDeps, caseId: string, o: { via: "button" |
   const base = { correlation_id: c.id, session_id: c.session_id };
   await emit(store, {
     ...base, actor: TOM, to: [DISPATCH], kind: "accepted", label: `Customer accepted ${q.id} (${o.via === "email" ? "by email reply" : "demo button"}; sandbox job, nothing booked for real)`,
-    ref: { case_id: c.id, quote_id: q.id }, simulated: false, mode,
+    ref: { case_id: c.id, quote_id: q.id }, simulated: mode === "sandbox", mode,
   }, now);
   const profile = m.machine_type ? deps.data.profiles.get(m.machine_type) : undefined;
   const h: Handoff = {
@@ -650,7 +651,7 @@ export async function accept(deps: TomDeps, caseId: string, o: { via: "button" |
     await store.push(keys.handoffs(DISPATCH), h.id);
     await emit(store, {
       ...base, actor: TOM, to: [DISPATCH], kind: "handoff", label: `Tom handed the accepted job to Dispatch`,
-      ref: { case_id: c.id, quote_id: q.id, handoff_id: h.id }, simulated: false, mode: "sandbox",
+      ref: { case_id: c.id, quote_id: q.id, handoff_id: h.id }, simulated: true, mode: "sandbox",
     }, now);
   }
   return { ok: true, status: 200, view: await viewOrThrow(store, caseId) };

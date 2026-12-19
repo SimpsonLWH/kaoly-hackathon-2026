@@ -1,5 +1,5 @@
 /** Helpers every worker uses to write effects through the Store. All effect writes are idempotent. */
-import type { ApprovalItem, FeedEvent, LedgerCategory, LedgerEvent, Store } from "../contract";
+import { labelSimulated, type ApprovalItem, type FeedEvent, type LedgerCategory, type LedgerEvent, type Store } from "../contract";
 import { K } from "./keys";
 
 /** Run `fn` at most once per key across all instances (uses setIfAbsent). Returns true if it ran. */
@@ -10,7 +10,8 @@ export async function once(store: Store, key: string, fn: () => Promise<void>): 
 }
 
 /** Append a feed event once (keyed by event id). session_id null = public feed. */
-export async function appendFeed(store: Store, ev: FeedEvent): Promise<boolean> {
+export async function appendFeed(store: Store, input: FeedEvent): Promise<boolean> {
+  const ev = labelSimulated(input);
   return once(store, `feed:${ev.id}`, () =>
     store.push(ev.session_id ? K.feedSession(ev.session_id) : K.feedPublic, ev),
   );
