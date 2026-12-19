@@ -97,6 +97,10 @@ export function updateEvery(name: string, change: (value: unknown) => unknown): 
 // Every slot a live query fills, so a refresh can ask again for each.
 const liveSlots = new Map<string, { name: string; args: unknown; list: boolean }>();
 
+/** A replaced live list that has not answered yet. usePaginatedQuery reads it as its first page still loading, so a thread
+ * shows its skeleton, not an empty thread, until the API answers. */
+export const LOADING_LIST: unknown[] = [];
+
 const fixtureList = (name: string, args: unknown): unknown[] =>
   listFor(name, (args ?? {}) as Record<string, unknown>) ?? [];
 
@@ -106,7 +110,7 @@ function startLive(key: string, name: string, args: unknown, list: boolean): boo
   if (!pending) return false;
   liveSlots.set(key, { name, args, list });
   // Until the API answers: a list starts as the fixture list (empty for a replaced list), a single record as undefined.
-  values.set(key, list ? (name in LIVE_PREPEND ? fixtureList(name, args) : []) : undefined);
+  values.set(key, list ? (name in LIVE_PREPEND ? fixtureList(name, args) : LOADING_LIST) : undefined);
   settle(key, pending, list);
   return true;
 }
@@ -132,7 +136,8 @@ function settle(key: string, pending: Promise<unknown>, list: boolean): void {
     },
     () => {
       // The API did not answer: an empty answer, never a fixture that would claim something ran.
-      if (values.get(key) === undefined) values.set(key, list ? [] : null);
+      const now = values.get(key);
+      if (now === undefined || now === LOADING_LIST) values.set(key, list ? [] : null);
       announce();
     },
   );

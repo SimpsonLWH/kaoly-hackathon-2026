@@ -55,9 +55,16 @@ type Employee = { id: string; kind: "ai" | "human"; name: string; role: string; 
 
 const employees = async (): Promise<Employee[]> => (await once("/api/employees")).employees ?? [];
 
+/** The employees list, or [] when it takes longer than `ms`: a cold /api/employees can take seconds, and a case thread
+ * does not wait for it. The 8 s refresh then fills in the names. */
+const employeesSoon = (ms: number): Promise<Employee[]> =>
+  Promise.race([employees().catch(() => []), new Promise<Employee[]>((r) => setTimeout(() => r([]), ms))]);
+
+const KNOWN: Record<string, string> = { emp_tom_01: "Tom", emp_billing_01: "Billing chaser", emp_dispatch_01: "Dispatch" };
+
 function nameOf(list: Employee[], id: string): string {
   if (id === "customer") return "Customer";
-  return list.find((e) => e.id === id)?.name ?? id;
+  return list.find((e) => e.id === id)?.name ?? KNOWN[id] ?? (id.startsWith("human:") ? "Technician" : id);
 }
 
 const roleLine = (e: Employee) => (e.kind === "ai" ? `AI · ${e.role}` : `Human · ${e.role}`);
@@ -215,7 +222,7 @@ function message(threadId: string, id: string, role: "user" | "assistant", text:
 
 /** The case's timeline as thread messages, newest first (the paged list's order). */
 async function caseMessages(id: string): Promise<Any[]> {
-  const [view, list] = await Promise.all([caseView(id), employees()]);
+  const [view, list] = await Promise.all([caseView(id), employeesSoon(800)]);
   if (!view) return [];
   const out: Any[] = [];
   for (const m of view.meta?.thread ?? []) {
@@ -302,7 +309,23 @@ export const LIVE_WRITES: Record<string, (args: Args) => Promise<unknown>> = {
   "teamsJoin:approveRequest": (args) => post(`/api/approvals/${encodeURIComponent(String(args.requestId))}/approve`, {}),
   "teamsJoin:ignoreRequest": (args) =>
     post(`/api/approvals/${encodeURIComponent(String(args.requestId))}/reject`, { reason: "Rejected on Home" }),
+  "messages:startThread": (args) => tellTom(args),
 };
+
+/** The home composer's words, sent to Tom as a typed turn (POST /api/speech/turn, no voice). A repair request opens this
+ * visitor's case, and the app opens its thread. Any other words get Tom's reply as the problem line, and the composer
+ * keeps them. */
+async function tellTom(args: Args): Promise<{ threadId: string }> {
+  const form = new FormData();
+  form.append("text", String(args.text ?? ""));
+  form.append("speak", "0");
+  const res = await fetch("/api/speech/turn", { method: "POST", credentials: "include", body: form });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || json?.ok === false) throw new Error(json?.error ?? `/api/speech/turn: ${res.status}`);
+  if (!json.case_id) throw new Error(json.reply ?? "Tom needs a few more words about the repair.");
+  rememberCase(String(json.case_id));
+  return { threadId: String(json.case_id) };
+}
 
 /** "Your bakery freezer died. Ask Tom.": opens (or returns) this visitor's case and hands back its id. */
 export async function askTom(): Promise<string> {

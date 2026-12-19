@@ -7,7 +7,7 @@ import type { OptimisticLocalStore, OptimisticUpdate } from "./browser";
 import { run } from "./mock-data";
 import { type FunctionReference, type FunctionReturnType, getFunctionName } from "./server";
 import { LIVE_WRITES } from "./live";
-import { read, readList, refreshLive, subscribe, updateEvery, write } from "./store";
+import { LOADING_LIST, read, readList, refreshLive, subscribe, updateEvery, write } from "./store";
 
 /** A write: the live API for the names ./live covers (then every live query refreshes), else the fixtures. */
 async function runAny(name: string, args: Record<string, unknown>): Promise<Any> {
@@ -89,6 +89,7 @@ export function usePaginatedQuery<Ref extends FunctionReference<"query">>(
   const loadMore = useCallback((numItems: number) => setShown((n) => n + numItems), []);
   return useMemo(() => {
     if (asked === null) return { results: [], status: "LoadingFirstPage", isLoading: false, loadMore };
+    if (all === LOADING_LIST) return { results: [], status: "LoadingFirstPage", isLoading: true, loadMore };
     const results = all.slice(0, shown);
     return {
       results,
