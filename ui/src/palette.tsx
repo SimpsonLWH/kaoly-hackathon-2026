@@ -15,7 +15,7 @@ import { type GlyphName, TIcon } from "./glyphs";
 import { rowPath } from "./library";
 import { usePop } from "./motion";
 import { useOneOverlay } from "./overlay";
-import { type ContentSection, go, type Route, type SettingsSection } from "./router";
+import { go, type Route, type SettingsSection } from "./router";
 import "./content.css";
 
 // Search everywhere, opened with ⌘K (Ctrl K elsewhere): threads, docs, decks, recordings and people,
@@ -69,12 +69,10 @@ const PLACES: { label: string; icon: GlyphName; route: Route }[] = [
   { label: "Your story", icon: "book", route: { name: "wiki" } },
   { label: "Inbox", icon: "inbox", route: { name: "inbox" } },
   { label: "Settings", icon: "settings", route: { name: "settings" } },
-  { label: "Library", icon: "books", route: { name: "content", section: "library" as ContentSection } },
   { label: "Docs", icon: "doc", route: { name: "content", section: "docs" } },
   { label: "Decks", icon: "chart", route: { name: "content", section: "decks" } },
   { label: "Recordings", icon: "mic", route: { name: "content", section: "recordings" } },
   { label: "Team", icon: "team", route: { name: "team" } },
-  { label: "People", icon: "user", route: { name: "content", section: "people" } },
   { label: "Notifications", icon: "bell", route: { name: "content", section: "notifications" } },
   { label: "Logs", icon: "activity", route: { name: "content", section: "logs" } },
 ];
@@ -289,7 +287,7 @@ export function Palette() {
       label: p.name,
       snippet: p.detail ?? "",
       icon: "user" as const,
-      route: { name: "content" as const, section: "people" as ContentSection, id: p.slug },
+      route: { name: "team" as const, tab: "members" as const },
     })),
     ...results.notes.map((n) => ({
       key: `n-${n.id}`,

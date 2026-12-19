@@ -289,15 +289,6 @@ export function AccountMenu({
       {routeEnabled({ name: "team" }) && teamTab && (
         <Item phoneOnly icon="briefcase" label="Team" onEnter={closeSub} onSelect={() => pick({ name: "team" })} />
       )}
-      {routeEnabled({ name: "content", section: "library" }) && (
-        <Item
-          phoneOnly
-          icon="books"
-          label="Library"
-          onEnter={closeSub}
-          onSelect={() => pick({ name: "content", section: "library" })}
-        />
-      )}
       {onSearch && enabled("search") && (
         <Item
           phoneOnly

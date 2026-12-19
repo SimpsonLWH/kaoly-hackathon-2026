@@ -64,7 +64,7 @@ function MockScreen() {
   if (params.get("mock") === "access") return <AccessMock params={params} />;
   if (params.get("mock") === "inbox") return <InboxMock params={params} />;
   if (params.get("mock") === "docs") return <DocSharingMock params={params} />;
-  if (["library", "search", "help"].includes(params.get("mock") ?? ""))
+  if (["search", "help"].includes(params.get("mock") ?? ""))
     return <ContentMock params={params} />;
   if (params.get("mock") === "thread") return <ThreadMock />;
   if (params.get("mock") === "team") return <TeamMock params={params} />;
@@ -72,7 +72,7 @@ function MockScreen() {
   return (
     <p style={{ padding: 24 }}>
       Unknown mock. Try ?mock=wiki, thread, team, inbox, tools, access, docs, contacts, privacy, settings,
-      library, search, help or overlay.
+      search, help or overlay.
     </p>
   );
 }

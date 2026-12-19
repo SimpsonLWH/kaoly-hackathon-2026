@@ -3,7 +3,6 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useR
 import { pageGroups } from "./agent-helpers";
 import { useAgentLook } from "./agent-look";
 import { useWikiPages } from "./data/wiki";
-import { routeEnabled } from "./features";
 import { TIcon } from "./glyphs";
 import { POP_TRANSITION } from "./motion";
 import { go, type Route } from "./router";
@@ -86,15 +85,6 @@ export function WikiFrame({
     const notes = pages?.find((p) => p.slug === NOTES);
     if (notes) nav.push({ id: NOTES, label: notes.title, on: current === NOTES, onClick: () => open(NOTES) });
     // People comes last, with each person's own page under it behind a coloured initial.
-    // The People entry always shows and opens the People list, whether or not a stored People page exists.
-    const people = pages?.find((p) => p.slug === PEOPLE);
-    if (routeEnabled({ name: "content", section: "people" }))
-      nav.push({
-        id: PEOPLE,
-        label: people?.title ?? "People",
-        on: current === PEOPLE,
-        onClick: () => go({ name: "content", section: "people" }),
-      });
     for (const p of groups.people)
       nav.push({
         id: p.slug,

@@ -27,7 +27,6 @@ const TOP: { route: Route; label: string; icon: GlyphName; match: Route["name"];
   { route: { name: "home" }, label: "Threads", icon: "house", match: "home" },
   { route: { name: "wiki" }, label: "Your story", icon: "book", match: "wiki", more: true },
   { route: { name: "team" }, label: "Team", icon: "briefcase", match: "team", more: true },
-  { route: { name: "content", section: "library" }, label: "Library", icon: "books", match: "content", more: true },
 ];
 
 /** The icon rail. `preview` (the landing's hero window only) shows every page and the search button, whatever is switched on. */
@@ -45,14 +44,10 @@ export function Rail({ preview = false }: { preview?: boolean } = {}) {
     <nav className="rail" aria-label="Pages">
       <div className="rail-top">
         {TOP.filter((t) => preview || (routeEnabled(t.route) && (t.route.name !== "team" || teamTab))).map((t) => {
-          // People is part of Your story, so it lights that icon, not Library's.
-          const onPeople = route.name === "content" && route.section === "people";
           // Threads stays lit on a new thread and on a thread's own page, as the reference's does.
           const onThread = route.name === "new" || route.name === "job";
           const on =
-            t.label === "Your story"
-              ? route.name === "wiki" || onPeople
-              : (route.name === t.match || (t.match === "home" && onThread)) && !(onPeople && t.label === "Library");
+            t.label === "Your story" ? route.name === "wiki" : route.name === t.match || (t.match === "home" && onThread);
           return (
             <button
               key={t.label}

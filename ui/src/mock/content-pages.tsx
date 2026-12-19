@@ -7,7 +7,6 @@ import { fakeConvex } from "../data/fake-convex";
 import { toRoutine } from "../data/routines";
 import { DialogHost } from "../dialogs";
 import { switchOnHere } from "../features";
-import { Library } from "../library";
 import { Palette } from "../palette";
 import { ApiError } from "../request";
 import { openPalette } from "../shell";
@@ -305,7 +304,6 @@ export function ContentMock({ params }: { params: URLSearchParams }) {
       <AppFrame>
         <DialogHost />
         <ShellDialogs />
-        {mock === "library" && <Library />}
         {mock === "search" && <Palette />}
         {mock === "help" && null}
       </AppFrame>

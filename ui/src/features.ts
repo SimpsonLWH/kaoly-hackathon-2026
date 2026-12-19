@@ -54,7 +54,7 @@ export function routeFeature(route: Route): Feature {
       if (route.section === "logs") return "logs";
       // Notifications are the Inbox's own tab, live. Docs, decks and recordings still call the old server; only Library and People are live.
       if (route.section === "notifications") return "inbox";
-      return route.section === "library" || route.section === "people" ? "library" : "content-items";
+      return "content-items";
     // Connected accounts holds the Connect buttons, so while the rest of Settings is hidden (it still calls the
     // old server) that one page opens on its own, behind the Google switch.
     case "settings":

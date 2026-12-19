@@ -8,7 +8,7 @@ import { extraRedirect, routeEnabled, settingsLanding } from "./features";
 // the app at each, so a reload or a shared link lands in the right place.
 
 // The content screens (content-*.tsx): Library, Docs, Decks, Recordings, People, Notifications, Logs.
-export type ContentSection = "library" | "docs" | "decks" | "recordings" | "people" | "notifications" | "logs";
+export type ContentSection = "docs" | "decks" | "recordings" | "notifications" | "logs";
 
 // Settings pages, each with its own address (the sections Split has). The
 // older addresses stay valid: settings.tsx maps them to the page they now belong to.
@@ -110,7 +110,7 @@ export function parse(path: string): Route {
   const teamTab = /^\/team\/(integrations|members|chats|files|logs|billing|settings)\/?$/.exec(path);
   if (teamTab?.[1]) return { name: "team", tab: teamTab[1] as TeamTab };
   if (/^\/inbox\/?$/.test(path)) return { name: "inbox" };
-  const content = /^\/(library|docs|decks|recordings|people|notifications|logs)(?:\/([A-Za-z0-9_-]{1,64}))?\/?$/.exec(
+  const content = /^\/(docs|decks|recordings|notifications|logs)(?:\/([A-Za-z0-9_-]{1,64}))?\/?$/.exec(
     path,
   );
   if (content)
