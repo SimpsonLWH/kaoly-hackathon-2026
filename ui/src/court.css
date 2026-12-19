@@ -508,6 +508,14 @@
 .clerk form input, .clerk-row button { flex: 1; }
 .clerk form button { width: 72px; }
 .clerk button:disabled { opacity: 0.52; cursor: default; }
+.clerk .clerk-court {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-height: 44px;
+  color: var(--gold);
+}
+.clerk .clerk-court:disabled { opacity: 1; color: var(--muted); }
 .clerk :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .clerk .clerk-main {
   display: grid;
