@@ -41,7 +41,7 @@ export function roundCount(n: number, lang: Lang): string {
   return r.toLocaleString(loc(lang));
 }
 
-/** A spoken money amount, rounded: 496132 euros -> "500 thousand euros", 1357 -> "1,400 euros". */
+/** A spoken money amount, rounded: 119710 euros -> "120 thousand euros", 1357 -> "1,400 euros". */
 export function eurosSpoken(cents: number, lang: Lang): string {
   const e = Math.round(cents / 100);
   const fr = lang === "fr";

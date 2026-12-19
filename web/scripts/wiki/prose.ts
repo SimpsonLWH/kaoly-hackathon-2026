@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { block, checkOutput, dataRule } from "../../lib/guard";
-import { checkProse, fallbackProse, plainTitle, PROSE_LIMITS, toProse, type RawProse } from "../../lib/wiki/prose";
+import { checkProse, fallbackProse, headlineKey, headlineTooLong, plainTitle, PROSE_LIMITS, toProse, type RawProse } from "../../lib/wiki/prose";
 import type { WikiIndex, WikiPage, WikiProse } from "../../lib/wiki/types";
 
 const OUT = path.resolve(__dirname, "../../data/wiki/index.json");
@@ -63,6 +63,8 @@ const STYLE = [
   "  Translate French words into plain English. Say \"days to get paid\", not DSO.",
   "- Never add a URL, an email address, a phone number or a person's name.",
   "- No paragraphs, no markdown, no emojis.",
+  "- The headline leads with the concrete noun and number, for example \"4,864 quotes over two years; 4 in 10 got no answer\". Never start with \"This is\", \"This page\" or \"The full record\". Each page's headline must start differently from every other page's.",
+  "- Never repeat a line: each bullet says something new.",
 ].join("\n");
 
 const TYPE_HINT: Record<string, string> = {
@@ -124,9 +126,15 @@ function parse(text: string): RawProse | null {
   }
 }
 
+/** First-four-word keys of every other page's current headline. */
+function otherHeadlines(p: WikiPage): Set<string> {
+  return new Set(index.pages.filter((x) => x !== p && x.prose?.headline).map((x) => headlineKey(x.prose!.headline)));
+}
+
 async function write(p: WikiPage): Promise<WikiProse> {
   const { shortIds, data, hash } = inputs(p);
-  if (!FORCE && p.prose?.hash === hash && p.prose.by === "claude") return p.prose;
+  const clash = p.prose?.headline ? otherHeadlines(p).has(headlineKey(p.prose.headline)) || headlineTooLong(p.prose.headline) : false;
+  if (!FORCE && !clash && p.prose?.hash === hash && p.prose.by === "claude") return p.prose;
   const max = p.type === "company" ? PROSE_LIMITS.overviewBullets : PROSE_LIMITS.bullets;
   const system = [STYLE.replace("{MAX}", String(max)), TYPE_HINT[p.type] ?? "", SCHEMA(!!p.contradiction), dataRule(["page_facts"])].join("\n\n");
   let user = block("page_facts", data, 30000);
@@ -137,7 +145,7 @@ async function write(p: WikiPage): Promise<WikiProse> {
       const text = await ask(system, user);
       const guard = checkOutput(text, { maxChars: 4000, allowLinks: false, allowedText: data });
       raw = guard.length ? null : parse(text);
-      lastProblems = guard.length ? guard : raw ? checkProse(raw, p, shortIds) : ["not JSON"];
+      lastProblems = guard.length ? guard : raw ? checkProse(raw, p, shortIds, otherHeadlines(p)) : ["not JSON"];
       if (process.env.DEBUG && lastProblems.length) console.warn(p.slug, round, lastProblems, text.slice(0, 1500));
     } catch (e) {
       lastProblems = [String(e)];
