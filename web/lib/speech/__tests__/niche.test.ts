@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+import { classify, handoff, readFilters } from "../niche";
+import { nicheAnswer } from "../niche-answer";
+
+describe("niche router", () => {
+  it("routes each request to one niche", () => {
+    expect(classify("how much do restaurant chains owe us?")).toBe("billing");
+    expect(classify("who is free Thursday morning in Lyon?")).toBe("dispatch");
+    expect(classify("which jobs are waiting for compressors?")).toBe("parts");
+    expect(classify("whats our overdeu totl")).toBe("billing");
+  });
+  it("reads filters", () => {
+    const f = readFilters("chase the 5 biggest overdue invoices in Lyon from March");
+    expect(f).toMatchObject({ branch: "lyon", month: 3, top: 5, act: true });
+  });
+  it("hands off out-of-niche requests with a link", async () => {
+    const r = await nicheAnswer("parts", "how much do hotels owe us?", null);
+    expect(r.handoff).toBe("billing");
+    expect(r.text).toBe(handoff("parts", "billing", false));
+    expect(r.text).toContain("/team/employee/emp_billing_01");
+  });
+  it("computes the overdue total from the invoices", async () => {
+    const r = await nicheAnswer("billing", "what's our overdue total?", null);
+    expect(r.text).toMatch(/€1,93\d,\d{3}\.\d\d incl\. VAT/);
+  });
+});
