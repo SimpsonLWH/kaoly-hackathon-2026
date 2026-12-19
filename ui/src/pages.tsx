@@ -275,7 +275,7 @@ export function Home() {
       <div className="home-top">
         {enabled("team") && <HomeTeamInvites />}
         <div className="home-greeting">
-          <AgentLogo size={44} slug={slug} />
+          <AgentLogo size={44} slug={slug} face="tom" />
           <Title className="home-title">
             {partOfDay()}, {firstName(me)}
           </Title>
