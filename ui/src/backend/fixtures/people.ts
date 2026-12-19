@@ -33,38 +33,36 @@ export const TEAMMATES: Person[] = [
   {
     _id: "member_rowan",
     userId: "user_rowan",
-    name: "Rowan Diaz",
-    email: "rowan@brevane.fr",
+    name: "Lina Poirier",
+    email: "lina.poirier@brevane.fr",
     role: "admin",
-    title: "Design lead",
-    initials: "RD",
+    title: "Finance director",
+    initials: "LP",
   },
   {
     _id: "member_imani",
     userId: "user_imani",
-    name: "Imani Okafor",
-    email: "imani@brevane.fr",
+    name: "Julie Laine",
+    email: "julie.laine@brevane.fr",
     role: "member",
-    title: "Engineer",
-    initials: "IO",
+    title: "Operations director",
+    initials: "JL",
   },
   {
     _id: "member_teo",
     userId: "user_teo",
-    name: "Teo Lindqvist",
-    email: "teo@brevane.fr",
+    name: "Mélanie François",
+    email: "melanie.francois@brevane.fr",
     role: "member",
-    title: "Operations",
-    initials: "TL",
+    title: "Dispatch planner, Lyon",
+    initials: "MF",
   },
 ];
 
 export const CONTACTS = [
-  { _id: "contact_mara", name: "Mara Velez", email: "mara@fieldnotes.co", relationship: "Client", initials: "MV" },
-  { _id: "contact_jonas", name: "Jonas Brandt", email: "jonas@brandt.law", relationship: "Lawyer", initials: "JB" },
-  { _id: "contact_sana", name: "Sana Qureshi", email: "sana@orbitpay.com", relationship: "Supplier", initials: "SQ" },
-  { _id: "contact_dad", name: "Bikash Thapa", email: "bikash@gmail.com", relationship: "Family", initials: "BT" },
-];
+  { _id: "contact_mara", name: "Boulangerie du Marché", email: "contact@boulangerie-du-marche.fr", relationship: "Client", initials: "BM" },
+  { _id: "contact_sana", name: "Froid Pièces Service", email: "commandes@froid-pieces.fr", relationship: "Supplier", initials: "FP" },
+]
 
 export const TEAM = {
   _id: "team_northgate",

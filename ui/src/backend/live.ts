@@ -4,6 +4,8 @@
 // A name listed in LIVE_QUERIES is answered here instead of from the fixtures. A fetcher may answer null for
 // arguments it does not cover (a fixture thread id), and the fixture then answers as before.
 
+import { onItsOwn } from "./live-voice";
+
 type Args = Record<string, unknown>;
 // biome-ignore lint/suspicious/noExplicitAny: API answers are read field by field.
 type Any = any;
@@ -296,6 +298,7 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
   "threads:get": (args) => (isCase(args) ? caseView(String(args.threadId)).then((v) => (v ? caseThread(v) : null)) : null),
   "messages:list": (args) => (isCase(args) ? caseMessages(String(args.threadId)) : null),
   "runs:latest": (args) => (isCase(args) ? Promise.resolve(null) : null),
+  "canDo:onItsOwn": () => onItsOwn(),
 };
 
 /** Live list queries that add to the fixture list rather than replace it. */
