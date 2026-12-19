@@ -686,7 +686,15 @@ export function TeamChart() {
             type="button"
             className="chart-zoom-btn chart-zoom-pct"
             aria-label="Reset zoom to fit"
-            onClick={() => setZoom("fit")}
+            onClick={() => {
+              centeredRef.current = false;
+              setZoom("fit");
+              const el = wrap.current;
+              if (el && layout && room > 0) {
+                const nextW = layout.width * Math.max(MIN_SCALE, fitScale);
+                el.scrollLeft = nextW > room ? Math.round((nextW - room) / 2) : 0;
+              }
+            }}
             title="Reset zoom"
           >
             {Math.round(scale * 100)}%
