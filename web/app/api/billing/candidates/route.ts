@@ -1,0 +1,29 @@
+import { NextResponse } from "next/server";
+import { getBillingAnalysis } from "@/lib/billing/load";
+import { getBillingStore } from "@/lib/billing/storeProvider";
+import { ledgerTotals, listItems } from "@/lib/billing/service";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const category = url.searchParams.get("category") === "billed_overdue" ? "billed_overdue" : "candidate_unbilled";
+  const a = getBillingAnalysis();
+  const store = getBillingStore();
+  const page = await listItems(store, a, {
+    category,
+    limit: Number(url.searchParams.get("limit") ?? 25),
+    offset: Number(url.searchParams.get("offset") ?? 0),
+  });
+  return NextResponse.json({
+    snapshot_date: a.snapshot_date,
+    closure_cutoff: a.closure_cutoff,
+    category,
+    totals: a.totals,
+    counts: a.counts,
+    method: a.method,
+    ledger: await ledgerTotals(store),
+    ...page,
+  });
+}
