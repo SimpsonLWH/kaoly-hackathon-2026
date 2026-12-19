@@ -86,11 +86,19 @@ async function reasonsFor(face: FaceKey): Promise<Reason[]> {
     ];
   }
   if (face === "billing") {
-    const b = await getJson<{ totals: { overdue_ttc_cents: number }; counts: { overdue: number } }>("/api/billing/candidates?limit=1");
+    const [b, u] = await Promise.all([
+      getJson<{ totals: { overdue_ttc_cents: number }; counts: { overdue: number } }>("/api/billing/candidates?limit=1"),
+      // The unbilled amount shows only while the evidence check reproduces it exactly.
+      getJson<{ value: number; details: { candidates: number; difference_cents: number } }>("/api/evidence/unbilled_63k").catch(() => null),
+    ]);
     const m = (b.totals.overdue_ttc_cents / 1e8).toFixed(2);
+    const unbilled =
+      u && u.details.difference_cents === 0
+        ? { text: `${u.details.candidates} finished visits never invoiced · €${Math.round(u.value / 100).toLocaleString("en-US")} excl. VAT.`, page: "topic-unbilled-work", link: "Unbilled visits" }
+        : { text: "Some finished visits never get an invoice. Each is checked against its contract before billing.", page: "topic-unbilled-work", link: "Unbilled visits" };
     return [
+      unbilled,
       { text: `€${m}M overdue on ${b.counts.overdue.toLocaleString("en-US")} invoices that are already billed.`, page: "topic-overdue", link: "Overdue invoices" },
-      { text: "Some finished visits never get an invoice. Each is checked against its contract before billing.", page: "topic-unbilled-work", link: "Unbilled visits" },
     ];
   }
   if (face === "dispatch") {
@@ -140,7 +148,12 @@ export function EmployeePage({ id }: { id: string }) {
   if (!who) {
     return (
       <Section title="Team" bare>
-        <p className="empty">There is no AI employee here.</p>
+        <div className="team-page emp-page">
+          <p className="empty">This role has no page yet. Its card is on the org chart.</p>
+          <Button kind="secondary" className="team-small emp-back" onClick={() => go({ name: "team", tab: "org" })}>
+            Open the org chart
+          </Button>
+        </div>
       </Section>
     );
   }
