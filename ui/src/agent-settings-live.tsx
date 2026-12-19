@@ -4,17 +4,16 @@ import { CharacterPicker } from "./agent-character";
 import "./agent-settings.css";
 import { useAgentNames } from "./data/agent-names";
 import { useMemoryNotes } from "./data/memory-notes";
-import { useMemoryUpkeep } from "./data/memory-upkeep";
-import { type PersonalityChoice, usePersonality } from "./data/personality";
 import { madeOn, useYourPemble } from "./data/your-pemble";
 import { TIcon } from "./glyphs";
-import { Switch } from "./settings-parts";
+import { type VoiceSource, useVoice } from "./backend/live-voice";
+import { SettingsSelect } from "./settings-select";
 import { AGENT_NAME } from "./thread-panel-model";
 import type { AgentIdentity } from "./types";
 
 // Settings → Your AI employee, live: its picture and name, the address it writes from, what to call you, then whatever the page puts under
 // them (what it can do). Only what is stored is here: the two names, the character, its address, your own addresses and what it
-// remembers for you. Personality comes back with its own storage, so it is not drawn.
+// remembers for you. The writing style is Tom's real one, kept per session on the server (backend/live-voice.ts).
 
 // The most a name can be (convex/assistantNames.ts NAME_MAX).
 const NAME_LIMIT = 40;
@@ -133,7 +132,7 @@ function MemoryCard() {
     <div className="aide-card agent-memory">
       <h2 className="aide-card-title">Memory</h2>
       <p className="row-detail">
-        Things your AI employee remembers for you. Ask it in a chat to remember or forget something, or add one here.
+        Notes for your AI employee. They are kept for this visit only, and Tom's quotes do not read them yet.
       </p>
       {notes === null && <p className="empty">Loading…</p>}
       {notes?.length === 0 && <p className="empty">Nothing saved yet.</p>}
@@ -184,115 +183,77 @@ function MemoryCard() {
   );
 }
 
-/** The overnight upkeep of what your AI employee knows about you: on by default, and one switch to pause it. */
-function UpkeepCard() {
-  const { paused, problem, setPaused } = useMemoryUpkeep();
-  return (
-    <div className="aide-card agent-upkeep">
-      <h2 className="aide-card-title">Keep my story up to date</h2>
-      <p className="row-detail">
-        Each night your AI employee tidies your story, your goals and what it knows about your people. Turn this off to pause
-        that. Anything you asked it to forget stays forgotten either way.
-      </p>
-      <Switch
-        label="Keep my story up to date"
-        on={paused === false}
-        disabled={paused === null}
-        onChange={(on) => void setPaused(!on)}
-      />
-      {problem && (
-        <p className="problem" role="alert">
-          {problem}
-        </p>
-      )}
-    </div>
-  );
-}
+// What each source of a writing style means, under its label (the labels come from /api/voice/presets).
+const SOURCE_LINES: Record<VoiceSource, string> = {
+  staff: "Tom learns the style from a real staff member's emails and Teams messages.",
+  custom: "Describe the style in your own words, 3 to 500 characters.",
+  samples: "Paste 3 to 10 texts, one blank line between each. Only the style notes are kept, not the texts.",
+};
 
-// The same news in each voice, so the choice is heard and not only read.
-const PERSONALITIES: { value: PersonalityChoice; label: string; line: string; sample: string }[] = [
-  {
-    value: "warm",
-    label: "Warm",
-    line: "Friendly and encouraging.",
-    sample: "Your lab report is due Thursday, and you've got this. I've blocked Wednesday evening so it's easy.",
-  },
-  {
-    value: "direct",
-    label: "Direct",
-    line: "Straight to the point, no padding.",
-    sample: "Lab report due Thursday. I've blocked Wednesday evening.",
-  },
-  {
-    value: "concise",
-    label: "Concise",
-    line: "As few words as it takes.",
-    sample: "Lab report: Thursday. Wednesday evening blocked.",
-  },
-  {
-    value: "playful",
-    label: "Playful",
-    line: "Light, with a little humour.",
-    sample: "Lab report due Thursday, so Wednesday evening is officially yours. Blocked it.",
-  },
-  {
-    value: "formal",
-    label: "Formal",
-    line: "Polite and professional.",
-    sample: "Your lab report is due on Thursday. I have reserved Wednesday evening for it.",
-  },
-  { value: "custom", label: "In your own words", line: "Describe how you want it to sound.", sample: "" },
-];
+const sourceOrder: VoiceSource[] = ["staff", "custom", "samples"];
 
-/** How your AI employee sounds: pick a style, or write your own. A pick is saved at once. */
+/** How Tom writes (his quote cover notes and chases): copy a Brévane staff member, describe a style, or paste samples.
+ * Saved per session on the server (/api/voice), and previewed as a real cover note. */
 function PersonalityCard({ slug }: { slug: string }) {
-  const { settings, problem, pick, saveCustom } = usePersonality();
-  const [text, setText] = useState<string | null>(null);
-  const [opened, setOpened] = useState(false);
+  const { presets, profile, preview, previewing, problem, save, runPreview } = useVoice("emp_tom_01");
+  const [source, setSource] = useState<VoiceSource | null>(null);
+  const [staffId, setStaffId] = useState<string | null>(null);
+  const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  // The style you are pointing at or have tabbed to, for the sample line; it falls back to the chosen one.
-  const [peek, setPeek] = useState<PersonalityChoice | null>(null);
   // "Saved" shows for a moment after a change goes through.
   const [saved, setSaved] = useState(false);
   const savedTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(savedTimer.current), []);
+  const asked = useRef(false);
+  useEffect(() => {
+    if (profile && !asked.current) {
+      asked.current = true;
+      void runPreview();
+    }
+  }, [profile, runPreview]);
   const flashSaved = () => {
     setSaved(true);
     window.clearTimeout(savedTimer.current);
     savedTimer.current = window.setTimeout(() => setSaved(false), 1800);
   };
-  const chosen = settings?.personality;
-  const max = settings?.customMaxChars ?? 400;
-  const words = text ?? settings?.customText ?? "";
-  const shown: PersonalityChoice = peek ?? (opened ? "custom" : (chosen ?? "warm"));
-  const shownLabel = shown === "custom" ? "Your words" : (PERSONALITIES.find((p) => p.value === shown)?.label ?? "");
-  const sampleFor = (value: PersonalityChoice) =>
-    value === "custom"
-      ? words.trim()
-        ? `\u201C${words.trim()}\u201D`
-        : null
-      : PERSONALITIES.find((p) => p.value === value)?.sample;
-  // The box for your own words shows while that is the choice, or once you have asked for it and not saved yet.
-  const writing = chosen === "custom" || opened;
-  const checked = (value: PersonalityChoice) => (value === "custom" ? writing : chosen === value && !opened);
-  const choose = async (value: PersonalityChoice) => {
-    if (busy || !settings || checked(value)) return;
+  const current: VoiceSource | null = profile && profile.via !== "default" ? profile.source : null;
+  const shown = source ?? current;
+  const staff = presets?.staff ?? [];
+  const pickedStaff = staffId ?? (profile?.id.startsWith("staff:") ? profile.id.slice(6) : (staff[0]?.id ?? ""));
+  const samples = text
+    .split(/\n\s*\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const canSave =
+    !busy &&
+    (shown === "staff"
+      ? pickedStaff !== ""
+      : shown === "custom"
+        ? text.trim().length >= 3
+        : shown === "samples"
+          ? samples.length >= 3 && samples.length <= 10
+          : false);
+  const submit = async () => {
+    if (!shown || !canSave) return;
     setBusy(true);
-    if (value === "custom") {
-      setOpened(true);
-      // Words you saved before come back with one press; with none saved, the box opens and waits for you.
-      if (settings.customText && (await pick("custom"))) flashSaved();
-    } else {
-      setOpened(false);
-      setText(null);
-      if (await pick(value)) flashSaved();
+    const ok = await save(
+      shown === "staff"
+        ? { source: "staff", staff_id: pickedStaff }
+        : shown === "custom"
+          ? { source: "custom", description: text.trim() }
+          : { source: "samples", samples },
+    );
+    if (ok) {
+      setText("");
+      flashSaved();
     }
     setBusy(false);
   };
+  const labelOf = (s: VoiceSource) => presets?.sources.find((x) => x.source === s)?.label ?? s;
   return (
     <div className="aide-card agent-personality">
       <div className="aide-card-head">
-        <h2 className="aide-card-title">Personality</h2>
+        <h2 className="aide-card-title">Writing style</h2>
         <p className={`aide-saved${saved ? " show" : ""}`} role="status">
           {saved ? (
             <>
@@ -303,74 +264,83 @@ function PersonalityCard({ slug }: { slug: string }) {
           )}
         </p>
       </div>
-      <p className="aide-note">How your AI employee sounds when it talks and writes for you.</p>
-      {!settings && <p className="empty">Loading…</p>}
-      {settings && (
+      <p className="aide-note">
+        How Tom writes quote cover notes and chases.{" "}
+        {profile
+          ? `Now: ${profile.via === "default" ? "Default" : profile.label}. ${profile.style_notes.replace(/\*\*/g, "")}`
+          : ""}
+      </p>
+      {!presets && !problem && <p className="empty">Loading…</p>}
+      {presets && (
         <fieldset className="aide-choices" aria-busy={busy}>
-          <legend className="aide-sr">Personality</legend>
-          {PERSONALITIES.map((p) => (
-            <label
-              key={p.value}
-              className={`aide-choice${checked(p.value) ? " on" : ""}`}
-              onMouseEnter={() => setPeek(p.value)}
-              onMouseLeave={() => setPeek(null)}
-              onFocus={() => setPeek(p.value)}
-              onBlur={() => setPeek(null)}
-            >
-              <input
-                type="radio"
-                name="agent-personality"
-                checked={checked(p.value)}
-                onChange={() => void choose(p.value)}
-              />
+          <legend className="aide-sr">Writing style</legend>
+          {sourceOrder.map((s) => (
+            <label key={s} className={`aide-choice${shown === s ? " on" : ""}`}>
+              <input type="radio" name="agent-personality" checked={shown === s} onChange={() => setSource(s)} />
               <span className="aide-choice-text">
-                <span className="aide-choice-label">{p.label}</span>
-                <span className="aide-choice-line">{p.line}</span>
+                <span className="aide-choice-label">{labelOf(s)}</span>
+                <span className="aide-choice-line">
+                  {s === "staff" ? `${SOURCE_LINES.staff} ${staff.length} staff members have at least ${presets.min_messages} messages.` : SOURCE_LINES[s]}
+                </span>
               </span>
             </label>
           ))}
         </fieldset>
       )}
-      {settings && (
+      {presets && (
         <div className="aide-sample" aria-live="polite">
           <img src={mascotUrl(slug)} alt="" width={32} height={32} />
-          <div key={shown} className="aide-sample-text">
+          <div key={preview?.text ?? "none"} className="aide-sample-text">
             <p className="aide-sample-who">
-              {shownLabel} {peek && peek !== chosen ? "would say" : "says"}
+              {previewing
+                ? "Tom is writing a sample cover note…"
+                : preview
+                  ? `Tom says, in the ${preview.voice.label} style (${preview.facts.machine_type}${preview.facts.from === "your_case" ? ", your case" : ", demo facts"})`
+                  : "Sample cover note"}
             </p>
-            <p className="aide-sample-line">{sampleFor(shown) ?? "Tell me how you want me to sound, and I will."}</p>
+            <p className="aide-sample-line">{preview?.text ?? (previewing ? "" : "No preview yet.")}</p>
           </div>
         </div>
       )}
-      {settings && writing && (
+      {presets && shown && (
         <div className="aide-field">
-          <textarea
-            aria-label="Your personality, in your own words"
-            value={words}
-            onChange={(e) => setText(e.target.value)}
-            rows={4}
-            maxLength={max}
-            placeholder="For example: calm and brief, and never uses exclamation marks"
-          />
+          {shown === "staff" ? (
+            <SettingsSelect
+              label="Staff member to write like"
+              value={pickedStaff}
+              options={staff.map((m) => ({
+                value: m.id,
+                label: `${m.label}, ${m.branch}`,
+              }))}
+              onChange={setStaffId}
+            />
+          ) : (
+            <textarea
+              aria-label={shown === "custom" ? "The writing style, in your own words" : "Writing samples"}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              rows={shown === "samples" ? 8 : 4}
+              maxLength={shown === "custom" ? 500 : 40000}
+              placeholder={
+                shown === "custom"
+                  ? "For example: warm and brief, signs off with 'Bonne journée'"
+                  : "Paste one text, leave a blank line, paste the next."
+              }
+            />
+          )}
           <div className="agent-memory-add">
             <small>
-              {words.length} of {max}
+              {shown === "custom"
+                ? `${text.length} of 500`
+                : shown === "samples"
+                  ? `${samples.length} of 3 to 10 samples`
+                  : ((m) => (m ? `${m.role}, ${m.message_count} messages` : ""))(staff.find((m) => m.id === pickedStaff))}
             </small>
-            <button
-              type="button"
-              className="button button-glass"
-              disabled={busy || words.trim() === (settings.customText ?? "")}
-              onClick={async () => {
-                setBusy(true);
-                if (await saveCustom(words)) {
-                  setText(null);
-                  setOpened(false);
-                  flashSaved();
-                }
-                setBusy(false);
-              }}
-            >
-              Save
+            <button type="button" className="button button-glass" disabled={previewing} onClick={() => void runPreview()}>
+              Preview
+            </button>
+            <button type="button" className="button button-glass" disabled={!canSave} onClick={() => void submit()}>
+              {busy ? "Saving…" : "Save"}
             </button>
           </div>
         </div>
@@ -458,9 +428,6 @@ export function YourPembleLive({ children }: { children?: React.ReactNode }) {
           <PersonalityCard slug={cast.slug} />
         </Quiet>
         <MemoryCard />
-        <Quiet>
-          <UpkeepCard />
-        </Quiet>
       </div>
       <CharacterPicker
         identity={identity}

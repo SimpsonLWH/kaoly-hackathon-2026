@@ -7,6 +7,7 @@ import { hireParts, partsHire, teamActivity, teamAudit } from "./live-team";
 // arguments it does not cover (a fixture thread id), and the fixture then answers as before.
 
 import { confirmed, faceKeyOf, notePending, noteQuote, track } from "../agent-mood";
+import { onItsOwn } from "./live-voice";
 
 type Args = Record<string, unknown>;
 // biome-ignore lint/suspicious/noExplicitAny: API answers are read field by field.
@@ -376,6 +377,7 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
     );
   },
   "runs:latest": (args) => (isCase(args) || isLocalThread(String(args.threadId)) ? Promise.resolve(null) : null),
+  "canDo:onItsOwn": () => onItsOwn(),
 };
 
 const HOME_ROWS: [id: string, title: string, reason: string][] = [

@@ -95,7 +95,7 @@ export function replyTo(text: string, ctx: ChatContext): Reply {
     };
   }
   return {
-    text: 'I can change what I do on my own and who I trust. Try "let me email Family without asking", or ask what a step means.',
+    text: 'I can change what I do on my own and who I trust. Try "let me email Brévane team without asking", or ask what a step means.',
   };
 }
 

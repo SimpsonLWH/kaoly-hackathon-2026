@@ -247,7 +247,7 @@ export function Settings(props: {
 }
 
 const MANAGE: { id: SectionId; title: string; detail: string }[] = [
-  { id: "agent", title: "Your AI employee", detail: "Its name, picture, and what it can do." },
+  { id: "agent", title: "Your AI employee", detail: "Its name, picture, writing style, and what it can do." },
   { id: "trusted-contacts", title: "People you trust", detail: "Trusted in group threads." },
   { id: "scheduling", title: "Scheduling", detail: "How your AI employee reads your calendar and books time." },
   { id: "credentials", title: "Credentials", detail: "Saved sign-ins and API keys." },
