@@ -1,3 +1,4 @@
+import { OPEN_APPROVALS } from "./home-briefing";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { type FaceKey, faceKeyOf } from "./agent-mood";
@@ -77,6 +78,11 @@ function InviteCard({ invite }: { invite: MyInvite }) {
 export function JoinRequestCards(props: { requests: ReviewRequest[] }) {
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_APPROVALS, show);
+    return () => window.removeEventListener(OPEN_APPROVALS, show);
+  }, []);
   const seen = useRef<Set<string> | null>(null);
   const ids = props.requests.map((r) => r.requestId).join(",");
   useEffect(() => {

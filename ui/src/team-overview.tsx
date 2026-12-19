@@ -9,6 +9,7 @@ import { eur } from "./backend/live";
 import { useMutation, useQuery } from "./backend/react";
 import { type ActivityItem, type MyTeam, useTeamActivity, useTeamView } from "./data/teams";
 import { extrasHidden } from "./features";
+import { HomeBriefing } from "./home-briefing";
 import { HomeTeamInvites } from "./pages";
 import { useTeams } from "./teams-context";
 import "./team-page.css";
@@ -43,12 +44,22 @@ export function TeamOverview(props: { team: MyTeam }) {
   const team = useAiTeam();
   const [hiring, setHiring] = useState<"idle" | "busy" | string>("idle");
   const people = members?.filter((m) => !faceKeyOf(m.userId)).length;
+  const doHire = async () => {
+    setHiring("busy");
+    try {
+      await hireParts({});
+      setHiring("idle");
+    } catch (err) {
+      setHiring(err instanceof Error ? err.message : "The hire did not go through.");
+    }
+  };
   return (
     <>
       <div className="team-overview">
         <div className="team-overview-main">
           <h1 className="team-page-title">Team overview</h1>
           {!extrasHidden() && <TeamAdminPanels team={props.team} />}
+          <HomeBriefing partsHired={hire ? hire.hired : null} hire={() => void doHire()} />
           <SharedCounter />
           <HomeTeamInvites />
           <NothingWaiting />
@@ -66,15 +77,7 @@ export function TeamOverview(props: { team: MyTeam }) {
                 kind="secondary"
                 className="team-small"
                 disabled={hire.hired || hiring === "busy"}
-                onClick={async () => {
-                  setHiring("busy");
-                  try {
-                    await hireParts({});
-                    setHiring("idle");
-                  } catch (err) {
-                    setHiring(err instanceof Error ? err.message : "The hire did not go through.");
-                  }
-                }}
+                onClick={doHire}
               >
                 {hire.hired
                   ? `Parts coordinator hired${hire.at ? ` ${dayOf(hire.at)}` : ""}`
