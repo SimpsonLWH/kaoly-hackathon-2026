@@ -381,13 +381,13 @@ kaoly-hackathon-2026/
 
 ```sh
 # 1. Run the server test suite (284 tests across 33 suites, including 27 red-team tests)
-cd web && npm ci && npx vitest run --exclude "lib/tom/__tests__/demo-ui.ui.test.ts"
+(cd web && npm ci && npx vitest run --exclude "lib/tom/__tests__/demo-ui.ui.test.ts")
 
 # 2. Recompute all 9 evidence facts from raw French CSV/JSONL exports (exits 1 on any mismatch)
-cd web && npx tsx scripts/evidence/verify.ts
+(cd web && npx tsx scripts/evidence/verify.ts)
 
 # 3. Verify all 7 canonical README figures against raw data
-cd web && npx tsx scripts/evidence/canonical.ts
+(cd web && npx tsx scripts/evidence/canonical.ts)
 
 # 4. Run the official Kaoly Hackathon pre-submission self-check
 python3 scripts/check_submission.py --url https://kaoly-brevane.vercel.app
