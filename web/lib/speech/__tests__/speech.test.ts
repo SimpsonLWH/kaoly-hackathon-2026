@@ -76,6 +76,8 @@ describe("spoken turn", () => {
     expect(routeText("Do we have a door seal for a Liebherr?")).toBe("parts");
     expect(routeText("Avons-nous un joint de porte ?")).toBe("parts");
     expect(routeText("Our door seal stock is gone, when do we restock?")).toBe("parts");
+    expect(routeText("The cold room door seal is gone, our stock is spoiling!")).toBe("tom");
+    expect(routeText("Hello,\nThe cold room door seal is gone")).toBe("tom");
     expect(routeText("What is the deadline to accept?")).toBe("ask");
   });
 
