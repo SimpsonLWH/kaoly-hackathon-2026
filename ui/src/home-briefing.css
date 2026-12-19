@@ -10,5 +10,7 @@
 .home-brief-line { color: var(--text-secondary); }
 @media (max-width: 560px) {
   .home-brief-row { flex-wrap: wrap; }
-  .home-brief-row > button { margin-left: 48px; }
+  .home-brief-text { flex-basis: calc(100% - 48px); }
+  .home-brief-row > .button { margin-left: 48px; }
 }
+.home-brief .button.team-small.button-primary { background: var(--button-primary); border-color: transparent; color: var(--text-on-primary); }
