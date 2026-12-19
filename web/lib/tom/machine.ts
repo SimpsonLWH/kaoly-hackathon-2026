@@ -12,7 +12,7 @@ import { K as SK } from "../store/keys";
 import { addApproval, recordLedger } from "../store/events";
 import { emit, feedKeys, DISPATCH, TOM } from "./feed";
 import { detectBranch, detectMachineType, type TomData } from "./evidence";
-import { MACHINE_EN, QUESTION, SYMPTOM_EN, basisFor, pickTechnician, replacementFor, understandRules, type Basis, type Symptom, type Understanding } from "./understand";
+import { MACHINE_EN, QUESTION, SYMPTOM_EN, basisFor, machineLabel, pickTechnician, replacementFor, understandRules, type Basis, type Symptom, type Understanding } from "./understand";
 import type { ExtractedIntent, Llm } from "./llm";
 import { ruleLlm } from "./llm";
 import { voiceStyle } from "../voice/profile";
@@ -79,7 +79,13 @@ export interface TomMeta {
   replacement?: boolean;
   detail_given?: boolean;
   understood_via?: "model" | "rules";
+  /** Plain English machine name for titles ("ice cream machine"). */
+  machine_label?: string | null;
+  /** How the request came in, for plain timeline words. */
+  channel?: Channel;
 }
+export type Channel = "voice" | "chat" | "email" | "button";
+const CHANNEL_WORDS: Record<Channel, string> = { voice: "by voice", chat: "in chat", email: "by email", button: "from the app" };
 
 export interface TomDeps {
   store: Store;
@@ -233,7 +239,7 @@ export async function intakeBakery(deps: TomDeps, sessionId: string, requestId?:
 
 /** Any typed or spoken repair request. One case per request id (a resend with the same id returns the same case). */
 export async function intakeRequest(
-  deps: TomDeps, sessionId: string, text: string, o: { requestId?: string | null; origin?: Case["origin"] } = {},
+  deps: TomDeps, sessionId: string, text: string, o: { requestId?: string | null; origin?: Case["origin"]; channel?: Channel } = {},
 ): Promise<Result> {
   const { store } = ctx(deps);
   const clean = text.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 2000) || BAKERY_REQUEST;
@@ -248,7 +254,7 @@ export async function intakeRequest(
   }
   // The visitor's latest case answers "status?" and "I accept".
   await store.set(keys.sessionCase(sessionId), id);
-  return createCase(deps, { caseId: id, sessionId, origin: o.origin ?? "bakery", text: clean, customerLabel: `Customer ${id.slice(5, 9).toUpperCase()}` });
+  return createCase(deps, { caseId: id, sessionId, origin: o.origin ?? "bakery", text: clean, customerLabel: `Customer ${id.slice(5, 9).toUpperCase()}`, channel: o.channel ?? "chat" });
 }
 
 /** Words in, understanding out: the model fills a fixed schema when available; keyword rules always run and fill gaps. */
@@ -455,7 +461,7 @@ async function createCase(
   o: {
     caseId: string; sessionId: string; origin: Case["origin"]; text: string; customerEmail?: string;
     inboundMessageId?: string; machineHint?: string | null; branchHint?: Branch | null;
-    customerLabel?: string; receivedLabel?: string; skipTriage?: boolean;
+    customerLabel?: string; receivedLabel?: string; skipTriage?: boolean; channel?: Channel;
   },
 ): Promise<Result> {
   const { store, now } = ctx(deps);
@@ -478,6 +484,8 @@ async function createCase(
     case_id: c.id, case_code: code,
     branch: u?.branch === "lyon" ? "lyon" : (o.branchHint ?? u?.branch ?? detectBranch(o.text)),
     machine_type: u?.machine_type ?? o.machineHint ?? detectMachineType(o.text),
+    machine_label: machineLabel(o.text, u?.machine_type ?? o.machineHint ?? detectMachineType(o.text)),
+    channel: o.channel ?? (o.origin === "email" ? "email" : "button"),
     symptom: u?.symptom ?? null, urgency: u?.urgency, replacement: u?.replacement, detail_given: u?.detail_given, understood_via: u?.via,
     request_text: o.text, customer_email: o.customerEmail,
     thread: [{ id: o.inboundMessageId ?? `msg_${crypto.randomUUID()}`, ts, from: "customer", to: [TOM], kind: "inbound", text: o.text, simulated: false }],
@@ -490,7 +498,7 @@ async function createCase(
   const base = { actor: TOM, to: [] as string[], simulated: false, mode, correlation_id: c.id, session_id: c.session_id };
   await emit(store, {
     ...base, kind: "request_received",
-    label: o.receivedLabel ?? `Tom received a ${o.origin === "email" ? "repair request by email" : "repair request"}: ${describe(o.machineHint ?? u?.machine_type ?? null, u?.symptom ?? null, u?.replacement)}`,
+    label: o.receivedLabel ?? `Tom received a repair request ${CHANNEL_WORDS[m.channel ?? "button"]}: ${describe(m.machine_type, u?.symptom ?? null, u?.replacement, m.machine_label)}`,
     ref: { case_id: c.id, quote_id: q.id },
   }, now);
   await emit(store, { ...base, kind: "record_created", label: `Tom opened case ${code} and quote ${quoteId}`, ref: { case_id: c.id, quote_id: q.id } }, now);
@@ -539,7 +547,7 @@ async function triage(deps: TomDeps, caseId: string): Promise<Result> {
       ...base, to: [], kind: "missing_info",
       label: `Missing: ${question.customer}. Tom asks a technician ${question.tech}`, sources: [basis.sources[1]],
     }, now);
-    const machineWords = MACHINE_EN[basis.machine_type] ?? basis.machine_type;
+    const machineWords = m.machine_label ?? MACHINE_EN[basis.machine_type] ?? basis.machine_type;
     const fallback = `${tech?.first_name ?? "Hi"}, a customer reports a ${machineWords}${m.symptom ? ` with ${SYMPTOM_EN[m.symptom]}` : " down"}. Can you tell me ${question.tech}?`;
     const chaseText = await llm.phrase("chase", {
       technician_first_name: tech?.first_name ?? "colleague",
@@ -588,8 +596,8 @@ export async function answerChase(deps: TomDeps, caseId: string): Promise<Result
   return draft(deps, caseId, basis);
 }
 
-function describe(machine: string | null, symptom: Symptom | null, replacement?: boolean): string {
-  const mw = machine ? (MACHINE_EN[machine] ?? machine) : "machine";
+function describe(machine: string | null, symptom: Symptom | null, replacement?: boolean, label?: string | null): string {
+  const mw = label ?? (machine ? (MACHINE_EN[machine] ?? machine) : "machine");
   if (replacement) return `new ${mw}`;
   return symptom ? `${mw}, ${SYMPTOM_EN[symptom]}` : `${mw} down`;
 }
@@ -602,7 +610,7 @@ async function draftReplacement(deps: TomDeps, caseId: string): Promise<Result> 
   const { c, q, m } = l;
   const stat = replacementFor(deps.data.replacements, m.machine_type);
   if (!stat) return draft(deps, caseId, basisFor(deps.data.bases, m.machine_type ?? "", null)!);
-  const mw = MACHINE_EN[m.machine_type ?? ""] ?? m.machine_type ?? "machine";
+  const mw = m.machine_label ?? MACHINE_EN[m.machine_type ?? ""] ?? m.machine_type ?? "machine";
   const source: SourceRef = { file: "commerce/devis.csv", key: `objet=${stat.objet},statut=accepte`, note: `${stat.n} accepted quotes; median ${stat.median_cents / 100}, middle half ${stat.p25_cents / 100} to ${stat.p75_cents / 100}` };
   await emit(store, {
     actor: TOM, to: [], kind: "data_consulted", label: `Tom checked ${stat.n} accepted past quotes for this work`, sources: [source],
@@ -646,7 +654,7 @@ async function draft(deps: TomDeps, caseId: string, basis: Basis): Promise<Resul
   const { c, q, m } = l;
   q.lines = quoteLines(deps.data, m.branch, basis, basis.top_ref);
   const total = q.lines.reduce((s, x) => s + lineTotal(x), 0);
-  const what = describe(m.machine_type, m.symptom ?? null);
+  const what = describe(m.machine_type, m.symptom ?? null, false, m.machine_label);
   const ask = m.detail_given ? "" : ` To confirm the part, please send ${QUESTION[m.symptom ?? "general"].customer}.`;
   const fallback = `Here is a quote for your ${what}: ${euros(total)} excl. VAT (travel, ${basis.labour_hours} h labour${basis.top_ref ? " and the usual part" : ""}).${ask} Reply "I accept" to go ahead. This quote is not a commercial offer.`;
   return finishDraft(deps, c, q, m, llm, now, fallback);
@@ -659,7 +667,7 @@ async function finishDraft(deps: TomDeps, c: Case, q: Quote, m: TomMeta, llm: Ll
   q.ready_at = now().toISOString();
   q.pdf_url = `/api/cases/${c.id}/pdf`;
   await store.set(keys.quote(q.id), q);
-  const what = describe(m.machine_type, m.symptom ?? null, m.replacement);
+  const what = describe(m.machine_type, m.symptom ?? null, m.replacement, m.machine_label);
   const cover = await llm.phrase("cover_note", { machine_and_problem: what, total_excl_vat: euros(q.value_cents), how_to_accept: 'reply "I accept"', disclaimer: "This quote is not a commercial offer", message_to_keep: fallback }, fallback, await voiceStyle(store, c.session_id));
   m.thread.push({ id: `draft_${q.id}`, ts: q.ready_at, from: TOM, to: ["customer"], kind: "outbound", text: cover, simulated: false, label: "Draft, awaiting review" });
 

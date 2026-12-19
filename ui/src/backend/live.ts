@@ -344,6 +344,11 @@ function emailSubject(view: Any): string {
   return `${cap((thing ?? "").trim())}${symptom ? `: ${symptom}` : ""}`;
 }
 
+const STATE_WORDS: Record<string, string> = {
+  pending: "waiting for your OK", ready_for_review: "ready for your OK", blocked_chasing: "waiting for one detail", approved: "approved",
+  rejected: "rejected", sent: "sent", accepted: "accepted by the customer", booked: "booked", triaging: "being prepared", new: "new",
+};
+
 function caseThread(view: Any) {
   const created = at(view.case.created_at);
   const last = Math.max(created, ...(view.events ?? []).map((e: Any) => at(e.ts)));
@@ -351,7 +356,7 @@ function caseThread(view: Any) {
     _id: view.case.id,
     _creationTime: created,
     origin: view.case.origin,
-    title: view.case.origin === "email" ? `✉ ${emailSubject(view)}` : view.case.origin === "manual" ? `Quote never sent: ${view.case.customer_label}` : `Freezer repair · ${new Date(created).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })}`,
+    title: view.case.origin === "email" ? `✉ ${emailSubject(view)}` : view.case.origin === "manual" ? `Quote never sent: ${view.case.customer_label}` : `${cap(String(view.meta?.machine_label ?? "Repair request").split(" (")[0] ?? "")}${view.meta?.machine_label ? " repair" : ""} · ${new Date(created).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })}`,
     archived: false,
     pinned: false,
     updatedAt: last,
@@ -456,7 +461,12 @@ async function caseMessages(id: string): Promise<Any[]> {
   const revealing = shownSteps < allEvents.length;
   if (revealing) setTimeout(() => pingThread(id), STEP_MS);
   const q = revealing ? null : view.quote;
-  if (q) {
+  if (q && (q.state === "blocked_chasing" || q.state === "new" || q.state === "triaging")) {
+    out.push({
+      ...message(id, `quote_${id}`, "assistant", `**Waiting for one detail.** Tom asked ${view.meta?.machine_type ? "a question" : "which machine is down"} and will quote as soon as the answer arrives.`, at(q.requested_at) + 1),
+      agentLabel: "Tom",
+    });
+  } else if (q) {
     const rows = (q.lines ?? [])
       .map((l: Any) => `| ${plainText(l.label)} | ${l.qty} | ${eur(l.unit_cents)} | ${l.source_label ?? sourceLabel(l.source?.file)} |`)
       .join("\n");
@@ -474,9 +484,9 @@ async function caseMessages(id: string): Promise<Any[]> {
             ? `The customer said yes. Dispatch has the job: [see Dispatch](${appLink("/job/thread_dispatch")})`
             : "";
     const text = [
-      `**Quote** · ${String(q.state).replace(/_/g, " ")} · ${eur(q.value_cents)} excl. VAT`,
+      `**Quote** · ${STATE_WORDS[q.state] ?? String(q.state).replace(/_/g, " ")} · ${eur(q.value_cents)} excl. VAT`,
       "",
-      `Approval: ${state}. ${next}`,
+      `Approval: ${STATE_WORDS[state] ?? String(state).replace(/_/g, " ")}. ${next}`,
       "",
       "Historical median: 6 days from request to send.",
       "",

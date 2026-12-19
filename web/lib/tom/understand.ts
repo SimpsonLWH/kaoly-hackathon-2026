@@ -38,7 +38,18 @@ export const SYMPTOM_EN: Record<Symptom, string> = {
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /** First match wins; most specific first. Accent-free, tolerant of common typos. */
+/** Machines our records have no type for: priced as the closest type, and named in the customer's words. */
+const ALIASES: [RegExp, string, string][] = [
+  [/(ice ?cream|icecream|ice-cream|creme glacee|glace italienne|turbine a glace|soft[- ]?serve|gelato|sorbet|machine a glace)/, "Machine à glaçons", "ice cream machine"],
+];
+export function machineAlias(text: string): { type: string; label: string } | null {
+  const s = norm(text);
+  for (const [re, t, label] of ALIASES) if (re.test(s)) return { type: t, label };
+  return null;
+}
+
 const MACHINE_RULES: [RegExp, string][] = [
+  [/(ice ?cream|icecream|ice-cream|creme glacee|glace italienne|turbine a glace|soft[- ]?serve|gelato|sorbet)/, "Machine à glaçons"],
   [/(glacon|glace?on|ice ?mach|ice ?maker|icemaker|machine a glace)/, "Machine à glaçons"],
   [/(cellule|blast)/, "Cellule de refroidissement"],
   [/(groupe (de )?condens|condensing unit|condenser unit)/, "Groupe de condensation"],
@@ -55,7 +66,22 @@ const MACHINE_RULES: [RegExp, string][] = [
 export function detectMachine(text: string): string | null {
   const s = norm(text);
   for (const [re, t] of MACHINE_RULES) if (re.test(s)) return t;
+  // A machine is named but not one we know: closest type by symptom, never "which machine?".
+  if (/\b(machine|unit|appareil|equipement|equipment|frigo|cooler|chiller|cabinet|meuble)\b/.test(s)) {
+    const sym = detectSymptom(text);
+    if (sym === "no_ice" || sym === "poor_ice") return "Machine à glaçons";
+    if (sym === "no_heat") return "Four mixte";
+    if (sym === "drain") return "Lave-vaisselle à capot";
+    return "Armoire réfrigérée";
+  }
   return null;
+}
+
+/** Plain English name for titles and messages: the customer's own noun when our records file it under a closer type. */
+export function machineLabel(text: string, type: string | null): string | null {
+  const a = machineAlias(text);
+  if (a && a.type === type) return a.label;
+  return type ? (MACHINE_EN[type] ?? type) : null;
 }
 
 const SYMPTOM_RULES: [RegExp, Symptom][] = [

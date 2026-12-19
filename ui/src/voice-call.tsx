@@ -219,6 +219,7 @@ function CallDialog({ onClose }: { onClose: () => void }) {
   const pending = useRef<{ say: string; card: Card | null; face: FaceKey } | null>(null);
   const face: FaceKey = speaker ?? "tom";
 
+  const lastUser = useRef("");
   const onTool = useCallback(async (name: string, params: Record<string, unknown>): Promise<string> => {
     setBusyTool(name);
     const owner = TOOL_OWNER[name] ?? "tom";
@@ -235,6 +236,7 @@ function CallDialog({ onClose }: { onClose: () => void }) {
             language: params.language ?? langRef.current,
             question: params.question,
             description: params.description,
+            utterance: lastUser.current,
             confirmed: params.confirmed === true,
             role: typeof params.role === "string" ? params.role : undefined,
           }),
@@ -273,6 +275,10 @@ function CallDialog({ onClose }: { onClose: () => void }) {
       if (!m.message) return;
       const user = m.source === "user";
       if (user) {
+        lastUser.current = m.message.slice(0, 500);
+        // Who answers is decided by the words, before the agent speaks: a repair is Tom's, an invoice the Billing chaser's.
+        const route = routeRequest(m.message);
+        if (route !== "ask" && isFace(route)) setSpeaker(route);
         setLines((l) => [...l, { role: "user", text: m.message, id: nextId++ }]);
         return;
       }

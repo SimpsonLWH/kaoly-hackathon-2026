@@ -42,7 +42,7 @@ Your one job: read one customer request and fill a fixed JSON schema. You never 
 ${dataRule(["untrusted_request"])}
 
 Fields:
-- machine_type: one value from the enum that best matches the machine the customer names (EN or FR, typos allowed; "walk-in cooler" = Chambre froide positive, "freezer" = Chambre froide négative unless it is clearly a blast freezer, "display fridge" = Vitrine réfrigérée, "fridge" = Armoire réfrigérée), or null.
+- machine_type: one value from the enum that best matches the machine the customer names (EN or FR, typos allowed; "walk-in cooler" = Chambre froide positive, "freezer" = Chambre froide négative unless it is clearly a blast freezer, "display fridge" = Vitrine réfrigérée, "fridge" = Armoire réfrigérée, an ice cream machine / soft-serve / turbine à glace = Machine à glaçons, any other named machine = the closest type), or null only when no machine is named at all.
 - symptom: one value from the enum, or null if no fault is described.
 - branch: "lyon" only if the customer names Lyon or a Lyon suburb, "paris" if they name Paris/IDF, else null.
 - urgency: "high" if they say it is urgent or stock is at risk, else "normal".

@@ -18,6 +18,8 @@ export interface ToolResult extends TeamResult {
 export interface ToolArgs {
   question?: string;
   description?: string;
+  /** The person's last words in the call, as transcribed. */
+  utterance?: string;
   confirmed?: boolean;
   role?: string;
 }
@@ -38,7 +40,11 @@ export async function runTool(deps: TomDeps, sessionId: string, name: ToolName, 
   const fr = lang === "fr";
   switch (name) {
     case "start_repair_quote": {
-      const r = await intakeRequest(deps, sessionId, String(args.description ?? ""));
+      const said = (args.utterance ?? "").trim();
+      const summary = (args.description ?? "").trim();
+      // The person's own words first: the agent's summary can drop the machine ("ice cream machine" -> "no ice").
+      const text = said && !said.toLowerCase().includes(summary.toLowerCase()) ? `${said}. ${summary}` : said || summary;
+      const r = await intakeRequest(deps, sessionId, text, { channel: "voice" });
       if (!r.ok) return withCase(teamResult("tom", fr ? "Je n'ai pas pu ouvrir le dossier." : "I could not open the case.", lang, false), null, lang);
       return withCase(teamResult("tom", statusText(r.view, lang), lang), r.view, lang);
     }

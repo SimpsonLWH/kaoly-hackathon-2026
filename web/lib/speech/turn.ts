@@ -52,7 +52,7 @@ const PROBLEM = /(panne|broke|broken|died|dead|freezer|fridge|congélateur|conge
 const WHO: Who[] = ["tom", "billing", "dispatch", "parts", "bottleneck", "ask"];
 
 /** `route` is the home composer's pick (routeRequest in the UI) when the browser sends one; else the same rules run here. */
-export async function runTurn(deps: TomDeps, sessionId: string, rawText: string, lang: Lang, route?: string | null, requestId?: string | null): Promise<TurnResult> {
+export async function runTurn(deps: TomDeps, sessionId: string, rawText: string, lang: Lang, route?: string | null, requestId?: string | null, channel: "voice" | "chat" = "chat"): Promise<TurnResult> {
   const transcript = rawText.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, MAX_TRANSCRIPT_CHARS);
   const base = (employee: Member) => ({ transcript, language: lang, employee, employee_name: TEAM[employee].name, employee_role: TEAM[employee].role[lang] });
   const done = (action: SpokenAction, intent: TurnResult["intent"], view: CaseView | null): TurnResult => {
@@ -103,7 +103,7 @@ export async function runTurn(deps: TomDeps, sessionId: string, rawText: string,
   // A composer send (own request id) that describes a breakdown, or a new description naming a machine, opens a new
   // case priced from what was said. Short follow-ups ("I accept") stay on the open case.
   if (describesRepair && (!existing || (intent !== "accept_quote" && detectMachine(transcript) && (requestId || !short)))) {
-    const r = await intakeRequest(deps, sessionId, transcript, { requestId });
+    const r = await intakeRequest(deps, sessionId, transcript, { requestId, channel });
     return done(r.ok ? "opened" : "need_more", intent, r.ok ? r.view : null);
   }
   if (!existing) return done("need_more", intent, null);

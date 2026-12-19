@@ -78,6 +78,7 @@ const RULES: Rule[] = [
   [/replied on the email thread/i, () => ({ line: "Replied by email", chip: "sent" })],
   [/drafted quote \S+: (€[\d.,]+)/i, (m) => ({ line: "Drafted a quote, ready for your OK", chip: "drafted", amount: m[1] })],
   [/opened case/i, () => ({ line: "Opened a new repair case", chip: "new" })],
+  [/received a repair request (by voice|in chat|from the app): ([^,]+)/i, (m) => ({ line: `Got a repair request ${m[1]}: ${m[2]?.trim()}`, chip: "new" })],
   [/received a repair request by email: ([^,]+)/i, (m) => ({ line: `A customer emailed about an ${m[1]?.trim()}`.replace(/\ban ([^aeiou])/i, "a $1"), chip: "new", bare: true })],
   [/^Reply attached to the thread/i, () => ({ line: "Added the customer's reply to the thread", chip: "note" })],
   [/drafted quote \S+ for [^:]+: (€[\d.,]+)/i, (m) => ({ line: `Drafted a quote: ${m[1]} · waiting for your OK`, chip: "drafted" })],
