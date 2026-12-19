@@ -39,19 +39,28 @@ export async function askWiki(question: string, opts: { employee?: string; limit
   try {
     const res = await (opts.fetchImpl ?? fetch)("https://api.anthropic.com/v1/messages", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
+      headers: {
+        "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01",
+        "anthropic-beta": "server-side-fallback-2026-07-01",
+      },
+      signal: AbortSignal.timeout(25000),
       body: JSON.stringify({
         model: MODEL,
-        max_tokens: 800,
+        fallbacks: "default",
+        // Thinking is on by default on this model and shares max_tokens; low effort keeps the answer fast.
+        max_tokens: 4000,
+        output_config: { effort: "low" },
         system:
           "You answer questions about Brévane Froid & Cuisine using ONLY the wiki pages provided. Every sentence that states a fact must end with the fact id in square brackets, e.g. [topic-overdue#12]. Never invent numbers. If the pages do not answer the question, say so. Answer in short plain English.",
         messages: [{ role: "user", content: `<wiki>\n${context(pages)}\n</wiki>\n\nQuestion: ${question}` }],
       }),
     });
-    if (!res.ok) return fallback();
-    const body = (await res.json()) as { content?: { type: string; text?: string }[] };
+    if (!res.ok) { log("fallback", `reason=http_${res.status}`); return fallback(); }
+    const body = (await res.json()) as { stop_reason?: string; content?: { type: string; text?: string }[] };
+    if (body.stop_reason === "refusal") { log("fallback", "reason=refusal"); return fallback(); }
     const answer = (body.content ?? []).filter((c) => c.type === "text").map((c) => c.text).join("").trim();
-    if (!answer) return fallback();
+    if (!answer) { log("fallback", `reason=empty stop=${body.stop_reason}`); return fallback(); }
+    log("model", `stop=${body.stop_reason}`);
     const ids = [...new Set([...answer.matchAll(/\[([a-z0-9-]+#\d+)\]/g)].map((m) => m[1]))].filter((id) => factById.has(id));
     return {
       question,
@@ -60,7 +69,13 @@ export async function askWiki(question: string, opts: { employee?: string; limit
       citations: ids.map((id) => { const { p, f } = factById.get(id)!; return { slug: p.slug, title: p.title, fact_id: id, sources: f.sources }; }),
       pages: pageList,
     };
-  } catch {
+  } catch (e) {
+    log("fallback", `reason=${(e as Error).name}`);
     return fallback();
   }
+}
+
+/** Which path ran; never logs the key or the question. */
+function log(path: "model" | "fallback", detail: string) {
+  console.info(`[wiki-ask] path=${path} model=${MODEL} ${detail}`);
 }

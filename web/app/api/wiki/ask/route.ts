@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { askWiki } from "@/lib/wiki/ask";
 
 export const runtime = "nodejs";
+export const maxDuration = 30;
 
 /** POST /api/wiki/ask {question, employee?} — grounded answer with citations; retrieval-only without ANTHROPIC_API_KEY. */
 export async function POST(req: Request) {
