@@ -576,7 +576,9 @@ export const LIVE_WRITES: Record<string, (args: Args) => Promise<unknown>> = {
 
 /** "Your bakery freezer died. Ask Tom.": opens (or returns) this visitor's case and hands back its id. */
 export async function askTom(): Promise<string> {
-  const r = await track("tom", post("/api/bakery"));
+  // A fresh request id every click, so each click opens a NEW case instead of reopening the last one.
+  const request_id = `cta_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  const r = await track("tom", post("/api/bakery", { text: "Our bakery freezer died.", request_id }));
   const id = String(r.case_id);
   rememberCase(id);
   return id;
