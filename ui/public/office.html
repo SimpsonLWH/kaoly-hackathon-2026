@@ -65,7 +65,7 @@
       <h1>Brévane office</h1>
       <p class="sub">Your four AI employees, live. Each shows what it is doing and when it needs you.</p>
     </div>
-    <div class="total"><b id="total">…</b><span>waiting for your OK</span></div>
+    <div class="total"><b id="total">…</b><span>in your approval queue</span></div>
   </header>
   <div class="stage" id="stage"><canvas id="c" width="320" height="150" aria-label="Pixel office with four AI employees at their desks"></canvas></div>
   <div class="cards" id="cards"></div>
@@ -236,7 +236,8 @@
     const tq = mine("emp_tom_01"), tr = recent("emp_tom_01");
     next.tom = tq.length ? { s: "needs", text: `${plural(tq.length, "quote", "quotes")} to OK · ${eur(sum(tq))}` } : tr ? { s: "working", text: "On a call with a customer" } : { s: "idle", text: "" };
     const bq = mine("emp_billing_01"), br = recent("emp_billing_01");
-    next.billing = bq.length ? { s: "needs", text: `${plural(bq.length, "unbilled visit", "unbilled visits")} · ${eur(sum(bq))}` } : br ? { s: "working", text: "Checking invoices" } : { s: "idle", text: "" };
+    const drafts = bq.filter((i) => i.kind === "invoice_draft").length, reminders = bq.length - drafts;
+    next.billing = bq.length ? { s: "needs", text: [drafts && plural(drafts, "invoice", "invoices"), reminders && plural(reminders, "reminder", "reminders")].filter(Boolean).join(" + ") + " to OK" } : br ? { s: "working", text: "Checking invoices" } : { s: "idle", text: "" };
     const handoffs = (disp?.handoffs ?? []).filter((h) => h.to === "emp_dispatch_01" && h.kind === "accepted_job" && !h.consumed_at).length, clashes = disp?.double_bookings?.groups ?? 0;
     next.dispatch = handoffs ? { s: "working", text: `Booking ${plural(handoffs, "accepted job", "accepted jobs")}` } : clashes ? { s: "needs", text: `${clashes} double-bookings to fix` } : { s: "idle", text: "" };
     const pEmp = (emps?.employees ?? []).find((e) => e.id === "emp_parts_01");
