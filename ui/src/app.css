@@ -830,12 +830,6 @@ a.library-row:hover { background: var(--glass-tint-strong); border-color: var(--
 .wiki { display: grid; gap: 24px; }
 .wiki-list { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; }
 .wiki-list-heading { font: var(--detail-strong); color: var(--text-secondary); padding: 0 12px; margin: 0; align-self: center; white-space: nowrap; }
-.wiki-link {
-  flex: none; padding: 8px 12px; border: 0; border-radius: var(--radius-row); background: transparent;
-  font: var(--body); color: var(--text-primary); text-align: left; white-space: nowrap; cursor: pointer;
-}
-.wiki-link:hover { background: var(--fill-subtle); }
-.wiki-link.on { background: var(--fill-row-selected); }
 .wiki-body { min-width: 0; }
 .wiki-article { display: grid; gap: 28px; }
 .wiki-head h2 { font: 600 22px/28px var(--font); letter-spacing: -0.01em; }
@@ -883,7 +877,6 @@ a.library-row:hover { background: var(--glass-tint-strong); border-color: var(--
   .wiki { grid-template-columns: 200px minmax(0, 1fr); gap: 40px; align-items: start; }
   .wiki-list { flex-direction: column; overflow: visible; }
   .wiki-list-heading { padding: 14px 12px 4px; align-self: auto; }
-  .wiki-link { width: 100%; }
 }
 
 /* Settings → Your agent. */
