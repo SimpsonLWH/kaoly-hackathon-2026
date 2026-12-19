@@ -83,27 +83,40 @@ export function SafeLink({ href, children }: { href?: string; children?: ReactNo
   );
 }
 
+/** The main step on a quote (approve it, then record the customer's yes) shows as a button. Other actions stay links. */
+const BUTTON_ACTIONS = ["case-approve:", "case-accept:"];
+
 /** A link that calls the API once (approve, reject, accept, hire). Its words then say what happened. */
 function ActionLink({ action, children }: { action: string; children?: ReactNode }) {
   const [said, setSaid] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   if (said !== null) return <>{said}</>;
+  const run = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      setSaid(await runAction(action));
+    } catch (err) {
+      setSaid(`Did not go through: ${(err as Error).message}`);
+    } finally {
+      setBusy(false);
+      refreshLive();
+    }
+  };
+  if (BUTTON_ACTIONS.some((p) => action.startsWith(p))) {
+    return (
+      <button type="button" className="button button-primary action-button" disabled={busy} aria-busy={busy} onClick={() => void run()}>
+        {busy ? "Working…" : children}
+      </button>
+    );
+  }
   return (
     <a
       href={`#${action}`}
       aria-busy={busy}
-      onClick={async (e) => {
+      onClick={(e) => {
         e.preventDefault();
-        if (busy) return;
-        setBusy(true);
-        try {
-          setSaid(await runAction(action));
-        } catch (err) {
-          setSaid(`Did not go through: ${(err as Error).message}`);
-        } finally {
-          setBusy(false);
-          refreshLive();
-        }
+        void run();
       }}
     >
       {busy ? "Working…" : children}

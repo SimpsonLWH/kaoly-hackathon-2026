@@ -32,12 +32,26 @@ interface Want {
   planif_id?: string;
 }
 
+const DAY_MS = 86_400_000;
+
+/** The planning on file is one week (1 to 5 Dec 2026) that repeats weekly. A planning day maps to the next same
+ *  weekday after `now`, so a booking lands on a real upcoming working day. The stored record holds that real day. */
+export function realDay(planningDate: string, now: string): string {
+  const d = new Date(`${planningDate}T12:00:00Z`);
+  const t = new Date(now);
+  if (Number.isNaN(d.getTime()) || Number.isNaN(t.getTime())) return planningDate;
+  const start = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + 1, 12);
+  if (d.getTime() >= start) return planningDate;
+  const ahead = (d.getUTCDay() - new Date(start).getUTCDay() + 7) % 7;
+  return new Date(start + ahead * DAY_MS).toISOString().slice(0, 10);
+}
+
 function str(v: unknown): string | undefined {
   return typeof v === "string" && v ? v : undefined;
 }
 
 /** Ordered candidate (tech, date, slot) triples: requested first, then same tech, then site technicians. */
-function candidates(cal: Calendar, tables: DispatchTables, w: Want): Array<[string, string, string]> {
+function candidates(cal: Calendar, tables: DispatchTables, w: Want, now: string): Array<[string, string, string]> {
   const out: Array<[string, string, string]> = [];
   const seen = new Set<string>();
   const add = (t: string, d: string, s: string) => {
@@ -47,7 +61,8 @@ function candidates(cal: Calendar, tables: DispatchTables, w: Want): Array<[stri
       out.push([t, d, s]);
     }
   };
-  const dates = cal.dates.filter((d) => !w.date || d >= w.date);
+  // Earliest real day first, so the booking is the next working day with a free technician.
+  const dates = cal.dates.filter((d) => !w.date || d >= w.date).sort((a, b) => realDay(a, now).localeCompare(realDay(b, now)));
   if (w.technician_id && w.date && w.slot) add(w.technician_id, w.date, w.slot);
   if (w.technician_id) for (const d of dates) for (const s of cal.slots) add(w.technician_id, d, s);
   if (w.agence) {
@@ -107,7 +122,7 @@ export async function consumeHandoff(
   if (!want) {
     label = `Dispatch received ${h.kind} ${handoffId} with no bookable job. Left unresolved for a human.`;
   } else {
-    for (const [t, d, s] of candidates(cal, tables, want)) {
+    for (const [t, d, s] of candidates(cal, tables, want, now)) {
       const c = checkAvailability(cal, t, d, s, { ignorePlanifId: want.planif_id });
       if (checks.length < 10 || c.available) checks.push(c);
       if (!c.available) continue;
@@ -115,7 +130,8 @@ export async function consumeHandoff(
       record = {
         id: `cal_${handoffId}`,
         technician_id: t,
-        date: d,
+        date: realDay(d, now),
+        planning_date: d,
         slot: s,
         job_ref: want.job_ref,
         simulated: true,
@@ -125,7 +141,7 @@ export async function consumeHandoff(
       sources = [...sources, ...c.sources];
       break;
     }
-    const sameAsPlanned = record && record.technician_id === want.technician_id && record.date === want.date && record.slot === want.slot;
+    const sameAsPlanned = record && record.technician_id === want.technician_id && record.planning_date === want.date && record.slot === want.slot;
     if (!record) {
       label = `Dispatch found no free technician slot for ${want.job_ref} in the planning snapshot. Needs a human.`;
     } else if (sameAsPlanned || !want.date) {

@@ -3,7 +3,7 @@ import path from "node:path";
 import type { CalendarRecord, FeedEvent, Handoff } from "../../contract";
 import { memStore } from "./memStore";
 import { hireParts } from "../hire";
-import { consumeHandoff, consumePending } from "../../dispatch/consume";
+import { consumeHandoff, consumePending, realDay } from "../../dispatch/consume";
 import { buildCalendar, checkAvailability, findDoubleBookings } from "../../dispatch/availability";
 import { emitHandoff, K, DISPATCH_ID, TOM_ID } from "../../dispatch/events";
 
@@ -79,7 +79,13 @@ describe("dispatch consumes handoffs once", () => {
     const [r1, r2] = rs.map((r) => r.record!);
     expect(`${r1.technician_id}|${r1.date}|${r1.slot}`).not.toBe(`${r2.technician_id}|${r2.date}|${r2.slot}`);
     const cal = buildCalendar(t.planned, t.roster);
-    for (const r of [r1, r2]) expect(checkAvailability(cal, r.technician_id, r.date, r.slot).available).toBe(true);
+    for (const r of [r1, r2]) expect(checkAvailability(cal, r.technician_id, r.planning_date!, r.slot).available).toBe(true);
+    // The stored day is a real upcoming working day, the same weekday as the planning day it was checked against.
+    for (const r of [r1, r2]) {
+      expect(r.date).toBe(realDay(r.planning_date!, NOW));
+      expect(r.date > NOW.slice(0, 10)).toBe(true);
+      expect(new Date(`${r.date}T12:00:00Z`).getUTCDay()).toBe(new Date(`${r.planning_date}T12:00:00Z`).getUTCDay());
+    }
   });
 
   it("unresolved stock blocker -> note event, no booking", async () => {
@@ -100,5 +106,17 @@ describe("planned export checks", () => {
     const d = findDoubleBookings(buildCalendar(t.planned, t.roster));
     expect(d.length).toBe(20);
     expect(d.reduce((n, x) => n + x.planif_ids.length, 0)).toBe(42);
+  });
+});
+
+describe("realDay", () => {
+  it("maps a past planning day to the next same weekday after today", () => {
+    expect(realDay("2026-12-01", "2026-12-19T10:00:00Z")).toBe("2026-12-22"); // Tue -> next Tue
+    expect(realDay("2026-12-04", "2026-12-17T10:00:00Z")).toBe("2026-12-18"); // Fri, tomorrow
+    expect(realDay("2026-12-03", "2026-12-17T10:00:00Z")).toBe("2026-12-24"); // Thu today -> next Thu
+  });
+  it("keeps a future day and an unreadable one as they are", () => {
+    expect(realDay("2027-01-05", "2026-12-19T10:00:00Z")).toBe("2027-01-05");
+    expect(realDay("bad", "2026-12-19T10:00:00Z")).toBe("bad");
   });
 });

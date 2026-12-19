@@ -132,7 +132,10 @@ export interface LedgerEvent {
 export interface CalendarRecord {
   id: string;
   technician_id: string;
+  /** The real day booked and shown in the UI. */
   date: string;
+  /** The day in the 1-5 Dec 2026 planning snapshot used for the availability check. */
+  planning_date?: string;
   slot: string;
   job_ref: string;
   simulated: true;
