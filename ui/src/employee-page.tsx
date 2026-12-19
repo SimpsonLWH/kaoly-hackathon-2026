@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AgentFace } from "./agent-face";
+import { feedSentence } from "./backend/feed-words";
 import { type FaceKey, faceKeyOf, setTalking, track } from "./agent-mood";
 import { hireParts, partsHire } from "./backend/live-team";
 import { bottleneckCards, isBottleneckAsk, routeRequest } from "./backend/live-threads";
@@ -193,7 +194,7 @@ function EmployeeBody({ who, id }: { who: Who; id: string }) {
   // Newest first; a line that repeats the one above it is shown once.
   const mine = (feed?.events ?? [])
     .filter((e) => e.actor === id || e.to?.includes(id))
-    .map((e) => ({ ...e, label: noCodes(plainText(e.label)) }))
+    .map((e) => ({ ...e, label: noCodes(feedSentence(e.label, actorLabel(e.actor, id, who.name))) }))
     .filter((e, i, all) => i === 0 || all[i - 1]?.label !== e.label)
     .slice(0, 10);
   const [hiring, setHiring] = useState<"idle" | "busy" | string>("idle");
@@ -312,6 +313,19 @@ function EmployeeBody({ who, id }: { who: Who; id: string }) {
       </div>
     </Section>
   );
+}
+
+const EMP_NAMES: Record<string, string> = {
+  emp_tom_01: "Tom",
+  emp_billing_01: "Billing chaser",
+  emp_dispatch_01: "Dispatch",
+  emp_parts_01: "Parts coordinator",
+};
+/** Who did a feed line: "You" for the visitor, the employee's name, or "A technician". */
+function actorLabel(actor: string, self: string, selfName: string): string {
+  if (actor === self) return selfName;
+  if (actor === "visitor" || actor === "operator") return "You";
+  return EMP_NAMES[actor] ?? (actor.startsWith("human:") ? "A technician" : actor);
 }
 
 /** A feed line without row codes: job and part codes and date ranges go, the words stay. */

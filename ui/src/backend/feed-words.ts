@@ -13,6 +13,8 @@ export type FeedWords = {
   amount?: string;
   /** The visitor did this, whoever the feed names as the actor ("Operator approved ..." under Billing chaser). */
   you?: boolean;
+  /** The line names its own subject ("A customer emailed ..."): no actor name in front. */
+  bare?: boolean;
 };
 
 const MONTH_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -61,7 +63,7 @@ const RULES: Rule[] = [
   // Tom, the rest of his steps
   [/read the original draft: .*?(€[\d.,\s]+) excl/i, (m) => ({ line: "Read the original draft", chip: "found", amount: m[1]?.trim() })],
   [/refreshed the draft at its original price: (€[\d.,\s]+) excl/i, (m) => ({ line: "Refreshed the draft at its original price", chip: "drafted", amount: m[1]?.trim() })],
-  [/received a reply on/i, () => ({ line: "Got a reply from the customer", chip: "new" })],
+  [/received a reply on/i, () => ({ line: "Customer replied", chip: "new", bare: true })],
   [/^Reply from \S+ \(technician\)/i, () => ({ line: "Confirmed which part fits", chip: "found" })],
   [/^Quote \S+ rejected/i, () => ({ line: "rejected a quote", chip: "note", you: true })],
   [/^Send of \S+ failed/i, () => ({ line: "Sending failed. The quote is still approved", chip: "note" })],
@@ -73,9 +75,14 @@ const RULES: Rule[] = [
   [/^Replay finished/i, () => ({ line: "Finished re-reading past quotes", chip: "found" })],
   [/instruction-like text/i, () => ({ line: "Ignored instructions hidden in an email", chip: "note" })],
   [/emailed quote \S+ to the requester|emailed the approved quote/i, () => ({ line: "Sent the quote to the customer", chip: "sent" })],
-  [/replied on the email thread/i, () => ({ line: "Replied to the customer", chip: "sent" })],
+  [/replied on the email thread/i, () => ({ line: "Replied by email", chip: "sent" })],
   [/drafted quote \S+: (€[\d.,]+)/i, (m) => ({ line: "Drafted a quote, ready for your OK", chip: "drafted", amount: m[1] })],
   [/opened case/i, () => ({ line: "Opened a new repair case", chip: "new" })],
+  [/received a repair request by email: ([^,]+)/i, (m) => ({ line: `A customer emailed about an ${m[1]?.trim()}`.replace(/\ban ([^aeiou])/i, "a $1"), chip: "new", bare: true })],
+  [/^Reply attached to the thread/i, () => ({ line: "Added the customer's reply to the thread", chip: "note" })],
+  [/drafted quote \S+ for [^:]+: (€[\d.,]+)/i, (m) => ({ line: `Drafted a quote: ${m[1]} · waiting for your OK`, chip: "drafted" })],
+  [/asked (\w+) \([^)]*\) (which .+)$/i, (m) => ({ line: `Asked ${m[1]} ${m[2]}`, chip: "asked" })],
+  [/^Missing: ([^.(]+)[.(]/i, (m) => ({ line: `Needs one detail: ${m[1]?.trim()}`, chip: "asked" })],
   [/received a bakery request/i, () => ({ line: "Got a new repair request: a freezer is down", chip: "new" })],
   [/received a (quote|repair) request/i, () => ({ line: "Got a new repair request by email", chip: "new" })],
   [/was copied on a quote request/i, () => ({ line: "Picked up a quote request", chip: "new" })],
@@ -124,7 +131,7 @@ export function feedSentence(label: string | null | undefined, who: string): str
   const w = feedWords(label, who);
   const line = w.line.charAt(0).toLowerCase() + w.line.slice(1);
   const name = w.you ? "You" : who;
-  if (/^The /.test(w.line)) return w.amount ? `${w.line} · ${w.amount}` : w.line;
+  if (w.bare || /^The /.test(w.line)) return w.amount ? `${w.line} · ${w.amount}` : w.line;
   const text = w.chip === "hired" && /jobs were stuck/.test(w.line) ? `${name} hired: ${line}` : `${name} ${line}`;
   return w.amount ? `${text} · ${w.amount}` : text;
 }
