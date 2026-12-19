@@ -23,7 +23,7 @@ function timingSafeEqual(a: string, b: string): boolean {
 
 export async function svixSign(secret: string, id: string, ts: string, body: string): Promise<string> {
   const keyBytes = base64Bytes(secret.startsWith("whsec_") ? secret.slice(6) : secret);
-  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const key = await crypto.subtle.importKey("raw", keyBytes as Uint8Array<ArrayBuffer>, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${id}.${ts}.${body}`));
   return `v1,${toB64(new Uint8Array(sig))}`;
 }
