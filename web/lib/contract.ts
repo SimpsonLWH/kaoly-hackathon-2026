@@ -104,7 +104,7 @@ export interface Handoff {
   session_id: string | null;
 }
 
-export type ApprovalKind = "quote" | "invoice_draft" | "reminder";
+export type ApprovalKind = "quote" | "invoice_draft" | "reminder" | "plan";
 export interface ApprovalItem {
   id: string;
   kind: ApprovalKind;

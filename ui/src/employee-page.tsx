@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AgentFace } from "./agent-face";
 import { type FaceKey, faceKeyOf, setTalking, track } from "./agent-mood";
 import { hireParts, partsHire } from "./backend/live-team";
+import { bottleneckCards, isBottleneckAsk } from "./backend/live-threads";
 import { plainText } from "./backend/plain";
 import { streamEmployee, tidyAnswer } from "./data/answer-stream";
 import { appSlugOf, type BrainAnswer } from "./data/wiki";
@@ -58,7 +59,23 @@ const WHO: Partial<Record<FaceKey, Who>> = {
     does: "Finds planned jobs stuck waiting for a part and checks whether that part is already on a shelf.",
     placeholder: "Ask Parts coordinator about what you see",
   },
+  collections: {
+    face: "collections",
+    name: "Collections assistant",
+    role: "Overdue invoices",
+    does: "Lists overdue invoices, largest first, and drafts polite reminders for a person to check. It sends nothing.",
+    placeholder: "Ask Collections assistant about what you see",
+  },
+  renewals: {
+    face: "renewals",
+    name: "Renewals assistant",
+    role: "Contract renewals",
+    does: "Tracks maintenance contracts that end unless the customer says yes, and drafts the renewal letter.",
+    placeholder: "Ask Renewals assistant about what you see",
+  },
 };
+
+type Bottleneck = { key: string; role: string; employee_id: string; number: string; line: string; hired: boolean; doc_id: string | null };
 
 interface Reason {
   text: string;
@@ -109,6 +126,13 @@ async function reasonsFor(face: FaceKey): Promise<Reason[]> {
         ? [{ text: `${d.handoffs.length} accepted job${d.handoffs.length === 1 ? "" : "s"} handed over on this visit.`, page: "topic-planning", link: "Handoffs" }]
         : []),
     ];
+  }
+  if (face === "collections" || face === "renewals") {
+    const r = await getJson<{ bottlenecks: Bottleneck[] }>("/api/askhire");
+    const b = r.bottlenecks.find((x) => x.key === face);
+    if (!b) return [];
+    const page = face === "collections" ? "topic-overdue" : "topic-contracts";
+    return [{ text: `${b.number}. ${b.line}`, page, link: face === "collections" ? "Overdue invoices" : "Contracts" }];
   }
   const p = await getJson<{ awaiting_count: number; in_branch_stock_count: number }>("/api/parts");
   return [
@@ -164,6 +188,8 @@ function EmployeeBody({ who, id }: { who: Who; id: string }) {
   const reasons = useAsync(() => reasonsFor(who.face), `${who.face}-${hireTick}`);
   const feed = useAsync(() => getJson<{ events: FeedEvent[] }>("/api/feed?limit=200"), `feed-${hireTick}`);
   const hire = useAsync(() => (who.face === "parts" ? partsHire() : Promise.resolve(null)), `hire-${hireTick}`);
+  const docs = useAsync(() => getJson<{ bottlenecks: Bottleneck[] }>("/api/askhire"), `docs-${hireTick}`);
+  const myDoc = docs?.bottlenecks.find((b) => b.employee_id === id && b.doc_id);
   // Newest first; a line that repeats the one above it is shown once.
   const mine = (feed?.events ?? [])
     .filter((e) => e.actor === id || e.to?.includes(id))
@@ -226,6 +252,17 @@ function EmployeeBody({ who, id }: { who: Who; id: string }) {
             )}
           </div>
         </header>
+
+        {myDoc?.doc_id && (
+          <section aria-labelledby="emp-doc-h" className="emp-section">
+            <h2 id="emp-doc-h" className="team-section-title">
+              First document
+            </h2>
+            <button type="button" className="wiki-chat-link" onClick={() => go({ name: "work-doc", id: myDoc.doc_id as string })}>
+              Open the plan to review →
+            </button>
+          </section>
+        )}
 
         <section aria-labelledby="emp-why-h" className="emp-section">
           <h2 id="emp-why-h" className="team-section-title">
@@ -338,6 +375,13 @@ function AskBox({ who, id }: { who: Who; id: string }) {
     setText("");
     setSent((list) => [...list, { text: words, live: "", answer: undefined }]);
     const update = (change: Partial<Sent>) => setSent((list) => list.map((m, i) => (i === list.length - 1 ? { ...m, ...change } : m)));
+    if (isBottleneckAsk(words)) {
+      // "What's slowing us down?": the choke points from the records, each with a hire button.
+      const cards = await getJson<{ bottlenecks: Bottleneck[] }>("/api/askhire").catch(() => null);
+      update({ answer: cards ? { answer: bottleneckCards(cards.bottlenecks), citations: [] } : null });
+      setBusy(false);
+      return;
+    }
     let first: () => void = () => {};
     void track(who.face, new Promise<void>((done) => { first = done; }));
     const answer = await streamEmployee(id, words, (live) => {

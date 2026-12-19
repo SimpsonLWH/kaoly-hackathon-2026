@@ -14,7 +14,7 @@ export const maxDuration = 60;
 //   audio: recorded speech (webm/ogg/mp4/wav/mp3), or text: typed fallback when there is no microphone.
 //   lang (optional): "fr" | "en" hint for typed text.
 //   speak (optional): "0" to skip text to speech.
-//   route (optional): the home composer's routing pick (tom | billing | dispatch | parts | ask).
+//   route (optional): the home composer's routing pick (tom | billing | dispatch | parts | bottleneck | ask).
 // Returns { ok, transcript, language, reply, say, card, ai_label, action, case_id, view, audio_base64, audio_mime, audio_error }.
 export async function POST(req: Request) {
   const existing = readSession(req);
