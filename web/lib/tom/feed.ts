@@ -3,7 +3,7 @@
 //   feed:public             events with session_id null (shared, sanitized)
 //   feed:session:<sid>      one visitor's events
 //   feed:case:<case_id>     one case's events
-import type { FeedEvent, Store } from "../contract";
+import { labelSimulated, type FeedEvent, type Store } from "../contract";
 
 export const TOM = "emp_tom_01";
 export const DISPATCH = "emp_dispatch_01";
@@ -18,7 +18,7 @@ export const feedKeys = {
 export type NewEvent = Omit<FeedEvent, "id" | "ts"> & { ts?: string };
 
 export async function emit(store: Store, e: NewEvent, now: () => Date): Promise<FeedEvent> {
-  const ev: FeedEvent = { id: `evt_${crypto.randomUUID()}`, ts: e.ts ?? now().toISOString(), ...e } as FeedEvent;
+  const ev: FeedEvent = labelSimulated({ id: `evt_${crypto.randomUUID()}`, ts: e.ts ?? now().toISOString(), ...e } as FeedEvent);
   await store.push(feedKeys.all, ev);
   await store.push(ev.session_id ? feedKeys.session(ev.session_id) : feedKeys.public, ev);
   if (ev.ref.case_id) await store.push(feedKeys.case(ev.ref.case_id), ev);

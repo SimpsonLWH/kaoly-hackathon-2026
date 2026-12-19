@@ -634,7 +634,7 @@ export async function accept(deps: TomDeps, caseId: string, o: { via: "button" |
   const base = { correlation_id: c.id, session_id: c.session_id };
   await emit(store, {
     ...base, actor: TOM, to: [DISPATCH], kind: "accepted", label: `Customer accepted ${q.id} (${o.via === "email" ? "by email reply" : "demo button"}; sandbox job, nothing booked for real)`,
-    ref: { case_id: c.id, quote_id: q.id }, simulated: false, mode,
+    ref: { case_id: c.id, quote_id: q.id }, simulated: mode === "sandbox", mode,
   }, now);
   const profile = m.machine_type ? deps.data.profiles.get(m.machine_type) : undefined;
   const h: Handoff = {
@@ -650,7 +650,7 @@ export async function accept(deps: TomDeps, caseId: string, o: { via: "button" |
     await store.push(keys.handoffs(DISPATCH), h.id);
     await emit(store, {
       ...base, actor: TOM, to: [DISPATCH], kind: "handoff", label: `Tom handed the accepted job to Dispatch`,
-      ref: { case_id: c.id, quote_id: q.id, handoff_id: h.id }, simulated: false, mode: "sandbox",
+      ref: { case_id: c.id, quote_id: q.id, handoff_id: h.id }, simulated: true, mode: "sandbox",
     }, now);
   }
   return { ok: true, status: 200, view: await viewOrThrow(store, caseId) };
