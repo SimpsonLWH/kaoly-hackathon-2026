@@ -72,7 +72,7 @@ export const GUIDE_THREAD: Partial<Record<Employee, string>> = {
 
 const RULES: [Employee, RegExp][] = [
   // A clear repair request starts a quote, even when phrased as a question.
-  ["tom", /\b(broke|broken|died|not working|stopped working|not cooling|ne marche|ne fonctionne|en panne|repair (a|an|my|our|the)\b|r[ée]parer (un|une|le|la|mon|ma|notre))/i],
+  ["tom", /\b(broke|broken|died|not working|stopped working|not cooling|ne marche|ne fonctionne|en panne|repair (a|an|my|our|the)\b|r[ée]parer (un|une|le|la|mon|ma|notre)|(makes|making|produces) no ice|no (more )?ice\b|plus de gla[çc]|leak(s|ing)?\b|fuit\b|fuite|loud noise|making (a )?noise|bruit|not cold|isn'?t cold|not cooling|ne refroidit|plus de froid|won'?t (start|turn on|close)|need a new (fridge|freezer|saladette|vitrine|ice machine|cold room)|besoin d'une? nouv)/i],
   ["billing", /\b(invo?i?c|invoce|factur|billing|bill\b|billed|unbill|unpaid|impay|overd[ue]+|en retard|relance|reminder|payment|paiement|cash|owe|doivent|chase)/i],
   [
     "dispatch",
