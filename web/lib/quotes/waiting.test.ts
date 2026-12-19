@@ -21,6 +21,9 @@ describe("quotes drafted and never sent", () => {
     const kinds = r.view.events.map((e) => e.kind);
     expect(kinds).toContain("data_consulted");
     expect(r.view.quote.state).toBe("ready_for_review");
+    expect(r.view.quote.value_cents).toBe(824_209);
+    expect(r.view.quote.lines).toEqual([expect.objectContaining({ unit_cents: 824_209, qty: 1, source_label: "Original draft, 2 Oct 2026" })]);
+    expect(r.view.approval?.title).toBe("Send this 78-day-old quote: €8,242.09");
     const again = await intakeWaitingQuote(deps, "sess_wait", input);
     expect(again.ok && again.view.case.id).toBe(r.view.case.id);
   });

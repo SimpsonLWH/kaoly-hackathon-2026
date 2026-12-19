@@ -19,7 +19,7 @@ export function quotePdfLines(v: CaseView): PdfLine[] {
   for (const l of q.lines) {
     out.push({ text: plainText(l.label), gap: 4 });
     out.push({ text: `   ${l.qty} x ${eur(l.unit_cents)} = ${eur(Math.round(l.qty * l.unit_cents))}`, size: 9 });
-    out.push({ text: `   Source: ${sourceLabel(l.source?.file)}${l.note ? ` (${plainText(l.note)})` : ""}`, size: 8 });
+    out.push({ text: `   Source: ${l.source_label ?? sourceLabel(l.source?.file)}${l.note ? ` (${plainText(l.note)})` : ""}`, size: 8 });
   }
   out.push({ text: `Total excl. VAT: ${eur(q.value_cents)}`, bold: true, size: 12, gap: 8 });
   out.push({ text: "VAT is not included. VAT basis: HT.", size: 9 });
