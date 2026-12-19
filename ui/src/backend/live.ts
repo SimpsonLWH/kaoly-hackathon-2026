@@ -121,6 +121,9 @@ const KIND_OWNER: Record<string, string> = {
   emp_tom_01: "Tom, Repair quotes",
   emp_billing_01: "Billing chaser",
   emp_dispatch_01: "Dispatch",
+  emp_parts_01: "Parts coordinator",
+  emp_collections_01: "Collections assistant",
+  emp_renewals_01: "Renewals assistant",
 };
 
 /** Who owns each pending approval, so the face of the employee whose approval is being sent shows it. */
@@ -141,7 +144,9 @@ async function approvalCards(): Promise<Any[]> {
   const pending = items.filter((i) => i.state === "pending");
   for (const i of pending) approvalOwner.set(String(i.id), String(i.owner));
   notePending(pending.map((i) => String(i.owner)));
-  pending.sort((a, b) => Number(b.kind === "quote") - Number(a.kind === "quote"));
+  // A new hire's plan first (it was just asked for), then quotes, then the rest.
+  const rank = (i: Any) => (i.kind === "plan" ? 2 : i.kind === "quote" ? 1 : 0);
+  pending.sort((a, b) => rank(b) - rank(a));
   const shown = pending.slice(0, 2).map((i) => ({ i, card: plainCard(i) }));
   // Two different quotes can share a title: name each by its quote number so the cards differ.
   for (const s of shown) {
@@ -189,6 +194,9 @@ function plainCard(i: Any): { title: string; detail: string; note: string } {
         ? "On approve: Tom emails the quote to the customer."
         : "On approve: the quote goes to the customer. Dispatch books it once they accept.",
     };
+  }
+  if (i.kind === "plan") {
+    return { title: String(i.title), detail: `${who} · first task · ${sources} rows from the records`, note: String(i.on_approve) };
   }
   if (i.kind === "invoice_draft") {
     const m = /\((\w+), (\d{4}-\d{2}-\d{2})\)/.exec(String(i.title));

@@ -4,7 +4,8 @@
 import { getCaseView, intakeBakery, keys, type CaseView, type TomDeps } from "../tom/machine";
 import { quoteCard, statusText, type Lang } from "./reply";
 import type { ToolName } from "./agent";
-import { askCompany, blockedParts, dispatchStatus, hirePartsCoordinator, teamResult, unbilledVisits, type TeamResult } from "./team";
+import { askCompany, blockedParts, dispatchStatus, findBottlenecks, hireForBottleneckTurn, hirePartsCoordinator, teamResult, unbilledVisits, type TeamResult } from "./team";
+import { keyFromRole } from "../askhire/service";
 
 export interface ToolResult extends TeamResult {
   case_id: string | null;
@@ -18,6 +19,7 @@ export interface ToolArgs {
   question?: string;
   description?: string;
   confirmed?: boolean;
+  role?: string;
 }
 
 function withCase(r: TeamResult, v: CaseView | null, lang: Lang): ToolResult {
@@ -56,5 +58,12 @@ export async function runTool(deps: TomDeps, sessionId: string, name: ToolName, 
       return withCase(await blockedParts(lang), null, lang);
     case "hire_parts_coordinator":
       return withCase(await hirePartsCoordinator(sessionId, args.confirmed === true, lang), null, lang);
+    case "find_bottlenecks":
+      return withCase(await findBottlenecks(lang), null, lang);
+    case "hire_for_bottleneck": {
+      const key = keyFromRole(args.role);
+      if (!key) return withCase(teamResult("tom", fr ? "Quel rôle : pièces, recouvrement ou renouvellements ?" : "Which role: parts, collections or renewals?", lang, false), null, lang);
+      return withCase(await hireForBottleneckTurn(key, args.confirmed === true, lang), null, lang);
+    }
   }
 }
