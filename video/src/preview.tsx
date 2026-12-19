@@ -23,7 +23,7 @@ const DUTY: Record<FaceKey, string> = {
 
 function TeamCard({ id, i, at }: { id: string; i: number; at?: number }) {
   const f = useCurrentFrame();
-  const s = useSpring(at ?? 4 + i * 9, 13);
+  const s = useSpring(at ?? 4 + i * 9, 9);
   const face = FACE_OF[id];
   const a = agents.find((e) => e.id === id)!;
   const c = FACE_COLOR[face];
@@ -53,10 +53,10 @@ export function OrgChart({ hireAt }: { hireAt?: number }) {
   const f = useCurrentFrame();
   const teams = TEAM_ORDER.map((t) => ({ t, size: humans.filter((h) => h.service === t).length })).filter((x) => x.size);
   const W = 1760, colW = W / teams.length, top = 110, row = 250;
-  const draw = interpolate(f, [40, 78], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
-  const glow = interpolate(f, [80, 100], [0, 1], clamp);
+  const draw = interpolate(f, [22, 46], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  const glow = interpolate(f, [52, 64], [0, 1], clamp);
   const pulse = 0.75 + 0.25 * Math.sin(f / 6);
-  const headIn = useSpring(34);
+  const headIn = useSpring(16, 10);
   return (
     <div style={{ position: "relative", width: W, height: 440 }}>
       <svg width={W} height={440} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
@@ -72,7 +72,7 @@ export function OrgChart({ hireAt }: { hireAt?: number }) {
       </div>
       {teams.map((x, i) => {
         const cx = colW * i + colW / 2;
-        const at = interpolate(f, [55 + i * 2, 70 + i * 2], [0, 1], clamp);
+        const at = interpolate(f, [34 + i * 1.5, 44 + i * 1.5], [0, 1], clamp);
         const ai = AI_TEAM[x.t];
         return (
           <div key={x.t} style={{ position: "absolute", left: cx - colW / 2 + 6, top: row, width: colW - 12, opacity: at, transform: `translateY(${(1 - at) * 16}px)`, textAlign: "center" }}>
@@ -97,7 +97,7 @@ export function OrgChart({ hireAt }: { hireAt?: number }) {
 function GapToHire({ hireAt }: { hireAt: number }) {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const gapIn = interpolate(f, [70, 82], [0, 1], clamp);
+  const gapIn = interpolate(f, [50, 60], [0, 1], clamp);
   const hire = spring({ frame: f - hireAt, fps, config: { damping: 11, mass: 0.7 } });
   const burst = interpolate(f, [hireAt, hireAt + 24], [0, 1], clamp);
   const pulse = 0.75 + 0.25 * Math.sin(f / 6);
@@ -177,9 +177,21 @@ const ASK = "Our bakery freezer died";
 const STEPS = ["Read the request", `Checked the price list and ${n(tomVisits)} past visits`, "Found the likely part: door seal", `Quote ready for review: ${eur(quote.valueCents)}`];
 const LINE_EN = ["Travel, flat fee", "Labour, 1.5 h", "Door seal"];
 
+// A band of light that crosses a card once, starting on frame `at`.
+export function Sweep({ at, width = 900 }: { at: number; width?: number }) {
+  const f = useCurrentFrame();
+  const p = interpolate(f, [at, at + 18], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  if (p <= 0 || p >= 1) return null;
+  return <span style={{ position: "absolute", top: -40, bottom: -40, left: -300 + (width + 600) * p, width: 160, transform: "skewX(-18deg)", background: "linear-gradient(90deg, transparent, rgb(255 255 255 / 0.85), transparent)", pointerEvents: "none", zIndex: 5, mixBlendMode: "screen" }} />;
+}
+
 function Cursor({ x, y, press }: { x: number; y: number; press: number }) {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const bounce = f >= 121 ? 1 + 0.12 * Math.sin((f - 121) * 0.9) * Math.exp(-(f - 121) / 5) : 1;
+  void fps;
   return (
-    <svg width={34} height={34} viewBox="0 0 24 24" style={{ position: "absolute", left: x, top: y, transform: `scale(${1 - 0.15 * press})`, filter: "drop-shadow(0 2px 4px rgb(0 0 0 / 0.3))" }}>
+    <svg width={34} height={34} viewBox="0 0 24 24" style={{ position: "absolute", left: x, top: y, transform: `scale(${(1 - 0.15 * press) * bounce})`, filter: "drop-shadow(0 2px 4px rgb(0 0 0 / 0.3))" }}>
       <path d="M4 2l16 9-7 2-3 7z" fill="#1a1a16" stroke="#fff" strokeWidth={1.5} strokeLinejoin="round" />
     </svg>
   );
@@ -190,7 +202,7 @@ export function QuoteScene() {
   const typed = Math.round(interpolate(f, [4, 34], [0, ASK.length], clamp));
   const sent = f >= 38;
   const bubble = useSpring(38);
-  const card = useSpring(64, 15);
+  const card = useSpring(64, 10);
   const total = interpolate(f, [80, 104], [0, quote.valueCents], { ...clamp, easing: Easing.out(Easing.cubic) });
   const cx = interpolate(f, [100, 116], [1700, 1395], { ...clamp, easing: Easing.inOut(Easing.cubic) });
   const cy = interpolate(f, [100, 116], [1000, 668], { ...clamp, easing: Easing.inOut(Easing.cubic) });
@@ -237,7 +249,9 @@ export function QuoteScene() {
       </div>
 
       {/* Quote card */}
-      <div className="card" style={{ position: "absolute", left: 980, top: 210, width: 850, padding: 38, borderRadius: 28, opacity: card, transform: `translateY(${(1 - card) * 120}px)` }}>
+      <div className="card" style={{ position: "absolute", left: 980, top: 210, width: 850, padding: 38, borderRadius: 28, opacity: Math.min(1, card), transform: `translateY(${(1 - card) * 120}px)`, overflow: "hidden" }}>
+        <Sweep at={104} />
+        <Sweep at={122} />
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ font: "600 30px/1.2 var(--font)" }}>Repair quote · freezer cold room</div>
           <span className="chip" style={{ fontSize: 19, background: approved ? "#dcefdc" : "var(--accent-needs-you)", color: approved ? "#22662e" : "var(--text-on-amber)" }}>{approved ? "Approved" : "Needs you"}</span>
@@ -262,7 +276,7 @@ export function QuoteScene() {
             <span key={c} className="chip" style={{ fontSize: 18, opacity: interpolate(f, [90 + i * 4, 98 + i * 4], [0, 1], clamp) }}>{c}</span>
           ))}
         </div>
-        <div style={{ position: "relative", marginTop: 26, overflow: "hidden", borderRadius: 14 }}>
+        <div style={{ position: "relative", marginTop: 26, overflow: "hidden", borderRadius: 14, boxShadow: f >= 118 ? `0 0 0 ${3 * Math.max(0, 1 - (f - 118) / 16)}px #7fd38a, 0 0 ${60 * Math.max(0, 1 - (f - 118) / 18)}px rgb(80 200 110 / ${0.9 * Math.max(0, 1 - (f - 118) / 18)})` : undefined }}>
           <div className="btn btn-primary" style={{ fontSize: 24, width: "100%", transform: `scale(${1 - 0.03 * press})`, background: approved ? "#2f7a3b" : undefined }}>
             {approved ? "Approved" : "Approve the quote"}
           </div>

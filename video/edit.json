@@ -1,0 +1,18 @@
+[
+ {"frame": 0, "kind": "copy", "label": "Brévane can't hire anyone.", "carry": "The word can't sharpens to coral on beat 3", "motion": "letters rise"},
+ {"frame": 103, "kind": "product", "label": "Four AI employees", "carry": "Cards spring in; lines draw from the CEO", "motion": "whip in"},
+ {"frame": 163, "kind": "effect", "label": "43 jobs wait for a part", "carry": "Dashed gap under Logistics", "motion": "push in"},
+ {"frame": 223, "kind": "result", "label": "Hired: Parts coordinator", "carry": "Light on contact on the new node", "motion": "ring and glow"},
+ {"frame": 273, "kind": "copy", "label": "4 AI employees. Headcount unchanged.", "carry": "Camera dives into Tom's face", "motion": "resolution cut"},
+ {"frame": 309, "kind": "action", "label": "Our bakery freezer died", "carry": "Pull out of Tom's face in the thread", "motion": "match cut"},
+ {"frame": 413, "kind": "result", "label": "€250.42", "carry": "Total counts up, light sweeps the card", "motion": "count"},
+ {"frame": 427, "kind": "action", "label": "Approve the quote", "carry": "Cursor press, light on the button contour", "motion": "press"},
+ {"frame": 455, "kind": "result", "label": "Quotes approved €5,008.40", "carry": "Counter rolls up", "motion": "roll"},
+ {"frame": 502, "kind": "effect", "label": "Repair quote please", "carry": "The quote shot splits on a seam onto the email", "motion": "open a seam"},
+ {"frame": 558, "kind": "action", "label": "Tom replies on the same thread", "carry": "Reply types in", "motion": "type"},
+ {"frame": 598, "kind": "result", "label": "PDF · Repair quote · Sent by email", "carry": "Chip pops, light sweep", "motion": "push in"},
+ {"frame": 686, "kind": "copy", "label": "€250/month per software subscription", "carry": "Faces spring in", "motion": "whip in"},
+ {"frame": 720, "kind": "copy", "label": "€9,000/year for three, under the €10k figure", "carry": "Second line under the first", "motion": "rise"},
+ {"frame": 777, "kind": "effect", "label": "So it hires software.", "carry": "Price shot leaves in bands", "motion": "moving bands"},
+ {"frame": 857, "kind": "brand", "label": "Team Edina · kaoly-brevane.vercel.app", "carry": "Faces punch on beat 50", "motion": "hit"}
+]
