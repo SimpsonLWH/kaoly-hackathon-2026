@@ -72,6 +72,54 @@ export function useThreadMarks(id: string, messageCount: number | null): ThreadM
   return { reactions, reactionsOn: rows !== undefined, refresh };
 }
 
+// Reactions are kept per visitor in this browser: the live API has no reactions, so a click must still do what it shows.
+const LOCAL_KEY = "kaoly-reactions";
+type LocalMap = Record<string, string[]>;
+let localMap: LocalMap = (() => {
+  try {
+    return JSON.parse(localStorage.getItem(LOCAL_KEY) ?? "{}") as LocalMap;
+  } catch {
+    return {};
+  }
+})();
+const localListeners = new Set<() => void>();
+function toggleLocal(key: string, emoji: string) {
+  const now = localMap[key] ?? [];
+  localMap = { ...localMap, [key]: now.includes(emoji) ? now.filter((e) => e !== emoji) : [...now, emoji] };
+  try {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(localMap));
+  } catch {
+    // Storage refused: the reaction still shows until the page reloads.
+  }
+  for (const l of localListeners) l();
+}
+function useLocalReactions(key: string): string[] {
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const l = () => bump((n) => n + 1);
+    localListeners.add(l);
+    return () => {
+      localListeners.delete(l);
+    };
+  }, []);
+  return localMap[key] ?? [];
+}
+
+/** The server's reactions with this visitor's own added: one chip per emoji, with its count. */
+function withLocal(server: ReactionSummary[], mine: string[]): ReactionSummary[] {
+  const out = server.map((r) => ({ ...r }));
+  for (const emoji of mine) {
+    const r = out.find((x) => x.emoji === emoji);
+    if (r) {
+      if (!r.mine) {
+        r.mine = true;
+        r.count += 1;
+      }
+    } else out.push({ emoji, count: 1, mine: true } as ReactionSummary);
+  }
+  return out;
+}
+
 type Open = "picker" | "more" | null;
 const PICKER_W = 296;
 const PICKER_H = 340;
@@ -96,7 +144,6 @@ export function MessageActions({
   threadId,
   messageId,
   reactions,
-  reactionsOn = false,
   onChanged,
   text,
   answer,
@@ -118,8 +165,13 @@ export function MessageActions({
   const bar = useRef<HTMLDivElement>(null);
   const addBtn = useRef<HTMLButtonElement>(null);
   const moreBtn = useRef<HTMLButtonElement>(null);
-  const showReactions = enabled("reactions") && reactionsOn;
-  const byEmoji = new Map(reactions.map((r) => [r.emoji, r]));
+  const localKey = `${threadId}:${messageId}`;
+  const mineLocal = useLocalReactions(localKey);
+  const shown = withLocal(reactions, mineLocal);
+  const showReactions = true;
+  const byEmoji = new Map(shown.map((r) => [r.emoji, r]));
+  // A quote PDF named in the message opens from the menu.
+  const pdf = /\((\/api\/cases\/[^)\s]+\/pdf[^)\s]*)\)/.exec(text ?? "")?.[1] ?? null;
   const close = useCallback(() => setOpen(null), []);
   const later = useLater();
 
@@ -129,14 +181,9 @@ export function MessageActions({
   };
   const toggle = async (emoji: string) => {
     setOpen(null);
-    try {
-      if (byEmoji.get(emoji)?.mine) await threadsApi.unreact(threadId, messageId, emoji);
-      else await threadsApi.react(threadId, messageId, emoji);
-      setProblem(null);
-      onChanged();
-    } catch (err) {
-      setProblem(errorText(err));
-    }
+    setProblem(null);
+    toggleLocal(localKey, emoji);
+    onChanged();
   };
   const branch = async () => {
     try {
@@ -156,15 +203,6 @@ export function MessageActions({
       } else flash("Message copied.");
     } catch {
       setProblem("Couldn't copy. Select the text and copy it.");
-    }
-  };
-  const copyLink = async () => {
-    setOpen(null);
-    try {
-      await navigator.clipboard.writeText(`${location.origin}/job/${threadId}#msg-${messageId}`);
-      flash("Link copied.");
-    } catch {
-      setProblem("Couldn't copy the link.");
     }
   };
 
@@ -215,9 +253,9 @@ export function MessageActions({
           <TIcon name="more" size={14} />
         </button>
       </div>
-      {reactions.length > 0 && (
+      {shown.length > 0 && (
         <div className="thr-counts" role="group" aria-label="Reactions">
-          {reactions.map((r) => (
+          {shown.map((r) => (
             <button
               key={r.emoji}
               type="button"
@@ -243,18 +281,6 @@ export function MessageActions({
               onClick={() => void branch()}
             >
               <TIcon name="branch" size={16} />
-            </button>
-          )}
-          {enabled("share") && (
-            <button
-              type="button"
-              className={`thr-icon${sharing ? " on" : ""}`}
-              aria-label="Share"
-              aria-expanded={sharing}
-              data-tip="Share"
-              onClick={() => setSharing((s) => !s)}
-            >
-              <TIcon name="share" size={16} />
             </button>
           )}
           <button
@@ -289,35 +315,22 @@ export function MessageActions({
             bar={bar}
             button={moreBtn}
             width={183}
-            height={4 + ((enabled("share") ? 3 : 2) + (answer && enabled("branch") ? 1 : 0)) * 33 + 4}
+            height={4 + (pdf ? 2 : 1) * 33 + 4}
             label="More actions"
             role="menu"
             onClose={close}
           >
-            {enabled("share") && (
-              <MenuRow
-                icon="share"
-                label="Share this reply"
-                onSelect={() => {
-                  setOpen(null);
-                  setSharing(true);
-                }}
-              />
-            )}
-            {/* On a pointer screen the row under an answer is hidden (the reference has none), so its new-thread action is here.
-                The reference's menu has no such item, so it stays out while our extra screens are hidden. */}
-            {answer && enabled("branch") && !extrasHidden() && (
-              <MenuRow
-                icon="branch"
-                label="New thread from here"
-                onSelect={() => {
-                  setOpen(null);
-                  void branch();
-                }}
-              />
-            )}
             <MenuRow icon="copy" label="Copy text" onSelect={() => void copyText("menu")} />
-            <MenuRow icon="link" label="Copy link to this message" onSelect={() => void copyLink()} />
+            {pdf && (
+              <MenuRow
+                icon="doc"
+                label="Open quote PDF"
+                onSelect={() => {
+                  setOpen(null);
+                  window.open(pdf, "_blank", "noopener");
+                }}
+              />
+            )}
           </BarPopover>
         )}
       </AnimatePresence>
