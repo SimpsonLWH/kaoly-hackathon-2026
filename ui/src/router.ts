@@ -95,7 +95,9 @@ export function parse(path: string): Route {
   // /search is Home with the search overlay open (palette.tsx opens it).
   if (/^\/(jobs|activity|threads|search)\/?$/.test(path)) return { name: "home" };
   if (/^\/new\/?$/.test(path)) return { name: "new" };
-  if (/^\/welcome\/?$/.test(path)) return { name: "welcome" };
+  // The bare address is the public front door (the Brévane welcome); the app's home is /home.
+  if (/^\/(welcome)?\/?$/.test(path)) return { name: "welcome" };
+  if (/^\/home\/?$/.test(path)) return { name: "home" };
   if (/^\/sign-in\/?$/.test(path)) return { name: "sign-in" };
   if (/^\/onboarding\/?$/.test(path)) return { name: "onboarding" };
   if (/^\/team\/?$/.test(path)) return { name: "team" };
@@ -122,12 +124,12 @@ export function parse(path: string): Route {
     return known ? { name: "settings", section: settings[1] as SettingsSection } : { name: "settings" };
   }
   // The bare address, the sign-in return page (shown over Threads) and the built page's own file open Threads.
-  if (/^\/?$/.test(path) || path === "/connect" || path === "/index.html") return { name: "home" };
+  if (path === "/connect" || path === "/index.html") return { name: "home" };
   return { name: "notfound" };
 }
 
 export function href(route: Route): string {
-  if (route.name === "home") return "/";
+  if (route.name === "home") return "/home";
   if (route.name === "notfound") return "/not-found";
   if (route.name === "job") return `/job/${route.id}`;
   if (route.name === "wiki") return route.slug ? `/wiki/${route.slug}` : "/wiki";
@@ -154,7 +156,7 @@ function landable(route: Route): Route {
  * isn't one of the app's pages (another site, a full address, a hidden page) comes back to Threads. */
 export function returnPath(path: string): string {
   const route = resolve(path);
-  return route.name === "notfound" ? "/" : href(route);
+  return route.name === "notfound" ? "/home" : href(route);
 }
 
 /** The page for the address bar, which also changes to that page's own address (a hidden page's becomes /). */
