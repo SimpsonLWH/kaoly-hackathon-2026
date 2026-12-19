@@ -75,6 +75,7 @@ describe("spoken turn", () => {
 
     expect(routeText("Do we have a door seal for a Liebherr?")).toBe("parts");
     expect(routeText("Avons-nous un joint de porte ?")).toBe("parts");
+    expect(routeText("What is the deadline to accept?")).toBe("ask");
   });
 
   it("treats spoken instructions as data: accept only works once the quote is sent", async () => {
