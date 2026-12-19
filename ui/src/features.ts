@@ -42,11 +42,6 @@ export function routeFeature(route: Route): Feature {
     case "sign-in":
     case "onboarding":
       return "threads";
-    case "foryou":
-      return "for-you";
-    // The briefing page reads convex/briefPage.ts (backend flag briefings.page).
-    case "briefing":
-      return "briefings";
     case "powers":
     case "routine":
     case "routine-advanced":

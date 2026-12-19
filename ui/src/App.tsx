@@ -41,8 +41,6 @@ const ToolPermissionsPage = lazy(() =>
 );
 const InboxPage = lazy(() => import("./inbox-page").then((m) => ({ default: m.InboxPage })));
 const Wiki = lazy(() => import("./wiki").then((m) => ({ default: m.Wiki })));
-const ForYou = lazy(() => import("./foryou").then((m) => ({ default: m.ForYou })));
-const BriefingPage = lazy(() => import("./foryou").then((m) => ({ default: m.BriefingPage })));
 const Powers = lazy(() => import("./powers").then((m) => ({ default: m.Powers })));
 const RoutineToolsPage = lazy(() => import("./routine-tools-page").then((m) => ({ default: m.RoutineToolsPage })));
 const RoutineHelp = lazy(() => import("./routine-help").then((m) => ({ default: m.RoutineHelp })));
@@ -202,8 +200,7 @@ function Page({ route }: { route: Route }) {
   const key =
     route.name === "routine" ||
     route.name === "routine-tools" ||
-    route.name === "routine-advanced" ||
-    route.name === "briefing"
+    route.name === "routine-advanced"
       ? `${route.name}-${route.id}`
       : route.name === "content"
         ? `content-${route.section}-${route.id ?? ""}`
@@ -226,8 +223,6 @@ function Page({ route }: { route: Route }) {
             ))}
           {route.name === "you" && <Settings section="you" />}
           {route.name === "wiki" && <Wiki slug={route.slug} />}
-          {route.name === "foryou" && <ForYou />}
-          {route.name === "briefing" && <BriefingPage id={route.id} />}
           {route.name === "powers" && <Powers tab={route.tab} />}
           {route.name === "routine" && <RoutineDetail id={route.id} />}
           {route.name === "routine-tools" && <RoutineToolsPage id={route.id} />}

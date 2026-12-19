@@ -18,7 +18,6 @@ import { ContactsMock } from "./contacts";
 import { ContentMock, serveContent } from "./content-pages";
 import { DocSharingMock } from "./doc-sharing";
 import { forYouList, forYouSummary } from "./foryou-data";
-import { ForYouMock } from "./foryou-screen";
 import { InboxMock } from "./inbox";
 import { OverlayMock } from "./overlay";
 import { PrivacyMock } from "./privacy";
@@ -69,12 +68,10 @@ function MockScreen() {
     return <ContentMock params={params} />;
   if (params.get("mock") === "thread") return <ThreadMock />;
   if (params.get("mock") === "team") return <TeamMock params={params} />;
-  if (params.get("mock") === "foryou") return <ForYouMock />;
-  if (params.get("mock") === "briefing") return <ForYouMock briefing />;
   if (params.get("mock") === "overlay") return <OverlayMock frame={Number(params.get("frame") ?? "1")} />;
   return (
     <p style={{ padding: 24 }}>
-      Unknown mock. Try ?mock=wiki, foryou, thread, team, inbox, tools, access, docs, contacts, privacy, settings,
+      Unknown mock. Try ?mock=wiki, thread, team, inbox, tools, access, docs, contacts, privacy, settings,
       library, powers, search, help or overlay.
     </p>
   );

@@ -51,9 +51,6 @@ export function screenOf(route: Route): Screen | null {
     case "routine-advanced":
     case "routine-help":
       return "routines";
-    case "foryou":
-    case "briefing":
-      return "foryou";
     default:
       return null;
   }

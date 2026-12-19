@@ -58,14 +58,6 @@ export function HomeCard({
           </ul>
         </>
       )}
-      <button type="button" className="home-card-row home-card-more" onClick={() => go({ name: "foryou" })}>
-        <span className="home-card-icon" aria-hidden="true">
-          <TIcon name="bulb" size={16} />
-        </span>
-        <span className="home-card-text">
-          <span className="home-card-title">More ideas</span>
-        </span>
-      </button>
       {problem && (
         <p className="home-card-problem" role="alert">
           {problem}

@@ -62,8 +62,6 @@ export type Route =
   | { name: "you" }
   | { name: "settings"; section?: SettingsSection }
   | { name: "wiki"; slug?: string }
-  | { name: "foryou" }
-  | { name: "briefing"; id: string }
   | { name: "powers"; tab: PowersTab }
   | { name: "routine"; id: string }
   | { name: "routine-tools"; id: string }
@@ -86,7 +84,6 @@ const REF_SETTINGS: Record<string, SettingsSection> = {
 function refAlias(path: string): Route | null {
   const p = path.replace(/\/$/, "");
   if (p === "/approvals" || p === "/approvals/history") return { name: "inbox" };
-  if (p === "/for-you") return { name: "foryou" };
   if (p === "/assistant") return { name: "home" };
   if (p === "/assistant/new") return { name: "new" };
   if (p === "/assistant/settings") return { name: "settings", section: "agent" };
@@ -129,9 +126,6 @@ export function parse(path: string): Route {
   if (teamTab?.[1]) return { name: "team", tab: teamTab[1] as TeamTab };
   if (/^\/inbox\/?$/.test(path)) return { name: "inbox" };
   if (/^\/you\/?$/.test(path)) return { name: "you" };
-  if (/^\/foryou\/?$/.test(path)) return { name: "foryou" };
-  const briefing = /^\/briefing\/([0-9a-f-]{36})\/?$/.exec(path);
-  if (briefing?.[1]) return { name: "briefing", id: briefing[1] };
   const content = /^\/(library|docs|decks|recordings|people|notifications|logs)(?:\/([A-Za-z0-9_-]{1,64}))?\/?$/.exec(
     path,
   );
@@ -176,7 +170,6 @@ export function href(route: Route): string {
   if (route.name === "routine-advanced") return `/powers/routines/${route.id}/advanced`;
   if (route.name === "team-account") return `/team/accounts/${route.id}`;
   if (route.name === "team-activity") return `/team/activity/${route.id}`;
-  if (route.name === "briefing") return `/briefing/${route.id}`;
   if (route.name === "content") return route.id ? `/${route.section}/${route.id}` : `/${route.section}`;
   return `/${route.name}`;
 }

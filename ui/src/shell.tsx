@@ -7,7 +7,6 @@ import { useOneOverlay } from "./overlay";
 import { usePowersBadge } from "./rail-badges";
 import { goIfNew, type Route, useRoute } from "./router";
 import { AccountMenu, HelpMenu, ShellDialogs } from "./shell-menus";
-import { useStore } from "./store";
 import { useTeamTab } from "./team-tab";
 
 // The frame around every page: a 56px icon rail down the left, and the page beside
@@ -27,7 +26,6 @@ export const PALETTE_EVENT = OPEN_PALETTE;
 // On a phone the bar along the bottom keeps four places and More; the rest (`more: true`) move into the More menu.
 const TOP: { route: Route; label: string; icon: GlyphName; match: Route["name"]; more?: boolean }[] = [
   { route: { name: "home" }, label: "Threads", icon: "house", match: "home" },
-  { route: { name: "foryou" }, label: "For you", icon: "bulb", match: "foryou" },
   { route: { name: "powers", tab: "routines" }, label: "Powers", icon: "bolt", match: "powers" },
   { route: { name: "wiki" }, label: "Your story", icon: "book", match: "wiki", more: true },
   { route: { name: "team" }, label: "Team", icon: "briefcase", match: "team", more: true },
@@ -41,7 +39,6 @@ export function Rail({ preview = false }: { preview?: boolean } = {}) {
   // The Team tab shows where teams are on for you: always while you are on a team, and before that unless you turned it off
   // (Settings > General > Show Team tab).
   const teamTab = useTeamTab();
-  const needs = useStore((s) => (s.dashboard?.needsYou?.length ?? 0) > 0);
   const [open, setOpen] = useState<"help" | "more" | null>(null);
   const helpBtn = useRef<HTMLButtonElement>(null);
   const moreBtn = useRef<HTMLButtonElement>(null);
@@ -82,7 +79,6 @@ export function Rail({ preview = false }: { preview?: boolean } = {}) {
                 </span>
               )}
               {t.label === "Powers" && powers.running && <span className="rail-running" aria-hidden="true" />}
-              {t.label === "For you" && needs && <span className="rail-dot" role="img" aria-label="Something new" />}
             </button>
           );
         })}

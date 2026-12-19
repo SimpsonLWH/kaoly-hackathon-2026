@@ -67,7 +67,6 @@ const KIND_LABEL: Record<string, string> = {
 
 // The pages the palette lists before you type: the main pages, every content page Split has, and Team.
 const PLACES: { label: string; icon: GlyphName; route: Route }[] = [
-  { label: "For you", icon: "bulb", route: { name: "foryou" } },
   { label: "Powers", icon: "bolt", route: { name: "powers", tab: "routines" } },
   { label: "Your story", icon: "book", route: { name: "wiki" } },
   { label: "Inbox", icon: "inbox", route: { name: "inbox" } },
