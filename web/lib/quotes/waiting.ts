@@ -66,6 +66,6 @@ export function caseInput(q: WaitingQuote) {
     `This quote was drafted on ${q.requested ?? "an unknown date"} and never sent (${q.age_days ?? "?"} days ago).`,
     `Work: ${q.work_type_label}. Branch: ${q.branch_label}. Drafted value: €${(q.value_cents / 100).toFixed(2)} excl. VAT.`,
   ];
-  lines.push("Please check it and get it ready to send.");
+  lines.push("Build a fresh repair estimate from the 2026 rate card, so it can be compared with the drafted price before it goes out.");
   return { quoteId: q.id, text: lines.join("\n"), branch: q.branch, machineHint, label: `${q.work_type_label}, ${q.branch_label}` };
 }
