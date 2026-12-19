@@ -59,6 +59,7 @@ export type Route =
   | { name: "wiki"; slug?: string }
   | { name: "content"; section: ContentSection; id?: string }
   | { name: "job"; id: string }
+  | { name: "hire-vote" }
   | { name: "notfound" };
 
 // The reference's own addresses for pages we have under another address, so a link copied from there lands on the same
@@ -109,6 +110,7 @@ export function parse(path: string): Route {
   const teamTab = /^\/team\/(org|members|chats|files|logs|settings)\/?$/.exec(path);
   if (teamTab?.[1]) return { name: "team", tab: teamTab[1] as TeamTab };
   if (/^\/inbox\/?$/.test(path)) return { name: "inbox" };
+  if (/^\/hire\/vote\/?$/.test(path)) return { name: "hire-vote" };
   const content = /^\/(docs|decks|recordings|notifications|logs)(?:\/([A-Za-z0-9_-]{1,64}))?\/?$/.exec(
     path,
   );
@@ -131,6 +133,7 @@ export function href(route: Route): string {
   if (route.name === "home") return "/home";
   if (route.name === "notfound") return "/not-found";
   if (route.name === "job") return `/job/${route.id}`;
+  if (route.name === "hire-vote") return "/hire/vote";
   if (route.name === "wiki") return route.slug ? `/wiki/${route.slug}` : "/wiki";
   if (route.name === "settings") return route.section ? `/settings/${route.section}` : "/settings";
   if (route.name === "team") return route.tab ? `/team/${route.tab}` : "/team";

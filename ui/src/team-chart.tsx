@@ -23,6 +23,8 @@ type Person = {
   service?: string;
   site?: string;
   origin_story?: string;
+  /** Hired by the vote: role title of the manager this employee sits next to. */
+  seat?: string;
 };
 
 type FeedEvent = { id: string; ts: string; actor: string; kind: string; label: string };
@@ -154,7 +156,7 @@ function buildChart(all: Person[]) {
   const heads = new Set(DEPTS.map(([role]) => role));
   const under = (p: Person): Person[] =>
     (reports.get(idOf(p)) ?? []).filter((k) => !heads.has(k.role)).flatMap((k) => [k, ...under(k)]);
-  const aiAt = (p: Person) => ai.filter((a) => AI_SEAT[a.id] === p.role);
+  const aiAt = (p: Person) => ai.filter((a) => (AI_SEAT[a.id] ?? a.seat) === p.role);
 
   const depts: Dept[] = [];
   for (const [role, title] of DEPTS) {

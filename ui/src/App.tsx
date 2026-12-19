@@ -28,6 +28,7 @@ import { TeamArea } from "./team-frame";
 import { TeamsProvider } from "./teams-context";
 import { TermsGate } from "./terms-gate";
 import { Threads } from "./threads";
+const HireVote = lazy(() => import("./hire-vote").then((m) => ({ default: m.HireVote })));
 import { AgentLogo } from "./ui";
 
 // The content screens (library, docs, decks, recordings, people) load when first opened.
@@ -213,6 +214,7 @@ function Page({ route }: { route: Route }) {
             ))}
           {route.name === "wiki" && <Wiki slug={route.slug} />}
           {route.name === "content" && <ContentPage route={route} />}
+          {route.name === "hire-vote" && <HireVote />}
           {route.name === "notfound" && <NotFound />}
         </Suspense>
       </PageBoundary>
