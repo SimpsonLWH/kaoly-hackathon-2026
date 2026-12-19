@@ -119,11 +119,7 @@ export async function brevaneSearch(text: string): Promise<Hit[]> {
       label: e.name,
       snippet: e.kind === "ai" ? `AI employee · ${e.role ?? ""}` : [e.role, e.site].filter(Boolean).join(" · "),
       route:
-        e.kind === "ai"
-          ? THREAD_OF[e.id]
-            ? { name: "job", id: THREAD_OF[e.id] as string }
-            : { name: "home" }
-          : { name: "team", tab: "org" },
+        e.kind === "ai" ? { name: "team-employee", id: e.id } : { name: "team", tab: "org" },
     }));
 
   const threads: Hit[] = [

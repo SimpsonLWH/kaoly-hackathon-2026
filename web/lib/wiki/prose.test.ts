@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getIndex } from "./index";
-import { checkProse, grantedNumbers, numbersIn, plainTitle, ungroundedNumbers } from "./prose";
+import { checkProse, grantedNumbers, headlineKey, numbersIn, plainTitle, ungroundedNumbers } from "./prose";
 import type { WikiPage } from "./types";
 
 const page: WikiPage = {
@@ -40,6 +40,8 @@ describe("prose checks", () => {
       why: "Unanswered quotes are lost work.",
     };
     expect(checkProse(ok, page, ids)).toEqual([]);
+    expect(checkProse(ok, page, ids, new Set([headlineKey(ok.headline!)])).join()).toMatch(/first 4 words match/);
+    expect(checkProse({ ...ok, bullets: [ok.bullets[0]!, ok.bullets[0]!] }, page, ids).join()).toMatch(/say the same thing/);
     expect(checkProse({ ...ok, bullets: [{ text: "sans_reponse is 1979", cites: ["F9"] }, ok.bullets[0]!] }, page, ids).join()).toMatch(/technical words.*unknown citation F9/);
   });
   it("makes plain titles", () => {

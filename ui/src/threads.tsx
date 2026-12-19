@@ -14,6 +14,7 @@ import {
 import { mascotUrl } from "./agent-accent";
 import { AgentCard } from "./agent-card";
 import { AgentFace } from "./agent-face";
+import { openEmployee } from "./employee-link";
 import { openCall } from "./voice-call";
 import { useAgentLook } from "./agent-look";
 import { useArchivedThreads } from "./data/archived";
@@ -309,8 +310,17 @@ function ThreadsSidebar({
               // The whole AI team, one small face each: no single employee is "the" assistant.
               <span style={{ display: "grid", gridTemplateColumns: "repeat(2, 28px)", gap: 0 }}>
                 {(["tom", "billing", "dispatch", "parts"] as const).map((f) => (
-                  <AgentFace
+                  // A face opens that employee's page; the rest of the card opens Threads.
+                  <span
                     key={f}
+                    style={{ display: "block", cursor: "pointer" }}
+                    title="Open their page"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openEmployee(f);
+                    }}
+                  >
+                  <AgentFace
                     face={f}
                     size={28}
                     badge={false}
@@ -324,6 +334,7 @@ function ThreadsSidebar({
                       />
                     }
                   />
+                  </span>
                 ))}
               </span>
             )}

@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 // state the server reports, an approval it owns is pending, or it was just approved. The faces read this; nothing here
 // starts an action, so a face never shows work that did not happen.
 
-export type FaceKey = "tom" | "billing" | "dispatch" | "parts";
+export type FaceKey = "tom" | "billing" | "dispatch" | "parts" | "collections" | "renewals";
 export type Mood = "idle" | "working" | "waiting" | "happy" | "talking" | "listening";
 
 const BY_ID: Record<string, FaceKey> = {
@@ -12,12 +12,16 @@ const BY_ID: Record<string, FaceKey> = {
   emp_billing_01: "billing",
   emp_dispatch_01: "dispatch",
   emp_parts_01: "parts",
+  emp_collections_01: "collections",
+  emp_renewals_01: "renewals",
 };
 const BY_NAME: Record<string, FaceKey> = {
   tom: "tom",
   "billing chaser": "billing",
   dispatch: "dispatch",
   "parts coordinator": "parts",
+  "collections assistant": "collections",
+  "renewals assistant": "renewals",
 };
 
 /** The face for an employee id or name; null for a person. */
@@ -37,10 +41,10 @@ const WORKING_QUOTE = new Set(["new", "triaging"]);
 const WAITING_QUOTE = new Set(["ready_for_review", "blocked_chasing"]);
 const DONE_QUOTE = new Set(["approved", "sent", "accepted"]);
 
-const inflight: Record<FaceKey, number> = { tom: 0, billing: 0, dispatch: 0, parts: 0 };
-const happyUntil: Record<FaceKey, number> = { tom: 0, billing: 0, dispatch: 0, parts: 0 };
-const talking: Record<FaceKey, boolean> = { tom: false, billing: false, dispatch: false, parts: false };
-const listening: Record<FaceKey, boolean> = { tom: false, billing: false, dispatch: false, parts: false };
+const inflight: Record<FaceKey, number> = { tom: 0, billing: 0, dispatch: 0, parts: 0, collections: 0, renewals: 0 };
+const happyUntil: Record<FaceKey, number> = { tom: 0, billing: 0, dispatch: 0, parts: 0, collections: 0, renewals: 0 };
+const talking: Record<FaceKey, boolean> = { tom: false, billing: false, dispatch: false, parts: false, collections: false, renewals: false };
+const listening: Record<FaceKey, boolean> = { tom: false, billing: false, dispatch: false, parts: false, collections: false, renewals: false };
 const quotes = new Map<string, string>();
 let pendingOwners = new Set<FaceKey>();
 

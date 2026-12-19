@@ -8,6 +8,8 @@ import path from "node:path";
 import type { SourceRef } from "../../lib/contract";
 import type { WikiContradiction, WikiFact, WikiIndex, WikiPage, WikiPageType } from "../../lib/wiki/types";
 import { daysBetween, eur, median, parseCsv, pct, toCents, toIsoDate, toMinutes, toNum } from "../../lib/wiki/parse";
+import { loadRaw } from "../../lib/evidence/raw";
+import { findUnbilledCandidates } from "../../lib/evidence/facts";
 
 // ---------- setup ----------
 function findRoot(): string {
@@ -24,6 +26,7 @@ const OUT = path.join(ROOT, "web", "data", "wiki", "index.json");
 const EXPORT_DATE = "2026-12-01";
 const CUTOFF_6W = "2026-10-20"; // six weeks before export: contract terms say older uninvoiced reports are never invoiced
 const APP_DATE = "2025-06-02";
+const eurExact = (cents: number) => `€${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const TOM = "emp_tom_01";
 const BILL = "emp_billing_01";
@@ -421,11 +424,13 @@ function contradiction(slug: string, title: string, c: WikiContradiction, employ
   p.related = ["topic-quotes", "contradiction-quote-turnaround"];
   const recent = sent.filter((s) => s.d.date_demande >= "2026-07-01").map((s) => s.days);
   const early = sent.filter((s) => s.d.date_demande < "2025-07-01").map((s) => s.days);
+  const allDays = sent.map((s) => s.days);
+  const within2 = allDays.filter((x) => x <= 2).length;
   contradiction("quote-turnaround", "Quote turnaround: '48 hours' vs data", {
     claim: "Quotes used to go out in 2 days / 48 hours; now closer to a week.",
     claimed_by: "Sales Director (CODIR 17 Sep 2026) and field sales rep (interview 12)",
     claim_sources: [docRef("context-en/documents/cr_codir_2026-09-17.md", "we used to be at 2 days"), docRef("context-en/entretiens/12_commercial_terrain.md", "Our quotes go out in 48 hours")],
-    finding: `Median request→sent was ${median(early)} days for requests Dec 2024-Jun 2025 (n=${early.length}) and ${median(recent)} days for requests since Jul 2026 (n=${recent.length}); only ${pct(early.filter((x) => x <= 2).length, early.length)} of early quotes went out within 2 days.`,
+    finding: `Median request→sent is ${median(allDays)} days over ${allDays.length.toLocaleString("en-US")} sent quotes; only ${(Math.round((within2 / allDays.length) * 1000) / 10).toFixed(1)}% (${within2.toLocaleString("en-US")} of ${allDays.length.toLocaleString("en-US")}) went out within 2 days. By request date: median ${median(early)} days Dec 2024-Jun 2025, ${median(recent)} days since Jul 2026.`,
     finding_sources: [ref(F.devis, "cols:date_demande,date_envoi", "median by period")],
     verdict: (median(early) ?? 0) > 2 ? "contradicted" : (median(recent) ?? 0) >= 5 ? "supported" : "partly_supported",
   }, [TOM], ["quotes", "delay"]);
@@ -478,14 +483,10 @@ function contradiction(slug: string, title: string, c: WikiContradiction, employ
 
 // ---------- billing ----------
 const unbilled: { branch: "paris" | "lyon"; id: string; cents: number; type: string; date: string; client: string }[] = [];
-for (const v of intIdf) {
-  const d = toIsoDate(v.debut_intervention) ?? toIsoDate(v.date_demande)!;
-  if (v.statut !== "terminee" || v.contrat_id || d >= CUTOFF_6W) continue;
-  if (!["depannage", "revisite", "controle_etancheite"].includes(v.type) || invIdfByVisit.has(v.intervention_id)) continue;
-  const mins = Number(v.duree_sur_site_min) || null;
-  const cents = v.type === "controle_etancheite" ? RATE.paris.leak : (v.type === "depannage" ? RATE.paris.travel : 0) + labourCents(mins, RATE.paris.hour) + partsSellCents(v.intervention_id);
-  unbilled.push({ branch: "paris", id: v.intervention_id, cents, type: v.type, date: d, client: v.client_ref });
-}
+// Paris: the canonical evidence method (web/lib/evidence/facts.ts, fact unbilled_63k in the evidence manifest),
+// so the wiki shows the same 484 visits and amount as the app.
+const unbilledIdf = findUnbilledCandidates(loadRaw(DATA));
+for (const c of unbilledIdf.candidates) unbilled.push({ branch: "paris", id: c.intervention_id, cents: c.value_cents, type: c.type, date: c.date, client: c.client_ref });
 for (const v of intLyon) {
   const d = toIsoDate(v["Date interv"]) ?? toIsoDate(v["Date demande"]);
   if (!d || v.Etat !== "TERMINEE" || d >= CUTOFF_6W) continue;
@@ -498,7 +499,8 @@ for (const v of intLyon) {
   for (const b of ["paris", "lyon"] as const) {
     const xs = unbilled.filter((u) => u.branch === b);
     const file = b === "paris" ? F.intIdf : F.intLyon;
-    fact(p, `${b === "paris" ? "Paris" : "Lyon"}: ${xs.length} completed out-of-contract visits (${count(xs, (u) => u.type).map(([k, n]) => `${k} ${n}`).join(", ")}) dated before ${CUTOFF_6W} have no invoice. Estimated value at rate card: ${eur(sum(xs.map((u) => u.cents)))} HT.`, [ref(file, "statut=terminee, no contract, no matching invoice", "join to invoices on intervention_id / Réf. bon"), ref(b === "paris" ? F.facIdf : F.facLyon, b === "paris" ? "col:intervention_id" : "col:Réf. bon"), ...rateRefs, ...sample(xs, 3).map((u) => ref(file, u.id))], sum(xs.map((u) => u.cents)), "cents");
+    if (b === "paris") fact(p, `Paris: ${xs.length} completed out-of-contract visits (${count(xs, (u) => u.type).map(([k, n]) => `${k} ${n}`).join(", ")}) dated before ${CUTOFF_6W} have no invoice after conservative offsets (no contract on the visit, machine or customer; no unlinked invoice for the customer within 60 days; unresolved visits dropped). Estimated value at the 2026 rate card: ${eurExact(sum(xs.map((u) => u.cents)))} excl. VAT.`, [ref(file, "statut=terminee, no contract, no matching invoice, offsets", "evidence manifest fact unbilled_63k"), ref(F.facIdf, "col:intervention_id"), ...rateRefs, ...sample(xs, 3).map((u) => ref(file, u.id))], sum(xs.map((u) => u.cents)), "cents");
+    else fact(p, `Lyon: ${xs.length} completed out-of-contract job sheets (${count(xs, (u) => u.type).map(([k, n]) => `${k} ${n}`).join(", ")}) dated before ${CUTOFF_6W} have no invoice with the same job number. No amount is given: many Lyon invoices have no job number, so this count is an upper bound.`, [ref(file, "Etat=TERMINEE, no contract, no matching invoice", "join to invoices on Réf. bon"), ref(F.facLyon, "col:Réf. bon"), ...sample(xs, 3).map((u) => ref(file, u.id))], xs.length, "count");
     const byY = count(xs, (u) => u.date.slice(0, 4));
     fact(p, `${b === "paris" ? "Paris" : "Lyon"} unbilled visits by year: ${byY.map(([y, n]) => `${y} ${n}`).join(", ")}.`, [ref(file, "computed")]);
   }
@@ -513,12 +515,12 @@ for (const v of intLyon) {
   const replaced = intIdf.filter((v) => v.resultat === "resolu" && /remplac|chang/i.test(v.compte_rendu) && refRe.test(v.compte_rendu) && !partsByVisit.has(v.intervention_id));
   fact(p, `${replaced.length} resolved Paris visits say a part was replaced (ref in the report) but have no row in pieces_utilisees, so the part may not reach the invoice.`, [ref(F.intIdf, "col:compte_rendu", "regex replaced + REF"), ref(F.pieces, "col:intervention_id"), ...sample(replaced, 3).map((v) => ref(F.intIdf, v.intervention_id))], replaced.length, "count");
   p.related = ["topic-invoices", "contradiction-bill-everything", "topic-contracts"];
-  const all = sum(unbilled.map((u) => u.cents));
+  const paris = unbilled.filter((u) => u.branch === "paris");
   contradiction("bill-everything", "'We bill everything we do' vs unbilled visits", {
     claim: "I'm sure we bill everything we do. The technicians have work orders, the work orders go to billing.",
     claimed_by: "CEO (interview 01)",
     claim_sources: [docRef("context-en/entretiens/01_presidente.md", "I'm sure we bill everything")],
-    finding: `${unbilled.length} completed out-of-contract visits older than six weeks have no invoice (Paris ${unbilled.filter((u) => u.branch === "paris").length}, Lyon ${unbilled.filter((u) => u.branch === "lyon").length}), about ${eur(all)} HT at the 2026 rate card.`,
+    finding: `${paris.length} completed out-of-contract Paris visits older than six weeks have no invoice after conservative offsets: ${eurExact(sum(paris.map((u) => u.cents)))} excl. VAT at the 2026 rate card. Lyon is not valued (many Lyon invoices have no job number).`,
     finding_sources: [ref(F.intIdf, "computed"), ref(F.intLyon, "computed"), ref(F.facIdf, "col:intervention_id"), ref(F.facLyon, "col:Réf. bon"), ...rateRefs],
     verdict: unbilled.length > 50 ? "contradicted" : "supported",
   }, [BILL], ["billing", "unbilled"]);

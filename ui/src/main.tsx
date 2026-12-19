@@ -63,6 +63,21 @@ if (mock) {
       </StrictMode>,
     ),
   );
+} else if (location.pathname === "/court" || location.pathname === "/clerk") {
+  // The court scene and its clerk console: no sign-in and no app, only the stage. Kept out of search.
+  const robots = document.createElement("meta");
+  robots.name = "robots";
+  robots.content = "noindex";
+  document.head.append(robots);
+  const clerk = location.pathname === "/clerk";
+  void (clerk ? import("./court-clerk") : import("./court-stage")).then((m) => {
+    const Page = "CourtClerk" in m ? m.CourtClerk : m.CourtStage;
+    root.render(
+      <StrictMode>
+        <Page />
+      </StrictMode>,
+    );
+  });
 } else if (route.name === "welcome") {
   // The public front door, at /welcome. The app itself is at every other address.
   // The hero's texture starts downloading now, alongside the landing's code, rather than once the page has drawn.

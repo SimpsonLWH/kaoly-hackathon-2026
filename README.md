@@ -1,16 +1,20 @@
 # Kaoly: Brévane 2.0, an AI team that works without new hires
 
-> **One-line pitch:** Brévane is under court safeguard and may not hire, so Kaoly gives it four AI employees (Tom for repair quotes, a Billing chaser, Dispatch and a Parts coordinator) that do the dropped work, and a human says yes before anything goes out.
+**Demo video:** TODO_DEMO_LINK
+
+> **One-line pitch:** Brévane can't hire anyone, so it hires software.
+
+Brévane is under court safeguard and may not hire. Kaoly gives it four AI employees: Tom for repair quotes, a Billing chaser, Dispatch and a Parts coordinator. Each does work that people drop. A human says yes before anything goes out.
 
 | Field | Details |
 |---|---|
-| **Team Name** | TODO_TEAM_NAME |
+| **Team Name** | Edina |
 | **Builders (2)** | Ash Thapa · Lewis |
-| **Live Frontend / App URL (1-Click Testable)** | **[https://kaoly-brevane.vercel.app](https://kaoly-brevane.vercel.app)** |
+| **Live Frontend / App URL (1-Click Testable)** | **[https://kaoly-brevane.vercel.app/](https://kaoly-brevane.vercel.app/)** |
 | **Demo Link** | TODO_DEMO_LINK |
-| **AI Agent Orchestration Chart** | **Embedded below** ([PNG download](./assets/orchestration.png) · [SVG download](./assets/orchestration.svg) · [Mermaid source](./assets/orchestration.mmd)) *(+ uploaded separately on BuilderBase)* |
+| **AI Agent Orchestration Chart** | **Embedded below** ([PNG](./assets/orchestration.png) · [SVG](./assets/orchestration.svg) · [Mermaid source](./assets/orchestration.mmd)) *(+ uploaded separately on BuilderBase)* |
 
-![AI agent orchestration chart: raw French data and English context go to research agents, then a shared contract, then 14 parallel workers in git worktrees on the local Mac plus two Boat VM jobs, then integration merges, adversarial QA and red-team, then Vercel](./assets/orchestration.png)
+![AI agent orchestration chart in three lanes: research and data, build, runtime](./assets/orchestration.png)
 
 > **Judge 1-Click Access:** No login. Open the live URL and click **"Your bakery freezer died. Ask Tom."** at the top of the page.
 
@@ -30,10 +34,11 @@
 
 - **Target Human User:** The Brévane staff who already do this work: the three sales administration assistants who write quotes, the dispatchers in Paris and Lyon, and the CEO who must show the court a plan. The judge plays a bakery owner whose freezer died.
 - **What We Discovered in Brévane's Data** (each figure is in the app's evidence manifest, [`web/data/evidence/manifest.json`](./web/data/evidence/manifest.json), and is recomputed from the raw files by the verify script):
-  - **Quotes are slow.** Median time from request to sent quote is **6 days** over **4,830** sent quotes (`commerce/devis.csv`). This is time to send, not time to acceptance.
-  - **A finished quote was never sent.** Quote **DV26-01439** (Gennevilliers, **€8,242.09 HT**, requested 2 October 2026) has status `a_envoyer` and no send date.
-  - **Jobs wait for parts that may be in stock.** **43** jobs in the 1 to 5 December plan wait for a part (`interventions/interventions_planifiees.csv`). For **15** of them, the same branch depot lists that exact part with stock above zero (`stock/stock_magasins.csv`). Quantity and reservations are not checked, so each one is a lead for a human to check.
-  - **Bills are late.** **€1,935,921.89 TTC** of invoices are overdue at the export date (Paris Sage + Lyon EBP).
+  - **Quotes are slow.** 6 days median from request to sent quote, over 4,830 sent quotes (`commerce/devis.csv`). Only 17.3% (834 of 4,830) went out within 2 days. This is time to send, not time to acceptance.
+  - **Drafted quotes were never sent.** 34 quotes have status `a_envoyer` and no send date: €527,644.71 HT face value. Face value is not cash and not lost revenue. Example: **DV26-01439** (Gennevilliers, **€8,242.09 HT**, requested 2 October 2026, linked to visit INT-IDF-2026-15304).
+  - **Finished visits are not invoiced.** 484 completed out-of-contract Paris visits older than six weeks have no invoice: **€119,710.15 excl. VAT** at the 2026 rate card. Method: no contract on the visit, machine or customer; no unlinked invoice for the customer 0-60 days later; unresolved and duplicate visits dropped. Lyon is not valued, because many Lyon invoices carry no job number.
+  - **Jobs wait for parts that may be in stock.** 43 jobs in the 1-5 December plan wait for a part. For 15, the same branch depot lists that exact part in stock (`stock/stock_magasins.csv`). Reservations are not in the data, so a human checks the shelf first.
+  - **Bills are late.** €1.94M (€1,935,921.89 incl. VAT) of invoices are overdue at the export date. This money is already billed. It is a separate category from unbilled work and is never added to it.
   - **Managers and data disagree.** The company brain lists **16** contradictions between what staff said in interviews and what the exports show (for example the quote-speed claim).
 - **Why Current Tools Fail Them:** Paris runs Sellsy, Sage and a field app. Lyon runs EBP and paper. A new dashboard is one more tool for people who already have too much work. A chatbot answers, but nobody takes the job. The fix must be a worker who does the job and asks for a yes, inside one screen.
 
@@ -51,7 +56,7 @@
 
 ## 3. Live Proof & How to Test in 60 Seconds
 
-Open **[https://kaoly-brevane.vercel.app](https://kaoly-brevane.vercel.app)** and do this:
+Open **[https://kaoly-brevane.vercel.app/](https://kaoly-brevane.vercel.app/)** and do this:
 
 1. **Click / Try:** `Your bakery freezer died. Ask Tom.` (top of the page).
 2. **Observe:** On the home screen, a new card says *"Quote for a bakery: freezer room repair. Tom needs your OK"* with the amount and *3 sources*. Open the team activity to see Tom's steps: case opened, rate card and past breakdown visits checked, missing part found, internal question, quote drafted.
@@ -68,9 +73,9 @@ Then try:
 
 - **Immediate Impact for Brévane 2.0:**
   - **On Monday** Brévane gets four AI employees on work its people drop: quotes, unbilled visits, bookings and parts blocks. Staff approve from one screen. No new software for technicians.
-  - **Cost (team estimate, shown in the app's cost panel, all HT):** €470 a month to run all four roles (model API €400, hosting €50, email €20) plus €3,000 setup. Total for 12 months: **€8,640**, below the court's €10k approval line. These are estimates, not vendor quotes.
+  - **Price (shown in the app's cost panel, HT):** €250 a month per software subscription. Three subscriptions (Tom, Billing chaser, Dispatch) cost **€9,000 a year**. That fits under the scenario's €10k figure. The Parts coordinator is the next hire.
   - **For scale, not a saving:** one sales administration assistant (quotes) costs **€38-42k a year** fully loaded (band in `rh/salaries.csv`). The board denied that hire in November.
-  - **Why the CEO can sign:** no hire, no layoff, every outbound step has a human approver, and the 12-month cost estimate stays under the €10k line. We do not claim any amount of cash recovered. The app counts approved quotes and invoice drafts, not cash.
+  - **Why the CEO can sign:** no hire, no layoff, every outbound step has a human approver, and €9,000 a year fits under the scenario's €10k figure. We do not claim that the administrator's approval is not needed. We do not claim any amount of cash recovered. The app counts approved quotes and invoice drafts, not cash.
 - **Beyond Brévane (Kaoly / Real SMB Scale):** Most European service SMBs run on scattered tools and a shared inbox. The same steps repeat: read the exports, find the job nobody owns, give it to a named AI employee with a clear job, its sources and a human approver. We have not set a price and do not claim proven demand.
 
 ---
@@ -85,64 +90,62 @@ Download: [PNG](./assets/orchestration.png) · [SVG](./assets/orchestration.svg)
 <summary>Mermaid source (renders on GitHub)</summary>
 
 ```mermaid
-flowchart LR
-    RAW["Raw French data<br/>20 CSV/JSONL exports<br/>13 memos, 15 interviews"]
-    CTX["English context<br/>translated memos and interviews<br/>rules, scoring"]
-    RES["Research agents<br/>Claude Opus 5.5<br/>data profiling, leakage analysis,<br/>claim vs data checks"]
-    CON["Shared contract<br/>one schema module, event store,<br/>approval queue, money ledger"]
-    RAW --> RES
-    CTX --> RES
-    RES --> CON
-    subgraph MAC["Local Mac: parallel workers, one git worktree each (Claude Opus 5.5)"]
-        direction TB
-        W1["foundation"] 
-        W2["data"]
-        W3["tom"]
-        W4["email"]
-        W5["billing"]
-        W6["parts-dispatch"]
-        W7["court"]
-        W8["wiki"]
-        W9["voice"]
-        W10["guard"]
-        W11["UI wiring"]
-        W12["visi faces"]
-        W13["call popup"]
-        W14["streaming"]
+flowchart TB
+    subgraph L1["Lane 1 · Research and data"]
+        direction LR
+        RAW["Raw French data<br/>20 CSV/JSONL exports"]
+        CTX["English memos<br/>and interviews"]
+        RES["Research agents<br/>Claude Opus 5.5"]
+        EVD["Evidence manifest<br/>+ verify script"]
+        RAW --> RES
+        CTX --> RES
+        RES --> EVD
     end
-    subgraph BOAT["Boat VMs"]
-        direction TB
-        V1["Submission draft"]
-        V2["QA suite"]
+
+    subgraph L2["Lane 2 · Build"]
+        direction LR
+        CON["Shared contract<br/>schema, event store,<br/>approval queue, ledger"]
+        WRK["Parallel workers<br/>one git worktree each<br/>local Mac + Boat VMs"]
+        INT["Integration merges<br/>one branch at a time"]
+        QA["Adversarial QA<br/>+ red-team"]
+        VER["Vercel"]
+        CON --> WRK --> INT --> QA --> VER
+        QA -->|"fix and re-merge"| INT
     end
-    CON --> W1 & W2 & W3 & W4 & W5 & W6 & W7
-    CON --> W8 & W9 & W10 & W11 & W12 & W13 & W14
-    CON --> V1
-    INT["Integration merges"]
-    QA["Adversarial QA + red-team"]
-    DEP["Vercel fra1 + Upstash Redis"]
-    W1 & W2 & W3 & W4 & W5 & W6 & W7 --> INT
-    W8 & W9 & W10 & W11 & W12 & W13 & W14 --> INT
-    V1 --> INT
-    INT --> V2
-    INT --> QA
-    V2 --> QA
-    QA -->|"fix and re-merge"| INT
-    QA --> DEP
-    subgraph RUN["Models inside the live app"]
-        M1["claude-sonnet-5-5"]
-        M2["claude-haiku-4-5 in ElevenLabs agent"]
-        M3["ElevenLabs Scribe + TTS"]
+
+    subgraph L3["Lane 3 · Runtime"]
+        direction LR
+        IN["Visitor / judge<br/>email · voice"]
+        API["Next.js API on Vercel<br/>+ Upstash Redis"]
+        EMP["AI employees<br/>Tom · Billing chaser<br/>Dispatch · Parts coordinator"]
+        APR["Approval queue<br/>human says yes"]
+        LED["Ledger / counter"]
+        IN --> API --> EMP --> APR --> LED
+        CL["Claude"]
+        CL -.->|"optional Claude pass (intake + phrasing), deterministic rules fallback"| EMP
     end
-    DEP --- RUN
+    L1 -->|"verified facts"| L2
+    L2 -->|"deploy"| L3
+
+    classDef src fill:#f3ede6,stroke:#5b4636,color:#1f1a16
+    classDef work fill:#ffffff,stroke:#8a6a4a,color:#1f1a16
+    classDef ship fill:#5b4636,stroke:#3a2c22,color:#ffffff
+    classDef model fill:#f6f1fb,stroke:#6a4a8a,color:#1f1a16
+    class RAW,CTX,RES,EVD src
+    class CON,WRK,INT,QA,IN,API,EMP,APR,LED work
+    class VER ship
+    class CL model
+    style L1 fill:#faf7f2,stroke:#8a6a4a
+    style L2 fill:#f4f8fb,stroke:#3d6a8a
+    style L3 fill:#faf7fd,stroke:#6a4a8a
 ```
 
 </details>
 
 **Key AI Workflow Choices (3 bullets max):**
-- **Models & Roles:** Claude Opus 5.5 in Claude Code did the research and wrote all code. Inside the live app, `claude-sonnet-5-5` reads Tom's emails (intent), writes Company brain answers and wiki prose, and turns writing samples into writing styles. The ElevenLabs voice agent runs `claude-haiku-4-5` for fast spoken turns, with ElevenLabs Scribe (speech to text) and TTS. Ash and Lewis chose the product, the design and the checks, and tested.
+- **Models & Roles:** Claude Opus 5.5 in Claude Code did the research and wrote all code. Inside the live app, `claude-sonnet-5-5` reads Tom's emails (intent), writes Company brain answers and wiki prose, and turns writing samples into writing styles. The ElevenLabs voice agent runs `claude-haiku-4-5` for fast spoken turns, with ElevenLabs Scribe (speech to text) and TTS. Each AI employee runs on deterministic rules (rate card, joins, state machine); an optional Claude pass reads intake text and phrases replies, and the rules still give the result if Claude fails. Ash and Lewis chose the product, the design and the checks, and tested.
 - **Orchestration / Parallelism:** Research agents first produced the evidence and a shared contract (one schema module, event store, approval queue, money ledger). Then 14 workers ran in parallel, each on its own git worktree and branch (`work/foundation`, `work/tom`, `work/email`, `work/wiki`, `work/guard`, `work/call` and others). Boat VMs wrote the first submission draft and ran a QA suite on a clean checkout. One lead session merged branches one at a time.
-- **Verification Loop:** 218 vitest tests in 22 files (state machine, email guards, approvals, voice tools, 27 red-team tests). The evidence manifest is recomputed from the raw French files by `web/scripts/evidence/verify.ts`, which fails on any difference. A figure from our first research that did not reproduce (an unbilled-work estimate) is marked `not_reproduced` in the manifest and is not used in this README. Adversarial QA tried double approval, cross-session leaks and prompt injection before each deploy.
+- **Verification Loop:** 221 vitest tests in 23 files (state machine, email guards, approvals, voice tools, 27 red-team tests). The evidence manifest is recomputed from the raw French files by `web/scripts/evidence/verify.ts`, which fails on any difference. `web/scripts/evidence/canonical.ts` checks every number in this README against the raw files and fails on any mismatch. Early unbilled estimates that did not reproduce were removed. Adversarial QA tried double approval, cross-session leaks and prompt injection before each deploy.
 
 ---
 
@@ -183,7 +186,8 @@ flowchart LR
 ### Reproduce
 
 ```sh
-cd web && npm ci && npx vitest run              # 218 tests
+cd web && npm ci && npx vitest run              # 221 tests
 npx -y tsx web/scripts/evidence/verify.ts       # from repo root: recompute every fact, exit 1 on any difference
+npx -y tsx web/scripts/evidence/canonical.ts    # check every README number against the raw files
 python3 scripts/check_submission.py --url https://kaoly-brevane.vercel.app
 ```

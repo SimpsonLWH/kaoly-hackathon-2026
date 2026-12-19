@@ -1,7 +1,7 @@
 import type { SourceRef } from "../contract";
 import { getIndex, getPage, searchWiki } from "./index";
 import type { WikiPage } from "./types";
-import { NEVER, block, checkOutput, dataRule, redactContacts } from "../guard";
+import { MONEY_RE, NEVER, block, checkOutput, dataRule, redactContacts } from "../guard";
 
 export interface WikiAnswer {
   question: string;
@@ -97,12 +97,32 @@ export function dedupeMarks(text: string): string {
   return text.replace(/(\[[a-z0-9_-]+#\d+\])(?:\s*\1)+/g, "$1");
 }
 
-function prepare(question: string, opts: { employee?: string; limit?: number }) {
+/** Options for one ask. An AI employee's page passes its own data pages, prompt, starters and the amounts it may repeat. */
+export interface AskOpts {
+  employee?: string;
+  limit?: number;
+  fetchImpl?: typeof fetch;
+  /** Pages built from the employee's own data and feed; always in the context, before the wiki matches. */
+  extraPages?: WikiPage[];
+  system?: string;
+  starters?: string[];
+  /** Amounts the answer may contain; any other amount fails the output check. */
+  allowedAmounts?: string[];
+}
+
+function prepare(question: string, opts: AskOpts) {
   const small = isSmallTalk(question);
-  const starters = isFrench(question) ? STARTERS.fr : STARTERS.en;
-  const { hits, pages, broad } = small
+  const starters = opts.starters ?? (isFrench(question) ? STARTERS.fr : STARTERS.en);
+  const found = small
     ? { hits: [], pages: [getPage("company")].filter((p): p is WikiPage => !!p), broad: true }
     : pagesFor(question, opts);
+  const extra = opts.extraPages ?? [];
+  const hits = found.hits;
+  const pages = extra.length ? [...extra, ...found.pages.slice(0, 3)] : found.pages;
+  const broad = extra.length ? small : found.broad;
+  // Amounts on any page in the context may be repeated; the caller's list adds its own.
+  const pageAmounts = () => pages.flatMap((p) => p.facts.flatMap((f) => f.text.match(MONEY_RE) ?? []));
+  const checks = { maxChars: 1500, allowLinks: true, allowedAmounts: opts.allowedAmounts && [...opts.allowedAmounts, ...pageAmounts()] };
   const pageList = pages.map((p) => ({ slug: p.slug, title: p.title, summary: p.summary }));
   const ask = isFrench(question) ? "Vous pouvez demander :" : "You can ask:";
   const withStarters = (text: string) => (small || broad ? `${text}\n\n${ask}\n${starters.map((s) => `- ${s}`).join("\n")}` : text);
@@ -113,14 +133,18 @@ function prepare(question: string, opts: { employee?: string; limit?: number }) 
       : "Hello! I answer questions about Brévane, from its data and interviews.";
     const text = small
       ? hello
-      : hits.length
+      : extra.length
+        ? [extra[0]!.summary, ...extra[0]!.facts.slice(0, 2).map((f) => `${f.text} [${f.id}]`)].join("\n")
+        : hits.length
         ? hits.slice(0, 3).map((h) => `${h.title}: ${h.summary}`).join("\n")
         : `${isFrench(question) ? "Je n'ai pas trouvé de réponse précise. En bref :" : "I could not find an exact answer. In short:"} ${overview?.summary ?? ""}`.trim();
     return {
       question,
       mode: "retrieval_only",
       answer: withStarters(redactContacts(text, COMPANY_DOMAINS)),
-      citations: hits.flatMap((h) => h.matched_facts.slice(0, 2).map((f) => ({ slug: h.slug, title: h.title, fact_id: f.id, sources: f.sources }))),
+      citations: extra.length && !small
+        ? extra[0]!.facts.slice(0, 2).map((f) => ({ slug: extra[0]!.slug, title: extra[0]!.title, fact_id: f.id, sources: f.sources }))
+        : hits.flatMap((h) => h.matched_facts.slice(0, 2).map((f) => ({ slug: h.slug, title: h.title, fact_id: f.id, sources: f.sources }))),
       pages: pageList,
       suggestions: small || broad ? starters : [],
     };
@@ -140,7 +164,7 @@ function prepare(question: string, opts: { employee?: string; limit?: number }) 
       max_tokens: 4000,
       output_config: { effort: "low" },
       ...(stream ? { stream: true } : {}),
-      system: WIKI_SYSTEM,
+      system: opts.system ?? WIKI_SYSTEM,
       messages: [{ role: "user", content: `${context(pages)}\n\n${block("untrusted_question", question, 500)}` }],
     }),
   });
@@ -157,12 +181,12 @@ function prepare(question: string, opts: { employee?: string; limit?: number }) 
       suggestions: small || broad ? starters : [],
     };
   };
-  return { small, broad, pages, fallback, request, finish };
+  return { small, broad, pages, fallback, request, finish, checks };
 }
 
 /** Answer a question grounded only on wiki pages. Uses Claude when ANTHROPIC_API_KEY is set, else a plain answer from the pages. */
-export async function askWiki(question: string, opts: { employee?: string; limit?: number; fetchImpl?: typeof fetch } = {}): Promise<WikiAnswer> {
-  const { small, broad, pages, fallback, request, finish } = prepare(question, opts);
+export async function askWiki(question: string, opts: AskOpts = {}): Promise<WikiAnswer> {
+  const { small, broad, pages, fallback, request, finish, checks } = prepare(question, opts);
   const key = process.env.ANTHROPIC_API_KEY?.trim();
   if (!key || !pages.length) return fallback();
   try {
@@ -172,7 +196,7 @@ export async function askWiki(question: string, opts: { employee?: string; limit
     if (body.stop_reason === "refusal") { log("fallback", "reason=refusal"); return fallback(); }
     const raw = capUnits(dedupeMarks((body.content ?? []).filter((c) => c.type === "text").map((c) => c.text).join("").trim()));
     if (!raw) { log("fallback", `reason=empty stop=${body.stop_reason}`); return fallback(); }
-    const violations = checkOutput(raw, { maxChars: 1500, allowLinks: true });
+    const violations = checkOutput(raw, checks);
     if (violations.length) { log("fallback", `reason=post_check ${violations.join(",")}`); return fallback(); }
     log("model", `stop=${body.stop_reason} small=${small} broad=${broad}`);
     return finish(raw);
@@ -195,9 +219,9 @@ const SENTENCE_END = /[.!?]+(?:\s*\[[a-z0-9_-]+#\d+\])*(?=[ \t])|\n/;
  * checked with everything sent before it, and only then sent. A failed check replaces the answer with the safe one. */
 export async function* askWikiStream(
   question: string,
-  opts: { employee?: string; limit?: number; fetchImpl?: typeof fetch } = {},
+  opts: AskOpts = {},
 ): AsyncGenerator<WikiStreamEvent> {
-  const { small, broad, pages, fallback, request, finish } = prepare(question, opts);
+  const { small, broad, pages, fallback, request, finish, checks } = prepare(question, opts);
   const key = process.env.ANTHROPIC_API_KEY?.trim();
   if (!key || !pages.length) {
     yield { type: "done", answer: fallback() };
@@ -209,7 +233,7 @@ export async function* askWikiStream(
   // Checks one sentence with what was sent; the text to send, or null when the guard said no.
   const pass = (sentence: string): string | null => {
     const next = dedupeMarks(sent + sentence);
-    if (checkOutput(next, { maxChars: 1500, allowLinks: true }).length) return null;
+    if (checkOutput(next, checks).length) return null;
     const add = next.slice(sent.length);
     sent = next;
     return add;

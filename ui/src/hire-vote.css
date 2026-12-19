@@ -1,0 +1,20 @@
+/* The hire vote. Cards reuse the org chart's card (.chart-card); 8px grid. */
+.hire-lede { margin: -8px 0 24px; max-width: 640px; font: 400 14px/21px var(--font); color: var(--text-secondary); }
+.hire-problem { margin: 0 0 16px; font: 400 14px/21px var(--font); color: var(--text-secondary); }
+.hire-choices { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.hire-choice { gap: 12px; }
+.hire-choice-top { display: flex; align-items: center; gap: 12px; }
+.hire-headline { margin: 0; font: 600 16px/24px var(--font); letter-spacing: -0.01em; }
+.hire-bar { height: 8px; border-radius: 999px; background: var(--fill-subtle); overflow: hidden; }
+.hire-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--text-accent); transition: width 0.4s ease; }
+.hire-count { font: 400 12px/18px var(--font); color: var(--text-secondary); }
+.hire-mine, .hire-won { box-shadow: var(--team-card-ring), 0 0 0 2px var(--text-accent); }
+.hire-close { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; flex-wrap: wrap; }
+.hire-spec { margin-top: 24px; gap: 16px; }
+.hire-dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; font: 400 14px/21px var(--font); }
+.hire-dl dt { color: var(--text-secondary); }
+.hire-dl dd { margin: 0; }
+@media (max-width: 600px) {
+  .hire-dl { grid-template-columns: 1fr; gap: 4px; }
+  .hire-dl dd { margin-bottom: 8px; }
+}

@@ -1,0 +1,16 @@
+.waiting-page { display: grid; gap: 16px; }
+.waiting-sort { all: unset; cursor: pointer; font: inherit; color: inherit; }
+.waiting-sort:focus-visible { outline: 2px solid var(--line-hairline); border-radius: 4px; }
+.waiting-work { display: block; color: var(--text-primary, inherit); }
+.waiting-branch { display: block; font: var(--caption); color: var(--text-tertiary); }
+.waiting-pin { display: inline-block; margin-bottom: 4px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-hairline); font: var(--caption); }
+.waiting-value { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.waiting-act { text-align: right; white-space: nowrap; }
+@media (max-width: 640px) {
+  .waiting-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "job value" "asked age" "act act"; gap: 6px 10px; }
+  .waiting-table td:nth-child(1) { grid-area: job; }
+  .waiting-table td:nth-child(2) { grid-area: asked; font: var(--caption); color: var(--text-tertiary); }
+  .waiting-table td:nth-child(3) { grid-area: age; justify-self: end; font: var(--caption); color: var(--text-tertiary); }
+  .waiting-table td.waiting-value { grid-area: value; justify-self: end; }
+  .waiting-table td.waiting-act { grid-area: act; text-align: left; padding-left: 0; }
+}

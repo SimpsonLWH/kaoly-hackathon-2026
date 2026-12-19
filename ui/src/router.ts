@@ -54,11 +54,16 @@ export type Route =
   | { name: "team"; tab?: TeamTab }
   | { name: "team-account"; id: string }
   | { name: "team-activity"; id: string }
+  // One AI employee's page: /team/employee/<employee id>.
+  | { name: "team-employee"; id: string }
   | { name: "inbox" }
   | { name: "settings"; section?: SettingsSection }
   | { name: "wiki"; slug?: string }
   | { name: "content"; section: ContentSection; id?: string }
   | { name: "job"; id: string }
+  | { name: "quotes-waiting" }
+  | { name: "billing-check" }
+  | { name: "hire-vote" }
   | { name: "notfound" };
 
 // The reference's own addresses for pages we have under another address, so a link copied from there lands on the same
@@ -95,6 +100,8 @@ export function parse(path: string): Route {
   // /search is Home with the search overlay open (palette.tsx opens it).
   if (/^\/(jobs|activity|threads|search)\/?$/.test(path)) return { name: "home" };
   if (/^\/new\/?$/.test(path)) return { name: "new" };
+  if (/^\/quotes\/waiting\/?$/.test(path)) return { name: "quotes-waiting" };
+  if (/^\/billing\/check\/?$/.test(path)) return { name: "billing-check" };
   // The bare address opens the app's home, as /home does. The old front door and sign-in addresses land there too.
   if (/^\/?$/.test(path) || /^\/(welcome|sign-in)\/?$/.test(path)) return { name: "home" };
   if (/^\/home\/?$/.test(path)) return { name: "home" };
@@ -106,9 +113,12 @@ export function parse(path: string): Route {
   // Everything that happened on one team: /team/activity/<team id>.
   const teamActivity = /^\/team\/activity\/([A-Za-z0-9_-]{1,64})\/?$/.exec(path);
   if (teamActivity?.[1]) return { name: "team-activity", id: teamActivity[1] };
+  const teamEmployee = /^\/team\/employee\/(emp_[a-z]+_\d{2})\/?$/.exec(path);
+  if (teamEmployee?.[1]) return { name: "team-employee", id: teamEmployee[1] };
   const teamTab = /^\/team\/(org|members|chats|files|logs|settings)\/?$/.exec(path);
   if (teamTab?.[1]) return { name: "team", tab: teamTab[1] as TeamTab };
   if (/^\/inbox\/?$/.test(path)) return { name: "inbox" };
+  if (/^\/hire\/vote\/?$/.test(path)) return { name: "hire-vote" };
   const content = /^\/(docs|decks|recordings|notifications|logs)(?:\/([A-Za-z0-9_-]{1,64}))?\/?$/.exec(
     path,
   );
@@ -130,12 +140,16 @@ export function parse(path: string): Route {
 export function href(route: Route): string {
   if (route.name === "home") return "/home";
   if (route.name === "notfound") return "/not-found";
+  if (route.name === "quotes-waiting") return "/quotes/waiting";
   if (route.name === "job") return `/job/${route.id}`;
+  if (route.name === "billing-check") return "/billing/check";
+  if (route.name === "hire-vote") return "/hire/vote";
   if (route.name === "wiki") return route.slug ? `/wiki/${route.slug}` : "/wiki";
   if (route.name === "settings") return route.section ? `/settings/${route.section}` : "/settings";
   if (route.name === "team") return route.tab ? `/team/${route.tab}` : "/team";
   if (route.name === "team-account") return `/team/accounts/${route.id}`;
   if (route.name === "team-activity") return `/team/activity/${route.id}`;
+  if (route.name === "team-employee") return `/team/employee/${route.id}`;
   if (route.name === "content") return route.id ? `/${route.section}/${route.id}` : `/${route.section}`;
   return `/${route.name}`;
 }

@@ -250,3 +250,50 @@
 .wiki-prose > * { margin-top: 0; margin-bottom: 0; }
 .wiki-prose > * + * { margin-top: 12px; }
 .wiki-prose .wiki-link { display: inline; }
+
+/* Group pages: ask chips, a grid of page cards, and the Paris and Lyon table. */
+.wiki-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 20px; }
+.wiki-ask-label { font: 665 12px/18px var(--font); color: var(--t-text-3); margin-right: 4px; }
+.wiki-ask-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: var(--fill-subtle); color: var(--t-text); font: 505 13px/20px var(--font); cursor: pointer; }
+.wiki-ask-chip:hover { background: var(--t-raised); }
+.wiki-ask-chip svg { color: var(--t-text-3); }
+.wiki-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 0 0 24px; }
+.wiki-cards-big { grid-template-columns: 1fr; }
+.wiki-card { display: flex; flex-direction: column; border-radius: 12px; background: var(--t-solid); border: 1px solid var(--t-line); overflow: hidden; transition: border-color 150ms, box-shadow 150ms; }
+.wiki-card:hover { border-color: var(--t-text-3); box-shadow: 0 2px 12px rgb(0 0 0 / 0.06); }
+.wiki-card-open { all: unset; box-sizing: border-box; flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; cursor: pointer; }
+.wiki-card-open:focus-visible, .wiki-ask-chip:focus-visible, .wiki-face-chip:focus-visible, .wiki-cite-chip:focus-visible, .wiki-card-more:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.wiki-card-head { display: flex; align-items: center; gap: 10px; }
+.wiki-card-icon { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 8px; background: var(--fill-subtle); color: var(--t-text-2); }
+.wiki-card-title { font: 665 14px/20px var(--font); color: var(--t-text); }
+.wiki-card-line { font: calc(405 + var(--w-lift)) 13px/19px var(--font); color: var(--t-text-2); }
+.wiki-card-stats { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 405 12px/18px var(--font); color: var(--t-text-3); }
+.wiki-card-stat b { font: 665 18px/24px var(--font); color: var(--t-text); margin-right: 2px; }
+.wiki-card-chips { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.wiki-card-facts { font: 405 12px/18px var(--font); color: var(--t-text-3); }
+.wiki-chip { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; background: var(--fill-subtle); color: var(--t-text-2); font: 525 11px/18px var(--font); letter-spacing: 0.2px; }
+.wiki-verdict-bad { background: rgb(217 45 32 / 0.12); color: rgb(180 35 24); }
+.wiki-verdict-good { background: rgb(22 163 74 / 0.14); color: rgb(21 128 61); }
+.wiki-verdict-mid { background: rgb(217 119 6 / 0.16); color: rgb(146 64 14); }
+.wiki-card-big .wiki-card-open { padding: 18px 20px; }
+.wiki-card-big .wiki-card-title { font-size: 16px; line-height: 22px; }
+.wiki-card-big .wiki-card-line { font-size: 14px; line-height: 21px; color: var(--t-text); }
+.wiki-card-big .wiki-card-stat b { font-size: 24px; line-height: 30px; }
+.wiki-card-big .wiki-card-stats { gap: 4px 28px; }
+.wiki-card-big { border-left: 3px solid rgb(217 45 32 / 0.5); }
+.wiki-face-chip, .wiki-card-more { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-top: 1px solid var(--t-line); font: 525 12px/18px var(--font); color: var(--t-text-2); cursor: pointer; }
+.wiki-face-chip:hover, .wiki-card-more:hover { background: var(--t-raised); }
+.wiki-compare-wrap { overflow-x: auto; margin: 0 0 28px; border: 1px solid var(--t-line); border-radius: 12px; }
+.wiki-compare { width: 100%; border-collapse: collapse; font: calc(405 + var(--w-lift)) 13px/19px var(--font); color: var(--t-text); }
+.wiki-compare th, .wiki-compare td { padding: 9px 12px; text-align: left; border-top: 1px solid var(--t-line); vertical-align: top; }
+.wiki-compare thead th { border-top: 0; font: 665 12px/18px var(--font); color: var(--t-text-3); }
+.wiki-compare tbody th { font-weight: 525; color: var(--t-text-2); }
+.wiki-compare td:nth-child(2), .wiki-compare td:nth-child(3) { font-weight: 665; }
+.wiki-cite-chip { cursor: pointer; white-space: nowrap; }
+.wiki-cite-chip:hover { background: var(--t-raised); }
+@media (max-width: 720px) {
+  .wiki-top { flex-direction: column; }
+  .wiki-top > .wiki-infobox-wrap { width: 100%; }
+  .wiki-cards, .wiki-cards-big { grid-template-columns: 1fr; }
+}
+.wiki-compare-from { display: flex; flex-wrap: wrap; gap: 4px; }
