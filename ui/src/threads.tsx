@@ -14,6 +14,7 @@ import {
 import { mascotUrl } from "./agent-accent";
 import { AgentCard } from "./agent-card";
 import { AgentFace } from "./agent-face";
+import { openCall } from "./voice-call";
 import { useAgentLook } from "./agent-look";
 import { useArchivedThreads } from "./data/archived";
 import { api as convexApi, convexClient } from "./data/backend";
@@ -327,15 +328,13 @@ function ThreadsSidebar({
 
         <div className="t-side-bar">
           <NewSplitButton collections={home?.collections ?? []} onProblem={onProblem} onChanged={() => void load()} />
-          {/* The voice button opens /talk: a spoken conversation with Tom (web/app/talk, realtime voice). */}
+          {/* The voice button opens the call dialog with Tom over this page (voice-call.tsx). */}
           <button
             type="button"
             className="t-talk"
             aria-label="Talk"
             data-tip="Talk to Tom out loud"
-            onClick={() => {
-              location.href = "/talk";
-            }}
+            onClick={openCall}
           >
             <TIcon name="wave" size={16} />
           </button>

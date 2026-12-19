@@ -11,6 +11,7 @@
     "build:web": "vite build --outDir ../web/public --emptyOutDir"
   },
   "dependencies": {
+    "@elevenlabs/react": "1.26.6",
     "@tiptap/markdown": "3.32.2",
     "@tiptap/pm": "3.32.2",
     "@tiptap/react": "3.32.2",
