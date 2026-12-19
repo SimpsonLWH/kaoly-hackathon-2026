@@ -1,9 +1,7 @@
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { mascotUrl } from "./agent-accent";
 import { AgentFace } from "./agent-face";
-import { useAgentLook } from "./agent-look";
 import { setListening, setTalking, track, type FaceKey } from "./agent-mood";
 import { rememberCase } from "./backend/live";
 import { routeRequest } from "./backend/live-threads";
@@ -112,7 +110,7 @@ function TurnCard({ card, face, onOpen }: { card: Card; face: FaceKey; onOpen: (
   return (
     <div className="voice-call-card">
       <div className="voice-call-card-head">
-        <AgentFace face={face} size={28} label={MEMBER[face].name} fallback={<span className="voice-call-card-dot" />} />
+        <AgentFace face={face} size={28} label={MEMBER[face].name} fallback={<img src={`/faces/${face}.svg`} alt="" width={28} height={28} style={{ display: "block" }} />} />
         <span className="voice-call-card-who">{MEMBER[face].name}</span>
       </div>
       <h3 className="voice-call-card-title">{card.title}</h3>
@@ -192,7 +190,6 @@ export function VoiceCallHost() {
 function CallDialog({ onClose }: { onClose: () => void }) {
   useFocusTrap();
   const pop = usePop("center");
-  const look = useAgentLook();
   const [lang, setLang] = useState<Lang>(browserLang);
   const [lines, setLines] = useState<Line[]>([]);
   const [acts, setActs] = useState<Activity[]>([]);
@@ -441,7 +438,7 @@ function CallDialog({ onClose }: { onClose: () => void }) {
             face={face}
             size={180}
             label={speaker ? MEMBER[speaker].name : "AI team"}
-            fallback={<img src={mascotUrl(look.slug)} alt="" width={140} height={140} />}
+            fallback={<img src={`/faces/${face}.svg`} alt="" width={140} height={140} style={{ display: "block", margin: "0 auto", objectFit: "contain" }} />}
           />
         </div>
         <div className="voice-call-head">
