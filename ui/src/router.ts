@@ -54,6 +54,8 @@ export type Route =
   | { name: "team"; tab?: TeamTab }
   | { name: "team-account"; id: string }
   | { name: "team-activity"; id: string }
+  // One AI employee's page: /team/employee/<employee id>.
+  | { name: "team-employee"; id: string }
   | { name: "inbox" }
   | { name: "settings"; section?: SettingsSection }
   | { name: "wiki"; slug?: string }
@@ -106,6 +108,8 @@ export function parse(path: string): Route {
   // Everything that happened on one team: /team/activity/<team id>.
   const teamActivity = /^\/team\/activity\/([A-Za-z0-9_-]{1,64})\/?$/.exec(path);
   if (teamActivity?.[1]) return { name: "team-activity", id: teamActivity[1] };
+  const teamEmployee = /^\/team\/employee\/(emp_[a-z]+_\d{2})\/?$/.exec(path);
+  if (teamEmployee?.[1]) return { name: "team-employee", id: teamEmployee[1] };
   const teamTab = /^\/team\/(org|members|chats|files|logs|settings)\/?$/.exec(path);
   if (teamTab?.[1]) return { name: "team", tab: teamTab[1] as TeamTab };
   if (/^\/inbox\/?$/.test(path)) return { name: "inbox" };
@@ -136,6 +140,7 @@ export function href(route: Route): string {
   if (route.name === "team") return route.tab ? `/team/${route.tab}` : "/team";
   if (route.name === "team-account") return `/team/accounts/${route.id}`;
   if (route.name === "team-activity") return `/team/activity/${route.id}`;
+  if (route.name === "team-employee") return `/team/employee/${route.id}`;
   if (route.name === "content") return route.id ? `/${route.section}/${route.id}` : `/${route.section}`;
   return `/${route.name}`;
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { castFor, mascotUrl } from "./agent-accent";
 import { AgentFace } from "./agent-face";
 import { type FaceKey, faceKeyOf } from "./agent-mood";
+import { openEmployee } from "./employee-link";
 import { api } from "./backend/api";
 import { useMutation, useQuery } from "./backend/react";
 import { go } from "./router";
@@ -354,7 +355,7 @@ function DeptCard(props: { dept: Dept; order: number; open: boolean; toggle: () 
                 type="button"
                 key={a.id}
                 className={`chart-chip${on ? "" : " chart-chip-off"}${a.id === PARTS_ID && on && ctx.justHired ? " chart-lit" : ""}`}
-                onClick={() => ctx.pick({ type: "person", person: a })}
+                onClick={() => (faceKeyOf(a.id) ? openEmployee(faceKeyOf(a.id)!) : ctx.pick({ type: "person", person: a }))}
               >
                 <Face id={a.id} size={24} />+ {a.name}
                 {!on && <span className="sr-only"> (not hired yet)</span>}
@@ -445,7 +446,7 @@ function PersonCard(props: { person: Person; ctx: Ctx; wide?: boolean; children?
       <button
         type="button"
         className="chart-card-hit"
-        onClick={() => ctx.pick({ type: "person", person: p })}
+        onClick={() => (isAi && faceKeyOf(p.id) ? openEmployee(faceKeyOf(p.id)!) : ctx.pick({ type: "person", person: p }))}
         aria-label={`${p.name}, ${en(p)}`}
       />
       <span className="chart-card-top">
