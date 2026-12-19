@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edina | Quote preview</title>
+<style>
+@font-face{font-family:Regrade;src:url("fonts/NeueRegrade-Medium.woff2");font-weight:500}
+body { margin:0; display:grid; min-height:100vh; place-content:center; background:#1a1a16; color:#fdfdfc; font:500 16px Regrade }
+main { width:min(100vw,calc((100vh - 72px)*16/9),1920px) }
+div { aspect-ratio:16/9; overflow:hidden }
+iframe { display:block; border:0; transform-origin:top left }
+footer { display:flex; align-items:center; gap:12px; padding:12px }
+input { flex:1; min-width:0; accent-color:#fdfdfc }
+button { font:inherit; padding:8px 12px; border:1px solid #737266; background:transparent; color:inherit; cursor:pointer }
+output { width:62px; text-align:right; font-variant-numeric:tabular-nums }
+</style>
+<main>
+  <div><iframe title="Quote overlay" width="1920" height="1080" src="quote-overlay.html?plate=1&amp;t=6.4"></iframe></div>
+  <footer>
+    <button aria-label="Previous frame">−1 f</button>
+    <input type="range" aria-label="Time in seconds" min="0" max="18" step=".04" value="6.4">
+    <button aria-label="Next frame">+1 f</button>
+    <output>6.40 s</output>
+  </footer>
+</main>
+<script>
+const frame = document.querySelector('iframe');
+const slider = document.querySelector('input');
+new ResizeObserver(([entry]) => {
+  frame.style.transform = `scale(${entry.contentRect.width/1920})`;
+}).observe(frame.parentElement);
+function seek() {
+  const t = slider.valueAsNumber;
+  document.querySelector('output').value = `${t.toFixed(2)} s`;
+  frame.contentWindow.postMessage(t,'*');
+}
+slider.oninput = frame.onload = seek;
+document.querySelectorAll('button').forEach((button,i) => {
+  button.onclick = () => {
+    slider.stepUp(i ? 1 : -1);
+    seek();
+  };
+});
+</script>
+</html>

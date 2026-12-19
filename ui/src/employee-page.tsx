@@ -373,10 +373,10 @@ interface Act {
 }
 
 // On each page, the words that ask the employee to do their job rather than answer a question.
+// Billing chaser, Dispatch and Parts coordinator answer every question in their niche from the data
+// (POST /api/employee/<id>/ask); only hiring runs a turn.
 const ACT_RE: Partial<Record<FaceKey, RegExp>> = {
-  billing: /\b(was (this|it|that) (billed|invoiced)|chase|unbilled|not (been )?(billed|invoiced)|never invoiced|remind)/i,
-  dispatch: /\b(book|booking|bookings|booked|calendar|double.?book)/i,
-  parts: /\b(blocked|stuck|waiting for (a )?part|in stock|hire)\b/i,
+  parts: /\bhire\b/i,
 };
 const YES = /^\s*(yes|yeah|yep|sure|ok|okay|confirm|go ahead|do it|oui)\b/i;
 
@@ -415,8 +415,21 @@ function AskBox({ who, id }: { who: Who; id: string }) {
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
 
-  async function send() {
-    const words = text.trim();
+  // A suggested-question chip in an answer asks it here.
+  const sendRef = useRef<(words: string) => void>(() => {});
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ text: string }>).detail;
+      e.preventDefault();
+      sendRef.current(d.text);
+    };
+    window.addEventListener("brevane-ask", on);
+    return () => window.removeEventListener("brevane-ask", on);
+  }, []);
+
+  sendRef.current = (w: string) => void send(w);
+  async function send(asked?: string) {
+    const words = (asked ?? text).trim();
     if (!words || busy) return;
     setBusy(true);
     setText("");

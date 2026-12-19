@@ -8,7 +8,8 @@ import { getCaseView } from "@/lib/tom/machine";
 import { getTomStore } from "@/lib/tom/server";
 import { askWiki, askWikiStream } from "@/lib/wiki/ask";
 import { nicheAnswer, withSources } from "@/lib/speech/niche-answer";
-import { nicheOf } from "@/lib/speech/niche";
+import { isFrench, isIntro, nicheOf } from "@/lib/speech/niche";
+import { introAnswer } from "@/lib/speech/niche-answer";
 import type { WikiPage } from "@/lib/wiki/types";
 
 export const runtime = "nodejs";
@@ -55,8 +56,8 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   // Billing chaser, Dispatch and Parts coordinator answer only their niche, computed from their data; anything else
   // gets a one-sentence hand-off. Same answer shape and stream format as the wiki answer.
   const niche = nicheOf(id);
-  if (niche && niche !== "tom") {
-    const r = await nicheAnswer(niche, question, s.fresh ? null : s.sid);
+  if (niche && (niche !== "tom" || isIntro(question))) {
+    const r = niche === "tom" ? introAnswer("tom", isFrench(question)) : await nicheAnswer(niche, question, s.fresh ? null : s.sid);
     const answer = { answer: withSources(r), citations: [], handoff: r.handoff ?? null, employee: { id, name: EMPLOYEES[id].name } };
     if (req.nextUrl.searchParams.get("stream") === "1") {
       const enc = new TextEncoder();
