@@ -42,6 +42,16 @@ export function normalizeMessageId(value: string | undefined): string | undefine
   return /^[^<>\s]+@[^<>\s]+$/.test(bare) ? `<${bare}>` : undefined;
 }
 
+const FORWARD_MARK = /^\s*(-{2,}\s*(Forwarded message|Message transféré|Original Message|Message d'origine)\s*-{2,}|Begin forwarded message:|Début du message réexpédié\s*:)/im;
+
+/** The forwarded part of a body (below the forward marker), cut to 4000 chars. Untrusted data. */
+export function forwardedPart(body: string): string | undefined {
+  const m = FORWARD_MARK.exec(body.replace(/\r\n/g, "\n"));
+  if (!m || m.index === undefined) return undefined;
+  const rest = body.replace(/\r\n/g, "\n").slice(m.index + m[0].length).trim();
+  return rest ? rest.slice(0, 4000) : undefined;
+}
+
 /** Remove quoted history and signatures so Tom reads only the new text. */
 export function stripQuoted(text: string): string {
   const lines = text.replace(/\r\n/g, "\n").split("\n");
@@ -50,6 +60,7 @@ export function stripQuoted(text: string): string {
     if (/^\s*>/.test(line)) continue;
     if (/^On .+wrote:\s*$/i.test(line) || /^Le .+a écrit\s*:\s*$/i.test(line)) break;
     if (/^-{2,}\s*Original Message\s*-{2,}/i.test(line) || /^-{2,}\s*Message d'origine/i.test(line)) break;
+    if (/^-{2,}\s*(Forwarded message|Message transféré)/i.test(line) || /^(Begin forwarded message|Début du message réexpédié)\s*:/i.test(line)) break;
     if (/^From: .+/.test(line) && out.length > 0 && out[out.length - 1].trim() === "") break;
     if (line === "-- ") break;
     out.push(line);
@@ -105,6 +116,7 @@ function firstHeaders(h: MimeHeaders): Record<string, string> {
 export interface FieldInput {
   from: string;
   to: string[];
+  cc?: string[];
   subject?: string;
   text?: string | null;
   html?: string | null;
@@ -127,7 +139,11 @@ export function normalizeFields(f: FieldInput): InboundMessage | null {
   const subject = cleanSubject(f.subject ?? headers.subject);
   const body = f.text ?? (f.html ? htmlToText(f.html) : "");
   const text = stripQuoted(body).slice(0, MAX_TEXT_CHARS);
-  const to = f.to.map((t) => parseAddress(t)?.address).filter((a): a is string => !!a);
+  const bare = (list: string[]) => list.map((t) => parseAddress(t)?.address).filter((a): a is string => !!a);
+  const to_only = bare(f.to);
+  const cc = bare(f.cc ?? []);
+  const to = [...to_only, ...cc];
+  const forwarded_text = forwardedPart(body);
   const in_reply_to = normalizeMessageId(headers["in-reply-to"]);
   const references = parseMessageIds(headers.references);
   const email: NormalizedEmail = { from: from.address, subject, text, message_id };
@@ -139,6 +155,9 @@ export function normalizeFields(f: FieldInput): InboundMessage | null {
     email,
     from_name: from.name,
     to,
+    to_only,
+    cc,
+    ...(forwarded_text ? { forwarded_text } : {}),
     headers,
     auth: f.auth ?? parseAuthResults(headers["authentication-results"] ? [headers["authentication-results"]] : []),
     size_bytes: f.size_bytes,
@@ -154,7 +173,8 @@ export function normalizeRaw(raw: string, provider = "raw"): InboundMessage | nu
   const h = parsed.headers;
   return normalizeFields({
     from: h.get("from") ?? "",
-    to: [...parseAddressList(h.all.to?.join(",")), ...parseAddressList(h.all.cc?.join(","))],
+    to: parseAddressList(h.all.to?.join(",")),
+    cc: parseAddressList(h.all.cc?.join(",")),
     subject: h.get("subject"),
     text: parsed.text ?? null,
     html: parsed.html ?? null,

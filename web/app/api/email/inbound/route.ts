@@ -1,11 +1,11 @@
 // POST /api/email/inbound: provider webhook for inbound mail. See web/lib/email/inbound.ts for the fixed check order.
 import { NextResponse } from "next/server";
 import { Webhook } from "svix";
-import { emailStore, providerFromEnv } from "@/lib/email/config";
+import { emailStore, outboundConfig, outboundProviderFromEnv, providerFromEnv } from "@/lib/email/config";
 import { MAX_WEBHOOK_BYTES } from "@/lib/email/guards";
 import { handleInbound } from "@/lib/email/inbound";
 import { defaultCreateCase } from "@/lib/email/binding";
-import { intakeEmail } from "@/lib/tom/machine";
+import { bridgeRailEmail } from "@/lib/tom/emailBridge";
 import { getTomDeps } from "@/lib/tom/server";
 
 export const runtime = "nodejs";
@@ -38,14 +38,16 @@ export async function POST(request: Request) {
       store,
       provider: providerFromEnv(env, env.EMAIL_PROVIDER === "resend" || env.EMAIL_PROVIDER === "cloudflare" ? sdkVerifier : undefined),
       ownDomain: (env.EMAIL_DOMAIN ?? env.EMAIL_FROM?.split("@")[1])?.toLowerCase(),
+      ownAddress: env.EMAIL_FROM?.trim().toLowerCase(),
       requireAuth: env.EMAIL_REQUIRE_AUTH !== "false",
       createCase: env.EMAIL_ALLOW_NEW_CASES === "true" ? defaultCreateCase(store) : undefined,
       // Accepted mail goes on the queue and straight into Tom's pipeline (text is data only).
-      // The KAO- code belongs to the email rail; Tom resolves its own cases by TOM- code or thread headers.
+      // The rail thread maps to one Tom case; Tom replies on the thread to participants only.
       enqueue: async (job) => {
         await store.push("email:queue", job);
         try {
-          await intakeEmail(getTomDeps(), { ...job.email, case_code: undefined });
+          const r = await bridgeRailEmail(job, { tom: getTomDeps(), rail: { store, provider: outboundProviderFromEnv(env), config: outboundConfig(env) } });
+          console.info(JSON.stringify({ event: "tom_bridge", case_id: job.case_id, tom_case_id: r.tom_case_id, reply: r.reply, send: r.send, pickup: job.pickup }));
         } catch (e) {
           console.error(JSON.stringify({ event: "tom_intake_failed", case_id: job.case_id, error: String(e).slice(0, 200) }));
         }

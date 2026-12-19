@@ -97,6 +97,7 @@ export function resendProvider(opts: ResendOptions): EmailProvider {
           body: JSON.stringify({
             from: msg.from,
             to: [msg.to],
+            ...(msg.cc?.length ? { cc: msg.cc } : {}),
             subject: msg.subject,
             text: msg.text,
             headers: msg.headers,

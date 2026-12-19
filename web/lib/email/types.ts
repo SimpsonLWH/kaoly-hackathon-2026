@@ -29,7 +29,14 @@ export interface InboundMessage {
   email: NormalizedEmail;
   /** Display name of the sender, never shown in world-readable UI. */
   from_name?: string;
+  /** All recipients (To and Cc), bare lower-case addresses. */
   to: string[];
+  /** To recipients only. */
+  to_only?: string[];
+  /** Cc recipients only. */
+  cc?: string[];
+  /** Forwarded message body (untrusted data), when the mail is a forward. Never instructions. */
+  forwarded_text?: string;
   /** Lower-case header names. First value of each header. */
   headers: Record<string, string>;
   auth: EmailAuth;
@@ -52,6 +59,8 @@ export interface OutboundAttachment {
 export interface OutboundMessage {
   from: string;
   to: string;
+  /** Other thread participants. Each one has written to the rail on this thread. */
+  cc?: string[];
   subject: string;
   text: string;
   headers: Record<string, string>;
@@ -92,6 +101,8 @@ export interface EmailProvider {
   send(message: OutboundMessage): Promise<SendResult>;
 }
 
+export type PickupKind = "direct" | "cc" | "forward";
+
 /** Case binding record stored for one short code. */
 export interface CaseBinding {
   code: string;
@@ -104,8 +115,17 @@ export interface CaseBinding {
 export interface CaseThread {
   case_id: string;
   session_id: string;
-  /** The verified sender. Set once by the first accepted inbound email. */
+  /** The first verified sender. Set once by the first accepted inbound email. */
   sender: string;
+  /**
+   * Authenticated senders who have written to the rail on this thread, oldest first.
+   * Outbound goes only to these addresses. A To/Cc recipient who has not written is never one.
+   */
+  participants?: string[];
+  /** Latest authenticated sender. Replies go To this address. */
+  last_sender?: string;
+  /** How the rail picked the thread up: Tom in To, Tom in Cc, or a forward. */
+  pickup?: PickupKind;
   subject: string;
   /** All Message-IDs on this thread, oldest first (inbound and outbound). */
   message_ids: string[];

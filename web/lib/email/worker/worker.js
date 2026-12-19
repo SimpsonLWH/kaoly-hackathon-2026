@@ -44,6 +44,32 @@ function cfAuth(headers) {
   return `spf=${pick("spf")}; dkim=${pick("dkim")}; dmarc=${pick("dmarc")}`;
 }
 
+/**
+ * Operator test sender (Bearer SEND_TOKEN). Sends AS a test mailbox on TEST_SEND_DOMAIN (e.g. client.pemblo.com) to
+ * team-owned addresses only (TEST_ALLOWED_TO), so the end-to-end flow can be proven without outside addresses.
+ */
+async function testSend(request, env) {
+  const auth = request.headers.get("authorization") || "";
+  if (!env.SEND_TOKEN || !env.TEST_SEND_DOMAIN || !eq(auth.replace(/^Bearer /, ""), env.SEND_TOKEN)) return json({ ok: false }, 401);
+  let m;
+  try { m = await request.json(); } catch { return json({ ok: false, reason: "bad_json" }, 400); }
+  const allowed = (env.TEST_ALLOWED_TO || "").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
+  const from = String(m.from || "").trim().toLowerCase();
+  const to = String(m.to || "").trim().toLowerCase();
+  const cc = (Array.isArray(m.cc) ? m.cc : []).map((a) => String(a).trim().toLowerCase()).filter(Boolean).slice(0, 5);
+  if (!from.endsWith(`@${env.TEST_SEND_DOMAIN}`)) return json({ ok: false, reason: "sender_not_allowed" }, 403);
+  if (![to, ...cc].every((a) => allowed.includes(a))) return json({ ok: false, reason: "recipient_not_allowed" }, 403);
+  const headers = {};
+  for (const [k, v] of Object.entries(m.headers || {})) if (/^(in-reply-to|references)$/i.test(k)) headers[k] = String(v).replace(/[\r\n]+/g, " ");
+  try {
+    const res = await env.EMAIL.send({ from: { email: from, name: String(m.from_name || "Test client").slice(0, 80) }, to, ...(cc.length ? { cc } : {}), subject: String(m.subject || "").slice(0, 200), text: String(m.text || ""), headers });
+    console.log(JSON.stringify({ event: "test_sent", id: res.messageId }));
+    return json({ ok: true, id: res.messageId });
+  } catch (e) {
+    return json({ ok: false, reason: e && e.code ? String(e.code) : "error", message: String(e && e.message).slice(0, 160) }, 422);
+  }
+}
+
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json" } });
 
 export default {
@@ -77,6 +103,7 @@ export default {
 
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/test-send" && request.method === "POST") return testSend(request, env);
     if (url.pathname !== "/send" || request.method !== "POST") return json({ ok: false }, 404);
     const auth = request.headers.get("authorization") || "";
     if (!env.SEND_TOKEN || !eq(auth.replace(/^Bearer /, ""), env.SEND_TOKEN)) return json({ ok: false }, 401);
@@ -89,7 +116,8 @@ export default {
     const allowed = (env.ALLOWED_TO || "").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
     const to = String(m.to || "").trim().toLowerCase();
     const from = String(m.from || "").trim().toLowerCase();
-    if (!allowed.includes(to)) return json({ ok: false, reason: "recipient_not_allowed" }, 403);
+    const cc = (Array.isArray(m.cc) ? m.cc : []).map((a) => String(a).trim().toLowerCase()).filter(Boolean).slice(0, 5);
+    if (!allowed.includes(to) || cc.some((a) => !allowed.includes(a))) return json({ ok: false, reason: "recipient_not_allowed" }, 403);
     if (!from.endsWith(`@${env.SEND_DOMAIN}`)) return json({ ok: false, reason: "sender_not_allowed" }, 403);
     const headers = {};
     for (const [k, v] of Object.entries(m.headers || {})) if (PASS_HEADERS.test(k)) headers[k] = String(v).replace(/[\r\n]+/g, " ");
@@ -97,6 +125,7 @@ export default {
       const res = await env.EMAIL.send({
         from: m.from_name ? { email: from, name: String(m.from_name).slice(0, 80) } : from,
         to,
+        ...(cc.length ? { cc } : {}),
         subject: String(m.subject || "").slice(0, 200),
         text: String(m.text || ""),
         headers,

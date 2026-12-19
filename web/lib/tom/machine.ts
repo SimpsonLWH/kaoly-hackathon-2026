@@ -12,7 +12,7 @@ import { K as SK } from "../store/keys";
 import { addApproval, recordLedger } from "../store/events";
 import { emit, feedKeys, DISPATCH, TOM } from "./feed";
 import { detectBranch, detectMachineType, type EquipmentProfile, type TomData } from "./evidence";
-import type { Llm } from "./llm";
+import type { ExtractedIntent, Llm } from "./llm";
 import { ruleLlm } from "./llm";
 import { voiceStyle } from "../voice/profile";
 import { renderQuotePdf } from "./quotePdf";
@@ -40,6 +40,8 @@ export interface OutboundEmail {
   references: string[];
   attachments: { filename: string; content: Uint8Array; content_type: string }[];
   idempotency_key: string;
+  /** Tom case id, so a thread-aware adapter can find the email thread. */
+  case_id?: string;
 }
 export interface EmailAdapter {
   send(msg: OutboundEmail): Promise<{ provider_message_id?: string }>;
@@ -214,10 +216,19 @@ const AUTO_SENDER = /^(mailer-daemon|postmaster|no-?reply|do-?not-?reply|bounce)
 export type EmailOutcome =
   | { handled: "ignored"; reason: string }
   | { handled: "duplicate"; case_id: string | null }
-  | { handled: "new_case" | "updated"; result: Result };
+  | { handled: "new_case" | "updated"; result: Result; intent?: ExtractedIntent };
+
+export interface IntakeOpts {
+  /** Case the email rail already bound this mail to (thread headers or subject code). */
+  caseId?: string;
+  /** The email rail authenticated the sender (SPF/DKIM/DMARC) and made it a thread participant. */
+  participant?: boolean;
+  /** Forwarded body. Untrusted data, used only to detect the machine and branch. */
+  extraText?: string;
+}
 
 /** Inbound email. Same pipeline as the bakery button. The body is data: only the fixed intent schema drives actions. */
-export async function intakeEmail(deps: TomDeps, email: NormalizedEmail): Promise<EmailOutcome> {
+export async function intakeEmail(deps: TomDeps, email: NormalizedEmail, opts: IntakeOpts = {}): Promise<EmailOutcome> {
   const { store, llm, now } = ctx(deps);
   const from = email.from.trim().toLowerCase();
   if (email.auto_submitted || AUTO_SENDER.test(from)) return { handled: "ignored", reason: "auto_reply_or_bounce" };
@@ -227,8 +238,8 @@ export async function intakeEmail(deps: TomDeps, email: NormalizedEmail): Promis
   }
 
   // Resolve the case: explicit short code first, then thread headers.
-  let caseId: string | null = null;
-  const code = email.case_code ?? `${email.subject} ${email.text}`.match(/\bTOM-[A-Z2-9]{6}\b/i)?.[0];
+  let caseId: string | null = opts.caseId ?? null;
+  const code = caseId ? null : email.case_code ?? `${email.subject} ${email.text}`.match(/\bTOM-[A-Z2-9]{6}\b/i)?.[0];
   if (code) caseId = await store.get<string>(keys.code(code));
   for (const ref of [email.in_reply_to, ...(email.references ?? [])]) {
     if (caseId || !ref) continue;
@@ -236,6 +247,9 @@ export async function intakeEmail(deps: TomDeps, email: NormalizedEmail): Promis
   }
   const intent = await llm.extractIntent(email.subject, email.text);
   const text = email.text.slice(0, 4000);
+  // Forwarded text is data: only machine and branch detection read it.
+  const facts = opts.extraText ? `${text}\n${opts.extraText.slice(0, 4000)}` : text;
+  if (!intent.machine_hint && opts.extraText) intent.machine_hint = detectMachineType(opts.extraText);
 
   if (!caseId) {
     const newId = `case_${crypto.randomUUID()}`;
@@ -248,17 +262,17 @@ export async function intakeEmail(deps: TomDeps, email: NormalizedEmail): Promis
       customerEmail: from,
       inboundMessageId: email.message_id,
       machineHint: intent.machine_hint,
-      branchHint: intent.branch,
+      branchHint: intent.branch ?? (opts.extraText ? detectBranch(facts) : null),
     });
-    return { handled: "new_case", result };
+    return { handled: "new_case", result, intent };
   }
 
   await store.set(keys.msgid(email.message_id), caseId);
   const l = await load(store, caseId);
   if (!l) return { handled: "ignored", reason: "case_not_found" };
   const { c, q, m } = l;
-  // Case-scoped authorization: only the original sender can move the case.
-  const authorised = Boolean(m.customer_email) && m.customer_email === from;
+  // Case-scoped authorization: the original sender, or a participant the email rail authenticated on this thread.
+  const authorised = opts.participant === true || (Boolean(m.customer_email) && m.customer_email === from);
   m.message_ids.push(email.message_id);
   m.thread.push({ id: email.message_id, ts: now().toISOString(), from: "customer", to: [TOM], kind: "inbound", text, simulated: false });
   await store.set(keys.meta(caseId), m);
@@ -270,7 +284,7 @@ export async function intakeEmail(deps: TomDeps, email: NormalizedEmail): Promis
     await note(deps, c, q, "Reply came from a different sender than the requester. Kept as a note; no action taken.", "live_email");
     return { handled: "updated", result: { ok: true, status: 200, view: await viewOrThrow(store, caseId) } };
   }
-  if (intent.intent === "accept_quote") return { handled: "updated", result: await accept(deps, caseId, { via: "email" }) };
+  if (intent.intent === "accept_quote") return { handled: "updated", result: await accept(deps, caseId, { via: "email" }), intent };
   if (q.state === "blocked_chasing" && !m.machine_type) {
     const machine = intent.machine_hint ?? detectMachineType(text);
     if (machine) {
@@ -283,11 +297,11 @@ export async function intakeEmail(deps: TomDeps, email: NormalizedEmail): Promis
         actor: TOM, to: [], kind: "reply_attached", label: `Customer named the machine: ${machine}`,
         ref: { case_id: caseId, quote_id: q.id }, simulated: false, mode: "live_email", correlation_id: caseId, session_id: c.session_id,
       }, now);
-      return { handled: "updated", result: await triage(deps, caseId) };
+      return { handled: "updated", result: await triage(deps, caseId), intent };
     }
   }
   await note(deps, c, q, "Reply attached to the thread. No state change.", "live_email");
-  return { handled: "updated", result: { ok: true, status: 200, view: await viewOrThrow(store, caseId) } };
+  return { handled: "updated", result: { ok: true, status: 200, view: await viewOrThrow(store, caseId) }, intent };
 }
 
 async function note(deps: TomDeps, c: Case, q: Quote, label: string, mode: Mode) {
@@ -598,6 +612,7 @@ export async function sendQuote(deps: TomDeps, caseId: string): Promise<Result> 
       references: m.message_ids.slice(-10),
       attachments: [{ filename: `${q.id}.pdf`, content: renderQuotePdf(view), content_type: "application/pdf" }],
       idempotency_key: keys.send(q.id, gen),
+      case_id: c.id,
     });
   } catch (err) {
     m.send_gen = gen + 1;
