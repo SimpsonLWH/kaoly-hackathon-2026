@@ -84,7 +84,9 @@ export function JoinRequestCards(props: { requests: ReviewRequest[] }) {
     // The first list is what was already waiting: no notice for it.
     if (seen.current) {
       const fresh = props.requests.find((r) => !seen.current?.has(r.requestId));
-      if (fresh) setNotice(`New: ${liveOf(fresh)?.title ?? "a request needs your OK"}`);
+      const title = liveOf(fresh ?? ({} as ReviewRequest))?.title ?? "";
+      const email = /^Email quote · ([^·]+)/.exec(title)?.[1]?.trim();
+      if (fresh) setNotice(email ? `New email for Tom: ${email}` : `New: ${title || "a request needs your OK"}`);
     }
     seen.current = now;
     // eslint-disable-next-line react-hooks/exhaustive-deps

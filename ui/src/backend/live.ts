@@ -148,7 +148,8 @@ async function approvalCards(): Promise<Any[]> {
   for (const i of pending) approvalOwner.set(String(i.id), String(i.owner));
   notePending(pending.map((i) => String(i.owner)));
   // A new hire's plan first (it was just asked for), then quotes, then the rest.
-  const rank = (i: Any) => (i.kind === "plan" ? 2 : i.kind === "quote" ? 1 : 0);
+  const isEmail = (i: Any) => i.kind === "quote" && /^Quote \S+ for Email /i.test(String(i.title));
+  const rank = (i: Any) => (isEmail(i) ? 3 : i.kind === "plan" ? 2 : i.kind === "quote" ? 1 : 0);
   pending.sort((a, b) => rank(b) - rank(a));
   const shown = pending.slice(0, 2).map((i) => ({ i, card: plainCard(i) }));
   // Two different quotes can share a title: name each by its quote number so the cards differ.
@@ -189,7 +190,12 @@ function plainCard(i: Any): { title: string; detail: string; note: string } {
     const machine = String(i.title).split(": ").slice(1).join(": ").trim();
     const what = MACHINE[machine.toLowerCase()] ?? (machine ? `${machine} repair` : "repair");
     const byEmail = String(i.on_approve ?? "").startsWith("Tom emails");
-    const forWho = /^Quote \S+ for Email /i.test(String(i.title)) ? "an email customer" : "a bakery";
+    const fromEmail = /^Quote \S+ for Email /i.test(String(i.title));
+    if (fromEmail) {
+      const thing = cap(machine.split(",")[0]?.trim() || "repair");
+      return { title: `Email quote · ${thing} · ${eur(i.amount_cents)} · Approve to send`, detail, note: "On approve: Tom emails the quote to the customer." };
+    }
+    const forWho = "a bakery";
     return {
       title: `Quote for ${forWho}: ${what}`,
       detail,
@@ -330,13 +336,22 @@ const caseView = async (id: string): Promise<Any | null> => {
   }
 };
 
+/** An email case's subject, from what Tom understood: "Ice machine: no ice production". */
+function emailSubject(view: Any): string {
+  const t = String(view.approval?.title ?? "").split(": ").slice(1).join(": ").trim();
+  const [thing, ...rest] = (t || String(view.meta?.machine_type ?? "Repair request")).split(",");
+  const symptom = rest.join(",").trim();
+  return `${cap((thing ?? "").trim())}${symptom ? `: ${symptom}` : ""}`;
+}
+
 function caseThread(view: Any) {
   const created = at(view.case.created_at);
   const last = Math.max(created, ...(view.events ?? []).map((e: Any) => at(e.ts)));
   return {
     _id: view.case.id,
     _creationTime: created,
-    title: view.case.origin === "email" ? "Repair quote by email" : view.case.origin === "manual" ? `Quote never sent: ${view.case.customer_label}` : `Freezer repair · ${new Date(created).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })}`,
+    origin: view.case.origin,
+    title: view.case.origin === "email" ? `✉ ${emailSubject(view)}` : view.case.origin === "manual" ? `Quote never sent: ${view.case.customer_label}` : `Freezer repair · ${new Date(created).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })}`,
     archived: false,
     pinned: false,
     updatedAt: last,
@@ -369,7 +384,10 @@ async function recentThreads(): Promise<Any[]> {
   const opened = FIXTURE_THREADS.filter((t) => seen[t._id]).map((t) => ({ ...t, pinned: false, updatedAt: seen[t._id] }));
   // Only cases this browser opened or created: shared feed cases (other visitors') stay out of Recents.
   const mine = new Set(rememberedCases());
-  const cases = (await caseThreads()).filter((t) => !String(t._id).startsWith("case_") || mine.has(String(t._id)));
+  // Email cases are shared for the stage: every visitor sees them.
+  const cases = (await caseThreads()).filter(
+    (t) => !String(t._id).startsWith("case_") || mine.has(String(t._id)) || t.origin === "email",
+  );
   return [...cases, ...opened].sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
@@ -417,7 +435,11 @@ async function caseMessages(id: string): Promise<Any[]> {
     const from = nameOf(list, m.from);
     const to = (m.to ?? []).map((t: string) => nameOf(list, t)).join(", ");
     const tag = plainText(m.label ?? "");
-    const head = `**${to ? `${from} to ${to}` : from}**${tag ? ` · ${tag}` : ""}`;
+    const byMail = view.case.origin === "email" && (m.kind === "inbound" || /sent by email/i.test(String(m.label ?? "")));
+    const head =
+      view.case.origin === "email" && m.kind === "inbound"
+        ? `**✉ ${from} · email to Tom**`
+        : `**${to ? `${from} to ${to}` : from}**${tag ? ` · ${tag}` : ""}${byMail && !/email/i.test(tag) ? " · Sent by email" : ""}`;
     out.push({
       ...message(id, m.id, m.from === "customer" ? "user" : "assistant", `${head}\n\n${plainText(m.text)}`, at(m.ts)),
       ...(m.from === "customer" ? {} : { agentLabel: from }),
@@ -439,10 +461,14 @@ async function caseMessages(id: string): Promise<Any[]> {
       .map((l: Any) => `| ${plainText(l.label)} | ${l.qty} | ${eur(l.unit_cents)} | ${l.source_label ?? sourceLabel(l.source?.file)} |`)
       .join("\n");
     const state = view.approval?.state ?? q.state;
+    const email = view.case.origin === "email";
+    const hhmm = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
     const next =
       state === "pending" || q.state === "ready_for_review"
-        ? `[Approve the quote](${actionLink(`case-approve:${id}`)}) · [Reject it](${actionLink(`case-reject:${id}`)})`
-        : q.state === "approved" || q.state === "sent"
+        ? `[${email ? "Approve and email the quote" : "Approve the quote"}](${actionLink(`case-approve:${id}`)}) · [Reject it](${actionLink(`case-reject:${id}`)})`
+        : email && q.sent_at && !q.sent_simulated
+          ? `Emailed to the customer at ${hhmm(q.sent_at)}. When the customer says yes: [Record the customer's yes](${actionLink(`case-accept:${id}`)})`
+          : q.state === "approved" || q.state === "sent"
           ? `When the customer says yes: [Record the customer's yes](${actionLink(`case-accept:${id}`)})`
           : q.state === "accepted" || q.state === "booked"
             ? `The customer said yes. Dispatch has the job: [see Dispatch](${appLink("/job/thread_dispatch")})`
