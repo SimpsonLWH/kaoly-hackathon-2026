@@ -27,7 +27,7 @@
 .chart-wrap { position: relative; width: 100%; overflow-x: auto; overflow-y: visible; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
 .chart-wrap-pan { cursor: grab; }
 .chart-wrap-dragging { cursor: grabbing; user-select: none; }
-.chart-fit { position: relative; min-width: 100%; overflow: hidden; }
+.chart-fit { position: relative; min-width: 100%; overflow-x: clip; }
 .chart-canvas { position: absolute; top: 0; transform-origin: 0 0; outline: none; }
 .chart-lines { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
 .chart-line, .chart-line-dark, .chart-line-amber { fill: none; stroke-width: 1.5; transition: stroke 150ms ease, opacity 150ms ease; }

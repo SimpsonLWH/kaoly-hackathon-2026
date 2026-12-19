@@ -649,7 +649,7 @@ export function TeamChart() {
 
   const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const openBox = openId && layout ? layout.boxes.find((b) => b.node.id === openId) : null;
-  const neededH = layout ? Math.max(layout.height, openBox ? openBox.y + H + 380 : 0) : 0;
+  const neededH = layout ? Math.max(layout.height, openBox ? openBox.y + H + 480 : 0) : 0;
 
   return (
     <div className="chart">
