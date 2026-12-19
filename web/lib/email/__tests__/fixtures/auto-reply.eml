@@ -1,0 +1,9 @@
+Authentication-Results: mx.provider.test; dkim=pass header.d=example.org; dmarc=pass
+From: judge@example.org
+To: tom@rail.example.net
+Subject: Automatic reply: Freezer quote [KAO-K7Q4MZ]
+Auto-Submitted: auto-replied
+Message-ID: <ooo-3@mail.example.org>
+Content-Type: text/plain
+
+I am out of office until Monday.

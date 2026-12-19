@@ -1,0 +1,10 @@
+Authentication-Results: mx.provider.test; dkim=pass header.d=news.example.org; dmarc=pass
+From: news@news.example.org
+To: tom@rail.example.net
+Subject: Weekly offers
+List-Unsubscribe: <https://news.example.org/u>
+Precedence: bulk
+Message-ID: <bulk-5@news.example.org>
+Content-Type: text/plain
+
+Offers.
