@@ -76,7 +76,7 @@ async function applyApprovalEffects(store: Store, a: BillingAnalysis, row: Billi
     idempotency_key: `billing:approve:${row.id}`,
     category: isDraft ? "billable_candidate" : "overdue_cash",
     amount_cents: isDraft ? row.amount_cents : row.ttc_cents,
-    label: isDraft ? `Candidate invoice prepared for visit ${row.visit_id} (demo, not cash)` : `Reminder prepared for overdue invoice ${row.invoice_id} (demo, not cash)`,
+    label: isDraft ? `Candidate invoice prepared for visit ${row.visit_id} (estimate, not cash)` : `Reminder prepared for overdue invoice ${row.invoice_id} (estimate, not cash)`,
     ts: d.ts,
     session_id: null, // shared aggregate: one event per item, whoever approves first
   };
@@ -88,7 +88,7 @@ async function applyApprovalEffects(store: Store, a: BillingAnalysis, row: Billi
   });
   await emitOnce(store, feed(row, "approved", `Operator approved ${item.title}`, d.ts, d.session_id, false, "live_on_synthetic_data"));
   await emitOnce(store, feed(row, isDraft ? "invoice_drafted" : "reminder_drafted",
-    isDraft ? `Sandbox invoice draft recorded for ${row.visit_id}; nothing issued` : `Sandbox reminder draft recorded for ${row.invoice_id}; nothing sent`,
+    isDraft ? `Invoice draft saved for finance for ${row.visit_id}; nothing issued` : `Reminder draft saved for finance for ${row.invoice_id}; nothing sent`,
     d.ts, d.session_id, true, "sandbox"));
 
   const hoId = `ho_billing_${row.id}`;

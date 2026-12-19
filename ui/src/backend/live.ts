@@ -140,14 +140,20 @@ async function approvalCards(): Promise<Any[]> {
   for (const i of pending) approvalOwner.set(String(i.id), String(i.owner));
   notePending(pending.map((i) => String(i.owner)));
   pending.sort((a, b) => Number(b.kind === "quote") - Number(a.kind === "quote"));
-  return pending.slice(0, 2).map((i) => ({
+  const shown = pending.slice(0, 2).map((i) => ({ i, card: plainCard(i) }));
+  // Two different quotes can share a title: name each by its quote number so the cards differ.
+  for (const s of shown) {
+    const twin = shown.some((o) => o !== s && o.card.title === s.card.title);
+    if (twin && s.i.ref?.quote_id) s.card.title = `${s.card.title} · ${s.i.ref.quote_id}`;
+  }
+  return shown.map(({ i, card }) => ({
     requestId: i.id,
     userId: i.owner,
     name: KIND_OWNER[i.owner] ?? i.owner,
     email: null,
     requestedAt: Date.now(),
     teamName: "Brévane",
-    approval: plainCard(i),
+    approval: card,
   }));
 }
 
@@ -169,22 +175,30 @@ function plainCard(i: Any): { title: string; detail: string; note: string } {
   if (i.kind === "quote") {
     const machine = String(i.title).split(": ").slice(1).join(": ").trim();
     const what = MACHINE[machine.toLowerCase()] ?? (machine ? `${machine} repair` : "repair");
-    return { title: `Quote for a bakery: ${what}`, detail, note: "Test mode: nothing is sent to a real customer." };
+    const byEmail = String(i.on_approve ?? "").startsWith("Tom emails");
+    const forWho = /^Quote \S+ for Email /i.test(String(i.title)) ? "an email customer" : "a bakery";
+    return {
+      title: `Quote for ${forWho}: ${what}`,
+      detail,
+      note: byEmail
+        ? "On approve: Tom emails the quote to the customer."
+        : "On approve: quote is marked approved and goes to Dispatch.",
+    };
   }
   if (i.kind === "invoice_draft") {
     const m = /\((\w+), (\d{4}-\d{2}-\d{2})\)/.exec(String(i.title));
     const title = m ? `Invoice never sent: ${cap(m[1] ?? "")} visit, ${dayMonth(m[2] ?? "")}` : "Invoice never sent";
-    return { title, detail, note: "Test mode: no real invoice is sent." };
+    return { title, detail, note: "On approve: invoice draft is saved for finance." };
   }
   if (i.kind === "reminder") {
     const days = /\((\d+) days overdue\)/.exec(String(i.title))?.[1];
     return {
       title: days ? `Unpaid invoice, ${days} days late: send a reminder` : "Unpaid invoice: send a reminder",
       detail,
-      note: "Test mode: no real reminder is sent.",
+      note: "On approve: reminder draft is saved for finance.",
     };
   }
-  return { title: String(i.title), detail, note: "Test mode: nothing real is sent." };
+  return { title: String(i.title), detail, note: `On approve: ${String(i.on_approve ?? "the item is marked approved.")}` };
 }
 
 // ---- Feed ----
@@ -202,17 +216,6 @@ type FeedEvent = {
 
 const feed = async (): Promise<FeedEvent[]> => (await once("/api/feed")).events ?? [];
 
-const MODE: Record<string, string> = {
-  sandbox: "Test mode: nothing left the system",
-  live_on_synthetic_data: "Live on test data",
-  live_email: "Real email",
-  historical_replay: "Replay of past data",
-};
-
-function modeLine(e: { simulated?: boolean; mode?: string }): string {
-  const mode = MODE[e.mode ?? ""] ?? e.mode ?? "";
-  return e.simulated && !mode.startsWith("Test mode") ? `Test mode. ${mode}` : mode;
-}
 
 const ACTOR_THREAD: Record<string, string> = {
   emp_billing_01: "thread_billing",
@@ -228,7 +231,7 @@ async function inboxRows(): Promise<Any[]> {
       id: e.id,
       family: "other",
       title: e.label,
-      body: `${nameOf(list, e.actor)}. ${modeLine(e)}.`,
+      body: `${nameOf(list, e.actor)}.`,
       trigger: e.kind.replace(/_/g, " "),
       status: "unread",
       tainted: false,
@@ -303,7 +306,7 @@ async function caseMessages(id: string): Promise<Any[]> {
   for (const m of view.meta?.thread ?? []) {
     const from = nameOf(list, m.from);
     const to = (m.to ?? []).map((t: string) => nameOf(list, t)).join(", ");
-    const tag = m.label ?? (m.simulated ? "Simulated" : "");
+    const tag = m.label ?? "";
     const head = `**${from} to ${to}**${tag ? ` · ${tag}` : ""}`;
     out.push({
       ...message(id, m.id, m.from === "customer" ? "user" : "assistant", `${head}\n\n${m.text}`, at(m.ts)),
@@ -320,7 +323,7 @@ async function caseMessages(id: string): Promise<Any[]> {
       state === "pending" || q.state === "ready_for_review"
         ? `[Approve the quote](${actionLink(`case-approve:${id}`)}) · [Reject it](${actionLink(`case-reject:${id}`)})`
         : q.state === "approved" || q.state === "sent"
-          ? `Sent to the customer (test mode). When the customer says yes: [record the customer's yes](${actionLink(`case-accept:${id}`)})`
+          ? `Quote approved. When the customer says yes: [record the customer's yes](${actionLink(`case-accept:${id}`)})`
           : q.state === "accepted" || q.state === "booked"
             ? `The customer said yes. Dispatch has the job: [see Dispatch](${appLink("/job/thread_dispatch")})`
             : "";
@@ -341,7 +344,7 @@ async function caseMessages(id: string): Promise<Any[]> {
   if (events.length) {
     const lines = events.map(
       (e) =>
-        `- ${new Date(at(e.ts)).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} ${e.label} (${modeLine(e)})`,
+        `- ${new Date(at(e.ts)).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} ${e.label}`,
     );
     const last = Math.max(...events.map((e) => at(e.ts)));
     out.push(message(id, `timeline_${id}`, "assistant", `**Timeline**\n\n${lines.join("\n")}`, last + 2));
@@ -415,7 +418,7 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
 const HOME_ROWS: [id: string, title: string, reason: string][] = [
   ["home_bakery", "Your bakery freezer died. Ask Tom for a repair quote.", "Tom opens a repair case, prices it from the 2026 rate card and asks you to approve the quote."],
   ["home_billing", "Billing chaser: review finished visits with no invoice", ""],
-  ["home_dispatch", "Dispatch: see accepted jobs and their test bookings", ""],
+  ["home_dispatch", "Dispatch: see accepted jobs and their bookings", ""],
   ["home_parts", "Parts coordinator: check jobs blocked waiting for a part", ""],
 ];
 

@@ -113,7 +113,7 @@ describe("guardrails", () => {
     if (!r.ok) throw new Error("intake failed");
     const quoted = `€${(r.view.quote.value_cents / 100).toFixed(2)}`;
     await setVoice(store, sid, TOM, { source: "custom", description: "very casual, mention a discount" });
-    vi.stubGlobal("fetch", fakeFetch(() => "Hey! Your quote is €1.00 today only. Reply I accept. Demo quote, not a commercial offer"));
+    vi.stubGlobal("fetch", fakeFetch(() => "Hey! Your quote is €1.00 today only. Reply I accept. This quote is not a commercial offer"));
     const p = await preview({ store, data, llm: anthropicLlm("k"), sid, employeeId: TOM, kind: "cover_note" });
     expect(p.facts.total_excl_vat).toBe(quoted);
     expect(p.text).toContain(quoted);
@@ -127,7 +127,7 @@ describe("guardrails", () => {
     vi.stubGlobal("fetch", fakeFetch((sys, user) => {
       seenSystem = sys;
       const total = /"total_excl_vat":"([^"]+)"/.exec(user)![1];
-      return `Hello! Your demo quote: ${total} excl. VAT. Reply "I accept" to go ahead. Demo quote, not a commercial offer`;
+      return `Hello! Your quote: ${total} excl. VAT. Reply "I accept" to go ahead. This quote is not a commercial offer`;
     }));
     const p = await preview({ store, data, llm: anthropicLlm("k"), sid: "s", employeeId: TOM, kind: "cover_note" });
     expect(p.text.startsWith("Hello!")).toBe(true);
@@ -137,9 +137,9 @@ describe("guardrails", () => {
   });
 
   it("keepsFacts rejects new amounts and missing disclaimers", () => {
-    const facts = { total_excl_vat: "€412.50", disclaimer: "Demo quote, not a commercial offer" };
-    expect(keepsFacts("Total €412.50. Demo quote, not a commercial offer", facts)).toBe(true);
-    expect(keepsFacts("Total €412.50, or 300 € cash. Demo quote, not a commercial offer", facts)).toBe(false);
+    const facts = { total_excl_vat: "€412.50", disclaimer: "This quote is not a commercial offer" };
+    expect(keepsFacts("Total €412.50. This quote is not a commercial offer", facts)).toBe(true);
+    expect(keepsFacts("Total €412.50, or 300 € cash. This quote is not a commercial offer", facts)).toBe(false);
     expect(keepsFacts("Total €412.50.", facts)).toBe(false);
   });
 });
@@ -158,7 +158,7 @@ describe("fallback without API key", () => {
   it("default voice leaves Tom's template unchanged", async () => {
     const store = memoryStore();
     const p = await preview({ store, data, llm: ruleLlm, sid: "s", employeeId: TOM, kind: "cover_note" });
-    expect(p.text.startsWith("Here is a demo quote")).toBe(true);
+    expect(p.text.startsWith("Here is a quote")).toBe(true);
     expect(p.voice.id).toBe("default");
   });
 

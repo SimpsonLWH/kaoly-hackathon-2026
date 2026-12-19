@@ -87,7 +87,7 @@ export function checkAvailability(
     reason = `Double booking: ${conflicts.join(", ")} in the same slot.`;
   } else if (opts.sandboxTaken?.has(key)) {
     available = false;
-    reason = "Slot already holds a sandbox booking.";
+    reason = "Slot already holds a Kaoly booking.";
   }
   return { technician_id, date, slot, roster_status, conflicts, available, reason, sources };
 }

@@ -61,7 +61,7 @@ export async function runReplayBatch(
   };
   if (await store.setIfAbsent(k.progress(runId), fresh)) {
     await emit(store, {
-      actor: TOM, to: [], kind: "note", label: `Replay started: Tom re-reads ${quotes.length.toLocaleString("en-US")} real quotes from the 1 Dec 2026 export (historical, simulated)`,
+      actor: TOM, to: [], kind: "note", label: `Replay started: Tom re-reads ${quotes.length.toLocaleString("en-US")} real quotes from the 1 Dec 2026 export (historical)`,
       ref: {}, simulated: true, mode: "historical_replay", correlation_id: `replay:${runId}`, session_id: null,
       sources: [{ file: "commerce/devis.csv", key: "all rows" }],
     }, now);

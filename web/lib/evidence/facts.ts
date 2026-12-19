@@ -132,7 +132,7 @@ export function computeDv2601439(raw: Pick<RawData, "devis">): EvidenceFact {
     snapshot_date: SNAPSHOT_DATE,
     as_of: AS_OF,
     sample_size: 1,
-    caveat: "A drafted quote that was never sent. Not proven lost revenue. Age counts from request date to the demo day, past the export date.",
+    caveat: "A drafted quote that was never sent. Not proven lost revenue. Age counts from request date to 19 December 2026, past the export date.",
     claimed: { value: 824209, unit: "eur_cents", text: "€8,242.09 HT, a_envoyer, 78 days as of 19 Dec, 34 a_envoyer quotes" },
     status: allOk ? "reproduced" : "not_reproduced",
     status_note: allOk ? "All row facts match." : `Mismatched checks: ${Object.entries(checks).filter(([, v]) => !v).map(([k]) => k).join(", ")}`,

@@ -10,7 +10,7 @@
 //   RESEND_WEBHOOK_SECRET   "whsec_..." signing secret of the Resend webhook (resend mode)
 //   EMAIL_MOCK_SECRET       HMAC secret for signed mock webhooks (mock mode). Unset = mock inbound off.
 //   EMAIL_FROM              Rail sender, e.g. "tom@<verified domain>"
-//   EMAIL_FROM_NAME         Display name, default "Tom at Brévane (demo)"
+//   EMAIL_FROM_NAME         Display name, default "Tom at Brévane"
 //   EMAIL_DOMAIN            Verified sending/receiving domain. Default: domain of EMAIL_FROM
 //   OUTBOUND_ENABLED        "true" to send real mail. Anything else = kill switch on (sandbox send only)
 //   EMAIL_REQUIRE_AUTH      "false" to accept senders without DMARC/DKIM pass (default: required)
@@ -32,7 +32,7 @@ export function outboundConfig(env: Env): OutboundConfig {
   return {
     enabled: env.OUTBOUND_ENABLED === "true",
     from,
-    fromName: env.EMAIL_FROM_NAME ?? "Tom at Brévane (demo)",
+    fromName: env.EMAIL_FROM_NAME ?? "Tom at Brévane",
     domain: (env.EMAIL_DOMAIN ?? from.split("@")[1] ?? "").toLowerCase(),
     operatorCc: env.EMAIL_OPERATOR_CC?.trim().toLowerCase() || undefined,
     // "*" = no global fence: the per-thread participant list is the only recipient control.

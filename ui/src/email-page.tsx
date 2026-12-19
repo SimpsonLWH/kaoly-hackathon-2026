@@ -100,7 +100,7 @@ function SampleEmail({
   const rich = e.signatureStyle === "rich";
   const repliesNote = e.signReplies ? "Replies are signed the same way." : "Replies aren't signed.";
   return (
-    <section className={`email-sample${flash ? " page-flash" : ""}`} data-row="email" aria-label="A sample email">
+    <section className={`email-sample${flash ? " page-flash" : ""}`} data-row="email" aria-label="An example email">
       <p className="email-sample-tag">Example</p>
       <div className="email-sample-card">
         <dl className="email-sample-head">

@@ -36,8 +36,8 @@ export async function preview(o: { store: Store; data: TomData; llm: Llm; sid: s
     text = await o.llm.phrase("chase", { technician_first_name: "colleague", machine_type: f.machine, likely_part: f.part ?? "unknown", question: "Which exact part reference should the quote use?" }, fallback, style);
   } else {
     // customer_reply and cover_note both go to the customer with the quote facts; Tom only phrases cover notes today.
-    const fallback = `Here is a demo quote for your ${f.machine}: ${total} excl. VAT. Reply "I accept" to go ahead. This is a demo quote, not a commercial offer.`;
-    text = await o.llm.phrase("cover_note", { machine_type: f.machine, total_excl_vat: total, how_to_accept: 'reply "I accept"', disclaimer: "Demo quote, not a commercial offer" }, fallback, style);
+    const fallback = `Here is a quote for your ${f.machine}: ${total} excl. VAT. Reply "I accept" to go ahead. This quote is not a commercial offer.`;
+    text = await o.llm.phrase("cover_note", { machine_type: f.machine, total_excl_vat: total, how_to_accept: 'reply "I accept"', disclaimer: "This quote is not a commercial offer" }, fallback, style);
   }
   return {
     employee_id: o.employeeId, text_kind: o.kind, text,

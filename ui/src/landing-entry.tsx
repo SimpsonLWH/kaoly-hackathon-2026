@@ -40,7 +40,7 @@ export function LandingEntry() {
     return <Landing join={async () => "You're on the list. Your AI employee will be in touch when there is a place."} />;
   }
   // This hackathon build has no waitlist service, so the form stores nothing and says so.
-  return <Landing join={async () => "Thanks. This is the Kaoly demo for Brévane: nothing was stored and no email will be sent."} />;
+  return <Landing join={async () => "Thanks. Kaoly did not store your address and will not send you email."} />;
 }
 
 

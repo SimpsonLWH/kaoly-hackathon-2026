@@ -18,7 +18,7 @@ export const AI_EMPLOYEES: Employee[] = [
   },
   {
     id: "emp_dispatch_01", kind: "ai", name: "Dispatch", role: "Dispatch", status: "active",
-    origin_story: "Turns accepted jobs into sandbox calendar slots for the right technician.",
+    origin_story: "Turns accepted jobs into calendar slots for the right technician.",
   },
   {
     id: "emp_parts_01", kind: "ai", name: "Parts coordinator", role: "Parts coordinator", status: "not_hired",

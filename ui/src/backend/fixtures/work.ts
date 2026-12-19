@@ -121,7 +121,7 @@ const PEOPLE = TEAMMATES.map((p, i) => ({
   joinedAt: TEAM.createdAt + i * 3 * DAY,
 }));
 
-const FEED = [{ id: "a1", kind: "created", role: null, at: TEAM.createdAt, actorName: "Kaoly demo", targetName: null }];
+const FEED = [{ id: "a1", kind: "created", role: null, at: TEAM.createdAt, actorName: "Kaoly", targetName: null }];
 
 const ASKING = [
   {
