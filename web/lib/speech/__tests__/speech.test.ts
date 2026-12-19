@@ -125,3 +125,45 @@ describe("short spoken replies", () => {
     }
   });
 });
+
+describe("bottleneck questions and hires", () => {
+  it("routes bottleneck words to the bottleneck answer, the same rule as the composer", async () => {
+    const { routeText, BOTTLENECK_RE } = await import("../team");
+    for (const q of ["What's slowing us down?", "Where are we losing money?", "Who should we hire?", "any bottleneck?"]) {
+      expect(routeText(q), q).toBe("bottleneck");
+    }
+    expect(BOTTLENECK_RE.source).toBe(String.raw`\b(slow(ing)? us down|bottleneck|choke ?point|losing money|lose money|who should we hire|hire (next|someone)|what('?s| is) stuck)\b`);
+    expect(routeText("any unbilled invoices?")).toBe("billing");
+  });
+
+  it("answers with three numbers first, then hires only after a yes", async () => {
+    const d = deps();
+    const r = await runTurn(d, "sess_bn", "What's slowing us down?", "en");
+    expect(r.reply).toMatch(/^Three things slow us down: 43 jobs stuck on parts, 1\.94 million euros overdue, 81 contracts ending soon\./);
+    expect(r.card?.rows.map((x) => x.amount)).toEqual(["43 jobs", "€1.94M", "81 contracts"]);
+
+    const ask = await runTurn(d, "sess_bn", "hire the collections assistant", "en");
+    expect(ask.action).toBe("hire_confirm");
+    expect(ask.reply).toMatch(/Say yes to confirm/);
+    expect(ask.employee_name).toBe("Collections assistant");
+    const yes = await runTurn(d, "sess_bn", "yes", "en");
+    expect(yes.action).toBe("hired");
+    expect(yes.reply).toContain("Overdue invoices: first 20 to chase");
+    expect(yes.reply).toContain("Nothing is sent");
+    const again = await runTurn(d, "sess_bn", "hire the collections assistant", "en");
+    expect(again.reply).toMatch(/already on the team/);
+  });
+
+  it("voice tool needs confirmed=true to hire", async () => {
+    const { runTool } = await import("../tools");
+    const d = deps();
+    const list = await runTool(d, "sess_bt", "find_bottlenecks", "en");
+    expect(list.card?.rows).toHaveLength(3);
+    const ask = await runTool(d, "sess_bt", "hire_for_bottleneck", "en", { role: "renewals", confirmed: false });
+    expect(ask.say).toMatch(/Say yes to confirm/);
+    const hired = await runTool(d, "sess_bt", "hire_for_bottleneck", "en", { role: "renewals", confirmed: true });
+    expect(hired.say).toContain("Contracts ending soon: renewal list");
+    const bad = await runTool(d, "sess_bt", "hire_for_bottleneck", "en", { role: "a cook", confirmed: true });
+    expect(bad.ok).toBe(false);
+  });
+});

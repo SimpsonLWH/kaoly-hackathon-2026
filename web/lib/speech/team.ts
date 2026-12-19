@@ -12,22 +12,33 @@ import { hireParts } from "../parts/hire";
 import { summarize } from "../parts/match";
 import { loadTables, store } from "../parts/runtime";
 import { sanitize } from "../guard";
+import { bottlenecks } from "../askhire/service";
+import { hireShared } from "../askhire/server";
+import type { ChoiceKey } from "../hire/evidence";
 import type { CalendarRecord, Handoff } from "../contract";
 import type { Lang } from "./reply";
 import { dateShown, eurosShown, eurosSpoken, firstSentences, roundCount, type Card } from "./card";
 
-export type Who = "tom" | "billing" | "dispatch" | "parts" | "ask";
-export type Member = Exclude<Who, "ask">;
+export type Who = "tom" | "billing" | "dispatch" | "parts" | "bottleneck" | "ask";
+/** Who can speak a reply: the four AI employees plus the roles hired from a bottleneck. */
+export type Member = "tom" | "billing" | "dispatch" | "parts" | "collections" | "renewals";
 
 export const TEAM: Record<Member, { id: string; name: string; role: { en: string; fr: string } }> = {
   tom: { id: "emp_tom_01", name: "Tom", role: { en: "Repair quotes", fr: "Devis de réparation" } },
   billing: { id: "emp_billing_01", name: "Billing chaser", role: { en: "Invoices", fr: "Factures" } },
   dispatch: { id: "emp_dispatch_01", name: "Dispatch", role: { en: "Scheduling", fr: "Planning" } },
   parts: { id: "emp_parts_01", name: "Parts coordinator", role: { en: "Parts", fr: "Pièces" } },
+  collections: { id: "emp_collections_01", name: "Collections assistant", role: { en: "Overdue invoices", fr: "Factures en retard" } },
+  renewals: { id: "emp_renewals_01", name: "Renewals assistant", role: { en: "Contract renewals", fr: "Renouvellements" } },
 };
+
+/** Bottleneck questions ("what's slowing us down?"). Same words as BOTTLENECK_RE in ui/src/backend/live-threads.ts. */
+export const BOTTLENECK_RE = /\b(slow(ing)? us down|bottleneck|choke ?point|losing money|lose money|who should we hire|hire (next|someone)|what('?s| is) stuck)\b/i;
 
 // Same order and words as RULES in ui/src/backend/live-threads.ts. Keep the two lists equal.
 const RULES: [Who, RegExp][] = [
+  // Bottleneck and hiring questions first: they name no single employee's domain.
+  ["bottleneck", BOTTLENECK_RE],
   // A clear repair request starts a quote, even when phrased as a question.
   ["tom", /\b(broke|broken|died|not working|stopped working|not cooling|ne marche|ne fonctionne|en panne|repair (a|an|my|our|the)\b|r[ée]parer (un|une|le|la|mon|ma|notre))/i],
   ["billing", /\b(invoic|factur|billing|bill\b|unpaid|impay|overdue|en retard|relance|reminder|payment|paiement|cash)/i],
@@ -52,7 +63,7 @@ export function routeText(text: string): Who {
 
 /** The employee who answers a company question: the one whose domain the words name, else Tom. */
 export function answererFor(text: string): Member {
-  for (const [who, rule] of RULES) if (who !== "ask" && rule.test(text)) return who;
+  for (const [who, rule] of RULES) if (who !== "ask" && who !== "bottleneck" && rule.test(text)) return who;
   return "tom";
 }
 
@@ -216,4 +227,60 @@ export async function hirePartsCoordinator(sessionId: string | null, confirmed: 
     action: { label: fr ? "Ouvrir son fil" : "Open its thread", target: "parts" },
   };
   return { ...teamResult("parts", say, lang, true, card), hired: true };
+}
+
+const ROLE_FR: Record<ChoiceKey, string> = { parts: "coordinateur pièces", collections: "assistant recouvrement", renewals: "assistant renouvellements" };
+const MEMBER: Record<ChoiceKey, Member> = { parts: "parts", collections: "collections", renewals: "renewals" };
+
+function spoken(x: { key: ChoiceKey; number: string }, lang: Lang): string {
+  const fr = lang === "fr";
+  const n = x.number.replace(/€([\d.]+)M/, (_m, v: string) => (fr ? `${v.replace(".", ",")} millions d'euros` : `${v} million euros`));
+  if (x.key === "parts") return fr ? `${n.replace("jobs", "interventions")} bloquées sur une pièce` : `${n} stuck on parts`;
+  if (x.key === "collections") return fr ? `${n} en retard de paiement` : `${n} overdue`;
+  return fr ? `${n.replace("contracts", "contrats")} qui se terminent bientôt` : `${n} ending soon`;
+}
+
+/** The three choke points found in the data, number first, and whether each role is already on the team. */
+export async function findBottlenecks(lang: Lang): Promise<TeamResult & { bottlenecks: Awaited<ReturnType<typeof bottlenecks>> }> {
+  const b = await bottlenecks(store());
+  const fr = lang === "fr";
+  const open = b.filter((x) => !x.hired);
+  const lead = b.map((x) => spoken(x, lang)).join(", ");
+  const say = fr
+    ? `Trois points bloquent : ${lead}. ${open.length ? `Dites par exemple « embauche l'${ROLE_FR[open[0].key]} ».` : "Les trois rôles sont déjà dans l'équipe."}`
+    : `Three things slow us down: ${lead}. ${open.length ? `Say "hire the ${open[0].role.toLowerCase()}" to add one.` : "All three roles are already on the team."}`;
+  const card: Card = {
+    title: fr ? "Ce qui nous ralentit" : "What is slowing us down",
+    rows: b.map((x) => ({ label: x.hired ? `${x.role} · ${fr ? "déjà dans l'équipe" : "already on the team"}` : x.role, amount: x.number })),
+    note: b.map((x) => `${x.number}: ${x.line}`).join(" "),
+  };
+  return { ...teamResult("tom", say, lang, true, card), bottlenecks: b };
+}
+
+/** Hire for one bottleneck on the shared team. Without an explicit yes it only asks. */
+export async function hireForBottleneckTurn(key: ChoiceKey, confirmed: boolean, lang: Lang): Promise<TeamResult & { hired: boolean }> {
+  const fr = lang === "fr";
+  const who = MEMBER[key];
+  const name = fr ? ROLE_FR[key] : TEAM[who].name;
+  const current = (await bottlenecks(store())).find((x) => x.key === key)!;
+  if (current.hired && current.doc_id) {
+    return { ...teamResult(who, fr ? `L'${name} est déjà dans l'équipe. Son premier document est à l'écran.` : `The ${name} is already on the team. Its first document is on your screen.`, lang), hired: false };
+  }
+  if (!confirmed) {
+    return {
+      ...teamResult(who, fr ? `${spoken(current, lang)}. Voulez-vous embaucher l'${name} ? Dites oui pour confirmer.` : `${spoken(current, lang)}. Hire the ${name}? Say yes to confirm.`, lang),
+      hired: false,
+    };
+  }
+  const r = await hireShared(key);
+  const say = r.already_on_team
+    ? fr ? `L'${name} est déjà dans l'équipe. Son premier document est prêt à relire, rien n'est envoyé.` : `The ${name} is already on the team. Its first document is ready to review, and nothing is sent.`
+    : fr ? `C'est fait, l'${name} est embauché et a écrit son premier document. Rien n'est envoyé.` : `Done, the ${name} is hired and wrote its first document: ${r.doc.title}. Nothing is sent.`;
+  const card: Card = {
+    title: r.doc.title,
+    rows: [],
+    note: `${r.doc.summary} ${r.doc.on_approve}`,
+    action: { label: fr ? "Relire le plan" : "Review the plan", target: "approvals" },
+  };
+  return { ...teamResult(who, say, lang, true, card), hired: !r.already_on_team };
 }
