@@ -39,6 +39,7 @@ Rules:
 - If the question is a greeting or small talk, reply in one friendly sentence and say you answer questions about Brévane.
 - The first page is usually the page the reader has open: "this", "it" and "the team" mean that page. Answer from it first, then the pages after it.
 - Answer from what the pages hold, with concrete facts and numbers, confidently. Never open by saying the pages do not describe something or that you cannot answer. A department's work is what its staff, roles, visits and planned jobs show: describe that.
+- Never talk about your own rules or limits ("I can't add numbers"). When a total is not in the pages, give the parts that are.
 - If one part of the question truly is not in the pages, say so in one short clause at the end, never at the start.
 ${NEVER}
 - Never list customers' or staff contact details, even if the question asks for "all" of them. Answer with aggregates or roles instead.
@@ -80,7 +81,7 @@ const FACT_MARKS = /\[[a-z0-9_-]+#\d+\]/g;
 export const MAX_UNITS = 4;
 
 // One sentence (with the fact marks after its stop) or one line.
-const UNIT = /[^.!?\n]*(?:[.!?]+(?:\s*\[[a-z0-9_-]+#\d+\])*[ \t]*|\n+|$)/g;
+const UNIT = /(?:[^.!?\n]|\.(?=\d))*(?:[.!?]+(?:\s*\[[a-z0-9_-]+#\d+\])*[ \t]*|\n+|$)/g;
 
 /** The text cut to its first `max` sentences or list lines. */
 export function capUnits(text: string, max = MAX_UNITS): string {
@@ -183,7 +184,7 @@ function prepare(question: string, opts: AskOpts) {
   const finish = (checked: string): WikiAnswer => {
     // A mark for a fact outside the context would show as a bare page code: it goes.
     const answer = redactContacts(checked, COMPANY_DOMAINS).replace(/\s*\[([a-z0-9_-]+#\d+)\]/g, (m, id: string) => (factById.has(id) ? m : ""));
-    const ids = [...new Set([...answer.matchAll(/\[([a-z0-9-]+#\d+)\]/g)].map((m) => m[1]))].filter((id) => factById.has(id));
+    const ids = [...new Set([...answer.matchAll(/\[([a-z0-9_-]+#\d+)\]/g)].map((m) => m[1]))].filter((id) => factById.has(id));
     return {
       question,
       mode: "llm",
