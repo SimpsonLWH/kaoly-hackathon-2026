@@ -1,0 +1,102 @@
+/* Claim card. Values from Construct Design: card, glow, tag, serif, bar and rail from stage-progress;
+   pen stroke and digit reels from promo-code; unit beside the digits from battery-split. */
+.clm {
+  --clm-acc: #f2642a;
+  --clm-spring: cubic-bezier(.3,1.3,.45,1);
+  --clm-ease: cubic-bezier(.22,.9,.26,1);
+  position: relative; min-width: 0; color: #141414; -webkit-font-smoothing: antialiased;
+  letter-spacing: -.005em; line-height: 1.3;
+}
+.clm-open {
+  all: unset; box-sizing: border-box; position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: 1fr; height: 100%; width: 100%; cursor: pointer;
+  border-radius: 18px; background: #fdfdfd;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 1px 0 rgba(0,0,0,.03), 0 18px 40px -28px rgba(0,0,0,.35);
+  transition: transform .25s var(--clm-spring);
+}
+.clm-open:active { transform: scale(.985); }
+.clm-open:focus-visible { outline: 2px solid var(--clm-acc); outline-offset: 3px; }
+.clm-glow {
+  position: absolute; left: 0; right: 0; top: 0; height: 150px; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, #f6f4ef, rgba(253,253,253,0));
+}
+.clm-glow::before {
+  content: ""; position: absolute; left: 8%; top: -70px; width: 84%; height: 200px; border-radius: 50%; opacity: .32;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--clm-acc) 55%, #ffdcc8), color-mix(in srgb, var(--clm-acc) 22%, transparent) 62%, transparent);
+}
+.clm-glow::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 70px; background: linear-gradient(180deg, rgba(253,253,253,0), #fdfdfd); }
+
+.clm-head { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px 18px 0; }
+.clm-tag {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 4px;
+  background: color-mix(in srgb, var(--clm-acc) 15%, #fff); color: color-mix(in srgb, var(--clm-acc) 82%, #2a0a00);
+  font-size: 11.5px; font-weight: 500;
+}
+.clm-quote {
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  font-size: 19px; font-weight: 700; line-height: 1.18; letter-spacing: -.015em; color: #111;
+  quotes: "\201C" "\201D";
+}
+.clm-by { font-size: 12px; color: #444; }
+
+.clm-fig { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 16px; margin-top: auto; }
+.clm-was { display: flex; align-items: baseline; gap: 8px; font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.clm-was-label { font-weight: 500; color: #737270; }
+.clm-was-value { position: relative; text-decoration: none; color: #737270; }
+/* promo-code: the old figure, struck by a pen stroke */
+.clm-was-value[data-strike="true"]::after {
+  content: ""; position: absolute; left: -1px; right: -1px; top: 52%; height: 1.5px; border-radius: 1px;
+  background: #17181a; transform: scaleX(0); transform-origin: 0 50%;
+}
+.clm[data-seen="true"] .clm-was-value[data-strike="true"]::after { transform: none; transition: transform 300ms cubic-bezier(.6,0,.3,1) 520ms; }
+
+.clm-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; font-variant-numeric: tabular-nums; }
+.clm-roll { display: inline-flex; font-size: 44px; font-weight: 500; letter-spacing: -.04em; line-height: 1; color: #111; }
+/* each reel takes the width of its own digit, so a 1 does not leave a gap */
+.clm-reel { position: relative; display: inline-block; height: 1em; clip-path: inset(0 -30%); }
+.clm-size { visibility: hidden; line-height: 1; }
+.clm-strip { position: absolute; left: 50%; top: 0; translate: -50% 0; align-items: center; display: flex; flex-direction: column; transition: transform 680ms cubic-bezier(.3,1.22,.4,1); will-change: transform; }
+.clm-strip > span { display: block; height: 1em; line-height: 1; }
+.clm-unit { font-size: 14px; font-weight: 500; color: #444; }
+.clm-extra { font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; color: color-mix(in srgb, var(--clm-acc) 82%, #2a0a00); font-variant-numeric: tabular-nums; }
+.clm-none { font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; color: #111; }
+
+/* stage-progress bar: said in grey, data in the accent, one scale */
+.clm-bars { display: grid; gap: 5px; margin-top: 6px; }
+.clm-bar { position: relative; display: block; height: 3.5px; border-radius: 2px; background: #ececec; overflow: hidden; }
+.clm-bar i { position: absolute; inset: 0; background: var(--clm-acc); transform-origin: 0 50%; transition: transform .85s var(--clm-ease) .2s; }
+.clm-bar-said i { background: #a3a3a1; transition-delay: 0s; }
+
+.clm-rail {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 11px 18px 13px; border-top: 1px solid #efefef; font-size: 12px;
+}
+.clm-facts { color: #737270; font-weight: 500; }
+.clm-go { color: #111; font-weight: 500; }
+.clm-open:hover .clm-go { color: color-mix(in srgb, var(--clm-acc) 82%, #2a0a00); }
+
+/* The lead three: quote left, figures right. */
+.clm-big .clm-open { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.clm-big .clm-head { padding: 22px 22px 20px; }
+.clm-big .clm-quote { font-size: 27px; line-height: 1.1; }
+.clm-big .clm-fig { padding: 22px 22px 20px; margin: 0; justify-content: flex-end; }
+.clm-big .clm-roll { font-size: 64px; }
+.clm-big .clm-rail { grid-column: 1 / -1; padding: 12px 22px 14px; }
+
+.wiki-cards-claims { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin: 0 0 24px; }
+.wiki-cards-claims.wiki-cards-big { grid-template-columns: 1fr; }
+
+@media (max-width: 720px) {
+  .clm-big .clm-open { grid-template-columns: 1fr; }
+  .clm-big .clm-head { padding: 18px 18px 0; }
+  .clm-big .clm-quote { font-size: 22px; }
+  .clm-big .clm-fig { padding: 16px 18px; }
+  .clm-big .clm-roll { font-size: 52px; }
+  .clm-big .clm-rail { padding: 11px 18px 13px; }
+  .wiki-cards-claims { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clm-open { transition: none; }
+  .clm-strip, .clm-bar i, .clm-was-value::after { transition-duration: 1ms !important; transition-delay: 0ms !important; }
+}

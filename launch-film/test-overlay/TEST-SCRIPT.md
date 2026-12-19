@@ -1,6 +1,6 @@
 # TEST SCRIPT — the quote line (from C · S04)
 
-Read this on camera; I overlay the quote UI on top of your video.
+Read this on camera; the overlay goes on top of your video.
 
 ---
 
@@ -30,26 +30,28 @@ No smile to camera, no pointing. You're talking to the viewer, not selling.
 
 - **Landscape 16:9**, 1080p or 4K, **25 or 30 fps**, main rear lens 1× (no ultra-wide, no portrait).
 - **Stand in the LEFT THIRD of the frame.** Leave the right half completely empty — plain wall.
-  The overlay is 1036 px wide and hangs on the right side (x ≈ 790→1820 of 1920).
+  The overlay column is 768 px wide at x = 1056→1824 of 1920.
 - Camera about 1.5–2 m away, at eye level; frame from mid-chest up. Don't move around much.
-- **Start the recording, clap once, wait 1 second, then read.** (The clap is my sync point.)
+- **Start the recording, clap once, wait 1 second, then read.** (The clap is the sync point.)
 - Quiet room. No music. One continuous take, no cuts. If you fluff a line, stop and start a fresh take.
-- Send me the file (path or upload) — I'll matte the overlay, composite it over your video with the
-  leader lines, the numeral and the source highlights, and send it back.
+- Send the file (path or upload) — the overlay is matted to alpha and composited on your take.
 
 ---
 
-## What the overlay will do (built from the live app's own quote block)
+## What the overlay does (v2 — typographic, no table, no card)
 
-| while you say | on screen, right half |
+White Neue Regrade over your footage. Everything in the right-half column, left-aligned at x 1056.
+
+| while you say | on screen (right half) |
 |---|---|
-| "Tom prices it from the 2026 rate card." | The real quote block fades up: **Quote** · ready for review · €250.42 excl. VAT + the Line / Qty / Unit / Source table |
-| "Travel: €79." | Travel row wash + a thin leader line from €79.00 → `FLAT FEE · ÎLE-DE-FRANCE` |
-| "Labour: €92 an hour for one and a half hours — the median of 1,893 similar visits." | Labour row wash + leader line → `1.5 H × €92.00 = €138.00`; then a highlight on **1893 similar visits** + leader → `MEDIAN 72 MIN ON SITE · 1,893 VISITS` |
-| "The seal: €33.42 from the parts catalogue." | Joint row wash + leader line → `JOINT-UNI-100 · PARTS CATALOGUE` |
-| "Total: €250.42 excluding VAT." | The table dims; a big `€250.42` rolls to rest with small-caps `TOTAL EXCL. VAT` |
-| "Every line shows its source." | The table returns; the three Source cells get thin underlines |
-| (silence, then out) | Hold 1.5 s, then everything fades |
+| "Tom prices it from the 2026 rate card." | Eyebrow `TOM · QUOTE DESK`; then `Quote · ready for review` with a black pill `2026 RATE CARD` on a 1 px leader |
+| "Travel: €79." | `TRAVEL (FLAT FEE, ÎLE-DE-FRANCE)` + leader + pill `2026 RATE CARD`; **€79.00** at 208 px |
+| "Labour: €92 an hour for one and a half hours — the median of 1,893 similar visits." | `LABOUR, 1.5 H` + pill; **€92.00**; then `1.5 h × €92.00 = €138.00`; then the paper chip **1,893 similar visits** + `median 72 min on site` |
+| "The seal: €33.42 from the parts catalogue." | `JOINT DE PORTE MAGNÉTIQUE · JOINT-UNI-100` + pill `PARTS CATALOGUE`; **€33.42** |
+| "Total: €250.42 excluding VAT." | `TOTAL · EXCL. VAT`; **€250.42** at 268 px (one digit settle, lands at 11.68 s) |
+| "Every line shows its source." | three rows: `Travel → 2026 rate card`, `Labour → 2026 rate card`, `Joint → Parts catalogue`, with thin leader lines fanning from the total |
+| (silence) | hold to 17 s, fade 17.0–17.8 s |
 
-Built by Devin (`gpt-6-3-astra-medium`) from `BRIEF.md`; source in `quote-overlay.html`; stills to check
-`?plate=1&t=6.5` and `?plate=1&t=12`.
+Built by Devin `gpt-6.3-astra-medium` from `BRIEF-v2.md`; source `quote-overlay.html`.
+Stills to check: `?plate=1&t=2.9` (travel), `?plate=1&t=6.9` (labour), `?plate=1&t=12` (total), `?plate=1&t=14.5` (sources).
+v1 (the rejected table version) is kept as `quote-overlay-v1.html`.
