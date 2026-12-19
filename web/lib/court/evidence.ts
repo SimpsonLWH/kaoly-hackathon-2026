@@ -7,7 +7,7 @@ import type { SourceRef } from "../contract";
 
 export type FactId =
   | "six_days" | "unbilled_63k" | "scenario_1_32m" | "dv26_01439"
-  | "parts_43_15" | "visits_547" | "overdue_1_94m";
+  | "parts_43_15" | "visits_547" | "overdue_1_94m" | "within_2_days" | "a_envoyer_34";
 
 export type FactCategory = "timing" | "billable_candidate" | "scenario" | "pipeline" | "operations" | "overdue_cash";
 
@@ -37,9 +37,21 @@ export const FACTS: Record<FactId, FactSpec> = {
     caveat: "Not time to customer acceptance. Not a draft-ready SLA. Shown beside the live case's two clocks.",
     sources: [{ file: "commerce/devis.csv", key: "date_demande,date_envoi" }],
   },
+  within_2_days: {
+    id: "within_2_days", title: "Quotes sent within 2 days", category: "timing",
+    definition: "Sent quotes that went out within 2 calendar days of the request, over all sent quotes.",
+    caveat: "Whole data period. Calendar days, not business days.",
+    sources: [{ file: "commerce/devis.csv", key: "date_demande,date_envoi" }],
+  },
+  a_envoyer_34: {
+    id: "a_envoyer_34", title: "Drafted quotes never sent", category: "pipeline",
+    definition: "Quotes with status a_envoyer and no send date, and their total value excl. VAT.",
+    caveat: "Face value of drafts. Not cash and not lost revenue.",
+    sources: [{ file: "commerce/devis.csv", key: "statut=a_envoyer" }],
+  },
   unbilled_63k: {
     id: "unbilled_63k", title: "Candidate unbilled work", category: "billable_candidate",
-    definition: "Older completed work with no matching invoice, after conservative offsets.",
+    definition: "Older completed out-of-contract Paris visits with no matching invoice, after conservative offsets, priced at the 2026 rate card.",
     caveat: "Candidate only. Not verified collectible cash. Not guaranteed recovery.",
     sources: [
       { file: "interventions/interventions_idf.csv", key: "*" },

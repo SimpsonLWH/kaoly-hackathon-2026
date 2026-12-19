@@ -307,6 +307,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
    A few pixels of margin leave the focus ring on a link whole. */
 .bubble-author, .bubble :is(p, h1, h2, h3), .host :is(p, h1, h2, h3) { overflow: clip; overflow-clip-margin: 4px; }
 .bubble-author { display: block; font: var(--caption); color: var(--text-tertiary); margin-bottom: 2px; }
+.emp-author { cursor: pointer; text-align: left; padding: 0; } .emp-author:hover { text-decoration: underline; }
 .host { font: var(--body); max-width: 75ch; min-width: 0; text-wrap: pretty; }
 .host > p:first-child { font: var(--body-strong); }
 .host.muted { color: var(--text-secondary); }

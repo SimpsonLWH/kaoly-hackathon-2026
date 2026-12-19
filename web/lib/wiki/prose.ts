@@ -83,14 +83,26 @@ const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 // Words a non-technical reader should never see in the main view.
 const JARGON = /\.(csv|jsonl|json|md)\b|\bcolumn\b|\bdelimiter\b|\bSCHEMA\b|\bsans_reponse\b|\ben_attente\b|\ba_envoyer\b|\baccepte\b|\brefuse\b|\bn=\d|\bDSO\b(?! \()|_[a-z]+_|\b\d+\.\d+%/i;
 
+/** The first four words of a headline, lower case, without punctuation. Two pages may not share it. */
+const WEAK_START = /^(this is|this page|this file|shows|the full record|a record of|tracks)\b/i;
+
+/** True when a stored headline breaks the headline rules and must be written again. */
+export function headlineTooLong(h: string): boolean {
+  return words(h) > PROSE_LIMITS.headlineWords || WEAK_START.test(h.trim());
+}
+
+export function headlineKey(h: string): string {
+  return h.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean).slice(0, 4).join(" ");
+}
+
 /** Problems with one candidate prose. Empty means it may be used. */
-export function checkProse(raw: RawProse, page: WikiPage, shortIds: Map<string, string>): string[] {
+export function checkProse(raw: RawProse, page: WikiPage, shortIds: Map<string, string>, otherHeadlines: Set<string> = new Set()): string[] {
   const p: string[] = [];
   const granted = grantedNumbers(page);
   const text = (label: string, s: string | undefined, max: number) => {
     if (!s || !s.trim()) return p.push(`${label}: empty`);
     // The prompt asks for the limit; a line two words over still reads short.
-    if (words(s) > max + 2) p.push(`${label}: ${words(s)} words, max ${max}`);
+    if (words(s) > (label === "headline" ? max : max + 2)) p.push(`${label}: ${words(s)} words, max ${max}`);
     const u = ungroundedNumbers(s, granted);
     if (u.length) p.push(`${label}: numbers not in the facts: ${u.join(", ")}`);
     if (JARGON.test(s)) p.push(`${label}: technical words`);
@@ -103,6 +115,9 @@ export function checkProse(raw: RawProse, page: WikiPage, shortIds: Map<string, 
   text("title", raw.title, PROSE_LIMITS.titleWords);
   if (raw.title && /\.(csv|jsonl)|—|\b(Sellsy|EBP|Sage|Aircall|export)\b/i.test(raw.title)) p.push("title: not plain");
   text("headline", raw.headline, PROSE_LIMITS.headlineWords);
+  if (raw.headline && WEAK_START.test(raw.headline.trim())) p.push("headline: weak start; lead with the concrete noun and number");
+  if (raw.headline && otherHeadlines.has(headlineKey(raw.headline)))
+    p.push("headline: its first 4 words match another page's headline; start differently, lead with the concrete noun and number");
   const max = page.type === "company" ? PROSE_LIMITS.overviewBullets : PROSE_LIMITS.bullets;
   const bullets = raw.bullets ?? [];
   if (bullets.length < 2 || bullets.length > max) p.push(`bullets: ${bullets.length}, want 2-${max}`);
@@ -110,6 +125,12 @@ export function checkProse(raw: RawProse, page: WikiPage, shortIds: Map<string, 
     text(`bullet ${i + 1}`, b.text, PROSE_LIMITS.bulletWords);
     cites(`bullet ${i + 1}`, b.cites);
   });
+  const seen = new Set<string>();
+  for (const b of bullets) {
+    const k = (b.text ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    if (k && seen.has(k)) p.push("bullets: two bullets say the same thing; delete one");
+    seen.add(k);
+  }
   text("why", raw.why, PROSE_LIMITS.whyWords);
   if (page.contradiction) {
     text("said", raw.said?.text, PROSE_LIMITS.lineWords);

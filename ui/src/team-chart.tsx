@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { castFor, mascotUrl } from "./agent-accent";
 import { AgentFace } from "./agent-face";
 import { type FaceKey, faceKeyOf } from "./agent-mood";
+import { openEmployee, pageFace } from "./employee-link";
 import { api } from "./backend/api";
 import { useMutation, useQuery } from "./backend/react";
 import { go } from "./router";
@@ -23,6 +24,8 @@ type Person = {
   service?: string;
   site?: string;
   origin_story?: string;
+  /** Hired by the vote: role title of the manager this employee sits next to. */
+  seat?: string;
 };
 
 type FeedEvent = { id: string; ts: string; actor: string; kind: string; label: string };
@@ -154,7 +157,7 @@ function buildChart(all: Person[]) {
   const heads = new Set(DEPTS.map(([role]) => role));
   const under = (p: Person): Person[] =>
     (reports.get(idOf(p)) ?? []).filter((k) => !heads.has(k.role)).flatMap((k) => [k, ...under(k)]);
-  const aiAt = (p: Person) => ai.filter((a) => AI_SEAT[a.id] === p.role);
+  const aiAt = (p: Person) => ai.filter((a) => (AI_SEAT[a.id] ?? a.seat) === p.role);
 
   const depts: Dept[] = [];
   for (const [role, title] of DEPTS) {
@@ -354,7 +357,7 @@ function DeptCard(props: { dept: Dept; order: number; open: boolean; toggle: () 
                 type="button"
                 key={a.id}
                 className={`chart-chip${on ? "" : " chart-chip-off"}${a.id === PARTS_ID && on && ctx.justHired ? " chart-lit" : ""}`}
-                onClick={() => ctx.pick({ type: "person", person: a })}
+                onClick={() => (pageFace(a.id) ? openEmployee(pageFace(a.id)!) : ctx.pick({ type: "person", person: a }))}
               >
                 <Face id={a.id} size={24} />+ {a.name}
                 {!on && <span className="sr-only"> (not hired yet)</span>}
@@ -445,7 +448,7 @@ function PersonCard(props: { person: Person; ctx: Ctx; wide?: boolean; children?
       <button
         type="button"
         className="chart-card-hit"
-        onClick={() => ctx.pick({ type: "person", person: p })}
+        onClick={() => (isAi && pageFace(p.id) ? openEmployee(pageFace(p.id)!) : ctx.pick({ type: "person", person: p }))}
         aria-label={`${p.name}, ${en(p)}`}
       />
       <span className="chart-card-top">
@@ -593,7 +596,13 @@ function PersonFacts(props: { person: Person; people: Person[]; feed: FeedEvent[
             >
               Open thread
             </Button>
-          ) : (
+          ) : null}
+          {on && p.id === "emp_tom_01" && (
+            <Button kind="secondary" className="team-small" onClick={() => go({ name: "quotes-waiting" })}>
+              Quotes never sent
+            </Button>
+          )}
+          {on ? null : (
             p.id === PARTS_ID && (
               <Button kind="primary" className="team-small" disabled={props.ctx.hiring} onClick={props.ctx.doHire}>
                 {props.ctx.hiring ? "Hiring…" : "Hire Parts coordinator"}

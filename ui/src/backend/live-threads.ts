@@ -211,6 +211,7 @@ export async function startRouted(text: string, rememberCase: (id: string) => vo
     const id = openLocalThread("tom", `Tom: ${short(text)}`);
     say(id, "user", text);
     say(id, "assistant", turn.reply || "Tom needs a few more words about the repair.", "Tom");
+    say(id, "assistant", `Quotes drafted and never sent are on [one list](${appLink("/quotes/waiting")}). Pick one and I will work it.`, "Tom");
     return { threadId: id };
   }
   // The thread opens at once; the answer streams into it.
@@ -321,6 +322,8 @@ async function billingMessages(threadId: string): Promise<Msg[]> {
     ...rows,
     "",
     "On approve: invoice draft is saved for finance. No invoice or email goes to the customer. Amounts are estimates to check, not cash in the bank.",
+    "",
+    `Want to check one job? [Ask me: was this billed?](${appLink("/billing/check")})`,
   ].join("\n");
   return [liveMessage(threadId, "live_billing", "assistant", text, Date.now() - 1000, "Billing chaser")];
 }
