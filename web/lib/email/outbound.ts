@@ -137,7 +137,7 @@ export async function sendReply(req: ReplyRequest, deps: OutboundDeps): Promise<
   if (!config.enabled) {
     const done: OutboundRecord = { ...record, state: "simulated", updated_at: iso };
     await store.set(recKey, done);
-    await emit(emailEvent({ kind: "sent", label: "Tom's email reply was not sent: outbound email is off (sandbox send)", case_id: req.case_id, session_id: thread.session_id, correlation_id, simulated: true, ts: iso }));
+    await emit(emailEvent({ kind: "sent", label: "Tom's reply was not sent: outgoing email is off", case_id: req.case_id, session_id: thread.session_id, correlation_id, simulated: true, ts: iso }));
     return { status: "simulated", record: done };
   }
 
@@ -161,11 +161,11 @@ export async function sendReply(req: ReplyRequest, deps: OutboundDeps): Promise<
     const done: OutboundRecord = { ...record, state: "sent", provider_id: result.provider_id, sent_at: iso, updated_at: iso };
     await store.set(recKey, done);
     await appendOutbound(store, req.case_id, message_id, iso);
-    await emit(emailEvent({ kind: "sent", label: req.label ?? (attachments ? "Tom emailed the reviewed reply with the demo quote PDF" : "Tom emailed the reviewed reply"), case_id: req.case_id, session_id: thread.session_id, correlation_id, simulated: false, ts: iso }));
+    await emit(emailEvent({ kind: "sent", label: req.label ?? (attachments ? "Tom emailed the reply with the quote PDF" : "Tom emailed the reviewed reply"), case_id: req.case_id, session_id: thread.session_id, correlation_id, simulated: false, ts: iso }));
     return { status: "sent", record: done };
   }
   const failed: OutboundRecord = { ...record, state: result.status, reason: result.reason, updated_at: iso };
   await store.set(recKey, failed);
-  await emit(emailEvent({ kind: "note", label: `Tom's email reply did not go out (${result.status})`, case_id: req.case_id, session_id: thread.session_id, correlation_id, simulated: false, ts: iso }));
+  await emit(emailEvent({ kind: "note", label: "Tom's reply could not be delivered", case_id: req.case_id, session_id: thread.session_id, correlation_id, simulated: false, ts: iso }));
   return { status: "failed", record: failed };
 }

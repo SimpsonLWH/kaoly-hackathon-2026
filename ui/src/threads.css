@@ -199,8 +199,11 @@
   .t-column { width: calc(100% - 32px); }
   .t-details { right: 8px; left: 8px; width: auto; max-width: none; }
   /* Phone: no thread open means the list fills the screen; a thread open hides the list behind a back button. */
-  .threads.no-thread .threads-main { display: none; }
-  .threads.no-thread .t-side { min-height: 100%; }
+  /* Phone home: the greeting, what needs your OK and the composer first, the thread list under them. */
+  .threads.no-thread { display: flex; flex-direction: column; }
+  .threads.no-thread .threads-main { order: -1; height: auto; min-height: 0; flex: none; }
+  .threads.no-thread .home { height: auto; padding-bottom: 24px; }
+  .threads.no-thread .t-side { min-height: 0; flex: none; }
   .threads .t-resize { display: none; }
   .threads.has-thread .job-header .sidebar-toggle { display: none; }
   .threads.has-thread .job-header .back { display: inline-grid; place-items: center; width: 36px; height: 36px; margin-top: 0; border-radius: 999px; background: var(--t-raised); color: var(--t-text); flex: none; }

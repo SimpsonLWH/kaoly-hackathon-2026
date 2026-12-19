@@ -7,6 +7,7 @@
 // Words typed in this browser are kept in memory for the session only. The API keeps the real records.
 
 type Any = any;
+import { plainText, sourceLabel } from "./plain";
 import { partsHire } from "./live-team";
 import { faceKeyOf, setTalking, track } from "../agent-mood";
 import { streamBrain, tidyAnswer } from "../data/answer-stream"; // biome-ignore lint/suspicious/noExplicitAny: API answers are read field by field.
@@ -70,17 +71,20 @@ export const GUIDE_THREAD: Partial<Record<Employee, string>> = {
 };
 
 const RULES: [Employee, RegExp][] = [
-  [
-    "tom",
-    /\b(quote|quotation|devis|repair|r[ée]par|broken|broke|breakdown|panne|freezer|cong[ée]lateur|fridge|frigo|chambre froide|cold room|leak|fuite|not cooling|refroidit|died|en panne)/i,
-  ],
-  ["ask", /^\s*(why|how many|how much|do we|does|did|is it true|pourquoi|combien|est-ce que|avons-nous|a-t-on)\b/i],
+  // A clear repair request starts a quote, even when phrased as a question.
+  ["tom", /\b(broke|broken|died|not working|stopped working|not cooling|ne marche|ne fonctionne|en panne|repair (a|an|my|our|the)\b|r[ée]parer (un|une|le|la|mon|ma|notre))/i],
+  // Any other question goes to Ask the company before the keyword rules below.
+  ["ask", /^(?!\s*(?:can|could|would|will) you\b|\s*please\b|\s*(?:pouvez|pourriez|peux|pourrais)[- ])(?:\s*(?:why|how|what|which|who|when|where|do|does|did|is|are|was|were|can|could|should|have|has|pourquoi|comment|combien|quel|quelle|quels|quelles|qui|quand|o[uù]|est-ce|avons-nous|a-t-on|y a-t-il)\b|.*\?\s*$)/i],
   ["billing", /\b(invoic|factur|billing|bill\b|unpaid|impay|overdue|en retard|relance|reminder|payment|paiement|cash)/i],
   [
     "dispatch",
     /\b(schedul|planning|planif|technician|technicien|slot|cr[ée]neau|booking|book\b|r[ée]serv|rendez-vous|calendar|calendrier|dispatch|agenda)/i,
   ],
   ["parts", /\b(parts?\b|pi[èe]ces?\b|stock|blocked|bloqu|en attente|warehouse|entrep[oô]t|magasin|spare)/i],
+  [
+    "tom",
+    /\b(quote|quotation|devis|repair|r[ée]par|broken|broke|breakdown|panne|freezer|cong[ée]lateur|fridge|frigo|chambre froide|cold room|leak|fuite|not cooling|refroidit|died|en panne)/i,
+  ],
 ];
 
 /** The AI employee a typed request goes to. Nothing matched: Ask the company. */
@@ -169,11 +173,16 @@ const cite = (n: number, title: string) => `[${n}](cite:${n}${title ? ` "${title
 /** A wiki answer, written as it arrives (`onText`), with the pages it cites listed under it by title. Each page's
  * source files are its link's hover text, not words on the page. */
 async function askCompany(question: string, employee: string | undefined, onText: (text: string) => void): Promise<string> {
-  const r = await streamBrain(question, employee, (raw) => onText(tidyAnswer(raw, [], cite).text));
-  const { text, sources } = tidyAnswer(String(r.answer ?? "No answer."), r.citations ?? [], cite);
-  const list = sources.map(
-    (s) => `- [${s.title}](${appLink(`/wiki/${s.slug}`)}${s.files.length ? ` "${s.files.join(" · ").replace(/"/g, "'")}"` : ""})`,
-  );
+  const r = await streamBrain(question, employee, (raw) => onText(plainText(tidyAnswer(raw, [], cite).text)));
+  const { text: raw, sources } = tidyAnswer(String(r.answer ?? "No answer."), r.citations ?? [], cite);
+  const text = plainText(raw);
+  const seen = new Set<string>();
+  const list = sources
+    .filter((s) => !seen.has(s.slug) && seen.add(s.slug))
+    .map((s) => {
+      const labels = [...new Set(s.files.map(sourceLabel))];
+      return `- [${s.title}](${appLink(`/wiki/${s.slug}`)}${labels.length ? ` "${labels.join(" · ")}"` : ""})`;
+    });
   return list.length ? `${text}\n\n**Sources**\n\n${list.join("\n")}` : text;
 }
 
@@ -226,6 +235,16 @@ export function answererFor(text: string): Exclude<Employee, "ask"> {
 async function answerIn(threadId: string, asked: Employee, text: string): Promise<void> {
   // A company question is answered by the most relevant AI employee (Tom when none fits).
   const who = asked === "ask" ? answererFor(text) : asked;
+  // Dispatch answers from the live planning, not from the wiki.
+  if (asked === "dispatch") {
+    const reply = sayLive(threadId, EMPLOYEE_NAME.dispatch);
+    try {
+      reply.end(await dispatchReply(text));
+    } catch {
+      reply.end("I could not read the planning just now. Try again in a moment.");
+    }
+    return;
+  }
   const scope = asked === "ask" && who === "tom" ? undefined : EMPLOYEE_ID[who];
   // The employee's face thinks until the first words, talks while they arrive.
   const face = faceKeyOf(EMPLOYEE_ID[who]) ?? "tom";
@@ -306,31 +325,66 @@ async function billingMessages(threadId: string): Promise<Msg[]> {
   return [liveMessage(threadId, "live_billing", "assistant", text, Date.now() - 1000, "Billing chaser")];
 }
 
-async function dispatchMessages(threadId: string): Promise<Msg[]> {
+// The planning on file is one week (1 to 5 Dec 2026). A booking shows on the next same weekday from today,
+// because that is the week the planning repeats into.
+const DAY_MS = 86_400_000;
+function nextSameWeekday(date: string, today = new Date()): Date {
+  const d = new Date(`${date}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return today;
+  const start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + 1, 12));
+  const ahead = (d.getUTCDay() - start.getUTCDay() + 7) % 7;
+  return d.getTime() >= start.getTime() ? d : new Date(start.getTime() + ahead * DAY_MS);
+}
+const plainDay = (date: string) =>
+  nextSameWeekday(date).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const SLOT: Record<string, string> = { matin: "morning", "apres-midi": "afternoon", "après-midi": "afternoon", am: "morning", pm: "afternoon" };
+const plainSlot = (slot: string) => SLOT[String(slot).toLowerCase()] ?? String(slot);
+
+type DispatchData = { jobs: string[]; doubles: { jobs: number; groups: number }; booked: number };
+
+async function dispatchData(): Promise<DispatchData> {
   const r = await getJson("/api/dispatch");
   const handoffs: Any[] = r.handoffs ?? [];
   const calendar: Any[] = r.calendar ?? [];
-  const jobs = handoffs.length
-    ? handoffs
-        .map((h) => {
-          const p = h.payload ?? {};
-          const slot = calendar.find((c) => c.created_from_handoff === h.id);
-          const where = slot ? `booking ${slot.date} ${slot.slot}, technician ${slot.technician_id}` : h.consumed_at ? "handled" : "waiting for a slot";
-          return `- ${tableCell(p.quote_id ?? p.case_id ?? h.correlation_id)}: ${where}`;
-        })
-        .join("\n")
-    : "No accepted job yet in this session. When a customer accepts a quote (in a Tom case thread), the job lands here with a booking.";
+  let booked = 0;
+  const jobs = handoffs.map((h, i) => {
+    const slot = calendar.find((c) => c.created_from_handoff === h.id);
+    if (slot) booked += 1;
+    const where = slot ? `booked for ${plainDay(slot.date)}, ${plainSlot(slot.slot)}` : h.consumed_at ? "handled" : "waiting for a slot";
+    return `- Job ${i + 1}: ${where}`;
+  });
   const d = r.double_bookings ?? {};
+  return { jobs, doubles: { jobs: d.jobs ?? 0, groups: d.groups ?? 0 }, booked };
+}
+
+async function dispatchMessages(threadId: string): Promise<Msg[]> {
+  const { jobs, doubles } = await dispatchData();
   const text = [
     "**Accepted jobs and their bookings**",
     "",
-    jobs,
+    jobs.length ? jobs.join("\n") : "No accepted job yet. When a customer accepts a quote in a Tom thread, the job comes here and I book the next free technician slot.",
     "",
-    `In the current planning, ${d.jobs ?? 0} jobs are double-booked (${d.groups ?? 0} clashes).`,
+    `In the current planning, ${doubles.jobs} jobs are double-booked (${doubles.groups} clashes).`,
     "",
     "Bookings stay in the Kaoly planning. No message goes to a technician.",
   ].join("\n");
   return [liveMessage(threadId, "live_dispatch", "assistant", text, Date.now() - 1000, "Dispatch")];
+}
+
+/** Dispatch's reply in its thread: the live bookings, in plain words. */
+async function dispatchReply(text: string): Promise<string> {
+  const { jobs, doubles, booked } = await dispatchData();
+  const book = /\b(book|schedul|planif|r[ée]serv|technician|technicien|slot|cr[ée]neau)/i.test(text);
+  const lead = book
+    ? "I book a technician when a customer accepts a quote. Ask Tom for a quote, approve it, then record the customer's yes: the job comes to me and I take the next free slot."
+    : "Here is the planning now.";
+  return [
+    lead,
+    "",
+    jobs.length ? `${jobs.length} accepted job${jobs.length === 1 ? "" : "s"}, ${booked} booked:\n${jobs.join("\n")}` : "No accepted job yet.",
+    "",
+    `${doubles.jobs} planned jobs are double-booked (${doubles.groups} clashes). I can propose a new slot for each one.`,
+  ].join("\n");
 }
 
 async function partsMessages(threadId: string): Promise<Msg[]> {

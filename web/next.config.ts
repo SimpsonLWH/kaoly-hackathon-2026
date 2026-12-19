@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
   // The Kaoly UI (ui/, built into public/ by `npm run build:web` there) answers every address no page or API route
   // claims: / is its welcome, /home, /inbox, /team and /job/<id> are its screens. The old plain page lives at /debug.
   async rewrites() {
-    return { beforeFiles: [], afterFiles: [], fallback: [{ source: "/:path((?!api/).*)", destination: "/index.html" }] };
+    return { beforeFiles: [], afterFiles: [], fallback: [{ source: "/:path((?!api/|assets/).*)", destination: "/index.html" }] };
   },
 };
 

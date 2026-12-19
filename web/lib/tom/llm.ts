@@ -180,7 +180,7 @@ export function anthropicLlm(apiKey: string): Llm {
           messages: [
             {
               role: "user",
-              content: `Message type: ${kind === "chase" ? "internal question to a technician colleague" : kind === "thread_reply" ? "short email reply to the people on a customer email thread. Write it in the language named in facts.language. Say only what facts.points says, plus every value in the other facts" : "cover note to the customer for a demo quote"}\n` +
+              content: `Message type: ${kind === "chase" ? "internal question to a technician colleague" : kind === "thread_reply" ? "short email reply to the people on a customer email thread. Write it in the language named in facts.language. Say only what facts.points says, plus every value in the other facts" : "cover note to the customer for a quote"}\n` +
                 block("facts", JSON.stringify(facts), 2000),
             },
           ],

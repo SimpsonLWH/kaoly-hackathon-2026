@@ -2,13 +2,13 @@
 
 export const OWNER = {
   _id: "user_ash",
-  name: "Ash Thapa",
-  email: "ash@brevane.fr",
+  name: "Brévane manager",
+  email: "",
   image: null,
   createdAt: Date.parse("2026-09-02T09:12:00Z"),
 };
 
-export const AGENT = { name: "Brévane AI team", callName: "Ash" };
+export const AGENT = { name: "Brévane AI team", callName: "" };
 
 export type Person = {
   _id: string;
@@ -24,11 +24,11 @@ export const TEAMMATES: Person[] = [
   {
     _id: "member_ash",
     userId: "user_ash",
-    name: "Ash Thapa",
-    email: "ash@brevane.fr",
+    name: "Brévane manager",
+    email: "",
     role: "owner",
     title: "Owner",
-    initials: "AT",
+    initials: "BM",
   },
   {
     _id: "member_rowan",

@@ -7,6 +7,7 @@
 // POST /api/voice/preview        { employeeId, text_kind } -> one sample text in the current style
 
 import { useCallback, useEffect, useState } from "react";
+import { plainText } from "./plain";
 
 export type VoiceSource = "custom" | "samples" | "staff";
 
@@ -133,7 +134,7 @@ export async function onItsOwn(): Promise<unknown[]> {
     .map((e) => ({
       at: Date.parse(e.ts) || Date.now(),
       tool: e.kind,
-      title: e.label,
+      title: plainText(e.label),
       authorisedBy: "",
       lists: [],
       touched: [AI_NAME[e.actor]],

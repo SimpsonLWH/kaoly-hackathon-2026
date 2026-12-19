@@ -8,6 +8,7 @@ import { hireParts, partsHire, teamActivity, teamAudit } from "./live-team";
 
 import { confirmed, faceKeyOf, notePending, noteQuote, track } from "../agent-mood";
 import { onItsOwn } from "./live-voice";
+import { plainText, sourceLabel } from "./plain";
 
 type Args = Record<string, unknown>;
 // biome-ignore lint/suspicious/noExplicitAny: API answers are read field by field.
@@ -223,15 +224,20 @@ const ACTOR_THREAD: Record<string, string> = {
   emp_parts_01: "thread_parts",
 };
 
+// The person who acted, in plain words: "You" for the visitor, else the employee's name.
+const actorName = (list: Employee[], actor: string) => (actor === "visitor" || actor === "operator" ? "You" : nameOf(list, actor));
+
+// Only rows that open a thread: a feed event with no thread to open is not counted on the bell.
 async function inboxRows(): Promise<Any[]> {
   const [events, list] = await Promise.all([feed(), employees()]);
   return [...events]
+    .filter((e) => e.ref?.case_id || ACTOR_THREAD[e.actor])
     .sort((a, b) => at(b.ts) - at(a.ts))
     .map((e) => ({
       id: e.id,
       family: "other",
-      title: e.label,
-      body: `${nameOf(list, e.actor)}.`,
+      title: plainText(e.label),
+      body: actorName(list, e.actor),
       trigger: e.kind.replace(/_/g, " "),
       status: "unread",
       tainted: false,
@@ -301,7 +307,7 @@ function caseThread(view: Any) {
   return {
     _id: view.case.id,
     _creationTime: created,
-    title: `Freezer repair quote, ${view.meta?.case_code ?? view.case.quote_id}`,
+    title: view.case.origin === "email" ? "Repair quote by email" : "Freezer repair quote",
     archived: false,
     pinned: true,
     updatedAt: last,
@@ -331,17 +337,17 @@ async function caseMessages(id: string): Promise<Any[]> {
   for (const m of view.meta?.thread ?? []) {
     const from = nameOf(list, m.from);
     const to = (m.to ?? []).map((t: string) => nameOf(list, t)).join(", ");
-    const tag = m.label ?? "";
+    const tag = plainText(m.label ?? "");
     const head = `**${from} to ${to}**${tag ? ` · ${tag}` : ""}`;
     out.push({
-      ...message(id, m.id, m.from === "customer" ? "user" : "assistant", `${head}\n\n${m.text}`, at(m.ts)),
+      ...message(id, m.id, m.from === "customer" ? "user" : "assistant", `${head}\n\n${plainText(m.text)}`, at(m.ts)),
       ...(m.from === "customer" ? {} : { agentLabel: from }),
     });
   }
   const q = view.quote;
   if (q) {
     const rows = (q.lines ?? [])
-      .map((l: Any) => `| ${l.label} | ${l.qty} | ${eur(l.unit_cents)} | ${l.source?.file ?? "n/a"} |`)
+      .map((l: Any) => `| ${plainText(l.label)} | ${l.qty} | ${eur(l.unit_cents)} | ${sourceLabel(l.source?.file)} |`)
       .join("\n");
     const state = view.approval?.state ?? q.state;
     const next =
@@ -353,7 +359,7 @@ async function caseMessages(id: string): Promise<Any[]> {
             ? `The customer said yes. Dispatch has the job: [see Dispatch](${appLink("/job/thread_dispatch")})`
             : "";
     const text = [
-      `**Quote ${q.id}** · ${String(q.state).replace(/_/g, " ")} · ${eur(q.value_cents)} excl. VAT`,
+      `**Quote** · ${String(q.state).replace(/_/g, " ")} · ${eur(q.value_cents)} excl. VAT`,
       "",
       "| Line | Qty | Unit | Source |",
       "| --- | --- | --- | --- |",
@@ -369,7 +375,7 @@ async function caseMessages(id: string): Promise<Any[]> {
   if (events.length) {
     const lines = events.map(
       (e) =>
-        `- ${new Date(at(e.ts)).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} ${e.label}`,
+        `- ${new Date(at(e.ts)).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} ${plainText(e.label)}`,
     );
     const last = Math.max(...events.map((e) => at(e.ts)));
     out.push(message(id, `timeline_${id}`, "assistant", `**Timeline**\n\n${lines.join("\n")}`, last + 2));
@@ -410,7 +416,7 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
   "kaoly:partsHire": () => partsHire(),
   "teamsJoin:listRequestsAwaitingMyReview": () => approvalCards(),
   "inbox:list": () => inboxRows(),
-  "inbox:unreadCount": async () => ({ count: (await feed()).length }),
+  "inbox:unreadCount": async () => ({ count: (await inboxRows()).length }),
   "kaoly:counter": () => once("/api/counter"),
   // The thread details card: no tool runs or session outcomes are recorded for these threads.
   "toolInventory:forRun": async () => [],

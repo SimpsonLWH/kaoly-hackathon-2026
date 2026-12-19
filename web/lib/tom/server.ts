@@ -49,3 +49,8 @@ export function canView(view: CaseView, req: Request): boolean {
   if (op && req.headers.get("x-operator-key") === op) return true;
   return readSession(req) === view.case.session_id;
 }
+
+/** Read access: the case's own session, or any visitor for an email case (email cases are on the shared feed). */
+export function canRead(view: CaseView, req: Request): boolean {
+  return view.case.origin === "email" || canView(view, req);
+}

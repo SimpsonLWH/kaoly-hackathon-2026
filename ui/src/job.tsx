@@ -266,6 +266,10 @@ export function Job({
     landing.current = new Map();
   }
   const newestId = shown.at(-1)?.id;
+  // Only the newest agent message carries the live face (the employee is present there).
+  const newestAgent = [...shown]
+    .reverse()
+    .find((m) => !(m.kind === "said" && m.author !== AGENT && m.author.toLowerCase() !== agentName.toLowerCase()))?.id;
   const lands = (m: Message): boolean => {
     let v = landing.current.get(m.id);
     if (v === undefined) {
@@ -444,6 +448,7 @@ export function Job({
                     >
                       <Bubble
                         message={m}
+                        live={m.id === newestAgent}
                         name={m.authorName ?? shownName(session, board, m.author)}
                         me={me}
                         agent={agentName}
@@ -655,8 +660,11 @@ export function Bubble({
   mascot,
   actions,
   note,
+  live = true,
 }: {
   message: Message;
+  /** The newest agent message shows the live face; older ones show the still face. */
+  live?: boolean;
   name: string;
   me: string | undefined;
   agent: string;
@@ -700,23 +708,25 @@ export function Bubble({
   }
   // The agent's answer: its name in small caps, then the time. A finished answer carries Branch, Share
   // and Copy under it (`actions`, from thread-tools); a draft is still being written, so it has none.
-  return <AgentBubble message={message} agent={agent} mascot={mascot} actions={actions} />;
+  return <AgentBubble message={message} agent={agent} mascot={mascot} actions={actions} live={live} />;
 }
 
 /** The agent's answer. While it is written it shows at a reading pace; before its first words, the employee's face
  * thinks beside a "Thinking" line. */
-function AgentBubble({ message, agent, mascot, actions }: { message: Message; agent: string; mascot: string; actions?: ReactNode }) {
+function AgentBubble({
+  message,
+  agent,
+  mascot,
+  actions,
+  live,
+}: { message: Message; agent: string; mascot: string; actions?: ReactNode; live: boolean }) {
   const text = useReveal(message.text, !!message.draft);
   const thinking = !!message.draft && !message.text && !message.unfinished;
+  const face = faceKeyOf(message.agentLabel) ?? faceKeyOfText(message.text);
+  const still = face ? <img src={`/faces/${face}.svg`} alt="" width={32} height={32} /> : <img src={mascot} alt="" width={32} height={32} />;
   return (
     <div className="bubble-row agent-row">
-      <span className="agent-mark">
-        <AgentFace
-          face={faceKeyOf(message.agentLabel) ?? faceKeyOfText(message.text)}
-          size={44}
-          fallback={<img src={mascot} alt="" width={32} height={32} />}
-        />
-      </span>
+      <span className="agent-mark">{live || message.draft ? <AgentFace face={face} size={44} fallback={still} /> : still}</span>
       <div className="bubble-stack">
         <div className={`host${message.kind === "result" ? " result" : ""}${message.draft ? " draft" : ""}`}>
           <span className="bubble-head">

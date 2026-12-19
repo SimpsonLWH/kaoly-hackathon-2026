@@ -40,7 +40,7 @@ export const COURT_STEPS: CourtStep[] = [
     claim: "Hiring is denied. The CEO asks what can change in January without hiring.",
     quotes: [QUOTES.hiring_denied, QUOTES.otherwise_reorg, QUOTES.brief_january, QUOTES.brief_ai_absorb],
     facts: [],
-    opens: [{ route: "/", method: "GET", label: "Org chart (today)" }],
+    opens: [{ route: "/team", method: "GET", label: "Org chart (today)" }],
     labels: [STAGING],
   },
   {
@@ -50,7 +50,7 @@ export const COURT_STEPS: CourtStep[] = [
     quotes: [QUOTES.observation_period, QUOTES.plan_deadline],
     facts: [],
     opens: [],
-    labels: [STAGING, "Time-lapse is staged. Reduced motion shows a static frame."],
+    labels: [STAGING],
   },
   {
     id: "beat1_break_even", kind: "beat", beat: 1,
@@ -72,8 +72,9 @@ export const COURT_STEPS: CourtStep[] = [
     quotes: [QUOTES.cash_first_half, QUOTES.invoice_everything],
     facts: ["six_days", "unbilled_63k"],
     opens: [
-      { route: "/case/new", method: "GET", label: "Bakery request (live case)" },
-      { route: "/billing", method: "GET", label: "Billing candidate and draft" },
+      { route: "/", method: "GET", label: "Home: ask Tom for a quote" },
+      { route: "/job/thread_billing", method: "GET", label: "Billing chaser: unbilled visits and draft invoice" },
+      { route: "/wiki/contradiction-quote-turnaround", method: "GET", label: "Quote speed: claim vs data" },
     ],
     labels: [
       "6 days is the historical median request-to-send, not acceptance time.",
@@ -87,7 +88,7 @@ export const COURT_STEPS: CourtStep[] = [
     claim: "Human headcount stays the same. The org chart adds software roles under human oversight.",
     quotes: [QUOTES.no_hiring, QUOTES.no_layoffs],
     facts: ["visits_547"],
-    opens: [{ route: "/", method: "GET", label: "Org chart" }],
+    opens: [{ route: "/team", method: "GET", label: "Org chart" }],
     labels: [
       "Current people and headcount unchanged.",
       "No claim that software is legally exempt from the hiring rule.",
@@ -115,7 +116,9 @@ export const COURT_STEPS: CourtStep[] = [
     quotes: [QUOTES.stop_losing, QUOTES.invoice_everything],
     facts: ["dv26_01439", "unbilled_63k", "overdue_1_94m", "parts_43_15"],
     opens: [
-      { route: "/billing", method: "GET", label: "Dormant quote and billing" },
+      { route: "/job/thread_billing", method: "GET", label: "Billing chaser" },
+      { route: "/job/thread_dispatch", method: "GET", label: "Dispatch" },
+      { route: "/wiki/contradiction-bill-everything", method: "GET", label: "Are all visits billed?" },
       { route: "/api/hire", method: "POST", label: "Hire Parts (handoff)" },
     ],
     labels: [
@@ -140,7 +143,7 @@ export const COURT_STEPS: CourtStep[] = [
     claim: CLOSING_LINE,
     quotes: [],
     facts: [],
-    opens: [{ route: "/", method: "GET", label: "Org chart" }],
+    opens: [{ route: "/team", method: "GET", label: "Org chart" }],
     labels: [],
   },
 ];

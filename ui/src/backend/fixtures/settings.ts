@@ -251,7 +251,7 @@ export const WRITES: Record<string, Answer> = {
     return null;
   },
   "assistantNames:setCallName": (args) => {
-    updateEvery("assistantNames:get", (v) => ({ ...(v as object), callName: String(args.name ?? "").trim() || "Ash" }));
+    updateEvery("assistantNames:get", (v) => ({ ...(v as object), callName: String(args.name ?? "").trim() || "" }));
     return null;
   },
   "yourPemble:setCharacter": (args) => {
