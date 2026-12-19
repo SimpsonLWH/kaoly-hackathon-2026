@@ -21,6 +21,7 @@ export function CourtClerk() {
   const [stage, setStage] = useState<Stage | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [origin, setOrigin] = useState<{ count: number; inBuilding: number } | null>(null);
   const ready = /^[0-9]{4}$/.test(code);
 
@@ -83,6 +84,26 @@ export function CourtClerk() {
     await send("hire");
   }
 
+  async function resetHires() {
+    if (!confirm("Reset hires for the stage? The Parts coordinator goes back to \"The next hire\" and the hire vote starts again. Quotes, approvals and invoices stay.")) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await fetch("/api/court/reset-hires", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      if (!r.ok) throw new Error("Reset did not go through. Check the code and open the court screen first.");
+      setOrigin(null);
+      setNotice("Hires reset. The Parts coordinator is the next hire again.");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const pieceLabel = !stage
     ? "…"
     : stage.piece === 0
@@ -125,6 +146,9 @@ export function CourtClerk() {
         <button className="clerk-reset" disabled={!ready || busy} onClick={() => send("reset")}>
           RESET SCENE
         </button>
+        <button className="clerk-reset" disabled={!ready || busy} onClick={resetHires}>
+          RESET HIRES FOR STAGE
+        </button>
       </div>
       {origin && (
         <section className="clerk-origin">
@@ -138,7 +162,8 @@ export function CourtClerk() {
         </section>
       )}
       {error && <p className="clerk-error">{error}</p>}
-      <p className="clerk-help">Reset changes only what the court screen shows. It never deletes data.</p>
+      {notice && <p className="clerk-now">{notice}</p>}
+      <p className="clerk-help">Reset scene changes only the court screen. Reset hires removes hires and votes, nothing else.</p>
     </main>
   );
 }

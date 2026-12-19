@@ -30,7 +30,16 @@ async function namesOf(): Promise<Record<string, string>> {
   }
 }
 
-type FeedEvent = { id: string; ts: string; actor: string; kind: string; label: string; simulated?: boolean };
+type FeedEvent = {
+  id: string;
+  ts: string;
+  actor: string;
+  to?: string[];
+  kind: string;
+  label: string;
+  simulated?: boolean;
+  ref?: { case_id?: string };
+};
 
 /** This visitor's feed, newest first, as team activity lines. The line's words are the feed's own label. */
 async function feedItems(): Promise<Any[]> {
@@ -43,7 +52,13 @@ async function feedItems(): Promise<Any[]> {
       feedKind: e.kind,
       role: null,
       at: Date.parse(e.ts) || Date.now(),
-      actorName: names[e.actor] ?? (e.actor.startsWith("human:") ? "Technician" : e.actor),
+      actorId: e.actor,
+      toIds: e.to ?? [],
+      caseId: e.ref?.case_id ?? null,
+      actorName:
+        e.actor === "visitor" || e.actor === "operator"
+          ? "You"
+          : (names[e.actor] ?? (e.actor.startsWith("human:") ? "Technician" : e.actor)),
       targetName: null,
       detail: e.label,
     }))

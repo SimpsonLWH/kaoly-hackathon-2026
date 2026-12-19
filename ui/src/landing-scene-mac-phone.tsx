@@ -1,5 +1,5 @@
-// The Mac scene on a phone: a short vertical story of three cards. Ash's chat (the app's real thread view), Hana's screen
-// (a close-up of its top right, with Hana's own tap on Allow once), then Ash's chat again with the file. Pip hops between
+// The Mac scene on a phone: a short vertical story of three cards. Ash's chat (the app's real thread view), Léa's screen
+// (a close-up of its top right, with Léa's own tap on Allow once), then Ash's chat again with the file. Pip hops between
 // the cards. Each card reveals as it scrolls in; reduced motion shows the finished state.
 
 import { ConvexProvider } from "./backend/react";
@@ -65,11 +65,11 @@ function ChatStep({ reduce, id, messages }: { reduce: boolean; id: string; messa
   );
 }
 
-/** Hana's screen, cropped to its top right: the menu bar, the request banner with Hana's tap, the working pill and glow, and a Finder row. */
+/** Léa's screen, cropped to its top right: the menu bar, the request banner with Léa's tap, the working pill and glow, and a Finder row. */
 function HanaStep({ reduce }: { reduce: boolean }) {
   return (
     <Reveal reduce={reduce} className="lpp-step">
-      <p className="lpp-tag">Hana's Mac</p>
+      <p className="lpp-tag">Léa's Mac</p>
       <div className="lpp-screen">
         <div className="lpp-menubar" aria-hidden="true">
           <span>Finder</span>

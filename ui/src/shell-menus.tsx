@@ -415,14 +415,6 @@ export function AccountMenu({
                 openGetHelp();
               }}
             />
-            <Item icon="team" label="Community" disabled />
-            <Item icon="bell" label="Updates" disabled />
-            <Item icon="book" label="Docs" disabled />
-            <Item icon="graduation" label="Guides" disabled />
-            <Item icon="bug" label="Send Feedback" disabled />
-            <Item icon="external" label="Terms of Service" disabled />
-            <Item icon="external" label="Privacy Policy" disabled />
-            <p className="menu-caption">These pages aren't published for Kaoly yet.</p>
           </SubMenu>
         )}
       </AnimatePresence>
@@ -452,12 +444,7 @@ export function HelpMenu({ anchor, onClose }: { anchor: RefObject<HTMLElement | 
             openFeedback();
           }}
         />
-      ) : (
-        <>
-          <Item icon="bug" label="Send feedback" disabled />
-          <p className="menu-caption">Kaoly doesn't collect feedback yet.</p>
-        </>
-      )}
+      ) : null}
     </RailMenu>
   );
 }

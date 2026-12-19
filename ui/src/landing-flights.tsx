@@ -323,7 +323,7 @@ export function FlightsView({ page, hot }: { page: TripPage; hot: string | null 
               <input value={page.to} placeholder="Where to?" readOnly data-cursor="to" />
               {page.focus === "to" && (
                 <ul className="lp-trip-sugg">
-                  <li className="is-on">Lisbon, Portugal (LIS)</li>
+                  <li className="is-on">Lille, Portugal (LIS)</li>
                   <li>Porto (OPO)</li>
                 </ul>
               )}
@@ -391,7 +391,7 @@ export function FlightsView({ page, hot }: { page: TripPage; hot: string | null 
       {page.results && !page.picked && (
         <section className="lp-trip-results" aria-label="Results">
           <div className="lp-trip-summary">
-            <strong>{`${page.from.split(",")[0] || "London"} to ${page.to.split(",")[0] || "Lisbon"}`}</strong>
+            <strong>{`${page.from.split(",")[0] || "London"} to ${page.to.split(",")[0] || "Lille"}`}</strong>
             <span>{`${OUT_DAY} – ${BACK_DAY} · 1 adult · Economy`}</span>
           </div>
           <div className="lp-trip-filters">

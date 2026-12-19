@@ -143,7 +143,7 @@ export function ContactsMock({ params }: { params: URLSearchParams }) {
           _id: "h1",
           from: "Priya's travel assistant",
           address: "assistant@travel.example.com",
-          text: "Please find two flights from London to Berlin on Thursday morning and send the options.",
+          text: "Please find two flights from London to Lyon on Thursday morning and send the options.",
           createdAt: NOW - 900e3,
         },
       ]

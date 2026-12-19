@@ -8,7 +8,7 @@ import { AIRLINE, CARD, EMAIL, NAME, REF } from "./landing-trip-data";
 const ROWS = [
   {
     from: AIRLINE,
-    subject: `Your e-ticket: London ⇄ Lisbon, 12–15 Nov · ref ${REF}`,
+    subject: `Your e-ticket: London ⇄ Lille, 12–15 Nov · ref ${REF}`,
     snippet: "",
     time: "9:14 AM",
     unread: true,
@@ -24,7 +24,7 @@ const ROWS = [
   },
   {
     from: "Joss",
-    subject: "Lisbon plan 🎂",
+    subject: "Lille plan 🎂",
     snippet: "Pastéis first, then the tram. Bring a jumper",
     time: "Yesterday",
     unread: true,
@@ -47,7 +47,7 @@ const ROWS = [
     star: false,
   },
   {
-    from: "Hana",
+    from: "Léa",
     subject: "Sunday lunch?",
     snippet: "Are you free after the market?",
     time: "Sat",
@@ -63,7 +63,7 @@ const ROWS = [
     star: false,
   },
   {
-    from: "Mrs Pathak",
+    from: "Mrs Moreau",
     subject: "Parcel for you",
     snippet: "It's in the back, I signed for it",
     time: "Thu",
@@ -269,7 +269,7 @@ function Reading() {
         <span className="lp-trip-grange" />
       </div>
       <div className="lp-trip-gsubject">
-        <h3>Your e-ticket: London ⇄ Lisbon, 12–15 Nov</h3>
+        <h3>Your e-ticket: London ⇄ Lille, 12–15 Nov</h3>
         <span className="lp-trip-glabel">Inbox</span>
       </div>
       <div className="lp-trip-gsender">
@@ -285,7 +285,7 @@ function Reading() {
       </div>
       <div className="lp-trip-ticket">
         <p className="lp-trip-kicker">E-ticket</p>
-        <h3>{`Your trip to Lisbon, ${REF}`}</h3>
+        <h3>{`Your trip to Lille, ${REF}`}</h3>
         <table className="lp-trip-facts">
           <tbody>
             <tr>

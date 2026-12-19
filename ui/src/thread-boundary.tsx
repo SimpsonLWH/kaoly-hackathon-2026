@@ -13,6 +13,12 @@ export class ThreadBoundary extends Component<{ children: ReactNode }, { failed:
     return { failed: true };
   }
 
+  // A case link from another visitor's session (or an old one) goes home instead of showing an error.
+  componentDidCatch() {
+    history.replaceState(null, "", "/home");
+    go({ name: "home" });
+  }
+
   render() {
     if (!this.state.failed) return this.props.children;
     return (

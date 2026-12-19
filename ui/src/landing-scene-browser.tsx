@@ -1,4 +1,4 @@
-// The magic browser scene: Pip books a flight to Lisbon for Joss's birthday. The conversation is the app's real thread view
+// The magic browser scene: Pip books a flight to Lille for Joss's birthday. The conversation is the app's real thread view
 // (Job, in mock mode). The browser has three tabs: Google Flights to search and pick the flights, an invented airline's own
 // checkout, and the inbox with the e-ticket. One timed chain runs it, started by useSceneSequence once the scene is 15% in
 // view; a flick sets the end state and scrolling back above the start replays it. Mock data only: nothing reaches the network.
@@ -42,7 +42,7 @@ const noop = () => undefined;
 const PACE = 0.3;
 const GLIDE = 6;
 const PIP_NAME = PIP.name;
-const ASK = "Joss's birthday weekend is in Lisbon on Friday the 13th. Want me to find you a flight?";
+const ASK = "Joss's birthday weekend is in Lille on Friday the 13th. Want me to find you a flight?";
 const YES = "Yes, morning flight, cabin bag only, under £150.";
 const BOOKED = `Booked: 07:10 Thu out, Sun back, seat 14A, ${FARE_TEXT}. Ticket's in your inbox and the flights are on your calendar.`;
 
@@ -52,7 +52,7 @@ const PAY_CARD = {
   threadId: "t-joss",
   alsoThreadId: null,
   tool: "browser_pay",
-  title: `Pay ${FARE_TEXT} to ${AIRLINE} for London ⇄ Lisbon, 12 to 15 Nov`,
+  title: `Pay ${FARE_TEXT} to ${AIRLINE} for London ⇄ Lille, 12 to 15 Nov`,
   input: {},
   fields: [
     { path: [{ key: "amount" }], type: "string", value: FARE_TEXT },
@@ -79,7 +79,7 @@ const END: TripPage = {
   stage: 99,
   tab: "mail",
   from: "London",
-  to: "Lisbon",
+  to: "Lille",
   depart: OUT_DAY,
   ret: BACK_DAY,
   results: true,
@@ -113,7 +113,7 @@ function stripFor(p: TripPage): string {
   if (p.picked) return "Choosing the return flight";
   if (p.results) return "Filtering flights by stops and times";
   if (p.picker) return "Choosing dates";
-  if (p.focus) return `Typing ${p.focus === "from" ? "London" : "Lisbon"}`;
+  if (p.focus) return `Typing ${p.focus === "from" ? "London" : "Lille"}`;
   return "Opening Google Flights";
 }
 
@@ -301,7 +301,7 @@ export function MagicBrowserScene({ reduce }: { reduce: boolean }) {
       if (!(await type("from", "London"))) return;
       if (!(await wait(350))) return;
       if (!(await act("to", { focus: "to" }, false))) return;
-      if (!(await type("to", "Lisbon"))) return;
+      if (!(await type("to", "Lille"))) return;
       if (!(await wait(300))) return;
       patch({ focus: null });
       if (!(await act("depart", { picker: true }, false))) return;
@@ -381,7 +381,7 @@ export function MagicBrowserScene({ reduce }: { reduce: boolean }) {
     <section
       ref={ref}
       className={reduce ? "lp-section lp-mb" : "lp-scene lp-mb"}
-      aria-label="Your AI employee books a flight to Lisbon on Google Flights and pays with the saved card"
+      aria-label="Your AI employee books a flight to Lille on Google Flights and pays with the saved card"
       data-run={run}
     >
       <div ref={stage} className="lp-mb-stage">

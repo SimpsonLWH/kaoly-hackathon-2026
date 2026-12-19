@@ -29,7 +29,7 @@ const SUGGESTIONS: Suggestion[] = [
   {
     id: "s-boiler",
     kind: "task",
-    title: "Reply to Mrs Pathak about the boiler window",
+    title: "Reply to Mrs Moreau about the boiler window",
     reason: "She wants a time in writing. The engineer said sometime Friday morning.",
     action: "Draft it",
     tags: ["quick"],
@@ -102,7 +102,7 @@ const BRIEFING = {
   markdown: [
     "Three things wait for your go. Nothing has gone out.",
     "**Today, Monday**\n\n- 8:00 · Monday brief, which Pip has just written\n- Today · Wren's broadband bill is due. Your share is £18.40, and Pip has the bank reference ready",
-    "**Waiting for your go**\n\n- Dmitri asked about Thursday. Pip drafted a yes for the 6 to 10pm shift.\n- Mrs Pathak wants a time for the boiler engineer. Pip drafted a two-hour window on Friday morning.\n- Hana asked you to the study group, Thursday 6 to 8pm, library room 3. It clashes with the shift Dmitri is asking you to take. Pip flagged it in the card.",
+    "**Waiting for your go**\n\n- Karim asked about Thursday. Pip drafted a yes for the 6 to 10pm shift.\n- Mrs Moreau wants a time for the boiler engineer. Pip drafted a two-hour window on Friday morning.\n- Léa asked you to the study group, Thursday 6 to 8pm, library room 3. It clashes with the shift Karim is asking you to take. Pip flagged it in the card.",
     "**Coming up**\n\n- Tuesday 6 to 10pm · your shift at the bike shop\n- Wednesday 6 to 8pm · lab report write-up, in your calendar. The report is due Thursday.\n- Friday the 14th, 7:30pm · Joss's birthday dinner at Tbilisi Corner. The table is booked for seven.\n- Sunday 6pm · Mum's call, which Pip put in the calendar",
   ].join("\n\n"),
   help: [
