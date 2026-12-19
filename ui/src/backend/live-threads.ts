@@ -10,7 +10,7 @@ type Any = any;
 import { plainText, sourceLabel } from "./plain";
 import { partsHire } from "./live-team";
 import { faceKeyOf, setTalking, track } from "../agent-mood";
-import { streamBrain, tidyAnswer } from "../data/answer-stream"; // biome-ignore lint/suspicious/noExplicitAny: API answers are read field by field.
+import { streamBrain, streamEmployee, tidyAnswer } from "../data/answer-stream"; // biome-ignore lint/suspicious/noExplicitAny: API answers are read field by field.
 type Args = Record<string, unknown>;
 
 async function getJson(path: string): Promise<Any> {
@@ -73,12 +73,12 @@ export const GUIDE_THREAD: Partial<Record<Employee, string>> = {
 const RULES: [Employee, RegExp][] = [
   // A clear repair request starts a quote, even when phrased as a question.
   ["tom", /\b(broke|broken|died|not working|stopped working|not cooling|ne marche|ne fonctionne|en panne|repair (a|an|my|our|the)\b|r[ée]parer (un|une|le|la|mon|ma|notre))/i],
-  ["billing", /\b(invoic|factur|billing|bill\b|unpaid|impay|overdue|en retard|relance|reminder|payment|paiement|cash)/i],
+  ["billing", /\b(invo?i?c|invoce|factur|billing|bill\b|billed|unbill|unpaid|impay|overd[ue]+|en retard|relance|reminder|payment|paiement|cash|owe|doivent|chase)/i],
   [
     "dispatch",
-    /\b(schedul|planning|planif|technician|technicien|slot|cr[ée]neau|booking|book\b|r[ée]serv|rendez-vous|calendar|calendrier|dispatch|agenda)/i,
+    /\b(sch?edul|planning|planif|tech?n?ician|technicien|slot|cr[ée]neau|booking|book\b|r[ée]serv|rendez-vous|calendar|calendrier|dispatch|agenda|double.?book|who is free|qui est libre|move job|d[ée]placer)/i,
   ],
-  ["parts", /\b(parts?\b|pi[èe]ces?\b|stock|blocked|bloqu|en attente|warehouse|entrep[oô]t|magasin|spare)/i],
+  ["parts", /\b(parts?\b|pi[èe]ces?\b|stock|blocked|bloqu|en attente|warehouse|entrep[oô]t|magasin|spare|reorder|r[ée]appro|seuil|compressors?|door seal|joint de porte)/i],
   // Any other question goes to Ask the company, before Tom's keywords ("how many quotes…?" is not a repair).
   ["ask", /^(?!\s*(?:can|could|would|will) you\b|\s*please\b|\s*(?:pouvez|pourriez|peux|pourrais)[- ])(?:\s*(?:why|how|what|which|who|when|where|do|does|did|is|are|was|were|can|could|should|have|has|pourquoi|comment|combien|quel|quelle|quels|quelles|qui|quand|o[uù]|est-ce|avons-nous|a-t-on|y a-t-il)\b|.*\?\s*$)/i],
   [
@@ -290,13 +290,14 @@ export function answererFor(text: string): Exclude<Employee, "ask"> {
 async function answerIn(threadId: string, asked: Employee, text: string): Promise<void> {
   // A company question is answered by the most relevant AI employee (Tom when none fits).
   const who = asked === "ask" ? answererFor(text) : asked;
-  // Dispatch answers from the live planning, not from the wiki.
-  if (asked === "dispatch") {
-    const reply = sayLive(threadId, EMPLOYEE_NAME.dispatch);
+  // Billing chaser, Dispatch and Parts coordinator answer from their own data (or hand off), not from the wiki.
+  if (asked === "billing" || asked === "dispatch" || asked === "parts") {
+    const reply = sayLive(threadId, EMPLOYEE_NAME[asked]);
     try {
-      reply.end(await dispatchReply(text));
+      const r = await streamEmployee(EMPLOYEE_ID[asked]!, text, () => {});
+      reply.end(String(r.answer ?? ""));
     } catch {
-      reply.end("I could not read the planning just now. Try again in a moment.");
+      reply.end("I could not read the records just now. Try again in a moment.");
     }
     return;
   }
@@ -425,22 +426,6 @@ async function dispatchMessages(threadId: string): Promise<Msg[]> {
     "Bookings stay in the Kaoly planning. No message goes to a technician.",
   ].join("\n");
   return [liveMessage(threadId, "live_dispatch", "assistant", text, Date.now() - 1000, "Dispatch")];
-}
-
-/** Dispatch's reply in its thread: the live bookings, in plain words. */
-async function dispatchReply(text: string): Promise<string> {
-  const { jobs, doubles, booked } = await dispatchData();
-  const book = /\b(book|schedul|planif|r[ée]serv|technician|technicien|slot|cr[ée]neau)/i.test(text);
-  const lead = book
-    ? "I book a technician when a customer accepts a quote. Ask Tom for a quote, approve it, then record the customer's yes: the job comes to me and I take the next free slot."
-    : "Here is the planning now.";
-  return [
-    lead,
-    "",
-    jobs.length ? `${jobs.length} accepted job${jobs.length === 1 ? "" : "s"}, ${booked} booked:\n${jobs.join("\n")}` : "No accepted job yet.",
-    "",
-    `${doubles.jobs} planned jobs are double-booked (${doubles.groups} clashes). I can propose a new slot for each one.`,
-  ].join("\n");
 }
 
 async function partsMessages(threadId: string): Promise<Msg[]> {

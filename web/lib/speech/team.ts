@@ -2,6 +2,8 @@
 // One keyword router (the same rules as the home composer in ui/src/backend/live-threads.ts) picks the AI employee,
 // and each answer below is written by code from that employee's real data. The voice model only rephrases "say".
 import { askWiki } from "../wiki/ask";
+import { nicheAnswer } from "./niche-answer";
+import { classify } from "./niche";
 import { getBillingAnalysis } from "../billing/load";
 import { getBillingStore } from "../billing/storeProvider";
 import { listItems } from "../billing/service";
@@ -41,12 +43,12 @@ const RULES: [Who, RegExp][] = [
   ["bottleneck", BOTTLENECK_RE],
   // A clear repair request starts a quote, even when phrased as a question.
   ["tom", /\b(broke|broken|died|not working|stopped working|not cooling|ne marche|ne fonctionne|en panne|repair (a|an|my|our|the)\b|r[ée]parer (un|une|le|la|mon|ma|notre))/i],
-  ["billing", /\b(invoic|factur|billing|bill\b|unpaid|impay|overdue|en retard|relance|reminder|payment|paiement|cash)/i],
+  ["billing", /\b(invo?i?c|invoce|factur|billing|bill\b|billed|unbill|unpaid|impay|overd[ue]+|en retard|relance|reminder|payment|paiement|cash|owe|doivent|chase)/i],
   [
     "dispatch",
-    /\b(schedul|planning|planif|technician|technicien|slot|cr[ée]neau|booking|book\b|r[ée]serv|rendez-vous|calendar|calendrier|dispatch|agenda)/i,
+    /\b(sch?edul|planning|planif|tech?n?ician|technicien|slot|cr[ée]neau|booking|book\b|r[ée]serv|rendez-vous|calendar|calendrier|dispatch|agenda|double.?book|who is free|qui est libre|move job|d[ée]placer)/i,
   ],
-  ["parts", /\b(parts?\b|pi[èe]ces?\b|stock|blocked|bloqu|en attente|warehouse|entrep[oô]t|magasin|spare)/i],
+  ["parts", /\b(parts?\b|pi[èe]ces?\b|stock|blocked|bloqu|en attente|warehouse|entrep[oô]t|magasin|spare|reorder|r[ée]appro|seuil|compressors?|door seal|joint de porte)/i],
   // Any other question goes to Ask the company, before Tom's keywords ("how many quotes…?" is not a repair).
   ["ask", /^(?!\s*(?:can|could|would|will) you\b|\s*please\b|\s*(?:pouvez|pourriez|peux|pourrais)[- ])(?:\s*(?:why|how|what|which|who|when|where|do|does|did|is|are|was|were|can|could|should|have|has|pourquoi|comment|combien|quel|quelle|quels|quelles|qui|quand|o[uù]|est-ce|avons-nous|a-t-on|y a-t-il)\b|.*\?\s*$)/i],
   [
@@ -95,6 +97,15 @@ export async function askCompany(question: string, lang: Lang): Promise<TeamResu
   const q = sanitize(question, 500).trim();
   const who = answererFor(q);
   if (!q) return teamResult(who, lang === "fr" ? "Quelle est votre question ?" : "What is your question?", lang, false);
+  // Billing, scheduling and parts questions: answered by that employee from its data, numbers computed by code.
+  const niche = classify(q);
+  if (niche === "billing" || niche === "dispatch" || niche === "parts") {
+    const r = await nicheAnswer(niche, q, null);
+    const lines = r.text.split("\n").map((x) => x.replace(/[*_`#>|]/g, "").trim()).filter(Boolean);
+    const card: Card = { title: lines[0] ?? TEAM[niche].name, rows: [], note: lines.slice(1, 8).join(" · ").slice(0, 900) };
+    const say = `${lines[0] ?? ""}. ${lang === "fr" ? "Les détails sont à l'écran." : "The details are on your screen."}`;
+    return teamResult(niche, say, lang, true, card);
+  }
   const r = await askWiki(q, who === "tom" ? {} : { employee: TEAM[who].id });
   const full = String(r.answer ?? "")
     .replace(/\s?\[[a-z0-9-]+#[^\]]*\]/g, "")

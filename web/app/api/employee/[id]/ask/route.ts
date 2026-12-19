@@ -7,6 +7,8 @@ import { sessionFrom } from "@/lib/store/http";
 import { getCaseView } from "@/lib/tom/machine";
 import { getTomStore } from "@/lib/tom/server";
 import { askWiki, askWikiStream } from "@/lib/wiki/ask";
+import { nicheAnswer, withSources } from "@/lib/speech/niche-answer";
+import { nicheOf } from "@/lib/speech/niche";
 import type { WikiPage } from "@/lib/wiki/types";
 
 export const runtime = "nodejs";
@@ -50,6 +52,19 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
   const question = typeof body.question === "string" ? body.question.trim().slice(0, 500) : "";
   if (!question) return NextResponse.json({ error: "missing_question" }, { status: 400 });
   const s = sessionFrom(req);
+  // Billing chaser, Dispatch and Parts coordinator answer only their niche, computed from their data; anything else
+  // gets a one-sentence hand-off. Same answer shape and stream format as the wiki answer.
+  const niche = nicheOf(id);
+  if (niche && niche !== "tom") {
+    const r = await nicheAnswer(niche, question, s.fresh ? null : s.sid);
+    const answer = { answer: withSources(r), citations: [], handoff: r.handoff ?? null, employee: { id, name: EMPLOYEES[id].name } };
+    if (req.nextUrl.searchParams.get("stream") === "1") {
+      const enc = new TextEncoder();
+      const body = `event: delta\ndata: ${JSON.stringify({ type: "delta", text: answer.answer })}\n\nevent: done\ndata: ${JSON.stringify({ type: "done", answer })}\n\n`;
+      return new Response(enc.encode(body), { headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache, no-transform" } });
+    }
+    return NextResponse.json(answer);
+  }
   const events = await readFeed(getStore(), s.fresh ? null : s.sid, 200).catch(() => []);
   const pages = slicePages(id, events);
   if (id === "emp_tom_01" && !s.fresh) {
