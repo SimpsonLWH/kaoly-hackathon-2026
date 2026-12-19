@@ -5,6 +5,8 @@ import { emailStore, providerFromEnv } from "@/lib/email/config";
 import { MAX_WEBHOOK_BYTES } from "@/lib/email/guards";
 import { handleInbound } from "@/lib/email/inbound";
 import { defaultCreateCase } from "@/lib/email/binding";
+import { intakeEmail } from "@/lib/tom/machine";
+import { getTomDeps } from "@/lib/tom/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,6 +37,16 @@ export async function POST(request: Request) {
       ownDomain: (env.EMAIL_DOMAIN ?? env.EMAIL_FROM?.split("@")[1])?.toLowerCase(),
       requireAuth: env.EMAIL_REQUIRE_AUTH !== "false",
       createCase: env.EMAIL_ALLOW_NEW_CASES === "true" ? defaultCreateCase(store) : undefined,
+      // Accepted mail goes on the queue and straight into Tom's pipeline (text is data only).
+      // The KAO- code belongs to the email rail; Tom resolves its own cases by TOM- code or thread headers.
+      enqueue: async (job) => {
+        await store.push("email:queue", job);
+        try {
+          await intakeEmail(getTomDeps(), { ...job.email, case_code: undefined });
+        } catch (e) {
+          console.error(JSON.stringify({ event: "tom_intake_failed", case_id: job.case_id, error: String(e).slice(0, 200) }));
+        }
+      },
       log: (event, detail) => console.info(JSON.stringify({ event, ...detail })),
     },
   );
