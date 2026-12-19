@@ -149,6 +149,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--text-primary);
 .button:active:not(:disabled) { transform: scale(0.97); }
 .button:disabled { opacity: 0.45; }
 .button-primary { background: var(--button-primary); color: var(--text-on-primary); }
+.button.quote-approve { min-height: 44px; }
 .button-secondary { background: var(--button-secondary); color: var(--button-secondary-text); box-shadow: 0 1px 1px rgb(10 20 36 / 0.12); }
 .button-glass { background: var(--button-glass); border: 1px solid var(--line-hairline); box-shadow: none; }
 .button-text { color: var(--text-accent); padding: 0 6px; }

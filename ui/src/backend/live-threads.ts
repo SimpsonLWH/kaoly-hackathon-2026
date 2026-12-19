@@ -328,18 +328,12 @@ async function billingMessages(threadId: string): Promise<Msg[]> {
   return [liveMessage(threadId, "live_billing", "assistant", text, Date.now() - 1000, "Billing chaser")];
 }
 
-// The planning on file is one week (1 to 5 Dec 2026). A booking shows on the next same weekday from today,
-// because that is the week the planning repeats into.
-const DAY_MS = 86_400_000;
-function nextSameWeekday(date: string, today = new Date()): Date {
-  const d = new Date(`${date}T12:00:00Z`);
-  if (Number.isNaN(d.getTime())) return today;
-  const start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + 1, 12));
-  const ahead = (d.getUTCDay() - start.getUTCDay() + 7) % 7;
-  return d.getTime() >= start.getTime() ? d : new Date(start.getTime() + ahead * DAY_MS);
+function plainDay(date: string): string {
+  const booked = new Date(`${date}T12:00:00Z`);
+  return Number.isNaN(booked.getTime())
+    ? "date unavailable"
+    : booked.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
-const plainDay = (date: string) =>
-  nextSameWeekday(date).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const SLOT: Record<string, string> = { matin: "morning", "apres-midi": "afternoon", "après-midi": "afternoon", am: "morning", pm: "afternoon" };
 const plainSlot = (slot: string) => SLOT[String(slot).toLowerCase()] ?? String(slot);
 
@@ -353,7 +347,7 @@ async function dispatchData(): Promise<DispatchData> {
   const jobs = handoffs.map((h, i) => {
     const slot = calendar.find((c) => c.created_from_handoff === h.id);
     if (slot) booked += 1;
-    const where = slot ? `booked for ${plainDay(slot.date)}, ${plainSlot(slot.slot)}` : h.consumed_at ? "handled" : "waiting for a slot";
+    const where = slot ? `sandbox booking · ${plainDay(slot.date)}, ${plainSlot(slot.slot)}` : h.consumed_at ? "no booking made" : "waiting for a slot";
     return `- Job ${i + 1}: ${where}`;
   });
   const d = r.double_bookings ?? {};
@@ -363,11 +357,11 @@ async function dispatchData(): Promise<DispatchData> {
 async function dispatchMessages(threadId: string): Promise<Msg[]> {
   const { jobs, doubles } = await dispatchData();
   const text = [
-    "**Accepted jobs and their bookings**",
+    "**Dispatch handoffs and sandbox bookings**",
     "",
-    jobs.length ? jobs.join("\n") : "No accepted job yet. When a customer accepts a quote in a Tom thread, the job comes here and I book the next free technician slot.",
+    jobs.length ? jobs.join("\n") : "No handoffs yet. After approving a demo quote, simulate customer acceptance in its Tom thread to try a sandbox booking.",
     "",
-    `In the current planning, ${doubles.jobs} jobs are double-booked (${doubles.groups} clashes).`,
+    `In the 1–5 Dec 2026 planning snapshot, ${doubles.jobs} jobs are double-booked (${doubles.groups} clashes).`,
     "",
     "Bookings stay in the Kaoly planning. No message goes to a technician.",
   ].join("\n");
@@ -379,14 +373,14 @@ async function dispatchReply(text: string): Promise<string> {
   const { jobs, doubles, booked } = await dispatchData();
   const book = /\b(book|schedul|planif|r[ée]serv|technician|technicien|slot|cr[ée]neau)/i.test(text);
   const lead = book
-    ? "I book a technician when a customer accepts a quote. Ask Tom for a quote, approve it, then record the customer's yes: the job comes to me and I take the next free slot."
-    : "Here is the planning now.";
+    ? "When acceptance is recorded, I look for a free technician slot in the sandbox planning snapshot. No one is contacted."
+    : "Here is the sandbox planning snapshot.";
   return [
     lead,
     "",
-    jobs.length ? `${jobs.length} accepted job${jobs.length === 1 ? "" : "s"}, ${booked} booked:\n${jobs.join("\n")}` : "No accepted job yet.",
+    jobs.length ? `${jobs.length} handoff${jobs.length === 1 ? "" : "s"}, ${booked} booked:\n${jobs.join("\n")}` : "No handoffs yet.",
     "",
-    `${doubles.jobs} planned jobs are double-booked (${doubles.groups} clashes). I can propose a new slot for each one.`,
+    `${doubles.jobs} planned jobs are double-booked (${doubles.groups} clashes).`,
   ].join("\n");
 }
 
@@ -458,9 +452,10 @@ export async function runAction(action: string): Promise<string> {
     case "reject":
       await postJson(`/api/approvals/${id}/reject`, { reason: "Rejected in thread" });
       return "Rejected.";
-    case "case-approve":
-      await postJson(`/api/cases/${id}/approve`, {});
-      return "Quote approved.";
+    case "case-approve": {
+      const r = await postJson(`/api/cases/${id}/approve`, {});
+      return r.view?.quote?.sent_simulated ? "Internal approval recorded. No email sent." : "Quote approved.";
+    }
     case "case-reject":
       await postJson(`/api/cases/${id}/reject`, { reason: "Rejected in thread" });
       return "Quote rejected.";

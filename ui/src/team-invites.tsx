@@ -124,7 +124,7 @@ export function JoinRequestCards(props: { requests: ReviewRequest[] }) {
   );
 }
 
-type LiveWords = { title: string; detail: string; note: string };
+type LiveWords = { title: string; detail: string; note: string; approveLabel?: string };
 const liveOf = (r: ReviewRequest) => (r as ReviewRequest & { approval?: LiveWords }).approval;
 /** The employee asking, from the card's "<name> needs your OK" line. */
 const faceOf = (r: ReviewRequest): FaceKey | null => faceKeyOf(liveOf(r)?.detail.split(" needs ")[0]) ?? (liveOf(r) ? "tom" : null);
@@ -135,7 +135,7 @@ function RequestCard({ request }: { request: ReviewRequest }) {
   const [problem, setProblem] = useState<string | null>(null);
   const who = request.name ?? request.email ?? "Someone";
   // A live approval from the Brévane queue (src/backend/live.ts) carries its own words.
-  const live = (request as ReviewRequest & { approval?: { title: string; detail: string; note: string } }).approval;
+  const live = liveOf(request);
   const act = async (go: () => Promise<unknown>) => {
     setBusy(true);
     setProblem(null);
@@ -169,7 +169,7 @@ function RequestCard({ request }: { request: ReviewRequest }) {
       <p className="card-note">{live ? live.note : "They'll see what the team knows once you say yes."}</p>
       <div className="card-actions">
         <Button kind="primary" disabled={busy} onClick={() => void act(() => actions.approve(request.requestId))}>
-          {live ? "Approve" : "Let them in"}
+          {live ? (live.approveLabel ?? "Approve") : "Let them in"}
         </Button>
         <Button kind="secondary" disabled={busy} onClick={() => void act(() => actions.ignore(request.requestId))}>
           {live ? "Reject" : "Not now"}

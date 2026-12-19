@@ -1,5 +1,8 @@
 .home-top { display: grid; align-content: safe center; gap: 28px; overflow-y: auto; min-height: 0; }
 .home-card { width: min(720px, 100%); margin: 0 auto; display: grid; gap: 10px; text-align: left; }
+.home-card-demo { display: grid; justify-items: center; gap: 8px; margin-bottom: 12px; text-align: center; }
+.home-card .home-card-cta { min-height: 44px; }
+.home-demo-counter { margin: 0; text-align: center; font: var(--body); color: var(--text-secondary); }
 .home-card-date { font: var(--body); color: var(--text-secondary); }
 .home-card-line { font: var(--body); color: var(--t-text); }
 .home-card-link { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; color: var(--t-text); }

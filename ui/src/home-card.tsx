@@ -23,8 +23,23 @@ export function HomeCard({
   busy?: string | null;
   problem?: string | null;
 }) {
+  const primary = card.rows.find((row) => row.id === "home_bakery");
+  const secondary = card.rows.filter((row) => row !== primary);
   return (
     <section className="home-card" aria-label="Today">
+      {primary && (
+        <div className="home-card-demo">
+          <button type="button" className="button button-primary home-card-cta" disabled={busy !== null} onClick={() => onStart(primary)}>
+            {busy === primary.id ? "Drafting quote…" : primary.title}
+          </button>
+          {primary.reason && <p className="home-card-reason">{primary.reason}</p>}
+        </div>
+      )}
+      {problem && (
+        <p className="home-card-problem" role="alert">
+          {problem}
+        </p>
+      )}
       <div className="home-card-date">{dayWords(card.claimedAt)}</div>
       {!card.briefOn && (
         <p className="home-card-line">
@@ -38,11 +53,11 @@ export function HomeCard({
           for a note like this every day.
         </p>
       )}
-      {card.rows.length > 0 && (
+      {secondary.length > 0 && (
         <>
           <h2 className="home-card-head">What I can take off your plate today</h2>
           <ul className="home-card-rows">
-            {card.rows.map((row, i) => (
+            {secondary.map((row, i) => (
               <li key={row.id}>
                 <button type="button" className="home-card-row" disabled={busy !== null} onClick={() => onStart(row)}>
                   <span className="home-card-icon" aria-hidden="true">
@@ -57,11 +72,6 @@ export function HomeCard({
             ))}
           </ul>
         </>
-      )}
-      {problem && (
-        <p className="home-card-problem" role="alert">
-          {problem}
-        </p>
       )}
     </section>
   );
@@ -82,7 +92,7 @@ export function HomeDaily() {
       const next = await actions.act(row.id);
       if (next.type === "thread") go({ name: "job", id: next.threadId });
       else if (next.type === "settings") go({ name: "settings", section: next.section });
-      else setProblem("That didn't start. Try it from More ideas.");
+      else setProblem("That didn't start. Try again.");
     } catch (e) {
       setProblem(plainError(e));
     } finally {

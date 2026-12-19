@@ -238,7 +238,7 @@ function HomeComposer(props: {
   );
 }
 
-/** Invitations to a team and people asking to join one, above the greeting, until they are answered. */
+/** Pending invitations and approvals. */
 function HomeTeamInvites() {
   const now = useTeams();
   return (
@@ -251,15 +251,15 @@ function HomeTeamInvites() {
 
 type Totals = { pipeline: number; billable_candidate: number; overdue_cash: number; scenario: number };
 
-/** The money this visitor moved today (/api/counter, session), in plain words. Null until it arrives. */
+/** Internal decisions for this browser session. */
 function counterLine(counter: { session?: Totals } | null | undefined): string | null {
   const t = counter?.session;
   if (!t) return null;
   const parts = [
     t.pipeline > 0 ? `${eur(t.pipeline)} in quotes approved` : null,
-    t.billable_candidate > 0 ? `${eur(t.billable_candidate)} in missed invoices found` : null,
+    t.billable_candidate > 0 ? `${eur(t.billable_candidate)} in invoice drafts approved` : null,
   ].filter(Boolean);
-  return parts.length ? `Today: ${parts.join(" · ")}` : "Approve a card to see the money move.";
+  return parts.length ? `This session: ${parts.join(" · ")} (excl. VAT)` : null;
 }
 
 export function Home() {
@@ -272,21 +272,23 @@ export function Home() {
   const pembleName = useStore((s) => s.dashboard?.names?.[AGENT]) ?? AGENT_NAME;
   const [prefill] = useState(takePrefill);
   const slug = useAgentSlug();
-  const counter = useQuery(api.kaoly.counter, homeLead ? "skip" : {});
+  const counter = counterLine(useQuery(api.kaoly.counter, homeLead ? "skip" : {}));
   return (
     <main className="home">
       {enabled("team-sharing") && <TeamRequests />}
       <div className="home-top">
-        {enabled("team") && <HomeTeamInvites />}
+        {homeLead && enabled("team") && <HomeTeamInvites />}
         <div className="home-greeting">
-          <AgentLogo size={44} slug={slug} face="tom" faceSize={150} />
+          {homeLead && <AgentLogo size={44} slug={slug} face="tom" faceSize={150} />}
           <Title className="home-title">
-            {me ? `${partOfDay()}, ${firstName(me)}` : partOfDay()}
+            {homeLead ? (me ? `${partOfDay()}, ${firstName(me)}` : partOfDay()) : "Brévane’s AI team"}
           </Title>
           {homeLead}
-          <p className="lead">{counterLine(counter) ?? `Say what needs doing. ${pembleName} works out who to bring in, and you check before anyone is asked.`}</p>
+          <p className="lead">{homeLead ? `Say what needs doing. ${pembleName} works out who to bring in, and you check before anyone is asked.` : "Draft repair quotes from Brévane’s data, then review them before anything goes out."}</p>
         </div>
         {!homeLead && <HomeDaily />}
+        {!homeLead && counter && <p className="home-demo-counter">{counter}</p>}
+        {!homeLead && enabled("team") && <HomeTeamInvites />}
       </div>
       <div className="home-composer">
         {/* In the landing demo the box keeps nothing: no browser draft, no server write, and no @ menu. */}

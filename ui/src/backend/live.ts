@@ -169,7 +169,7 @@ const MACHINE: Record<string, string> = {
 const dayMonth = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
 const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 
-function plainCard(i: Any): { title: string; detail: string; note: string } {
+function plainCard(i: Any): { title: string; detail: string; note: string; approveLabel?: string } {
   const who = KIND_OWNER[i.owner]?.replace(/,.*$/, "") ?? i.owner;
   const sources = i.evidence?.length ?? 0;
   const detail = `${who} needs your OK · ${eur(i.amount_cents)} · ${sources} source${sources === 1 ? "" : "s"}`;
@@ -177,13 +177,15 @@ function plainCard(i: Any): { title: string; detail: string; note: string } {
     const machine = String(i.title).split(": ").slice(1).join(": ").trim();
     const what = MACHINE[machine.toLowerCase()] ?? (machine ? `${machine} repair` : "repair");
     const byEmail = String(i.on_approve ?? "").startsWith("Tom emails");
-    const forWho = /^Quote \S+ for Email /i.test(String(i.title)) ? "an email customer" : "a bakery";
+    const customer = /^Quote \S+ for (.+?):/.exec(String(i.title))?.[1] ?? "";
+    const forWho = /^Bakery visitor [A-Z2-9]{6}$/i.test(customer) ? "a bakery" : /^Email requester [A-Z2-9]{6}$/i.test(customer) ? "an email customer" : customer;
     return {
-      title: `Quote for ${forWho}: ${what}`,
+      title: forWho ? `Quote for ${forWho}: ${what}` : `Quote: ${what}`,
       detail,
+      approveLabel: byEmail ? "Approve and email quote" : "Approve demo quote",
       note: byEmail
         ? "On approve: Tom emails the quote to the customer."
-        : "On approve: the quote goes to the customer. Dispatch books it once they accept.",
+        : "Internal demo approval only. No email is sent.",
     };
   }
   if (i.kind === "invoice_draft") {
@@ -217,6 +219,12 @@ type FeedEvent = {
 
 const feed = async (): Promise<FeedEvent[]> => (await once("/api/feed")).events ?? [];
 
+function eventLabel(e: FeedEvent): string {
+  if (e.simulated && e.kind === "chase_sent") return "Tom drafted a technician question; it was not sent.";
+  if (e.simulated && e.kind === "reply_attached")
+    return e.label.replace(/^Reply from (.+?) \(technician\)/, "Simulated technician lead ($1 — historical inference)");
+  return e.label;
+}
 
 const ACTOR_THREAD: Record<string, string> = {
   emp_billing_01: "thread_billing",
@@ -236,7 +244,7 @@ async function inboxRows(): Promise<Any[]> {
     .map((e) => ({
       id: e.id,
       family: "other",
-      title: plainText(e.label),
+      title: plainText(eventLabel(e)),
       body: actorName(list, e.actor),
       trigger: e.kind.replace(/_/g, " "),
       status: "unread",
@@ -333,15 +341,20 @@ function message(threadId: string, id: string, role: "user" | "assistant", text:
 async function caseMessages(id: string): Promise<Any[]> {
   const [view, list] = await Promise.all([caseView(id), employeesSoon(800)]);
   if (!view) return [];
+  const events: FeedEvent[] = view.events ?? [];
+  const lastEvent = events.length ? Math.max(...events.map((e) => at(e.ts))) : 0;
   const out: Any[] = [];
   for (const m of view.meta?.thread ?? []) {
     const from = nameOf(list, m.from);
     const to = (m.to ?? []).map((t: string) => nameOf(list, t)).join(", ");
     const tag = plainText(m.label ?? "");
-    const head = `**${from} to ${to}**${tag ? ` · ${tag}` : ""}`;
+    const simulatedReply = m.kind === "reply" && m.simulated;
+    const head = simulatedReply
+      ? "**Simulated technician lead · historical inference**"
+      : `**${from} to ${to}**${tag ? ` · ${tag}` : ""}`;
     out.push({
       ...message(id, m.id, m.from === "customer" ? "user" : "assistant", `${head}\n\n${plainText(m.text)}`, at(m.ts)),
-      ...(m.from === "customer" ? {} : { agentLabel: from }),
+      ...(m.from === "customer" ? {} : { agentLabel: simulatedReply ? "Tom" : from }),
     });
   }
   const q = view.quote;
@@ -350,35 +363,38 @@ async function caseMessages(id: string): Promise<Any[]> {
       .map((l: Any) => `| ${plainText(l.label)} | ${l.qty} | ${eur(l.unit_cents)} | ${sourceLabel(l.source?.file)} |`)
       .join("\n");
     const state = view.approval?.state ?? q.state;
-    const next =
-      state === "pending" || q.state === "ready_for_review"
-        ? `[Approve the quote](${actionLink(`case-approve:${id}`)}) · [Reject it](${actionLink(`case-reject:${id}`)})`
-        : q.state === "approved" || q.state === "sent"
-          ? `Quote approved. When the customer says yes: [record the customer's yes](${actionLink(`case-accept:${id}`)})`
-          : q.state === "accepted" || q.state === "booked"
-            ? `The customer said yes. Dispatch has the job: [see Dispatch](${appLink("/job/thread_dispatch")})`
-            : "";
+    const pending = q.state === "ready_for_review" && state === "pending";
+    const sendsEmail = String(view.approval?.on_approve ?? "").startsWith("Tom emails");
+    const next = pending
+      ? `[${sendsEmail ? "Approve and email quote" : "Approve demo quote"}](${actionLink(`case-approve:${id}`)}) · [Reject](${actionLink(`case-reject:${id}`)})`
+      : q.state === "sent"
+        ? q.sent_simulated
+          ? `Internal approval recorded. No email sent. [Simulate customer acceptance](${actionLink(`case-accept:${id}`)}).`
+          : `Quote emailed. When the customer says yes: [record the customer's yes](${actionLink(`case-accept:${id}`)}).`
+        : q.state === "accepted" || q.state === "booked"
+          ? `${q.sent_simulated ? "Simulated acceptance recorded." : "Customer acceptance recorded."} [See Dispatch](${appLink("/job/thread_dispatch")}).`
+          : "";
     const text = [
-      `**Quote** · ${String(q.state).replace(/_/g, " ")} · ${eur(q.value_cents)} excl. VAT`,
+      `**Quote** · ${eur(q.value_cents)} excl. VAT`,
+      "",
+      pending && !sendsEmail ? "Internal demo approval. No email will be sent." : "",
+      "",
+      next || `Quote status: ${String(q.state).replace(/_/g, " ")}.`,
+      "",
+      q.pdf_url ? `[Open the quote PDF](${appLink(q.pdf_url)})` : "",
       "",
       "| Line | Qty | Unit | Source |",
       "| --- | --- | --- | --- |",
       rows,
-      "",
-      `Approval: ${state}. ${next}`,
-      "",
-      q.pdf_url ? `[Open the quote PDF](${appLink(q.pdf_url)})` : "",
     ].join("\n");
-    out.push({ ...message(id, `quote_${q.id}`, "assistant", text, at(q.ready_at ?? q.requested_at) + 1), agentLabel: "Tom" });
+    out.push({ ...message(id, `quote_${q.id}`, "assistant", text, Math.max(lastEvent + 3, at(q.ready_at ?? q.requested_at) + 1)), agentLabel: "Tom" });
   }
-  const events: Any[] = view.events ?? [];
   if (events.length) {
     const lines = events.map(
       (e) =>
-        `- ${new Date(at(e.ts)).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} ${plainText(e.label)}`,
+        `- ${new Date(at(e.ts)).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} ${plainText(eventLabel(e))}`,
     );
-    const last = Math.max(...events.map((e) => at(e.ts)));
-    out.push(message(id, `timeline_${id}`, "assistant", `**Timeline**\n\n${lines.join("\n")}`, last + 2));
+    out.push(message(id, `timeline_${id}`, "assistant", `**Timeline**\n\n${lines.join("\n")}`, lastEvent + 2));
   }
   // Words typed in this thread come after the case record.
   const typed = localMessages(id).map((m, i) => ({ ...m, createdAt: Date.now() + i }));
@@ -447,7 +463,7 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
 };
 
 const HOME_ROWS: [id: string, title: string, reason: string][] = [
-  ["home_bakery", "Your bakery freezer died. Ask Tom for a repair quote.", "Tom opens a repair case, prices it from the 2026 rate card and asks you to approve the quote."],
+  ["home_bakery", "Try a repair quote", "Use Brévane’s rate card to draft a quote for a bakery freezer. You review it; no email is sent."],
   ["home_billing", "Billing chaser: review finished visits with no invoice", ""],
   ["home_dispatch", "Dispatch: see accepted jobs and their bookings", ""],
   ["home_parts", "Parts coordinator: check jobs blocked waiting for a part", ""],

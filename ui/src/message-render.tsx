@@ -87,23 +87,41 @@ export function SafeLink({ href, children }: { href?: string; children?: ReactNo
 function ActionLink({ action, children }: { action: string; children?: ReactNode }) {
   const [said, setSaid] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
   if (said !== null) return <>{said}</>;
+  const primary = action.startsWith("case-approve:");
+  const execute = async () => {
+    if (busy) return;
+    setProblem(null);
+    setBusy(true);
+    try {
+      setSaid(await runAction(action));
+    } catch (err) {
+      const message = `Did not go through: ${(err as Error).message}`;
+      if (primary) setProblem(message);
+      else setSaid(message);
+    } finally {
+      setBusy(false);
+      refreshLive();
+    }
+  };
+  if (primary) {
+    return (
+      <>
+        <button type="button" className="button button-primary quote-approve" disabled={busy} onClick={() => void execute()}>
+          {busy ? "Approving…" : children}
+        </button>
+        {problem && <span role="alert"> {problem}</span>}
+      </>
+    );
+  }
   return (
     <a
       href={`#${action}`}
       aria-busy={busy}
-      onClick={async (e) => {
+      onClick={(e) => {
         e.preventDefault();
-        if (busy) return;
-        setBusy(true);
-        try {
-          setSaid(await runAction(action));
-        } catch (err) {
-          setSaid(`Did not go through: ${(err as Error).message}`);
-        } finally {
-          setBusy(false);
-          refreshLive();
-        }
+        void execute();
       }}
     >
       {busy ? "Working…" : children}
