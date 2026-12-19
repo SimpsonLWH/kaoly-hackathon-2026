@@ -60,12 +60,12 @@ const WHO: Partial<Record<FaceKey, Who>> = {
     does: "Finds planned jobs stuck waiting for a part and checks whether that part is already on a shelf.",
     placeholder: "Ask Parts coordinator about what you see",
   },
-  collections: {
-    face: "collections",
-    name: "Collections assistant",
-    role: "Overdue invoices",
-    does: "Lists overdue invoices, largest first, and drafts polite reminders for a person to check. It sends nothing.",
-    placeholder: "Ask Collections assistant about what you see",
+  warranty: {
+    face: "warranty",
+    name: "Warranty claims assistant",
+    role: "Warranty claims",
+    does: "Finds parts fitted under manufacturer warranty with no claim, and drafts the claim for the buyer to check. It sends nothing.",
+    placeholder: "Ask Warranty claims assistant about what you see",
   },
   renewals: {
     face: "renewals",
@@ -128,12 +128,12 @@ async function reasonsFor(face: FaceKey): Promise<Reason[]> {
         : []),
     ];
   }
-  if (face === "collections" || face === "renewals") {
+  if (face === "warranty" || face === "renewals") {
     const r = await getJson<{ bottlenecks: Bottleneck[] }>("/api/askhire");
     const b = r.bottlenecks.find((x) => x.key === face);
     if (!b) return [];
-    const page = face === "collections" ? "topic-overdue" : "topic-contracts";
-    return [{ text: `${b.number}. ${b.line}`, page, link: face === "collections" ? "Overdue invoices" : "Contracts" }];
+    const page = face === "warranty" ? "topic-warranties" : "topic-contracts";
+    return [{ text: `${b.number}. ${b.line}`, page, link: face === "warranty" ? "Warranty claims" : "Contracts" }];
   }
   const p = await getJson<{ awaiting_count: number; in_branch_stock_count: number }>("/api/parts");
   return [

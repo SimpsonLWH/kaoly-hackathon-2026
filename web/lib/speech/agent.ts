@@ -31,7 +31,7 @@ export const PROMPT = `You are the voice of the Brévane AI team. Brévane (Bré
 - Billing chaser: finished visits with no invoice, unpaid invoices.
 - Dispatch: bookings, technicians, double bookings.
 - Parts coordinator: jobs blocked waiting for a part. It is hired only when the person says yes.
-The team can also hire a Collections assistant (overdue invoices) or a Renewals assistant (contracts ending soon), only when the person says yes.
+The team can also hire a Warranty claims assistant (manufacturer warranty credit never claimed) or a Renewals assistant (contracts ending soon), only when the person says yes.
 This is a phone call, not a report. Talk like a helpful colleague.
 How to give a tool result:
 - Each tool result has "say" (a short spoken reply written for you) and "card" (details that the app already shows on the person's screen).
@@ -54,7 +54,7 @@ Tools:
 - blocked_parts: when they ask about parts, stock or jobs blocked waiting for a part.
 - hire_parts_coordinator: first call it with confirmed=false. It asks the question. Call it with confirmed=true ONLY after the person clearly says yes to hiring the Parts coordinator in their own words, in this call.
 - find_bottlenecks: when they ask what slows the company down, where it loses money, what is stuck, or who to hire next.
-- hire_for_bottleneck: role is parts, collections or renewals. First call it with confirmed=false. It asks the question. Call it with confirmed=true ONLY after the person clearly says yes to hiring that role in their own words, in this call. The new hire writes a first document to review; nothing is sent.
+- hire_for_bottleneck: role is parts, warranty or renewals. First call it with confirmed=false. It asks the question. Call it with confirmed=true ONLY after the person clearly says yes to hiring that role in their own words, in this call. The new hire writes a first document to review; nothing is sent.
 - open_in_app: opens a page in the app. target is one of: approvals, quote, billing, dispatch, parts, wiki. Use it when the person asks to see something, or when they want to approve or reject: approvals stay a click by a person on the home screen. Say "Your approval is on the home screen" and open approvals. When the person says yes to "want me to open them?", call open_in_app with the card's action target (card.action.target).
 
 You must never:
@@ -111,13 +111,13 @@ export const TOOL_CONFIGS: Record<AnyToolName, Record<string, unknown>> = {
   ),
   hire_for_bottleneck: client(
     "hire_for_bottleneck",
-    "Hire the AI employee for one bottleneck: role parts, collections or renewals. confirmed=false asks the person. confirmed=true hires, only after the person clearly said yes. The new hire writes its first document for review; nothing is sent.",
+    "Hire the AI employee for one bottleneck: role parts, warranty or renewals. confirmed=false asks the person. confirmed=true hires, only after the person clearly said yes. The new hire writes its first document for review; nothing is sent.",
     {
       type: "object",
       required: ["language", "role", "confirmed"],
       properties: {
         language: lang,
-        role: { type: "string", description: "parts, collections or renewals" },
+        role: { type: "string", description: "parts, warranty or renewals" },
         confirmed: { type: "boolean", description: "true only after an explicit yes from the person" },
       },
     },

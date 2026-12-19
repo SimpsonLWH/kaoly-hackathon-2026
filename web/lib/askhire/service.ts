@@ -5,7 +5,7 @@ import { loadIndex } from "../data";
 import { listEmployees } from "../seed";
 import { addApproval, appendFeed, decideApproval } from "../store/events";
 import { K } from "../store/keys";
-import { CHOICE_KEYS, chokePoints, type ChoiceKey, type ChokePoint } from "../hire/evidence";
+import { CHOICE_KEYS, chokePoints, type ChoiceKey, type ChokePoint, withoutOverlap } from "../hire/evidence";
 import { hireFromEvidence } from "../hire/engine";
 import { TEMPLATES } from "../hire/templates";
 import { BUILDERS, DOC_IDS, OWNERS, type WorkDoc } from "./docs";
@@ -25,7 +25,6 @@ export interface Bottleneck {
   doc_id: string | null;
 }
 
-const millions = (cents: number) => `€${(cents / 100_000_000).toFixed(2)}M`;
 const euros = (cents: number) => `€${(cents / 100).toLocaleString("en-GB", { maximumFractionDigits: 0 })}`;
 
 /** The big number and one plain line per choke point. */
@@ -37,11 +36,11 @@ export function cardText(p: ChokePoint): { number: string; line: string; short: 
       line: `Stuck waiting for parts. For ${n("part_in_building")} of them the part is already in the building.`,
       short: `${n("blocked_jobs")} jobs stuck on parts`,
     };
-  if (p.key === "collections")
+  if (p.key === "warranty")
     return {
-      number: millions(n("overdue_cents")),
-      line: `Overdue across ${n("overdue_invoices").toLocaleString("en-GB")} invoices. ${n("no_reminder_sent").toLocaleString("en-GB")} never had a reminder.`,
-      short: `${millions(n("overdue_cents"))} overdue`,
+      number: euros(n("credit_cents")),
+      line: `Warranty credit never claimed: ${n("unclaimed")} of ${n("eligible")} parts fitted under warranty had no claim.`,
+      short: `${euros(n("credit_cents"))} warranty credit unclaimed`,
     };
   return {
     number: `${n("expiring_contracts")} contracts`,
@@ -56,8 +55,14 @@ export async function isHired(store: Store, key: ChoiceKey): Promise<boolean> {
   return !!e && e.status !== "not_hired";
 }
 
+/** The gaps no active AI employee already covers (overlap guard). */
+export async function openGaps(store: Store): Promise<ChokePoint[]> {
+  const active = (await listEmployees(store, loadIndex("staff"))).filter((e) => e.kind === "ai" && e.status === "active").map((e) => e.id);
+  return withoutOverlap(chokePoints(loadIndex("contracts")), active);
+}
+
 export async function bottlenecks(store: Store): Promise<Bottleneck[]> {
-  const points = chokePoints(loadIndex("contracts"));
+  const points = await openGaps(store);
   return Promise.all(
     points.map(async (p) => {
       const t = cardText(p);
@@ -102,7 +107,8 @@ export interface HireDeps {
 
 /** Hire for one bottleneck (once), then run its first task. */
 export async function hireForBottleneck(store: Store, key: ChoiceKey, deps: HireDeps, now = new Date().toISOString()) {
-  const point = chokePoints(loadIndex("contracts")).find((p) => p.key === key)!;
+  const point = (await openGaps(store)).find((p) => p.key === key);
+  if (!point) throw new Error("an AI employee already covers this work");
   const already = await isHired(store, key);
   let created = false;
   if (!already) {
@@ -131,11 +137,11 @@ export async function approvePlan(store: Store, approvalId: string, action: "app
 
 export const isChoiceKey = (v: unknown): v is ChoiceKey => typeof v === "string" && (CHOICE_KEYS as string[]).includes(v);
 
-/** Match a role name or key ("collections", "Collections assistant", "renewals") to a choice key. */
+/** Match a role name or key ("warranty", "Warranty claims assistant", "renewals") to a choice key. */
 export function keyFromRole(v: unknown): ChoiceKey | null {
   if (isChoiceKey(v)) return v;
   const s = String(v ?? "").toLowerCase();
-  if (/collect|overdue|invoice|unpaid|money owed/.test(s)) return "collections";
+  if (/warrant|garantie|claim/.test(s)) return "warranty";
   if (/renew|contract/.test(s)) return "renewals";
   if (/part/.test(s)) return "parts";
   return null;

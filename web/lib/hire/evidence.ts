@@ -1,14 +1,30 @@
-// The three choke points the hire vote offers, each computed from the data. Parts and overdue invoices come from the
-// evidence manifest (built from raw rows); contract renewals are computed here from the contracts index.
+// The three choke points the hire vote offers, each computed from the data. Parts comes from the evidence manifest (built
+// from raw rows); missed warranty claims from raw rows (warranty.ts); contract renewals from the contracts index.
+// Each gap is a niche no current AI employee covers; the overlap guard drops any gap an active employee already owns.
 import type { ContractRec } from "../data/types";
 import type { SourceRef } from "../contract";
 import { getFact } from "../evidence";
+import { warrantyGap } from "./warranty";
 
 export const AS_OF = "2026-12-19";
 export const RENEWAL_WINDOW_DAYS = 90;
 
-export type ChoiceKey = "parts" | "collections" | "renewals";
-export const CHOICE_KEYS: ChoiceKey[] = ["parts", "collections", "renewals"];
+export type ChoiceKey = "parts" | "warranty" | "renewals";
+export const CHOICE_KEYS: ChoiceKey[] = ["parts", "warranty", "renewals"];
+
+/** The niche each gap fills, and the niches the base AI employees already cover. A gap whose niche is covered is dropped. */
+export const GAP_NICHE: Record<ChoiceKey, string> = { parts: "parts_stock", warranty: "warranty_claims", renewals: "contract_renewals" };
+export const COVERED_NICHES: Record<string, string[]> = {
+  emp_tom_01: ["quotes"],
+  emp_billing_01: ["overdue_invoices", "unbilled_work"],
+  emp_dispatch_01: ["scheduling"],
+};
+
+/** Keep only gaps no active AI employee covers. `active` = ids of active AI employees other than the gap's own hire. */
+export function withoutOverlap(points: ChokePoint[], active: string[]): ChokePoint[] {
+  const covered = new Set(active.flatMap((id) => COVERED_NICHES[id] ?? []));
+  return points.filter((p) => !covered.has(GAP_NICHE[p.key]));
+}
 
 export interface ChokePoint {
   key: ChoiceKey;
@@ -22,7 +38,6 @@ export interface ChokePoint {
 }
 
 const euros = (cents: number) => `€${(cents / 100).toLocaleString("en-GB", { maximumFractionDigits: 0 })}`;
-const millions = (cents: number) => `€${(cents / 100_000_000).toFixed(2)}M`;
 
 function addDays(iso: string, days: number): string {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -59,13 +74,10 @@ export function expiringContracts(contracts: ContractRec[], asOf = AS_OF, days =
 
 export function chokePoints(contracts: ContractRec[]): ChokePoint[] {
   const parts = getFact("parts_43_15");
-  const overdue = getFact("overdue_1_94m");
   const pd = (parts?.details ?? {}) as Record<string, number>;
-  const od = (overdue?.details ?? {}) as Record<string, number>;
   const blocked = Number(pd.awaiting_parts ?? parts?.value ?? 0);
   const inBuilding = Number(pd.in_branch_warehouse_qty_aware ?? 0);
-  const overdueCents = Number(overdue?.value ?? 0);
-  const overdueCount = Number((od.idf_invoices ?? 0) + (od.lyon_invoices ?? 0));
+  const w = warrantyGap();
   const exp = expiringContracts(contracts);
   return [
     {
@@ -77,12 +89,12 @@ export function chokePoints(contracts: ContractRec[]): ChokePoint[] {
       sources: (parts?.citations ?? []) as SourceRef[],
     },
     {
-      key: "collections",
-      headline: `${millions(overdueCents)} of invoices overdue`,
-      role: "Collections assistant",
-      numbers: { overdue_cents: overdueCents, overdue_invoices: overdueCount, no_reminder_sent: Number(od.overdue_with_zero_reminders ?? 0) },
-      method: overdue?.method ?? "Unpaid invoices past their due date.",
-      sources: (overdue?.citations ?? []) as SourceRef[],
+      key: "warranty",
+      headline: `${w.unclaimed} parts fitted under warranty were never claimed (${euros(w.credit_cents)} credit)`,
+      role: "Warranty claims assistant",
+      numbers: { unclaimed: w.unclaimed, eligible: w.eligible, credit_cents: w.credit_cents },
+      method: w.method,
+      sources: w.sources,
     },
     {
       key: "renewals",

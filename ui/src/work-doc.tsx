@@ -26,14 +26,13 @@ type Doc = {
 };
 
 const OWNER_NAME: Record<string, string> = {
-  emp_collections_01: "Collections assistant",
+  emp_warranty_01: "Warranty claims assistant",
   emp_renewals_01: "Renewals assistant",
   emp_parts_01: "Parts coordinator",
 };
 
 const FILE_LABEL: Record<string, string> = {
-  "finance/factures_idf_sage.csv": "Paris invoices",
-  "finance/factures_lyon_ebp.csv": "Lyon invoices",
+  "interventions/pieces_utilisees.csv": "Parts fitted on jobs",
   "contrats/contrats_maintenance.csv": "Maintenance contracts",
   "interventions/interventions_planifiees.csv": "Planned jobs",
 };

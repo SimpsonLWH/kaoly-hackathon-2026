@@ -67,14 +67,14 @@ const TOOL_OWNER: Record<string, FaceKey> = {
   blocked_parts: "parts",
   hire_parts_coordinator: "parts",
   find_bottlenecks: "tom",
-  hire_for_bottleneck: "collections",
+  hire_for_bottleneck: "warranty",
 };
 const MEMBER: Record<FaceKey, { name: string; role: Record<Lang, string> }> = {
   tom: { name: "Tom", role: { en: "Repair quotes", fr: "Devis de réparation" } },
   billing: { name: "Billing chaser", role: { en: "Invoices", fr: "Factures" } },
   dispatch: { name: "Dispatch", role: { en: "Scheduling", fr: "Planning" } },
   parts: { name: "Parts coordinator", role: { en: "Parts", fr: "Pièces" } },
-  collections: { name: "Collections assistant", role: { en: "Collections", fr: "Recouvrement" } },
+  warranty: { name: "Warranty claims assistant", role: { en: "Warranty claims", fr: "Garanties" } },
   renewals: { name: "Renewals assistant", role: { en: "Renewals", fr: "Renouvellements" } },
 };
 const TOOL_BUSY: Record<string, Record<Lang, string>> = {

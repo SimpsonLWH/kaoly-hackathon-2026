@@ -18,7 +18,7 @@ const LOOKS: Record<FaceKey, Look> = {
   dispatch: { figure: "sentinel", spikiness: 0.05, stops: ["#4fd6e0", "#1fb8c9", "#0f97b0", "#b8f0f2", "#0b6e86"] },
   parts: { figure: "warden", spikiness: 0.3, stops: ["#8ee07a", "#5cc94a", "#3fae3a", "#d4f5c6", "#2a7f2e"] },
   // Roles the hire vote can add: Collections assistant a violet keeper, Renewals assistant a blue lantern.
-  collections: { figure: "keeper", spikiness: 0.2, stops: ["#c3a6ff", "#a07cf5", "#7f56e0", "#e6dbff", "#5a37b0"] },
+  warranty: { figure: "keeper", spikiness: 0.2, stops: ["#c3a6ff", "#a07cf5", "#7f56e0", "#e6dbff", "#5a37b0"] },
   renewals: { figure: "lantern", spikiness: 0.1, stops: ["#8fb8ff", "#5f95f5", "#3a73e0", "#d6e4ff", "#2550a8"] },
 };
 
@@ -139,7 +139,7 @@ const ROLE: Record<FaceKey, { name: string; icon: ReactNode }> = {
     ),
   },
   // Collections assistant chases payment (receipt), Renewals assistant renews contracts (circling arrows).
-  collections: { name: "receipt", icon: <path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3" /> },
+  warranty: { name: "shield", icon: <path d="M12 3l7 3v6c0 4-3 7.5-7 9-4-1.5-7-5-7-9V6zM9 12l2 2 4-4" /> },
   renewals: { name: "renew", icon: <path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4" /> },
 };
 

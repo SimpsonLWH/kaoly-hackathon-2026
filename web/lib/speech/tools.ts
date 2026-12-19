@@ -62,7 +62,7 @@ export async function runTool(deps: TomDeps, sessionId: string, name: ToolName, 
       return withCase(await findBottlenecks(lang), null, lang);
     case "hire_for_bottleneck": {
       const key = keyFromRole(args.role);
-      if (!key) return withCase(teamResult("tom", fr ? "Quel rôle : pièces, recouvrement ou renouvellements ?" : "Which role: parts, collections or renewals?", lang, false), null, lang);
+      if (!key) return withCase(teamResult("tom", fr ? "Quel rôle : pièces, garanties ou renouvellements ?" : "Which role: parts, warranty or renewals?", lang, false), null, lang);
       return withCase(await hireForBottleneckTurn(key, args.confirmed === true, lang), null, lang);
     }
   }

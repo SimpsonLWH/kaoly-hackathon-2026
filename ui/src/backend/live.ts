@@ -125,7 +125,7 @@ const KIND_OWNER: Record<string, string> = {
   emp_billing_01: "Billing chaser",
   emp_dispatch_01: "Dispatch",
   emp_parts_01: "Parts coordinator",
-  emp_collections_01: "Collections assistant",
+  emp_warranty_01: "Warranty claims assistant",
   emp_renewals_01: "Renewals assistant",
 };
 
@@ -533,6 +533,8 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
   "teamsJoin:activity": () => teamActivity(),
   "teamsAudit:audit": (args) => teamAudit(args),
   "kaoly:partsHire": () => partsHire(),
+  // Every AI employee the API lists (seed roster plus anyone the hiring engine hired), hired or not.
+  "kaoly:aiEmployees": async () => (await employees()).filter((e) => e.kind === "ai"),
   "teamsJoin:listRequestsAwaitingMyReview": () => approvalCards(),
   "inbox:list": () => inboxRows(),
   "inbox:unreadCount": async () => ({ count: (await inboxRows()).length }),

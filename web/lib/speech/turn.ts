@@ -68,14 +68,14 @@ export async function runTurn(deps: TomDeps, sessionId: string, rawText: string,
     return team("hired", await hirePartsCoordinator(sessionId, true, lang));
   }
 
-  // Same for "hire the collections (or renewals) assistant?".
+  // Same for "hire the warranty (or renewals) assistant?".
   const rolePending = await deps.store.get<{ key: ChoiceKey; at: number }>(roleHireKey(sessionId));
   if (rolePending?.at && Date.now() - rolePending.at < HIRE_WINDOW_MS && YES_RE.test(transcript)) {
     await deps.store.set(roleHireKey(sessionId), { key: rolePending.key, at: 0 });
     return team("hired", await hireForBottleneckTurn(rolePending.key, true, lang));
   }
   const roleKey = HIRE_RE.test(transcript) ? keyFromRole(transcript) : null;
-  if (roleKey === "collections" || roleKey === "renewals") {
+  if (roleKey === "warranty" || roleKey === "renewals") {
     await deps.store.set(roleHireKey(sessionId), { key: roleKey, at: Date.now() });
     return team("hire_confirm", await hireForBottleneckTurn(roleKey, false, lang));
   }

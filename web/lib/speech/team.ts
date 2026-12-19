@@ -23,14 +23,14 @@ import { dateShown, eurosShown, eurosSpoken, firstSentences, roundCount, type Ca
 
 export type Who = "tom" | "billing" | "dispatch" | "parts" | "bottleneck" | "ask";
 /** Who can speak a reply: the four AI employees plus the roles hired from a bottleneck. */
-export type Member = "tom" | "billing" | "dispatch" | "parts" | "collections" | "renewals";
+export type Member = "tom" | "billing" | "dispatch" | "parts" | "warranty" | "renewals";
 
 export const TEAM: Record<Member, { id: string; name: string; role: { en: string; fr: string } }> = {
   tom: { id: "emp_tom_01", name: "Tom", role: { en: "Repair quotes", fr: "Devis de réparation" } },
   billing: { id: "emp_billing_01", name: "Billing chaser", role: { en: "Invoices", fr: "Factures" } },
   dispatch: { id: "emp_dispatch_01", name: "Dispatch", role: { en: "Scheduling", fr: "Planning" } },
   parts: { id: "emp_parts_01", name: "Parts coordinator", role: { en: "Parts", fr: "Pièces" } },
-  collections: { id: "emp_collections_01", name: "Collections assistant", role: { en: "Overdue invoices", fr: "Factures en retard" } },
+  warranty: { id: "emp_warranty_01", name: "Warranty claims assistant", role: { en: "Warranty claims", fr: "Garanties constructeur" } },
   renewals: { id: "emp_renewals_01", name: "Renewals assistant", role: { en: "Contract renewals", fr: "Renouvellements" } },
 };
 
@@ -245,14 +245,14 @@ export async function hirePartsCoordinator(sessionId: string | null, confirmed: 
   return { ...teamResult("parts", say, lang, true, card), hired: true };
 }
 
-const ROLE_FR: Record<ChoiceKey, string> = { parts: "coordinateur pièces", collections: "assistant recouvrement", renewals: "assistant renouvellements" };
-const MEMBER: Record<ChoiceKey, Member> = { parts: "parts", collections: "collections", renewals: "renewals" };
+const ROLE_FR: Record<ChoiceKey, string> = { parts: "coordinateur pièces", warranty: "assistant garanties", renewals: "assistant renouvellements" };
+const MEMBER: Record<ChoiceKey, Member> = { parts: "parts", warranty: "warranty", renewals: "renewals" };
 
 function spoken(x: { key: ChoiceKey; number: string }, lang: Lang): string {
   const fr = lang === "fr";
   const n = x.number.replace(/€([\d.]+)M/, (_m, v: string) => (fr ? `${v.replace(".", ",")} millions d'euros` : `${v} million euros`));
   if (x.key === "parts") return fr ? `${n.replace("jobs", "interventions")} bloquées sur une pièce` : `${n} stuck on parts`;
-  if (x.key === "collections") return fr ? `${n} en retard de paiement` : `${n} overdue`;
+  if (x.key === "warranty") return fr ? `${n} de garanties jamais réclamées` : `${n} of warranty credit never claimed`;
   return fr ? `${n.replace("contracts", "contrats")} qui se terminent bientôt` : `${n} ending soon`;
 }
 

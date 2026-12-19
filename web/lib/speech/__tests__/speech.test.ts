@@ -139,18 +139,18 @@ describe("bottleneck questions and hires", () => {
   it("answers with three numbers first, then hires only after a yes", async () => {
     const d = deps();
     const r = await runTurn(d, "sess_bn", "What's slowing us down?", "en");
-    expect(r.reply).toMatch(/^Three things slow us down: 43 jobs stuck on parts, 1\.94 million euros overdue, 81 contracts ending soon\./);
-    expect(r.card?.rows.map((x) => x.amount)).toEqual(["43 jobs", "€1.94M", "81 contracts"]);
+    expect(r.reply).toMatch(/^Three things slow us down: 43 jobs stuck on parts, €32,990 of warranty credit never claimed, 81 contracts ending soon\./);
+    expect(r.card?.rows.map((x) => x.amount)).toEqual(["43 jobs", "€32,990", "81 contracts"]);
 
-    const ask = await runTurn(d, "sess_bn", "hire the collections assistant", "en");
+    const ask = await runTurn(d, "sess_bn", "hire the warranty claims assistant", "en");
     expect(ask.action).toBe("hire_confirm");
     expect(ask.reply).toMatch(/Say yes to confirm/);
-    expect(ask.employee_name).toBe("Collections assistant");
+    expect(ask.employee_name).toBe("Warranty claims assistant");
     const yes = await runTurn(d, "sess_bn", "yes", "en");
     expect(yes.action).toBe("hired");
-    expect(yes.reply).toContain("Overdue invoices: first 20 to chase");
+    expect(yes.reply).toContain("Warranty claims to file now");
     expect(yes.reply).toContain("Nothing is sent");
-    const again = await runTurn(d, "sess_bn", "hire the collections assistant", "en");
+    const again = await runTurn(d, "sess_bn", "hire the warranty claims assistant", "en");
     expect(again.reply).toMatch(/already on the team/);
   });
 

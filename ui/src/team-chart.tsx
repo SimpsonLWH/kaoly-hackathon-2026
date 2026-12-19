@@ -30,7 +30,7 @@ type Person = {
 };
 
 type Bottleneck = { key: GapKey; role: string; employee_id: string; number: string; line: string; hired: boolean };
-type GapKey = "parts" | "collections" | "renewals";
+type GapKey = "parts" | "warranty" | "renewals";
 
 /** A gap the hiring engine found (/api/askhire), and the hire it proposes. */
 const GAPS: Record<GapKey, { id: string; seat: string; title: string; dept: string; does: string }> = {
@@ -41,12 +41,12 @@ const GAPS: Record<GapKey, { id: string; seat: string; title: string; dept: stri
     dept: "Operations",
     does: "checks stock for every planned job and tells Dispatch where the part is.",
   },
-  collections: {
-    id: "emp_collections_01",
-    seat: "Responsable comptable",
-    title: "Gap found: invoices",
-    dept: "Finance",
-    does: "picks the overdue invoices to chase first and drafts a plan for your approval.",
+  warranty: {
+    id: "emp_warranty_01",
+    seat: "Acheteuse pièces et garanties",
+    title: "Gap found: warranty claims",
+    dept: "Operations",
+    does: "finds parts fitted under warranty with no claim and drafts the claims for your approval.",
   },
   renewals: {
     id: "emp_renewals_01",
@@ -758,7 +758,7 @@ function gapNumbers(ctx: CardCtx, key: GapKey) {
   const g = ctx.gaps.find((x) => x.key === key);
   const n = (re: RegExp, fallback: string) => re.exec(`${g?.number ?? ""} ${g?.line ?? ""}`)?.[1] ?? fallback;
   if (key === "parts") return { short: `${n(/(\d+) jobs/, "43")} jobs stuck waiting for parts`, inside: n(/For (\d+) of them/, "15"), blocked: n(/(\d+) jobs/, "43") };
-  if (key === "collections") return { short: `${g?.number ?? "€1.94M"} overdue`, inside: "", blocked: "" };
+  if (key === "warranty") return { short: `${g?.number ?? "€32,990"} of warranty credit never claimed`, inside: "", blocked: "" };
   return { short: `${g?.number ?? "81 contracts"} ending soon`, inside: "", blocked: "" };
 }
 

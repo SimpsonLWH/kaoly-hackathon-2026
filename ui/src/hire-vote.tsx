@@ -11,7 +11,7 @@ import "./hire-vote.css";
 // The hire vote: three choke points found in the data, each with the role it calls for. Each visitor votes once; the
 // tally refreshes every 2 seconds. "Close vote and hire" hires the winner (POST /api/hire/vote/close).
 
-type ChoiceKey = "parts" | "collections" | "renewals";
+type ChoiceKey = "parts" | "warranty" | "renewals";
 type Choice = { key: ChoiceKey; headline: string; role: string; employee_id: string; watches: string; method: string };
 type Spec = { employee_id: string; name: string; role: string; why: string; watches: string; first_task: string };
 type Closed = { winner: ChoiceKey; tally: Record<ChoiceKey, number>; spec?: Spec };

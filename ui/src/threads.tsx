@@ -14,6 +14,7 @@ import {
 import { mascotUrl } from "./agent-accent";
 import { AgentCard } from "./agent-card";
 import { AgentFace, StillFace } from "./agent-face";
+import { useAiTeam } from "./ai-team";
 import { openEmployee } from "./employee-link";
 import { openCall } from "./voice-call";
 import { useAgentLook } from "./agent-look";
@@ -63,13 +64,6 @@ import "./threads-web-mock.css";
 /** The agent's name in small caps on the agent card and in its messages. */
 export const AGENT_NAME = "AI employee";
 
-// The four AI employees, each opening their own page.
-const SIDEBAR_EMPLOYEES = [
-  { id: "emp_tom_01", face: "tom", name: "Tom", role: "Repair quotes" },
-  { id: "emp_billing_01", face: "billing", name: "Billing chaser", role: "Billing" },
-  { id: "emp_dispatch_01", face: "dispatch", name: "Dispatch", role: "Scheduling" },
-  { id: "emp_parts_01", face: "parts", name: "Parts coordinator", role: "Parts" },
-] as const;
 
 /** Home (/): your main thread. /job/<id>: that thread. /new: a blank composer. All keep the sidebar. */
 export function Threads({ id, blank, inbox }: { id?: string; blank?: boolean; inbox?: ReactNode }) {
@@ -232,6 +226,8 @@ function ThreadsSidebar({
 }) {
   const me = useStore((s) => s.dashboard?.me);
   const board = useStore((s) => s.dashboard);
+  // The four base AI employees plus anyone hired since, each opening their own page.
+  const aiTeam = useAiTeam();
   // The name you gave your AI employee and the character you picked.
   const look = useAgentLook();
   const agentName = look.name;
@@ -575,7 +571,7 @@ function ThreadsSidebar({
           </Section>
           <Section title="AI employees" id="ai-employees">
             <ul className="t-rows">
-              {SIDEBAR_EMPLOYEES.map((e) => (
+              {aiTeam.map((e) => (
                 <li key={e.id}>
                   <button
                     type="button"

@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { AgentFace, faceColor, StillFace } from "./agent-face";
+import { BASE_AI, useAiTeam } from "./ai-team";
 import { type FaceKey, faceKeyOf } from "./agent-mood";
 import { api } from "./backend/api";
 import { type Chip, feedWords } from "./backend/feed-words";
@@ -17,16 +18,8 @@ import { activityLine } from "./team-joining";
 import { initialsOf } from "./team-members";
 import { Button } from "./ui";
 
-// Team overview, which is also the app's home (/): the four AI employees, quick actions, what waits for your OK, the
+// Team overview, which is also the app's home (/): the AI employees (the four base ones plus any new hire), quick actions, what waits for your OK, the
 // shared money counter and what happened lately. The 150 people are on the org chart.
-
-type Employee = { id: string; face: FaceKey; name: string; role: string; line: string };
-const EMPLOYEES: Employee[] = [
-  { id: "emp_tom_01", face: "tom", name: "Tom", role: "Repair quotes", line: "Writes repair quotes from the price list" },
-  { id: "emp_billing_01", face: "billing", name: "Billing chaser", role: "Billing", line: "Finds finished work nobody invoiced" },
-  { id: "emp_dispatch_01", face: "dispatch", name: "Dispatch", role: "Scheduling", line: "Books technicians for accepted jobs" },
-  { id: "emp_parts_01", face: "parts", name: "Parts coordinator", role: "Parts", line: "Finds parts for jobs that are stuck" },
-];
 
 // Each employee's own thread, for when the employee page is not in this build.
 const THREAD: Record<string, string> = {
@@ -47,6 +40,7 @@ export function TeamOverview(props: { team: MyTeam }) {
   const { members } = useTeamView(props.team.teamId);
   const hire = useQuery(api.kaoly.partsHire, {}) as { hired: boolean; at: number | null } | null | undefined;
   const hireParts = useMutation(api.kaoly.hireParts);
+  const team = useAiTeam();
   const [hiring, setHiring] = useState<"idle" | "busy" | string>("idle");
   const people = members?.filter((m) => !faceKeyOf(m.userId)).length;
   return (
@@ -98,19 +92,19 @@ export function TeamOverview(props: { team: MyTeam }) {
           <section aria-labelledby="team-people-h">
             <div className="team-section-head">
               <h2 id="team-people-h" className="team-section-title">
-                AI employees<span className="team-count"> • {EMPLOYEES.length}</span>
+                AI employees<span className="team-count"> • {team.length}</span>
               </h2>
               <Button kind="text" className="team-small team-plain" onClick={() => go({ name: "team", tab: "org" })}>
                 {people ? `View org chart · ${people} people` : "View org chart"}
               </Button>
             </div>
             <div className="team-people team-people-ai">
-              {EMPLOYEES.map((e) => (
+              {team.map((e) => (
                 <button type="button" className="team-person team-person-ai" key={e.id} onClick={() => openEmployee(e.id)}>
                   <span className="team-person-text">
                     <span className="team-person-name">{e.name}</span>
                     <span className="team-person-pemble">
-                      {e.face === "parts" && hire && !hire.hired ? "Next hire" : e.role}
+                      {e.face === "parts" && hire && !hire.hired ? "Next hire" : e.hiredToday ? "Hired today" : e.role}
                     </span>
                     <span className="team-person-line">{e.line}</span>
                   </span>
@@ -323,7 +317,7 @@ function FeedRow({ item, more }: { item: ActivityItem; more: number }) {
     item.feedKind === "handoff"
       ? ((item.toIds ?? []).map((t) => faceKeyOf(t)).find((f): f is FaceKey => f !== null) ?? null)
       : null;
-  const toName = toFace ? EMPLOYEES.find((e) => e.face === toFace)?.name : null;
+  const toName = toFace ? BASE_AI.find((e) => e.face === toFace)?.name : null;
   const isYou = who === "You" || words.you === true;
   const hireCard = words.chip === "hired" && face === "parts";
   const nameStyle = face ? { color: faceColor(face) } : undefined;

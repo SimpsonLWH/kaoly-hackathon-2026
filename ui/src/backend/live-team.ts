@@ -78,13 +78,19 @@ export async function teamAudit(args: Args): Promise<Any[]> {
   );
 }
 
-/** Whether this visitor has hired the parts coordinator: the hire is per session, so the feed's "hired" line says so. */
+/** Whether the parts coordinator is hired. The employee record (/api/employees) is shared by every visitor, so home,
+ * the org chart and the employee page agree; the feed's "hired" line adds the story when this visitor can see it. */
 export async function partsHire(): Promise<{ hired: boolean; at: number | null; story: string | null }> {
-  const events: FeedEvent[] = (await get("/api/feed?limit=200")).events ?? [];
-  const hire = events.find((e) => e.kind === "hired" && e.actor === PARTS_ID);
-  return hire
-    ? { hired: true, at: Date.parse(hire.ts) || null, story: hire.label }
-    : { hired: false, at: null, story: null };
+  const [list, events] = await Promise.all([
+    get("/api/employees").then((r) => (r.employees ?? []) as Any[]).catch(() => [] as Any[]),
+    get("/api/feed?limit=200").then((r) => (r.events ?? []) as FeedEvent[]).catch(() => [] as FeedEvent[]),
+  ]);
+  const rec = list.find((e) => e.id === PARTS_ID);
+  const line = events.find((e) => e.kind === "hired" && e.actor === PARTS_ID);
+  const hired = rec ? rec.status === "active" : !!line;
+  if (!hired) return { hired: false, at: null, story: null };
+  const at = Date.parse(rec?.hired_at ?? line?.ts ?? "") || null;
+  return { hired: true, at, story: line?.label ?? rec?.origin_story ?? null };
 }
 
 /** Hires the parts coordinator for this visitor. The hire and its handoff to Dispatch land in the feed. */
