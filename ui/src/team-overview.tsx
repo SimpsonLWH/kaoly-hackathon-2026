@@ -6,19 +6,19 @@ import { api } from "./backend/api";
 import { type Chip, feedWords } from "./backend/feed-words";
 import { eur } from "./backend/live";
 import { useMutation, useQuery } from "./backend/react";
-import { useServerDraft } from "./data/server-draft";
-import { type ActivityItem, type MyTeam, useMyTeams, useTeamActivity, useTeamView } from "./data/teams";
+import { type ActivityItem, type MyTeam, useTeamActivity, useTeamView } from "./data/teams";
 import { extrasHidden } from "./features";
-import { Home, HomeComposer, HomeTeamInvites } from "./pages";
+import { HomeTeamInvites } from "./pages";
+import { useTeams } from "./teams-context";
 import "./team-page.css";
-import { go, parse, takePrefill } from "./router";
+import { go, parse } from "./router";
 import { TeamAdminPanels } from "./team-admin";
 import { activityLine } from "./team-joining";
 import { initialsOf } from "./team-members";
 import { Button } from "./ui";
 
 // Team overview, which is also the app's home (/): the four AI employees, quick actions, what waits for your OK, the
-// shared money counter, a box to start new work, and what happened lately. The 150 people are on the org chart.
+// shared money counter and what happened lately. The 150 people are on the org chart.
 
 type Employee = { id: string; face: FaceKey; name: string; role: string; line: string };
 const EMPLOYEES: Employee[] = [
@@ -49,16 +49,15 @@ export function TeamOverview(props: { team: MyTeam }) {
   const hireParts = useMutation(api.kaoly.hireParts);
   const [hiring, setHiring] = useState<"idle" | "busy" | string>("idle");
   const people = members?.filter((m) => !faceKeyOf(m.userId)).length;
-  const serverDraft = useServerDraft();
-  const [prefill] = useState(takePrefill);
   return (
     <>
-      <h1 className="team-page-title">Team overview</h1>
       <div className="team-overview">
         <div className="team-overview-main">
+          <h1 className="team-page-title">Team overview</h1>
           {!extrasHidden() && <TeamAdminPanels team={props.team} />}
           <SharedCounter />
           <HomeTeamInvites />
+          <NothingWaiting />
           <div className="team-quick" role="group" aria-label="Quick actions">
             <span className="team-quick-label">Quick actions</span>
             <Button kind="secondary" className="team-small" onClick={() => go({ name: "inbox" })}>
@@ -127,15 +126,25 @@ export function TeamOverview(props: { team: MyTeam }) {
               ))}
             </div>
           </section>
-          <div className="team-home-composer">
-            <HomeComposer prefill={prefill} serverDraft={serverDraft} autoFocus={false} />
-          </div>
         </div>
         <aside className="team-overview-side">
           <Lately teamId={props.team.teamId} />
         </aside>
       </div>
     </>
+  );
+}
+
+/** "Nothing needs your OK" while no request waits, so the row is always there (the requests row shows itself when one does). */
+function NothingWaiting() {
+  const now = useTeams();
+  if (!now || (now.reviews ?? []).length > 0) return null;
+  return (
+    <div className="team-requests team-ok">
+      <div className="team-ok-row team-ok-none">
+        <span className="team-ok-text">Nothing needs your OK right now</span>
+      </div>
+    </div>
   );
 }
 
@@ -160,13 +169,24 @@ function SharedCounter() {
       window.clearInterval(t);
     };
   }, []);
-  if (!all) return null;
+  // Before the first answer the row keeps its place, so the page does not jump when the totals arrive.
+  if (!all)
+    return (
+      <section className="team-counter" aria-label="Totals from everyone using Brévane" aria-busy="true">
+        <span className="team-counter-head">Across all visitors</span>
+        <span className="team-counter-stat">
+          <span className="team-counter-label">Loading totals…</span>
+          <span className="team-counter-value">&nbsp;</span>
+        </span>
+      </section>
+    );
   const stats = [
     all.pipeline > 0 ? { label: "Quotes approved", value: eur(all.pipeline) } : null,
     all.billable_candidate > 0 ? { label: "Missed invoices found", value: eur(all.billable_candidate) } : null,
     all.overdue_cash > 0 ? { label: "Overdue invoices chased", value: eur(all.overdue_cash) } : null,
   ].filter((s): s is { label: string; value: string } => s !== null);
-  if (stats.length === 0) return null;
+  if (stats.length === 0)
+    stats.push({ label: "Approve a quote to start the count", value: "€0.00" });
   return (
     <section className="team-counter" aria-label="Totals from everyone using Brévane today">
       <span className="team-counter-head">Across all visitors</span>
@@ -345,17 +365,3 @@ function FeedRow({ item, more }: { item: ActivityItem; more: number }) {
   );
 }
 
-/** Home (/): the team overview for your first team, in the page beside the threads list. */
-export function HomeOverview() {
-  const teams = useMyTeams();
-  const team = teams?.[0];
-  if (teams === undefined) return <p className="empty">Loading…</p>;
-  if (!team) return <Home />;
-  return (
-    <div className="team-home">
-      <div className="team-page">
-        <TeamOverview team={team} />
-      </div>
-    </div>
-  );
-}

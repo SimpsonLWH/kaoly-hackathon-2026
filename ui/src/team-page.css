@@ -189,15 +189,6 @@
   .team-switch { padding: 0; }
 }
 
-/* Home (/): the team overview in the page beside the threads list, scrolling on its own. */
-.team-home { height: 100%; overflow-y: auto; padding: 32px 32px 64px; box-sizing: border-box; }
-.team-home > .team-page { max-width: 1096px; margin: 0 auto; }
-.team-home .team-overview { grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; }
-@media (max-width: 1180px) { .team-home .team-overview { grid-template-columns: minmax(0, 1fr); } }
-.team-overview-main .team-requests { margin: 0; max-width: none; }
-.team-home .team-person-ai { padding-right: 112px; }
-.team-person-ai .team-person-face, .team-person-ai .team-person-face:has(.agent-face) { right: 10px; bottom: 10px; width: 100px; height: 100px; }
-@media (max-width: 700px) { .team-home { padding: 24px 16px 96px; } }
 /* The four AI employee cards: whole card opens the employee, one plain line under the role. */
 .team-people-ai { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .team-person-ai { all: unset; box-sizing: border-box; cursor: pointer; position: relative; overflow: hidden; display: grid; min-height: 148px; padding: 16px 132px 16px 16px; border-radius: 12px; background: var(--surface-card); box-shadow: var(--team-card-ring); transition: box-shadow 0.15s ease, transform 0.15s ease; }
@@ -205,7 +196,6 @@
 .team-person-ai:focus-visible { outline: 2px solid var(--accent, #4a7); outline-offset: 2px; }
 .team-person-line { font: calc(400 + var(--w-lift)) 14px/20px var(--font); color: var(--text-secondary); white-space: normal; }
 @media (max-width: 700px) { .team-people-ai { grid-template-columns: minmax(0, 1fr); } }
-.team-home-composer { width: 100%; }
 /* Totals from every visitor, read every 5 s. */
 .team-counter { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding: 14px 16px; border-radius: 12px; background: var(--team-quick); }
 .team-counter-head { flex-basis: 100%; font: 500 12px/18px var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-tertiary); }
@@ -236,3 +226,12 @@
 .team-feed-fresh { animation: feed-fresh 2.4s ease-out; }
 @keyframes feed-fresh { 0% { background: rgb(255 194 31 / 0.28); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .team-feed-fresh { animation: none; } }
+
+/* Activities stay in view and scroll on their own while the page scrolls; a soft fade at both ends. */
+@media (min-width: 1280px) {
+  .team-overview-side { position: sticky; top: 0; max-height: calc(100dvh - 64px); overflow-y: auto; overscroll-behavior: contain; padding: 0 4px 24px 0; mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 40px), transparent 100%); }
+}
+.team-ok-none { cursor: default; color: var(--text-secondary); }
+.team-ok-none:hover { background: var(--surface-solid); }
+.team-overview-main > .team-page-title { margin: 0; }
+.team-overview-main .team-requests { margin: 0; max-width: none; }
