@@ -29,7 +29,7 @@ describe("spoken turn", () => {
   });
 
   it("answers a company question from the company brain, with no case", async () => {
-    const r = await runTurn(deps(), "sess_speech_en", "what are our biggest problems?", "en");
+    const r = await runTurn(deps(), "sess_speech_en", "who founded the company?", "en");
     expect(r.action).toBe("answered");
     expect(r.case_id).toBeNull();
     expect(r.reply.length).toBeGreaterThan(0);
@@ -132,7 +132,7 @@ describe("bottleneck questions and hires", () => {
     for (const q of ["What's slowing us down?", "Where are we losing money?", "Who should we hire?", "any bottleneck?"]) {
       expect(routeText(q), q).toBe("bottleneck");
     }
-    expect(BOTTLENECK_RE.source).toBe(String.raw`\b(slow(ing)? us down|bottleneck|choke ?point|losing money|lose money|who should we hire|hire (next|someone)|what('?s| is) stuck)\b`);
+    expect(BOTTLENECK_RE.source).toBe(String.raw`\b(slow(ing)? us down|bottlenecks?|choke ?points?|losing money|lose money|who should we hire|hire (next|someone)|what('?s| is) stuck|(biggest|main|top) (problems?|issues?))\b`);
     expect(routeText("any unbilled invoices?")).toBe("billing");
   });
 
