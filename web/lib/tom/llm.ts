@@ -39,7 +39,13 @@ function clean(text: string, max: number): string {
   return text.replace(/[\u0000-\u0008\u000b-\u001f]/g, "").slice(0, max);
 }
 
-async function callMessages(apiKey: string, body: Record<string, unknown>): Promise<string | null> {
+/** One log line per model call: which path ran and why. Never logs the key or message text. */
+function logPath(op: string, path: "model" | "fallback", detail: string) {
+  console.info(`[tom-llm] op=${op} path=${path} model=${TOM_MODEL} ${detail}`);
+}
+
+async function callMessages(apiKey: string, body: Record<string, unknown>, op: string): Promise<string | null> {
+  const t0 = Date.now();
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
@@ -51,10 +57,17 @@ async function callMessages(apiKey: string, body: Record<string, unknown>): Prom
     body: JSON.stringify({ model: TOM_MODEL, fallbacks: "default", ...body }),
     signal: AbortSignal.timeout(15000),
   });
-  if (!res.ok) return null;
+  if (!res.ok) {
+    logPath(op, "fallback", `reason=http_${res.status} ms=${Date.now() - t0}`);
+    return null;
+  }
   const json = (await res.json()) as { stop_reason?: string; content?: { type: string; text?: string }[] };
-  if (json.stop_reason === "refusal") return null;
+  if (json.stop_reason === "refusal") {
+    logPath(op, "fallback", `reason=refusal ms=${Date.now() - t0}`);
+    return null;
+  }
   const text = json.content?.filter((c) => c.type === "text").map((c) => c.text ?? "").join("") ?? "";
+  logPath(op, text ? "model" : "fallback", `stop=${json.stop_reason} ms=${Date.now() - t0}${text ? "" : " reason=empty"}`);
   return text || null;
 }
 
@@ -88,7 +101,7 @@ export function anthropicLlm(apiKey: string): Llm {
           messages: [
             { role: "user", content: `<email>\nSubject: ${clean(subject, 300)}\n\n${clean(text, 6000)}\n</email>` },
           ],
-        });
+        }, "extract_intent");
         if (!out) return rules;
         const p = JSON.parse(out) as { intent?: string; machine_hint?: unknown; branch?: unknown };
         if (!INTENTS.includes(p.intent as EmailIntent)) return rules;
@@ -99,7 +112,8 @@ export function anthropicLlm(apiKey: string): Llm {
           branch: p.branch === "lyon" || p.branch === "paris" ? p.branch : rules.branch,
           via: "model",
         };
-      } catch {
+      } catch (e) {
+        logPath("extract_intent", "fallback", `reason=${(e as Error).name}`);
         return rules;
       }
     },
@@ -117,10 +131,11 @@ export function anthropicLlm(apiKey: string): Llm {
               content: `Message type: ${kind === "chase" ? "internal question to a technician colleague" : "cover note to the customer for a demo quote"}\nFacts (data):\n${JSON.stringify(facts)}`,
             },
           ],
-        });
+        }, `phrase_${kind}`);
         const t = out?.trim();
         return t && t.length <= 700 ? t : fallback;
-      } catch {
+      } catch (e) {
+        logPath(`phrase_${kind}`, "fallback", `reason=${(e as Error).name}`);
         return fallback;
       }
     },
@@ -134,5 +149,6 @@ export const ruleLlm: Llm = {
 
 export function defaultLlm(): Llm {
   const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) console.info("[tom-llm] path=rules reason=no_api_key");
   return key ? anthropicLlm(key) : ruleLlm;
 }
