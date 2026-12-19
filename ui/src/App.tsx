@@ -41,6 +41,7 @@ const ToolPermissionsPage = lazy(() =>
   import("./tool-permissions-page").then((m) => ({ default: m.ToolPermissionsPage })),
 );
 const InboxPage = lazy(() => import("./inbox-page").then((m) => ({ default: m.InboxPage })));
+const BillingCheck = lazy(() => import("./billing-check").then((m) => ({ default: m.BillingCheck })));
 const Wiki = lazy(() => import("./wiki").then((m) => ({ default: m.Wiki })));
 const Palette = lazy(() => import("./palette").then((m) => ({ default: m.Palette })));
 const PresenceOverlay = lazy(() => import("./presence-overlay").then((m) => ({ default: m.PresenceOverlay })));
@@ -212,6 +213,7 @@ function Page({ route }: { route: Route }) {
               <GoogleConnectionsPage />
             ))}
           {route.name === "wiki" && <Wiki slug={route.slug} />}
+          {route.name === "billing-check" && <BillingCheck />}
           {route.name === "content" && <ContentPage route={route} />}
           {route.name === "notfound" && <NotFound />}
         </Suspense>

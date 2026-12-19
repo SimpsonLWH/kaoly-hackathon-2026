@@ -59,6 +59,7 @@ export type Route =
   | { name: "wiki"; slug?: string }
   | { name: "content"; section: ContentSection; id?: string }
   | { name: "job"; id: string }
+  | { name: "billing-check" }
   | { name: "notfound" };
 
 // The reference's own addresses for pages we have under another address, so a link copied from there lands on the same
@@ -95,6 +96,7 @@ export function parse(path: string): Route {
   // /search is Home with the search overlay open (palette.tsx opens it).
   if (/^\/(jobs|activity|threads|search)\/?$/.test(path)) return { name: "home" };
   if (/^\/new\/?$/.test(path)) return { name: "new" };
+  if (/^\/billing\/check\/?$/.test(path)) return { name: "billing-check" };
   // The bare address opens the app's home, as /home does. The old front door and sign-in addresses land there too.
   if (/^\/?$/.test(path) || /^\/(welcome|sign-in)\/?$/.test(path)) return { name: "home" };
   if (/^\/home\/?$/.test(path)) return { name: "home" };
@@ -131,6 +133,7 @@ export function href(route: Route): string {
   if (route.name === "home") return "/home";
   if (route.name === "notfound") return "/not-found";
   if (route.name === "job") return `/job/${route.id}`;
+  if (route.name === "billing-check") return "/billing/check";
   if (route.name === "wiki") return route.slug ? `/wiki/${route.slug}` : "/wiki";
   if (route.name === "settings") return route.section ? `/settings/${route.section}` : "/settings";
   if (route.name === "team") return route.tab ? `/team/${route.tab}` : "/team";
