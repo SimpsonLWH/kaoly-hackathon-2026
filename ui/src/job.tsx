@@ -34,7 +34,7 @@ import { AttachmentChip, Avatar, Composer, SPRING } from "./ui";
 import "./composer.css";
 import { mascotUrl } from "./agent-accent";
 import { AgentFace } from "./agent-face";
-import { faceKeyOf, faceKeyOfText } from "./agent-mood";
+import { faceKeyOf, faceKeyOfText, faceKeyOfThread } from "./agent-mood";
 import { openEmployee, pageFace } from "./employee-link";
 import { useReveal } from "./use-reveal";
 import { type MentionRoutine, routineIcon } from "./composer-mentions";
@@ -370,7 +370,7 @@ export function Job({
             >
               <TIcon name="collapseSidebar" size={14} stroke={2} />
             </button>
-            {enabled("thread-people") && <ThreadPeople threadId={id} agentName={agentName} agentSlug={agentSlug} />}
+            {enabled("thread-people") && <ThreadPeople threadId={id} agentName={agentName} agentSlug={agentSlug} face={faceKeyOfThread(id)} />}
             {/* Email and text has no place in the reference's header: it comes back with our extra screens. */}
             {enabled("reach") && enabled("extra-screens") && (
               <ReachTrigger ref={reachTrigger} agentName={agentName} onOpen={() => setReaching(true)} />
