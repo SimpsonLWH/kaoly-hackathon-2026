@@ -155,7 +155,7 @@ function EmployeeBody({ who, id }: { who: Who; id: string }) {
   // Newest first; a line that repeats the one above it is shown once.
   const mine = (feed?.events ?? [])
     .filter((e) => e.actor === id || e.to?.includes(id))
-    .map((e) => ({ ...e, label: plainText(e.label) }))
+    .map((e) => ({ ...e, label: noCodes(plainText(e.label)) }))
     .filter((e, i, all) => i === 0 || all[i - 1]?.label !== e.label)
     .slice(0, 10);
   const [hiring, setHiring] = useState<"idle" | "busy" | string>("idle");
@@ -263,6 +263,17 @@ function EmployeeBody({ who, id }: { who: Who; id: string }) {
       </div>
     </Section>
   );
+}
+
+/** A feed line without row codes: job and part codes and date ranges go, the words stay. */
+function noCodes(text: string): string {
+  return text
+    .replace(/\s*\(\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}\)/g, "")
+    .replace(/\s*\((?:[A-Z0-9]+-)+[A-Z0-9]+\)/g, "")
+    .replace(/\bPLAN-\d{4}-\d+\b/g, "a job")
+    .replace(/\b(\d+) x (?:[A-Z0-9]+-)+[A-Z0-9]+ at\b/g, "$1 in stock at")
+    .replace(/\s{2,}/g, " ")
+    .trim();
 }
 
 /** "14:05" today, "Dec 18" before. */
