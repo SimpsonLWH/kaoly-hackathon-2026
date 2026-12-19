@@ -8,7 +8,7 @@ export const CASES: CourtCase[] = [
   {
     n: 1, name: "Break-even", ask: "Return to break-even", problem: "Target: €1M better net result per year", page: "/home",
     steps: [
-      { label: "Draft a repair quote", click: "Try a repair quote", note: "Tom opens a case and drafts the quote (5–15 seconds)." },
+      { label: "Draft a repair quote", click: "Log a customer call", note: "Tom opens a case and drafts the quote (5–15 seconds)." },
       approve, accept,
       { label: "Show today's approvals", route: "/home", note: "Home shows the total in quotes approved today." },
     ],

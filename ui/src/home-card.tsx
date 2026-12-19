@@ -31,7 +31,7 @@ export function HomeCard({
       {primary && (
         <div className="home-card-primary">
           <button type="button" className="button button-primary home-card-cta" disabled={busy !== null} onClick={() => onStart(primary)}>
-            {busy === primary.id ? "Tom is drafting…" : "Try a repair quote"}
+            {busy === primary.id ? "Tom is drafting…" : "Log a customer call"}
           </button>
           {primary.reason && <span className="home-card-reason">{primary.reason}</span>}
         </div>

@@ -435,7 +435,7 @@ async function caseMessages(id: string): Promise<Any[]> {
   const out: Any[] = [];
   // The visitor's own words open the thread, above Tom's steps.
   const words = caseWords(id);
-  if (words) out.push(message(id, `words_${id}`, "user", words, at(view.case?.created_at ?? view.quote?.requested_at) - 1));
+  if (words) out.push(message(id, `words_${id}`, "user", `**Call logged by you**\n\n${words}`, at(view.case?.created_at ?? view.quote?.requested_at) - 1));
   for (const m of view.meta?.thread ?? []) {
     const from = nameOf(list, m.from);
     const to = (m.to ?? []).map((t: string) => nameOf(list, t)).join(", ");
@@ -444,7 +444,9 @@ async function caseMessages(id: string): Promise<Any[]> {
     const head =
       view.case?.origin === "email" && m.kind === "inbound"
         ? `**✉ ${from} · email to Tom**`
-        : `**${to ? `${from} to ${to}` : from}**${tag ? ` · ${tag}` : ""}${byMail && !/email/i.test(tag) ? " · Sent by email" : ""}`;
+        : m.from === "customer" && view.case?.origin !== "email"
+          ? `**Customer request (from the call)**`
+          : `**${to ? `${from} to ${to}` : from}**${tag ? ` · ${tag}` : ""}${byMail && !/email/i.test(tag) ? " · Sent by email" : ""}`;
     out.push({
       ...message(id, m.id, m.from === "customer" ? "user" : "assistant", `${head}\n\n${plainText(m.text)}`, at(m.ts)),
       ...(m.from === "customer" ? {} : { agentLabel: from }),
@@ -580,7 +582,7 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
 };
 
 const HOME_ROWS: [id: string, title: string, reason: string][] = [
-  ["home_bakery", "Your bakery freezer died. Ask Tom for a repair quote.", "Tom opens a repair case, prices it from the 2026 rate card and asks you to approve the quote."],
+  ["home_bakery", "A customer just called: Boulangerie Martin, freezer down.", "Log the call in one line. Tom opens the case, prices it from past repairs and asks you to approve the quote."],
   ["home_billing", "Billing chaser: review finished visits with no invoice", ""],
   ["home_dispatch", "Dispatch: see accepted jobs and their bookings", ""],
   ["home_parts", "Parts coordinator: check jobs blocked waiting for a part", ""],
@@ -616,7 +618,7 @@ export const LIVE_WRITES: Record<string, (args: Args) => Promise<unknown>> = {
 export async function askTom(): Promise<string> {
   // A fresh request id every click, so each click opens a NEW case instead of reopening the last one.
   const request_id = `cta_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-  const r = await track("tom", post("/api/bakery", { text: "Our bakery freezer died.", request_id }));
+  const r = await track("tom", post("/api/bakery", { text: "Customer called: Boulangerie Martin, their freezer stopped cooling overnight. Quote a repair.", request_id }));
   const id = String(r.case_id);
   rememberCase(id);
   return id;

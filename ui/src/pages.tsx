@@ -226,7 +226,7 @@ export function HomeComposer(props: {
       serverDraft={props.serverDraft}
       // No prefill is undefined, not "": an empty one would count as a prefill and stop the saved draft (browser or server) filling the box.
       initial={props.prefill || undefined}
-      placeholder="What needs doing?"
+      placeholder="Log a call, or ask the team…"
       accent={look.accent}
       mentions={{
         ...(enabled("people-search") && enabled("mention-people") ? { useKnown: useKnownPeople } : {}),
@@ -293,7 +293,7 @@ export function Home() {
       <div className="home-composer">
         {/* In the landing demo the box keeps nothing: no browser draft, no server write, and no @ menu. */}
         {homeLead ? (
-          <Composer large needsConnection placeholder="What needs doing?" onSend={startFromHome} />
+          <Composer large needsConnection placeholder="Log a call, or ask the team…" onSend={startFromHome} />
         ) : (
           <HomeComposer prefill={prefill} serverDraft={serverDraft} />
         )}
