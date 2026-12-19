@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { mascotUrl } from "./agent-accent";
 import { AgentFace } from "./agent-face";
 import { type FaceKey, faceKeyOf, setTalking, track } from "./agent-mood";
 import { hireParts, partsHire } from "./backend/live-team";
@@ -211,7 +210,7 @@ function EmployeeBody({ who, id }: { who: Who; id: string }) {
               face={who.face}
               size={112}
               label={who.name}
-              fallback={<img src={`/faces/${who.face}.svg`} alt="" width={112} height={112} />}
+              fallback={<img src={`/faces/${who.face}.png`} alt="" width={112} height={112} />}
             />
           </span>
           <div className="emp-head-text">
@@ -451,7 +450,7 @@ function EmployeeAnswer({ who, live, answer }: { who: Who; live: string; answer:
   return (
     <div className="bubble-row agent-row wiki-chat-answer">
       <span className="agent-mark">
-        <AgentFace face={who.face} size={32} label={who.name} fallback={<img src={mascotUrl("robot")} alt="" width={28} height={28} />} />
+        <AgentFace face={who.face} size={32} label={who.name} fallback={<img src={`/faces/${who.face}.png`} alt="" width={32} height={32} />} />
       </span>
       <div className="bubble-stack">
         {answer === null ? (

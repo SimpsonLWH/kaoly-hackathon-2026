@@ -724,7 +724,7 @@ function AgentBubble({
   const text = useReveal(message.text, !!message.draft);
   const thinking = !!message.draft && !message.text && !message.unfinished;
   const face = faceKeyOf(message.agentLabel) ?? faceKeyOfText(message.text);
-  const still = face ? <img src={`/faces/${face}.svg`} alt="" width={32} height={32} /> : <img src={mascot} alt="" width={32} height={32} />;
+  const still = face ? <img src={`/faces/${face}.png`} alt="" width={32} height={32} /> : <img src={mascot} alt="" width={32} height={32} />;
   return (
     <div className="bubble-row agent-row">
       <span className="agent-mark">{live || message.draft ? <AgentFace face={face} size={44} fallback={still} /> : still}</span>

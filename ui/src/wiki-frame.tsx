@@ -1,7 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { pageGroups } from "./agent-helpers";
-import { mascotUrl } from "./agent-accent";
 import { AgentFace } from "./agent-face";
 import { type FaceKey, faceKeyOf, setTalking, track } from "./agent-mood";
 import { streamBrain, tidyAnswer } from "./data/answer-stream";
@@ -294,7 +293,7 @@ function ChatAnswer({ face, live, answer }: { face: FaceKey; live: string; answe
   return (
     <div className="bubble-row agent-row wiki-chat-answer">
       <span className="agent-mark">
-        <AgentFace face={face} size={32} fallback={<img src={mascotUrl("robot")} alt="" width={28} height={28} />} />
+        <AgentFace face={face} size={32} fallback={<img src={`/faces/${face}.png`} alt="" width={32} height={32} />} />
       </span>
       <div className="bubble-stack">
         {answer === null ? (
