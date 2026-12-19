@@ -81,9 +81,7 @@ export async function handleInbound(req: WebhookRequest & { ip?: string }, deps:
   if (!msg) {
     const t = (verified.event as { type?: unknown })?.type;
     log("email_inbound_ignored", { provider: deps.provider.name, type: typeof t === "string" ? t.slice(0, 40) : typeof t });
-    const r = res(200, { status: "ignored" });
-    r.body.reason = `dbg:${deps.provider.name}:${typeof t === "string" ? t.slice(0, 40) : typeof t}`;
-    return r;
+    return res(200, { status: "ignored" });
   }
 
   try {
