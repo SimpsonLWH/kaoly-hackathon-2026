@@ -154,6 +154,13 @@ const revealFrom = new Map<string, number>();
 export function revealStart(caseId: string): number | null {
   return revealFrom.get(caseId) ?? null;
 }
+const revealSeen = new Set<string>();
+/** The reveal clock starts when the case is first readable, so no step is skipped while the store catches up. */
+export function revealBegin(caseId: string): void {
+  if (!revealFrom.has(caseId) || revealSeen.has(caseId)) return;
+  revealSeen.add(caseId);
+  revealFrom.set(caseId, Date.now());
+}
 
 /** A reply that is still being written: empty at first, its text replaced as it grows, then final. */
 function sayLive(threadId: string, agentLabel: string) {
@@ -320,7 +327,6 @@ export async function startRouted(text: string, rememberCase: (id: string) => vo
           rememberWords(turn.case_id, text);
           rememberCase(turn.case_id);
           caseOf.set(id, turn.case_id);
-          local.set(id, []);
           const t = localThreads.get(id);
           if (t) t.updatedAt = Date.now();
           // The address follows the case, without a second page change.
