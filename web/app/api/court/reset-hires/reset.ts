@@ -1,12 +1,14 @@
 // Reset hires for the stage: put the Parts coordinator back to "The next hire" and clear the hire vote.
-// Deletes ONLY hire keys. Quotes, approvals, ledger, counters, email, handoffs and calendar stay untouched.
+// Deletes ONLY hire keys and the Parts hire's own handoff -> booking chain. Quotes, approvals, ledger, counters,
+// email, Tom's handoffs and every other booking stay untouched.
 
 import { Redis } from "@upstash/redis";
 import type { Employee, FeedEvent } from "@/lib/contract";
 import { getStoreInfo } from "@/lib/store";
 import { MemoryStore } from "@/lib/store/memory";
 import { K } from "@/lib/store/keys";
-import { PARTS_ID } from "@/lib/dispatch/events";
+import { DISPATCH_ID, K as DK, PARTS_ID } from "@/lib/dispatch/events";
+import type { CalendarRecord, Handoff } from "@/lib/contract";
 import { HK } from "@/lib/hire/engine";
 
 /** The few raw operations a reset needs, over Redis or the in-process store. Keys are unprefixed. */
@@ -90,7 +92,51 @@ export function rawKV(): RawKV {
 export interface ResetReport {
   deleted_keys: string[];
   feed_events_removed: number;
+  handoffs_removed: number;
+  bookings_removed: number;
   parts_override_cleared: boolean;
+}
+
+/** A raw list element as a value: JSON when it parses, else the raw string. */
+function parse(raw: string): unknown {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return raw;
+  }
+}
+
+/**
+ * The Parts hire's own chain: stock_candidate handoffs from the Parts coordinator to Dispatch, their claims,
+ * the bookings Dispatch made from them, and the slot holds. Tom's accepted_job handoffs and their bookings stay.
+ */
+async function partsChain(kv: RawKV): Promise<{ ids: Set<string>; keys: string[]; bookings: number }> {
+  const queue = DK.handoffQueue(DISPATCH_ID);
+  const ids = new Set<string>();
+  for (const raw of await kv.list(queue)) {
+    const id = parse(raw);
+    if (typeof id !== "string") continue;
+    const h = await kv.get<Handoff>(DK.handoff(id));
+    if (h && h.from === PARTS_ID && h.kind === "stock_candidate") {
+      ids.add(id);
+      await kv.lrem(queue, raw);
+    }
+  }
+  const keys: string[] = [];
+  for (const id of ids) keys.push(DK.handoff(id), DK.handoffClaim(id), DK.calendar(`cal_${id}`));
+  let bookings = 0;
+  for (const raw of await kv.list(DK.calendarList)) {
+    const r = parse(raw) as CalendarRecord | null;
+    if (r && typeof r === "object" && ids.has(r.created_from_handoff ?? "")) {
+      await kv.lrem(DK.calendarList, raw);
+      bookings += 1;
+    }
+  }
+  for (const k of await kv.keys("calendar_slot:*")) {
+    const holder = await kv.get<string>(k);
+    if (typeof holder === "string" && ids.has(holder)) keys.push(k);
+  }
+  return { ids, keys, bookings };
 }
 
 /** The hire fields a hire writes on an employee override; a reset removes only these. */
@@ -100,6 +146,9 @@ export async function resetHires(kv: RawKV): Promise<ResetReport> {
   // 1. Engine-hired employees, so their override entries (if any) and hire events go too.
   const engine = (await kv.get<Record<string, unknown>>(HK.employees)) ?? {};
   const hiredIds = new Set([PARTS_ID, ...Object.keys(engine)]);
+  const chain = await partsChain(kv);
+  // Feed lines the chain wrote: the Parts handoff line and the Dispatch booking line.
+  const chainEvents = new Set([...chain.ids].flatMap((id) => [`evt_${id}`, `evt_dispatch_${id}`]));
 
   // 2. "hired" feed events for those employees, from the shared feed and every session feed, plus their once-guards.
   const feeds = [K.feedPublic, ...(await kv.keys("feed:session:*"))];
@@ -113,7 +162,8 @@ export async function resetHires(kv: RawKV): Promise<ResetReport> {
       } catch {
         continue;
       }
-      if (ev.kind !== "hired" || !hiredIds.has(ev.actor)) continue;
+      const hireLine = ev.kind === "hired" && hiredIds.has(ev.actor);
+      if (!hireLine && !chainEvents.has(ev.id)) continue;
       await kv.lrem(f, raw);
       onceKeys.push(K.once(`feed:${ev.id}`));
       removed += 1;
@@ -128,6 +178,7 @@ export async function resetHires(kv: RawKV): Promise<ResetReport> {
     HK.employees,
     K.hires,
     ...onceKeys,
+    ...chain.keys,
   ];
   const unique = [...new Set(keys)];
   await kv.del(unique);
@@ -144,5 +195,11 @@ export async function resetHires(kv: RawKV): Promise<ResetReport> {
   }
   if (cleared) await kv.set(K.employeeOverrides, overrides);
 
-  return { deleted_keys: unique, feed_events_removed: removed, parts_override_cleared: cleared };
+  return {
+    deleted_keys: unique,
+    feed_events_removed: removed,
+    handoffs_removed: chain.ids.size,
+    bookings_removed: chain.bookings,
+    parts_override_cleared: cleared,
+  };
 }
