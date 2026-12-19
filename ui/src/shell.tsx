@@ -22,11 +22,11 @@ export function openPalette() {
 }
 export const PALETTE_EVENT = OPEN_PALETTE;
 
-// On a phone the bar along the bottom keeps four places and More; the rest (`more: true`) move into the More menu.
-const TOP: { route: Route; label: string; icon: GlyphName; match: Route["name"]; more?: boolean }[] = [
+// On a phone the bottom bar keeps Threads, Brain, Team and More; marked extras stay in the More menu.
+const TOP: { route: Route; label: string; short?: string; icon: GlyphName; match: Route["name"]; more?: boolean }[] = [
   { route: { name: "home" }, label: "Threads", icon: "house", match: "home" },
-  { route: { name: "wiki" }, label: "Company brain", icon: "book", match: "wiki", more: true },
-  { route: { name: "team" }, label: "Team", icon: "briefcase", match: "team", more: true },
+  { route: { name: "wiki" }, label: "Company brain", short: "Brain", icon: "book", match: "wiki" },
+  { route: { name: "team" }, label: "Team", icon: "briefcase", match: "team" },
 ];
 
 /** The icon rail. `preview` (the landing's hero window only) shows every page and the search button, whatever is switched on. */
@@ -63,7 +63,7 @@ export function Rail({ preview = false }: { preview?: boolean } = {}) {
             >
               <TIcon name={t.icon} />
               <span className="rail-label" aria-hidden="true">
-                {t.label}
+                {t.short ?? t.label}
               </span>
             </button>
           );
