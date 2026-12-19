@@ -6,6 +6,14 @@ import type { Colour, WikiPageSummary, WikiUpdate } from "./types";
 // The order the standard pages are listed in. Anything else sorts after them, by title.
 const ORDER = [
   "overview",
+  "branches",
+  "departments",
+  "data-sources",
+  "memos",
+  "interviews",
+  "topics",
+  "contradictions",
+  "ai-employees",
   "goals",
   "projects",
   "profile",

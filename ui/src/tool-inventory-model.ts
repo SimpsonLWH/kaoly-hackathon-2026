@@ -35,7 +35,7 @@ const APP_NAME: Record<string, string> = {
   reminder: "Reminders",
   people: "People",
   goals: "Goals",
-  wiki: "Your story",
+  wiki: "Company brain",
   webhook: "Webhooks",
 };
 

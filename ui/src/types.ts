@@ -183,7 +183,7 @@ export interface WikiFact {
 export interface WikiSource {
   label: string;
   ref: string;
-  kind?: "mail" | "calendar";
+  kind?: "mail" | "calendar" | "file";
   subject?: string;
   sender?: string;
   date?: string;
