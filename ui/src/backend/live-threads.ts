@@ -72,7 +72,8 @@ export const GUIDE_THREAD: Partial<Record<Employee, string>> = {
 
 const RULES: [Employee, RegExp][] = [
   // A clear repair request starts a quote, even when phrased as a question.
-  ["tom", /\b(broke|broken|died|dead\b|(is|are|'s) gone\b|torn\b|ripped\b|damaged\b|worn out\b|(est|sont) mort[es]?\b|cass[ée]e?s?|d[ée]chir[ée]e?s?|ab[îi]m[ée]e?s?|foutu[es]?\b|hors service\b|hs\b|not working|stopped working|not cooling|ne marche|ne fonctionne|en panne|repair (a|an|my|our|the)\b|r[ée]parer (un|une|le|la|mon|ma|notre)|(makes|making|produces) no ice|no (more )?ice\b|plus de gla[çc]|leak(s|ing)?\b|fuit\b|fuite|loud noise|making (a )?noise|bruit|not cold|isn'?t cold|not cooling|ne refroidit|plus de froid|won'?t (start|turn on|close)|need a new (fridge|freezer|saladette|vitrine|ice machine|cold room)|besoin d'une? nouv)/i],
+  ["tom", /\b(broke|broken|died|dead\b|torn\b|ripped\b|damaged\b|worn out\b|(est|sont) mort[es]?\b|cass[ée]e?s?|d[ée]chir[ée]e?s?|ab[îi]m[ée]e?s?|foutu[es]?\b|hors service\b|hs\b|not working|stopped working|not cooling|ne marche|ne fonctionne|en panne|repair (a|an|my|our|the)\b|r[ée]parer (un|une|le|la|mon|ma|notre)|(makes|making|produces) no ice|no (more )?ice\b|plus de gla[çc]|leak(s|ing)?\b|fuit\b|fuite|loud noise|making (a )?noise|bruit|not cold|isn'?t cold|not cooling|ne refroidit|plus de froid|won'?t (start|turn on|close)|need a new (fridge|freezer|saladette|vitrine|ice machine|cold room)|besoin d'une? nouv)/i],
+  ["tom", /^(?!.*\b(?:stock|restock(?:ing)?|inventory|reorder|r[ée]appro|warehouse|entrep[oô]t|magasin)\b).*\b(?:is|are|'s) gone\b/i],
   ["billing", /\b(invo?i?c|invoce|factur|billing|bill\b|billed|unbill|unpaid|impay|overd[ue]+|en retard|relance|reminder|payment|paiement|cash|owe|doivent|chase)/i],
   [
     "dispatch",
