@@ -92,7 +92,9 @@ export function InboxPage({ navigate = go }: { navigate?: typeof go } = {}) {
       }
       contactsWaiting={contactsWaiting}
       onOpenContacts={extrasHidden() ? undefined : () => navigate({ name: "settings", section: "contacts" })}
-      onOpenThread={(id) => navigate({ name: "job", id })}
+      onOpenThread={(id) =>
+        id.startsWith("emp:") ? navigate({ name: "team-employee", id: id.slice(4) }) : navigate({ name: "job", id })
+      }
       onOpenMail={(mailId) =>
         run(async () => {
           const link = await act.mailLink(mailId);

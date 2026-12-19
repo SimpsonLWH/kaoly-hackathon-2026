@@ -220,6 +220,7 @@ type FeedEvent = {
   id: string;
   ts: string;
   actor: string;
+  to?: string[];
   kind: string;
   label: string;
   simulated: boolean;
@@ -242,8 +243,21 @@ const actorName = (list: Employee[], actor: string) => (actor === "visitor" || a
 // Only rows that open a thread: a feed event with no thread to open is not counted on the bell.
 async function inboxRows(): Promise<Any[]> {
   const [events, list] = await Promise.all([feed(), employees()]);
+  // A case this visitor cannot open (another visitor's, or gone) falls back to the employee's own thread, so every row opens.
+  const caseIds = [...new Set(events.map((e) => e.ref?.case_id).filter((c): c is string => !!c))];
+  const openable = new Set(
+    (await Promise.all(caseIds.map(async (c) => ((await caseView(c)) ? c : null)))).filter((c): c is string => !!c),
+  );
+  const target = (e: FeedEvent): string | null => {
+    const c = e.ref?.case_id;
+    if (c && openable.has(c)) return c;
+    const thread = ACTOR_THREAD[e.actor] ?? (e.to ?? []).map((t) => ACTOR_THREAD[t]).find(Boolean);
+    if (thread) return thread;
+    // Tom has no thread of his own: his page (the inbox opens "emp:<id>" there).
+    return e.actor === "emp_tom_01" || (e.to ?? []).includes("emp_tom_01") ? "emp:emp_tom_01" : null;
+  };
   return [...events]
-    .filter((e) => e.ref?.case_id || ACTOR_THREAD[e.actor])
+    .filter((e) => target(e) !== null)
     .sort((a, b) => at(b.ts) - at(a.ts))
     .map((e) => ({
       id: e.id,
@@ -255,7 +269,7 @@ async function inboxRows(): Promise<Any[]> {
       tainted: false,
       createdAt: at(e.ts),
       deliveredAt: at(e.ts),
-      threadId: e.ref?.case_id ?? ACTOR_THREAD[e.actor] ?? null,
+      threadId: target(e),
     }));
 }
 

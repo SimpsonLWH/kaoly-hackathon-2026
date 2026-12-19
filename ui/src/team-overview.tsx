@@ -324,14 +324,14 @@ function FeedRow({ item, more }: { item: ActivityItem; more: number }) {
       ? ((item.toIds ?? []).map((t) => faceKeyOf(t)).find((f): f is FaceKey => f !== null) ?? null)
       : null;
   const toName = toFace ? EMPLOYEES.find((e) => e.face === toFace)?.name : null;
-  const isYou = who === "You";
+  const isYou = who === "You" || words.you === true;
   const hireCard = words.chip === "hired" && face === "parts";
   const nameStyle = face ? { color: faceColor(face) } : undefined;
   const line = isYou ? `You ${words.line.charAt(0).toLowerCase()}${words.line.slice(1)}` : words.line;
   return (
     <span className={`team-feed-item${hireCard ? " team-feed-hire" : ""}`}>
       <span className="team-feed-faces">
-        <Avatar face={isYou ? null : face} name={who} />
+        <Avatar face={isYou ? null : face} name={isYou ? "You" : who} />
         {toFace && <Avatar face={toFace} size={22} />}
       </span>
       <span className="team-feed-body">
