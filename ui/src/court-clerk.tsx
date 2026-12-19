@@ -163,6 +163,11 @@ export function CourtClerk() {
           </label>
         </header>
         {ready && stage && (
+          <button className="clerk-court" disabled={busy || !live} onClick={() => send("toggle")}>
+            {live ? "← COURT ROOM" : "COURT ROOM · ON SCREEN"}
+          </button>
+        )}
+        {ready && stage && (
           <p className="clerk-now">
             {pieceLabel} · showing {live ? flow ? "the live app" : stage.url || "/" : "the court"}
           </p>
@@ -182,7 +187,7 @@ export function CourtClerk() {
             </button> : <p>Case complete · pick another case</p>}
             <div className="clerk-row">
               <button disabled={disabled || !live} onClick={() => send("again")}>AGAIN</button>
-              <button disabled={disabled} onClick={() => send("toggle")}>{live ? "SHOW SCENE" : "RESUME CASE"}</button>
+              <button disabled={disabled} onClick={() => send("toggle")}>{live ? "← COURT ROOM" : "RESUME CASE"}</button>
               <button disabled={disabled} aria-expanded={choosing} onClick={() => setChoosing(!choosing)}>CHANGE CASE</button>
             </div>
           </section>
@@ -226,7 +231,7 @@ export function CourtClerk() {
               {(stage?.piece ?? 0) >= 5 ? "PLAN ACCEPTÉ" : "NEXT PIECE"}
             </button>
             {!flow && <button disabled={!ready || busy} onClick={() => send("toggle")}>
-              {stage?.mode === "live" ? "SHOW SCENE" : "SHOW LIVE APP"}
+              {live ? "← COURT ROOM" : "SHOW LIVE APP"}
             </button>}
             <button disabled={!ready || busy} onClick={() => send("lapse")}>
               TIME-LAPSE
