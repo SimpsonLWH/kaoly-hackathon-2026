@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AgentFace } from "./agent-face";
 import { type FaceKey, faceKeyOf, setTalking, track } from "./agent-mood";
 import { hireParts, partsHire } from "./backend/live-team";
-import { bottleneckCards, isBottleneckAsk } from "./backend/live-threads";
+import { bottleneckCards, isBottleneckAsk, routeRequest } from "./backend/live-threads";
 import { plainText } from "./backend/plain";
 import { streamEmployee, tidyAnswer } from "./data/answer-stream";
 import { appSlugOf, type BrainAnswer } from "./data/wiki";
@@ -360,7 +360,53 @@ function colleagueIn(text: string, self: FaceKey): FaceKey | null {
   return face && face !== self ? face : null;
 }
 
-type Sent = { text: string; live: string; answer: BrainAnswer | null | undefined };
+type Sent = { text: string; live: string; answer: BrainAnswer | null | undefined; act?: Act | null };
+
+/** What the team did for a request (POST /api/speech/turn, the same intake as the home composer). */
+interface Act {
+  reply: string;
+  action: string;
+  case_id: string | null;
+  employee_name: string;
+  card: { title: string; rows: { label: string; amount?: string; date?: string; target?: string; id?: string }[]; note?: string; action?: { label: string; target: string; id?: string } } | null;
+}
+
+// On each page, the words that ask the employee to do their job rather than answer a question.
+const ACT_RE: Partial<Record<FaceKey, RegExp>> = {
+  billing: /(was (this|it|that) (billed|invoiced)|chase|unbilled|not (been )?(billed|invoiced)|never invoiced|remind)/i,
+  dispatch: /(book|booking|bookings|booked|calendar|double.?book)/i,
+  parts: /(blocked|stuck|waiting for (a )?part|in stock|hire)/i,
+};
+const YES = /^\s*(yes|yeah|yep|sure|ok|okay|confirm|go ahead|do it|oui)\b/i;
+
+/** The employee who acts on `text` from this page, or null for a question to answer from the data. A repair request
+ * starts Tom's quote from any page (the shared router's rule); each page's own job words run that employee. */
+function actorFor(face: FaceKey, text: string, lastAction: string | undefined): FaceKey | null {
+  if (lastAction === "hire_confirm" && YES.test(text)) return "parts";
+  if (routeRequest(text) === "tom") return "tom";
+  return ACT_RE[face]?.test(text) ? face : null;
+}
+
+async function actTurn(text: string, route: FaceKey): Promise<Act> {
+  const form = new FormData();
+  form.append("text", text);
+  form.append("speak", "0");
+  form.append("route", route);
+  const res = await fetch("/api/speech/turn", { method: "POST", credentials: "include", body: form });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || json?.ok === false) throw new Error(json?.error ?? `/api/speech/turn: ${res.status}`);
+  return json as Act;
+}
+
+/** Where a card's button goes. */
+function cardRoute(target: string, id: string | undefined | null): Route {
+  if (target === "quote" && id) return { name: "job", id };
+  if (target === "billing") return { name: "billing-check" };
+  if (target === "dispatch") return { name: "team-employee", id: "emp_dispatch_01" };
+  if (target === "parts") return { name: "team-employee", id: "emp_parts_01" };
+  if (target === "wiki") return { name: "wiki" };
+  return { name: "home" };
+}
 
 function AskBox({ who, id }: { who: Who; id: string }) {
   const [text, setText] = useState("");
@@ -380,6 +426,14 @@ function AskBox({ who, id }: { who: Who; id: string }) {
       const cards = await getJson<{ bottlenecks: Bottleneck[] }>("/api/askhire").catch(() => null);
       update({ answer: cards ? { answer: bottleneckCards(cards.bottlenecks), citations: [] } : null });
       setBusy(false);
+      return;
+    }
+    const actor = actorFor(who.face, words, sent[sent.length - 1]?.act?.action);
+    if (actor) {
+      const act = await track(actor, actTurn(words, actor)).catch(() => null);
+      update({ act, answer: act ? { answer: act.reply, citations: [] } : null });
+      setBusy(false);
+      requestAnimationFrame(() => end.current?.scrollIntoView({ block: "nearest" }));
       return;
     }
     let first: () => void = () => {};
@@ -404,7 +458,7 @@ function AskBox({ who, id }: { who: Who; id: string }) {
             // biome-ignore lint/suspicious/noArrayIndexKey: sends are append-only, position is the identity
             <div key={i} className="wiki-chat-sent">
               <p className="wiki-chat-bubble">{m.text}</p>
-              <EmployeeAnswer who={who} live={m.live} answer={m.answer} />
+              {m.act ? <ActAnswer act={m.act} fallback={who} /> : <EmployeeAnswer who={who} live={m.live} answer={m.answer} />}
             </div>
           ))}
           <div ref={end} />
@@ -500,3 +554,47 @@ function EmployeeAnswer({ who, live, answer }: { who: Who; live: string; answer:
   );
 }
 
+
+/** The team's reply to a request: who did it, what they did in one or two sentences, the card and its button. */
+function ActAnswer({ act, fallback }: { act: Act; fallback: Who }) {
+  const actor = WHO[pageFace(act.employee_name) ?? fallback.face] ?? fallback;
+  const card = act.card;
+  const open: { label: string; route: Route } | null = act.case_id
+    ? { label: "Open the case", route: { name: "job", id: act.case_id } }
+    : card?.action
+      ? { label: card.action.label, route: cardRoute(card.action.target, card.action.id) }
+      : null;
+  return (
+    <div className="bubble-row agent-row wiki-chat-answer">
+      <span className="agent-mark">
+        <AgentFace face={actor.face} size={32} label={actor.name} fallback={<img src={`/faces/${actor.face}.png`} alt="" width={28} height={28} />} />
+      </span>
+      <div className="bubble-stack">
+        <div className="wiki-prose">
+          <Prose text={plainText(act.reply)} />
+        </div>
+        {card && (
+          <div className="emp-act-card">
+            <p className="emp-act-title">{card.title}</p>
+            {card.rows.length > 0 && (
+              <ul className="emp-act-rows">
+                {card.rows.slice(0, 5).map((r, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: rows come as one fixed list
+                  <li key={i}>
+                    <span>{plainText(r.label)}</span>
+                    <span className="row-detail">{[r.amount, r.date].filter(Boolean).join(" · ")}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+        {open && (
+          <Button kind="secondary" className="team-small emp-act-open" onClick={() => go(open.route)}>
+            {open.label}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
