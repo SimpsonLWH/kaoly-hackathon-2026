@@ -73,7 +73,7 @@ export function TeamOverview(props: { team: MyTeam }) {
               <Button
                 kind="text"
                 className="team-small team-plain"
-                onClick={() => go({ name: "team", tab: "members" })}
+                onClick={() => go({ name: "team", tab: "org" })}
               >
                 View all
               </Button>
