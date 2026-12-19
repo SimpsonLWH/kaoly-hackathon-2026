@@ -1,14 +1,18 @@
+// GET /api/approvals?state=pending: one queue for every AI employee (Tom quotes, billing items).
 import type { NextRequest } from "next/server";
 import { jsonWithSession, sessionFrom } from "@/lib/store/http";
-import { getStore } from "@/lib/store";
-import { readApprovals } from "@/lib/store/events";
+import { listQueue } from "@/lib/approvals/queue";
 
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const s = sessionFrom(req);
-  const state = req.nextUrl.searchParams.get("state");
-  let items = await readApprovals(getStore(), s.sid);
-  if (state) items = items.filter((i) => i.state === state);
+  const p = req.nextUrl.searchParams;
+  const items = await listQueue(s.sid, {
+    state: p.get("state"),
+    billingLimit: Math.min(Number(p.get("billing") ?? 10) || 10, 50),
+    overdueLimit: Math.min(Number(p.get("overdue") ?? 5) || 5, 50),
+  });
   return jsonWithSession({ items }, s);
 }

@@ -7,6 +7,7 @@ import { usePresenter } from "../../lib/court/usePresenter";
 import { motionFor } from "../../lib/court/sequence";
 import { FACTS } from "../../lib/court/evidence";
 import { QUOTES } from "../../lib/court/quotes";
+import type { FactValue } from "../../lib/court/evidence";
 import { formatEuros, type CostEvaluation, type CostAssumption, type CostDecision } from "../../lib/court/cost";
 
 export default function PresentPage() {
@@ -17,7 +18,18 @@ export default function PresentPage() {
   return <Presenter />;
 }
 
+/** Fact values from the evidence manifest via /api/court/steps. null = not reproduced, show no number. */
+function useFactValues(): Record<string, FactValue | null> {
+  const [v, setV] = useState<Record<string, FactValue | null>>({});
+  useEffect(() => { fetch("/api/court/steps").then((r) => r.json()).then((d) => setV(d.values ?? {})).catch(() => {}); }, []);
+  return v;
+}
+function shown(v: FactValue | null | undefined): string {
+  return v ? ` Value: ${v.display}.` : " Value: not reproduced from the data, not shown.";
+}
+
 function Presenter() {
+  const values = useFactValues();
   const { state, step, steps, act } = usePresenter();
   const motion = motionFor(step, state);
   return (
@@ -48,7 +60,7 @@ function Presenter() {
           <h2>Evidence facts</h2>
           <ul>
             {step.facts.map((id) => (
-              <li key={id}><code>{id}</code>: {FACTS[id].title}. {FACTS[id].definition} <em>{FACTS[id].caveat}</em></li>
+              <li key={id}><code>{id}</code>: {FACTS[id].title}. {FACTS[id].definition}<strong>{shown(values[id])}</strong> <em>{FACTS[id].caveat}</em></li>
             ))}
           </ul>
         </section>
@@ -133,6 +145,7 @@ function CostPanel() {
 
 function LedgerPanel() {
   const ids = ["scenario_1_32m", "unbilled_63k", "overdue_1_94m", "dv26_01439"] as const;
+  const values = useFactValues();
   return (
     <main>
       <h1>Evidence ledger</h1>
@@ -143,10 +156,10 @@ function LedgerPanel() {
       <section>
         <h2>Evidence by category (not summed)</h2>
         <ul>{ids.map((id) => (
-          <li key={id}><code>{id}</code> [{FACTS[id].category}]: {FACTS[id].definition} <em>{FACTS[id].caveat}</em>
+          <li key={id}><code>{id}</code> [{FACTS[id].category}]: {FACTS[id].definition}<strong>{shown(values[id])}</strong> <em>{FACTS[id].caveat}</em>
             {" "}Source: {FACTS[id].sources.map((s) => `${s.file}#${s.key}`).join(", ")}</li>
         ))}</ul>
-        <p>Values come from the facts manifest. This panel shows definitions and caveats.</p>
+        <p>Values come from the evidence manifest (web/data/evidence/manifest.json). They are separate categories and are not added together.</p>
       </section>
       <p><a href="/present">Back to presenter</a></p>
     </main>

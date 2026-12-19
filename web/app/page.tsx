@@ -3,6 +3,7 @@ import { loadIndex, readManifest, findQuote } from "@/lib/data";
 import { getStore, getStoreInfo } from "@/lib/store";
 import { listEmployees } from "@/lib/seed";
 import { readCounters } from "@/lib/store/events";
+import { HireButton } from "@/components/HireButton";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,12 @@ export default async function Home() {
     <main>
       <h1>Brévane AI team</h1>
       <p>Synthetic company data. Store: {getStoreInfo().kind}.</p>
+
+      <p>
+        <a href="/case/new">Ask Tom (bakery freezer)</a> · <a href="/approvals">Approvals</a> · <a href="/feed">Feed</a> ·{" "}
+        <a href="/billing">Billing</a> · <a href="/present">Presenter</a>
+      </p>
+      <HireButton />
 
       <h2>AI employees</h2>
       <ul>
