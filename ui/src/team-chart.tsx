@@ -26,7 +26,39 @@ type Person = {
   origin_story?: string;
   /** Hired by the vote: role title of the manager this employee sits next to. */
   seat?: string;
+  hired_at?: string;
 };
+
+type Bottleneck = { key: GapKey; role: string; employee_id: string; number: string; line: string; hired: boolean };
+type GapKey = "parts" | "collections" | "renewals";
+
+/** A gap the hiring engine found (/api/askhire), and the hire it proposes. */
+const GAPS: Record<GapKey, { id: string; seat: string; title: string; dept: string; does: string }> = {
+  parts: {
+    id: "emp_parts_01",
+    seat: "Responsable logistique et achats",
+    title: "Gap found: parts",
+    dept: "Operations",
+    does: "checks stock for every planned job and tells Dispatch where the part is.",
+  },
+  collections: {
+    id: "emp_collections_01",
+    seat: "Responsable comptable",
+    title: "Gap found: invoices",
+    dept: "Finance",
+    does: "picks the overdue invoices to chase first and drafts a plan for your approval.",
+  },
+  renewals: {
+    id: "emp_renewals_01",
+    seat: "Directrice commerciale",
+    title: "Gap found: renewals",
+    dept: "Sales",
+    does: "lists the contracts that end soon and drafts a renewal plan for your approval.",
+  },
+};
+const gapOf = (id: string): GapKey | null =>
+  (Object.keys(GAPS) as GapKey[]).find((k) => GAPS[k].id === id) ?? null;
+const isToday = (iso?: string | number | null) => !!iso && new Date(iso).toDateString() === new Date().toDateString();
 
 type Approval = { id: string; kind: string; owner: string; title: string; amount_cents: number; state: string };
 
@@ -221,7 +253,7 @@ function layoutTree(root: TNode, shown: (n: TNode) => TNode[]): Layout {
     const kids = shown(n);
     const open = kids.filter((k) => shown(k).length > 0);
     const leaves = kids.filter((k) => shown(k).length === 0);
-    if (leaves.length <= 2) return kids.map((k) => ({ kind: "node" as const, node: k }));
+    if (leaves.length <= 1) return kids.map((k) => ({ kind: "node" as const, node: k }));
     return [...open.map((k) => ({ kind: "node" as const, node: k })), { kind: "stack" as const, nodes: leaves }];
   };
   const widths = new Map<TNode, number>();
@@ -340,8 +372,8 @@ export function TeamChart() {
   const [hover, setHover] = useState<string | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [justHired, setJustHired] = useState(false);
-  const hire = useQuery(api.kaoly.partsHire, {}) as { hired: boolean } | null | undefined;
+  const [justHired, setJustHired] = useState<Set<GapKey>>(new Set());
+  const hire = useQuery(api.kaoly.partsHire, {}) as { hired: boolean; at: number | null } | null | undefined;
   const hireParts = useMutation(api.kaoly.hireParts);
   const approve = useMutation(api.teamsJoin.approveRequest);
   const moods: Record<FaceKey, string> = {
@@ -369,8 +401,30 @@ export function TeamChart() {
     };
   }, []);
 
-  const tree = useMemo(() => buildTree(people ?? []), [people]);
-  const hired = (p: Person) => (p.id === PARTS_ID ? (hire?.hired ?? false) : p.status === "active");
+  const [gaps, setGaps] = useState<Bottleneck[]>([]);
+  const loadPeople = () =>
+    getJson<{ employees: Person[] }>("/api/employees")
+      .then((r) => setPeople(r.employees ?? []))
+      .catch(() => undefined);
+  const loadGaps = () =>
+    getJson<{ bottlenecks: Bottleneck[] }>("/api/askhire")
+      .then((r) => setGaps(r.bottlenecks ?? []))
+      .catch(() => undefined);
+  useEffect(() => {
+    loadGaps();
+  }, []);
+  const everyone = useMemo(() => {
+    const list = [...(people ?? [])];
+    for (const g of gaps) {
+      const spec = GAPS[g.key];
+      if (!spec || g.hired || list.some((p) => p.id === spec.id)) continue;
+      list.push({ id: spec.id, kind: "ai", name: g.role, role: g.role, status: "not_hired", seat: spec.seat });
+    }
+    return list;
+  }, [people, gaps]);
+  const tree = useMemo(() => buildTree(everyone), [everyone]);
+  const hired = (p: Person) =>
+    p.id === PARTS_ID ? (hire?.hired ?? false) || p.status === "active" : p.status !== "not_hired";
 
   const escs: Esc[] = useMemo(() => {
     const out: Esc[] = [];
@@ -420,11 +474,23 @@ export function TeamChart() {
       return next;
     });
 
-  const doHire = async () => {
-    setBusy("hire");
+  const doHire = async (key: GapKey) => {
+    setBusy(`hire:${key}`);
     try {
-      await hireParts({});
-      setJustHired(true);
+      if (key === "parts") await hireParts({});
+      else {
+        const res = await fetch("/api/askhire/hire", {
+          method: "POST",
+          credentials: "include",
+          headers: { "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify({ role: key }),
+        });
+        if (!res.ok) throw new Error(`hire: ${res.status}`);
+      }
+      setJustHired((cur) => new Set(cur).add(key));
+      await Promise.all([loadPeople(), loadGaps()]);
+    } catch (err) {
+      setProblem(err instanceof Error ? err.message : "The hire did not go through.");
     } finally {
       setBusy(null);
     }
@@ -455,6 +521,14 @@ export function TeamChart() {
     for (let n: TNode | null = e.owner; n; n = n.parent) chain.add(`dark:${n.id}`);
   }
 
+  const agentNodes = [...tree.byId.values()].filter((n) => n.kind === "agent");
+  const openGaps = agentNodes.filter((n) => statusOf(n) === "next").length;
+  const hiredCount = agentNodes.length - openGaps;
+  const hiredToday = (n: TNode) => {
+    const k = gapOf(n.id);
+    if (!k || statusOf(n) === "next") return false;
+    return justHired.has(k) || isToday(n.person?.hired_at) || (k === "parts" && isToday(hire?.at));
+  };
   const working = [...tree.byId.values()].filter((n) => n.kind === "agent" && statusOf(n) === "working").length;
   const waiting = escs.length;
   const ctx: CardCtx = {
@@ -470,6 +544,8 @@ export function TeamChart() {
     doHire,
     busy,
     justHired,
+    hiredToday,
+    gaps,
   };
 
   // Keyboard: the chart is one Tab stop; arrows move between cards.
@@ -513,7 +589,8 @@ export function TeamChart() {
             <p className="chart-counts">
               {waiting > 0 && <span className="chart-waiting-chip">{waiting} waiting</span>}
               <span>
-                {tree.humans} people · {tree.agents} AI employees{working > 0 ? ` · ${working} working now` : ""}
+                {tree.humans} people · {hiredCount} AI employees{openGaps > 0 ? ` · ${openGaps} ${openGaps === 1 ? "gap" : "gaps"} found` : ""}
+                {working > 0 ? ` · ${working} working now` : ""}
               </span>
             </p>
           )}
@@ -620,9 +697,11 @@ type CardCtx = {
   toggle: (n: TNode) => void;
   expanded: Set<string>;
   shown: (n: TNode) => TNode[];
-  doHire: () => void;
+  doHire: (key: GapKey) => void;
   busy: string | null;
-  justHired: boolean;
+  justHired: Set<GapKey>;
+  hiredToday: (n: TNode) => boolean;
+  gaps: Bottleneck[];
 };
 
 function ListRows(props: {
@@ -675,9 +754,53 @@ function StatusWord(props: { status: Status }) {
   return <span className="chart-idle">Idle</span>;
 }
 
+function gapNumbers(ctx: CardCtx, key: GapKey) {
+  const g = ctx.gaps.find((x) => x.key === key);
+  const n = (re: RegExp, fallback: string) => re.exec(`${g?.number ?? ""} ${g?.line ?? ""}`)?.[1] ?? fallback;
+  if (key === "parts") return { short: `${n(/(\d+) jobs/, "43")} jobs stuck waiting for parts`, inside: n(/For (\d+) of them/, "15"), blocked: n(/(\d+) jobs/, "43") };
+  if (key === "collections") return { short: `${g?.number ?? "€1.94M"} overdue`, inside: "", blocked: "" };
+  return { short: `${g?.number ?? "81 contracts"} ending soon`, inside: "", blocked: "" };
+}
+
+function GapCard(props: { node: TNode; ctx: CardCtx; level: number; tabbable: boolean; onFocus?: (el: HTMLElement) => void }) {
+  const { node, ctx } = props;
+  const key = gapOf(node.id) ?? "parts";
+  const nums = gapNumbers(ctx, key);
+  return (
+    <div className="chart-card chart-card-gap">
+      <button
+        type="button"
+        id={`card-${node.id}`}
+        className="chart-card-main"
+        role="treeitem"
+        aria-level={props.level}
+        aria-expanded={ctx.open === node.id}
+        aria-label={`${GAPS[key].title}. ${nums.short}.`}
+        tabIndex={props.tabbable ? 0 : -1}
+        onFocus={(e) => props.onFocus?.(e.currentTarget)}
+        onClick={() => ctx.setOpen(node.id)}
+      >
+        <span className="chart-gap-mark" aria-hidden="true">
+          !
+        </span>
+        <span className="chart-text">
+          <span className="chart-name">{GAPS[key].title}</span>
+          <span className="chart-sub">{nums.short}</span>
+        </span>
+      </button>
+      <span className="chart-band chart-band-gap">
+        <Button kind="secondary" className="team-small chart-hire" disabled={!!ctx.busy?.startsWith("hire")} onClick={() => ctx.doHire(key)}>
+          {ctx.busy === `hire:${key}` ? "Creating…" : `Create ${node.name}`}
+        </Button>
+      </span>
+    </div>
+  );
+}
+
 function Card(props: { node: TNode; ctx: CardCtx; level: number; tabbable: boolean; onFocus?: (el: HTMLElement) => void }) {
   const { node, ctx } = props;
   const status = node.kind === "agent" ? ctx.statusOf(node) : null;
+  if (status === "next") return <GapCard {...props} />;
   const asks = ctx.ownerOf.get(node.id);
   const count = headcount(node);
   const canOpen = node.kind === "person" && node.kids.some((k) => !k.pinned);
@@ -694,9 +817,9 @@ function Card(props: { node: TNode; ctx: CardCtx; level: number; tabbable: boole
   const cls = [
     "chart-card",
     `chart-card-${node.kind}`,
-    status === "next" ? "chart-card-next" : "",
+    "",
     asks ? "chart-card-asked" : "",
-    node.id === PARTS_ID && status !== "next" && ctx.justHired ? "chart-lit" : "",
+    gapOf(node.id) && ctx.justHired.has(gapOf(node.id) as GapKey) ? "chart-lit" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -737,10 +860,8 @@ function Card(props: { node: TNode; ctx: CardCtx; level: number; tabbable: boole
         </button>
       ) : node.kind === "agent" ? (
         <span className="chart-band">
-          {status === "next" ? (
-            <Button kind="secondary" className="team-small chart-hire" disabled={ctx.busy === "hire"} onClick={ctx.doHire}>
-              {ctx.busy === "hire" ? "Hiring…" : "Hire"}
-            </Button>
+          {ctx.hiredToday(node) ? (
+            <span className="chart-hired-chip">Hired today</span>
           ) : (
             <span className="chart-band-text">Owned by {node.parent?.name.split(" ")[0]}</span>
           )}
@@ -806,6 +927,49 @@ function Panel(props: {
   }, [node.id, onClose]);
   const asks = ctx.ownerOf.get(node.id) ?? [];
   const p = node.person;
+  const gapKey = node.kind === "agent" && ctx.statusOf(node) === "next" ? gapOf(node.id) : null;
+  if (gapKey) {
+    const spec = GAPS[gapKey];
+    const nums = gapNumbers(ctx, gapKey);
+    const g = ctx.gaps.find((x) => x.key === gapKey);
+    const owner = node.parent;
+    return (
+      <div ref={ref} className={`chart-panel chart-panel-gap${props.inline ? " chart-panel-inline" : ""}`} role="dialog" aria-label={`Gap found in ${spec.dept}`}>
+        <div className="chart-panel-head">
+          <span className="chart-gap-mark" aria-hidden="true">
+            !
+          </span>
+          <span className="chart-panel-name">Gap found in {spec.dept}</span>
+        </div>
+        <p className="chart-gap-lead">
+          {gapKey === "parts"
+            ? `${nums.blocked} planned jobs are waiting for a part. ${nums.inside} of those parts are already in the building.`
+            : g?.line}
+        </p>
+        <dl className="chart-rows">
+          <dt>Proposed hire</dt>
+          <dd>
+            <strong>{node.name}</strong>: {spec.does}
+          </dd>
+          {owner && (
+            <>
+              <dt>Owner</dt>
+              <dd className="chart-row-who">
+                <Mark node={owner} size={18} /> {owner.name} ({owner.sub})
+              </dd>
+            </>
+          )}
+          <dt>Cost</dt>
+          <dd>€250/month</dd>
+        </dl>
+        <span className="chart-ask-buttons">
+          <Button kind="primary" className="team-small" disabled={!!ctx.busy?.startsWith("hire")} onClick={() => ctx.doHire(gapKey)}>
+            {ctx.busy === `hire:${gapKey}` ? "Creating…" : `Create ${node.name}`}
+          </Button>
+        </span>
+      </div>
+    );
+  }
   return (
     <div ref={ref} className={`chart-panel${props.inline ? " chart-panel-inline" : ""}`} role="dialog" aria-label={node.name}>
       <div className="chart-panel-head">
@@ -905,11 +1069,7 @@ function Panel(props: {
       )}
       {node.kind === "agent" && (
         <span className="chart-ask-buttons">
-          {ctx.statusOf(node) === "next" ? (
-            <Button kind="primary" className="team-small" disabled={ctx.busy === "hire"} onClick={ctx.doHire}>
-              {ctx.busy === "hire" ? "Hiring…" : "Hire Parts coordinator"}
-            </Button>
-          ) : (
+          {ctx.statusOf(node) === "next" ? null : (
             <>
               {pageFace(node.id) && (
                 <Button kind="secondary" className="team-small" onClick={() => openEmployee(pageFace(node.id) as FaceKey)}>

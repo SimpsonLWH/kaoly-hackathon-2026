@@ -124,3 +124,17 @@ button.chart-band:hover { color: var(--text-primary); }
   .chart-working { -webkit-text-fill-color: currentColor; background: none; }
   .chart-slot:hover { transform: none; }
 }
+
+/* A gap the hiring engine found: an open role in a dashed amber outline, with the hire it proposes. */
+.chart-card-gap { border: 1.5px dashed var(--amber); background: var(--amber-box); box-shadow: none; }
+.chart-card-gap .chart-card-main { background: var(--surface-card); }
+.chart-card-gap .chart-sub { color: var(--amber-text); }
+.chart-gap-mark { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; border: 1.5px dashed var(--amber); color: var(--amber); font: 600 20px/1 var(--font); background: var(--amber-box); }
+.chart-panel-gap .chart-gap-mark { width: 36px; height: 36px; font-size: 16px; }
+.chart-band-gap { padding-top: 4px; padding-bottom: 4px; }
+.chart-gap-lead { margin: 14px 0 0; font: 500 16px/1.4 var(--font); color: var(--text-primary); }
+.chart-hired-chip { padding: 1px 8px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 14%, #fff); color: var(--text-primary); font: 500 12px/18px var(--font); }
+.chart-card-gap .chart-card-main { gap: 10px; padding: 8px 12px; }
+.chart-card-gap .chart-gap-mark { width: 32px; height: 32px; font-size: 16px; border-radius: 10px; }
+.chart-card-gap .chart-name { font-size: 15px; }
+.chart-card-gap .chart-sub { white-space: normal; font-size: 12px; line-height: 16px; display: block; }
