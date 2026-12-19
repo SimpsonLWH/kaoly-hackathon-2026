@@ -284,7 +284,7 @@ export function AccountMenu({
       </button>
       {/* On a phone the bottom bar keeps four places; the others are reached from here. Hidden from the desktop menu by CSS. */}
       {routeEnabled({ name: "wiki" }) && (
-        <Item phoneOnly icon="book" label="Your story" onEnter={closeSub} onSelect={() => pick({ name: "wiki" })} />
+        <Item phoneOnly icon="book" label="Company brain" onEnter={closeSub} onSelect={() => pick({ name: "wiki" })} />
       )}
       {routeEnabled({ name: "team" }) && teamTab && (
         <Item phoneOnly icon="briefcase" label="Team" onEnter={closeSub} onSelect={() => pick({ name: "team" })} />

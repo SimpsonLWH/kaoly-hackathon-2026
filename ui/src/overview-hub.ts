@@ -1,23 +1,14 @@
 import type { ProfileSection } from "./profile-model";
+import { BRAIN_GROUPS } from "./data/wiki";
 import type { WikiFact, WikiPageSummary } from "./types";
 
 // The Overview page's hub parts (docs/specs/step-2-memory.md, section 6; Your story content): the side card's facts and the short
 // list of pages under the paragraph. Pure; the page names and counts come from what the screen already has.
 
-const HUB: ReadonlyArray<{ slug: string; label: string; line: string }> = [
-  { slug: "profile", label: "Profile", line: "who you are, where you work and how to reach you" },
-  { slug: "goals", label: "Goals", line: "what you are aiming for" },
-  { slug: "projects", label: "Projects", line: "what you are working on now" },
-  { slug: "people", label: "People", line: "the people who matter to you" },
-  { slug: "notes", label: "Notes", line: "what your AI employee has been asked to keep" },
-];
-
-/** The pages the hub points to, only those that exist, each with a short line. */
+/** The pages the hub points to: each group of the company brain that has pages, with its short line. */
 export function hubLinks(pages: readonly WikiPageSummary[]): Array<{ slug: string; label: string; line: string }> {
   const have = new Set(pages.map((p) => p.slug));
-  // Profile is a parent of its section pages, so it counts when any section does.
-  const profile = pages.some((p) => p.slug === "profile" || p.parent === "profile");
-  return HUB.filter((h) => (h.slug === "profile" ? profile : have.has(h.slug)));
+  return BRAIN_GROUPS.filter((g) => have.has(g.slug)).map((g) => ({ slug: g.slug, label: g.title, line: g.line }));
 }
 
 function fieldValue(sections: readonly ProfileSection[] | undefined, key: string): string | undefined {

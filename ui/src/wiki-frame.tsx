@@ -1,20 +1,20 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { pageGroups } from "./agent-helpers";
-import { useAgentLook } from "./agent-look";
-import { useWikiPages } from "./data/wiki";
+import { appSlugOf, askBrain, type BrainAnswer, employeeOf, useWikiPages } from "./data/wiki";
 import { TIcon } from "./glyphs";
+import { Prose } from "./markdown";
 import { POP_TRANSITION } from "./motion";
 import { go, type Route } from "./router";
 import { Section, type SubNavItem } from "./shell";
-import { startJob } from "./store";
-import type { WikiPageSummary } from "./types";
+import type { WikiPageSummary, WikiSource } from "./types";
 import { navLabel, personMark } from "./wiki-markup";
+import { WikiSearchButton, WikiSearchPanel } from "./wiki-search";
 import "./wiki.css";
 
 // The Wiki frame: the page tree in the sub-nav column (Overview with Recent updates under
 // it, the main pages, Profile and its pages, Notes, then People with the Map and each person under
-// it), and the "Ask about your story" button at the top right, which opens the shared chat panel over the
+// it), and the "Ask the company brain" button at the top right, which opens the shared chat panel over the
 // page's right side. A section's "Edit by asking" opens the same panel with that page as its scope.
 
 export const RECENT = "recent-updates";
@@ -56,6 +56,8 @@ export function WikiFrame({
   // Stable callbacks: the panels' Escape listeners are set up once, from them.
   const closeChat = useCallback(() => setChat(null), []);
   const openChat = useCallback((scope: WikiChatScope) => setChat({ scope }), []);
+  const [searching, setSearching] = useState(false);
+  const closeSearch = useCallback(() => setSearching(false), []);
 
   const groups = pages ? pageGroups(pages) : null;
   const open = (slug: string) => go(openRoute(slug));
@@ -72,6 +74,19 @@ export function WikiFrame({
           on: current === RECENT,
           onClick: () => open(RECENT),
         });
+      // A group's pages sit under it, indented, while the group or one of its pages is open.
+      const children = pages?.filter((q) => q.parent === p.slug) ?? [];
+      const expanded = p.slug === current || children.some((q) => q.slug === current);
+      if (expanded)
+        for (const q of children)
+          nav.push({
+            id: q.slug,
+            label: q.title,
+            indent: true,
+            ...(p.slug === "ai-employees" ? { mark: personMark(q.title.replace(/^What\s+/, "")) } : {}),
+            on: q.slug === current,
+            onClick: () => open(q.slug),
+          });
     }
     for (const p of groups.profile)
       nav.push({
@@ -99,40 +114,59 @@ export function WikiFrame({
   return (
     <WikiChatContext.Provider value={openChat}>
       <Section
-        title="Your story"
+        title="Company brain"
         nav={nav}
         right={
+          <>
+          <WikiSearchButton
+            open={searching}
+            onClick={() => {
+              setChat(null);
+              setSearching((s) => !s);
+            }}
+          />
           <button
             type="button"
             className="wiki-chat-btn"
-            aria-label="Ask about your story"
+            aria-label="Ask the company brain"
             aria-expanded={chat !== null}
-            onClick={() => setChat((c) => (c ? null : { scope: null }))}
+            onClick={() => {
+              setSearching(false);
+              setChat((c) => (c ? null : { scope: null }));
+            }}
           >
             <TIcon name="chat" size={16} />
             Chat
           </button>
+          </>
         }
       >
         {children(pages, problem)}
-        <AnimatePresence>{chat && <WikiChat key="chat" scope={chat.scope} onClose={closeChat} />}</AnimatePresence>
+        <AnimatePresence>{chat && <WikiChat key="chat" scope={chat.scope} current={current} onClose={closeChat} />}</AnimatePresence>
+        <AnimatePresence>
+          {searching && <WikiSearchPanel key="search" onClose={closeSearch} onOpen={(slug) => go(openRoute(slug))} />}
+        </AnimatePresence>
       </Section>
     </WikiChatContext.Provider>
   );
 }
 
 /** The Ask about your story panel (measured at 1440): a panel floating over the right of the page, 16px in from the
- * top, right and bottom edges, with "Ask about your story" and a close button over a hairline, and the composer
+ * top, right and bottom edges, with "Ask the company brain" and a close button over a hairline, and the composer
  * at the foot. With a scope, the composer starts with a chip naming the page. Split sends the request
  * to the agent as a new thread (its wiki tools make the change there), and links to that thread.
  * Escape closes it. */
-function WikiChat({ scope, onClose }: { scope: WikiChatScope | null; onClose: () => void }) {
+function WikiChat({
+  scope,
+  current,
+  onClose,
+}: { scope: WikiChatScope | null; current: string; onClose: () => void }) {
   const reduced = useReducedMotion();
   const [text, setText] = useState("");
-  const [sent, setSent] = useState<{ text: string; id: string | null }[]>([]);
+  // answer: undefined while asking, null when the ask failed.
+  const [sent, setSent] = useState<{ text: string; answer: BrainAnswer | null | undefined }[]>([]);
   const [busy, setBusy] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
-  const agent = useAgentLook().name;
 
   useEffect(() => {
     field.current?.focus();
@@ -147,10 +181,12 @@ function WikiChat({ scope, onClose }: { scope: WikiChatScope | null; onClose: ()
     const words = text.trim();
     if (!words || busy) return;
     setBusy(true);
-    const about = scope ? `About my story (${scope.label})` : "About my story";
-    const id = await startJob(`${about}: ${words}`);
-    setSent((list) => [...list, { text: words, id }]);
     setText("");
+    // On an AI employee's page, the answer keeps to what that employee knows.
+    const employee = (await employeeOf(current).catch(() => null)) ?? undefined;
+    setSent((list) => [...list, { text: words, answer: undefined }]);
+    const answer = await askBrain(words, employee).catch(() => null);
+    setSent((list) => list.map((m, i) => (i === list.length - 1 ? { ...m, answer } : m)));
     setBusy(false);
   }
 
@@ -158,14 +194,14 @@ function WikiChat({ scope, onClose }: { scope: WikiChatScope | null; onClose: ()
     <motion.aside
       className="wiki-chat-panel"
       role="dialog"
-      aria-label="Ask about your story"
+      aria-label="Ask the company brain"
       initial={reduced ? { opacity: 0 } : { opacity: 0, x: 8 }}
       animate={reduced ? { opacity: 1 } : { opacity: 1, x: 0 }}
       exit={reduced ? { opacity: 0 } : { opacity: 0, x: 8 }}
       transition={POP_TRANSITION}
     >
       <header className="wiki-chat-head">
-        <h2>Ask about your story</h2>
+        <h2>Ask the company brain</h2>
         <button type="button" className="wiki-chat-close" aria-label="Close" onClick={onClose}>
           <TIcon name="close" size={16} />
         </button>
@@ -175,12 +211,24 @@ function WikiChat({ scope, onClose }: { scope: WikiChatScope | null; onClose: ()
           // biome-ignore lint/suspicious/noArrayIndexKey: chat sends are append-only; a new send's id is not set yet, so position is the identity
           <div key={i} className="wiki-chat-sent">
             <p className="wiki-chat-bubble">{m.text}</p>
-            {m.id ? (
-              <button type="button" className="wiki-chat-link" onClick={() => m.id && go({ name: "job", id: m.id })}>
-                Open the thread →
-              </button>
+            {m.answer ? (
+              <>
+                <div className="wiki-prose">
+                  <Prose {...answerProse(m.answer)} />
+                </div>
+                {uniqueCitations(m.answer).map((c) => (
+                  <div key={c.slug}>
+                    <button type="button" className="wiki-chat-link" onClick={() => go(openRoute(appSlugOf(c.slug)))}>
+                      {c.title} →
+                    </button>
+                    <p className="row-detail">{c.files.join(" · ")}</p>
+                  </div>
+                ))}
+              </>
+            ) : m.answer === undefined ? (
+              <p className="t-empty">Looking it up…</p>
             ) : (
-              <p className="wiki-chat-fail">That didn't send. Try again.</p>
+              <p className="wiki-chat-fail">The company brain did not answer. Try again.</p>
             )}
           </div>
         ))}
@@ -203,8 +251,8 @@ function WikiChat({ scope, onClose }: { scope: WikiChatScope | null; onClose: ()
           rows={2}
           value={text}
           maxLength={2000}
-          placeholder={`Tell your ${agent} what to change...`}
-          aria-label={`Tell your ${agent} what to change`}
+          placeholder="Ask about Brévane..."
+          aria-label="Ask the company brain"
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
@@ -221,4 +269,39 @@ function WikiChat({ scope, onClose }: { scope: WikiChatScope | null; onClose: ()
       </form>
     </motion.aside>
   );
+}
+
+/** The pages an answer cites, once each, with the source files and keys behind them. */
+function uniqueCitations(a: BrainAnswer): { slug: string; title: string; files: string[] }[] {
+  const out = new Map<string, { slug: string; title: string; files: string[] }>();
+  for (const c of a.citations) {
+    const row = out.get(c.slug) ?? { slug: c.slug, title: c.title, files: [] };
+    for (const s of c.sources) {
+      const f = `${s.file} (${s.key})`;
+      if (!row.files.includes(f) && row.files.length < 4) row.files.push(f);
+    }
+    out.set(c.slug, row);
+  }
+  return [...out.values()].slice(0, 6);
+}
+
+const FACT_MARK = /\[([a-z0-9_-]+#\d+)\]/g;
+
+/** An answer as wiki Markdown: each [page#fact] mark becomes a numbered citation whose card names the page and its
+ * source files. */
+function answerProse(a: BrainAnswer): { text: string; wiki: { titles: Map<string, string>; sources: WikiSource[]; onOpen: (slug: string) => void } } {
+  const sources: WikiSource[] = [];
+  const seen = new Map<string, number>();
+  const text = a.answer.replace(FACT_MARK, (_whole, id: string) => {
+    let n = seen.get(id);
+    if (n === undefined) {
+      const c = a.citations.find((x) => x.fact_id === id) ?? a.citations.find((x) => id.startsWith(`${x.slug}#`));
+      const files = (c?.sources ?? []).map((s) => `${s.file} (${s.key})`).join(" · ");
+      sources.push({ label: c?.title ?? id, ref: id, kind: "file", subject: c?.title ?? id, sender: files });
+      n = sources.length;
+      seen.set(id, n);
+    }
+    return `[${n}]`;
+  });
+  return { text, wiki: { titles: new Map(), sources, onOpen: (slug) => go(openRoute(slug)) } };
 }
