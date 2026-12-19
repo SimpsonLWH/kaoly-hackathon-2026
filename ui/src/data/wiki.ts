@@ -233,9 +233,13 @@ function pageOf(p: ApiPage, index: ApiIndex): WikiPage {
   const pr = p.prose;
   const byId = new Map(p.facts.map((f) => [f.id, f]));
   const known = new Set(index.pages.map((r) => r.slug));
-  // A plain line, with the citation marks of the facts it rests on.
-  const line = (l: { text: string; facts: string[] }) =>
-    `${plain(l.text)} ${cite.marks(l.facts.flatMap((id) => byId.get(id)?.sources ?? []))}`.trim();
+  // A plain line, with the citation marks of the facts it rests on: one mark per source file, at most three, so the
+  // line stays readable. Every source of every fact stays cited under "All facts and sources".
+  const line = (l: { text: string; facts: string[] }) => {
+    const refs = l.facts.flatMap((id) => byId.get(id)?.sources ?? []);
+    const byFile = [...new Map(refs.map((r) => [r.file, r] as const)).values()].slice(0, 3);
+    return `${plain(l.text)} ${cite.marks(byFile)}`.trim();
+  };
   if (pr) {
     if (pr.said && pr.data)
       sections.push({
