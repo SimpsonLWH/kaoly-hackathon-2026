@@ -1,0 +1,503 @@
+{
+  "model": "worktype_ranking",
+  "features": [
+    "objet (work type)"
+  ],
+  "excluded_features": [
+    "montant_ht",
+    "statut",
+    "date_envoi",
+    "date_reponse"
+  ],
+  "baseline": {
+    "as_of": "2026-12-01",
+    "threshold_days": 7,
+    "prior_rate": 0.3897287223027542,
+    "smoothing": 10,
+    "eligible": 4829,
+    "by_work_type": {
+      "Réparation lourde": {
+        "n": 770,
+        "late": 335,
+        "rate": 0.43448370156798405
+      },
+      "Extension / ajout matériel": {
+        "n": 594,
+        "late": 240,
+        "rate": 0.40380345566726417
+      },
+      "Remplacement équipement": {
+        "n": 1456,
+        "late": 615,
+        "rate": 0.42216731734176505
+      },
+      "Contrat de maintenance": {
+        "n": 960,
+        "late": 214,
+        "rate": 0.22463637858044078
+      },
+      "Remplacement armoire réfrigérée": {
+        "n": 122,
+        "late": 59,
+        "rate": 0.47649460017445106
+      },
+      "Remplacement vitrine réfrigérée": {
+        "n": 238,
+        "late": 105,
+        "rate": 0.43910196460898204
+      },
+      "Remplacement saladette / table réfrigérée": {
+        "n": 69,
+        "late": 36,
+        "rate": 0.505028952190222
+      },
+      "Installation chambre froide / cuisine complète": {
+        "n": 508,
+        "late": 221,
+        "rate": 0.43416464714870184
+      },
+      "Remplacement chambre froide négative": {
+        "n": 27,
+        "late": 13,
+        "rate": 0.45668343846020376
+      },
+      "Remplacement chambre froide positive": {
+        "n": 21,
+        "late": 10,
+        "rate": 0.4482995878395981
+      },
+      "Remplacement groupe de condensation": {
+        "n": 33,
+        "late": 18,
+        "rate": 0.5092392377448265
+      },
+      "Remplacement cellule de refroidissement": {
+        "n": 31,
+        "late": 16,
+        "rate": 0.4852996883665254
+      }
+    }
+  },
+  "ranked_a_envoyer": [
+    {
+      "id": "DV26-01729",
+      "score": 0.505028952190222,
+      "model": "worktype_ranking",
+      "work_type": "Remplacement saladette / table réfrigérée",
+      "basis": {
+        "n": 69,
+        "late": 36
+      },
+      "age_days": 5,
+      "rank": 1
+    },
+    {
+      "id": "DV26-01722",
+      "score": 0.4852996883665254,
+      "model": "worktype_ranking",
+      "work_type": "Remplacement cellule de refroidissement",
+      "basis": {
+        "n": 31,
+        "late": 16
+      },
+      "age_days": 6,
+      "rank": 2
+    },
+    {
+      "id": "DV26-01439",
+      "score": 0.47649460017445106,
+      "model": "worktype_ranking",
+      "work_type": "Remplacement armoire réfrigérée",
+      "basis": {
+        "n": 122,
+        "late": 59
+      },
+      "age_days": 60,
+      "rank": 3
+    },
+    {
+      "id": "DLY-260497",
+      "score": 0.43910196460898204,
+      "model": "worktype_ranking",
+      "work_type": "Remplacement vitrine réfrigérée",
+      "basis": {
+        "n": 238,
+        "late": 105
+      },
+      "age_days": 5,
+      "rank": 4
+    },
+    {
+      "id": "DV26-01734",
+      "score": 0.43910196460898204,
+      "model": "worktype_ranking",
+      "work_type": "Remplacement vitrine réfrigérée",
+      "basis": {
+        "n": 238,
+        "late": 105
+      },
+      "age_days": 4,
+      "rank": 5
+    },
+    {
+      "id": "DV26-01735",
+      "score": 0.43910196460898204,
+      "model": "worktype_ranking",
+      "work_type": "Remplacement vitrine réfrigérée",
+      "basis": {
+        "n": 238,
+        "late": 105
+      },
+      "age_days": 2,
+      "rank": 6
+    },
+    {
+      "id": "DLY-260499",
+      "score": 0.43910196460898204,
+      "model": "worktype_ranking",
+      "work_type": "Remplacement vitrine réfrigérée",
+      "basis": {
+        "n": 238,
+        "late": 105
+      },
+      "age_days": 0,
+      "rank": 7
+    },
+    {
+      "id": "DV26-01600",
+      "score": 0.43448370156798405,
+      "model": "worktype_ranking",
+      "work_type": "Réparation lourde",
+      "basis": {
+        "n": 770,
+        "late": 335
+      },
+      "age_days": 33,
+      "rank": 8
+    },
+    {
+      "id": "DV26-01619",
+      "score": 0.43448370156798405,
+      "model": "worktype_ranking",
+      "work_type": "Réparation lourde",
+      "basis": {
+        "n": 770,
+        "late": 335
+      },
+      "age_days": 28,
+      "rank": 9
+    },
+    {
+      "id": "DV26-01631",
+      "score": 0.43448370156798405,
+      "model": "worktype_ranking",
+      "work_type": "Réparation lourde",
+      "basis": {
+        "n": 770,
+        "late": 335
+      },
+      "age_days": 26,
+      "rank": 10
+    },
+    {
+      "id": "DV26-01673",
+      "score": 0.43448370156798405,
+      "model": "worktype_ranking",
+      "work_type": "Réparation lourde",
+      "basis": {
+        "n": 770,
+        "late": 335
+      },
+      "age_days": 15,
+      "rank": 11
+    },
+    {
+      "id": "DV26-01706",
+      "score": 0.43448370156798405,
+      "model": "worktype_ranking",
+      "work_type": "Réparation lourde",
+      "basis": {
+        "n": 770,
+        "late": 335
+      },
+      "age_days": 7,
+      "rank": 12
+    },
+    {
+      "id": "DV26-01724",
+      "score": 0.43448370156798405,
+      "model": "worktype_ranking",
+      "work_type": "Réparation lourde",
+      "basis": {
+        "n": 770,
+        "late": 335
+      },
+      "age_days": 5,
+      "rank": 13
+    },
+    {
+      "id": "DV26-01686",
+      "score": 0.43416464714870184,
+      "model": "worktype_ranking",
+      "work_type": "Installation chambre froide / cuisine complète",
+      "basis": {
+        "n": 508,
+        "late": 221
+      },
+      "age_days": 14,
+      "rank": 14
+    },
+    {
+      "id": "DV26-01719",
+      "score": 0.43416464714870184,
+      "model": "worktype_ranking",
+      "work_type": "Installation chambre froide / cuisine complète",
+      "basis": {
+        "n": 508,
+        "late": 221
+      },
+      "age_days": 6,
+      "rank": 15
+    },
+    {
+      "id": "DV26-01720",
+      "score": 0.43416464714870184,
+      "model": "worktype_ranking",
+      "work_type": "Installation chambre froide / cuisine complète",
+      "basis": {
+        "n": 508,
+        "late": 221
+      },
+      "age_days": 6,
+      "rank": 16
+    },
+    {
+      "id": "DV26-01721",
+      "score": 0.43416464714870184,
+      "model": "worktype_ranking",
+      "work_type": "Installation chambre froide / cuisine complète",
+      "basis": {
+        "n": 508,
+        "late": 221
+      },
+      "age_days": 6,
+      "rank": 17
+    },
+    {
+      "id": "DV26-01727",
+      "score": 0.43416464714870184,
+      "model": "worktype_ranking",
+      "work_type": "Installation chambre froide / cuisine complète",
+      "basis": {
+        "n": 508,
+        "late": 221
+      },
+      "age_days": 5,
+      "rank": 18
+    },
+    {
+      "id": "DV26-01733",
+      "score": 0.43416464714870184,
+      "model": "worktype_ranking",
+      "work_type": "Installation chambre froide / cuisine complète",
+      "basis": {
+        "n": 508,
+        "late": 221
+      },
+      "age_days": 4,
+      "rank": 19
+    },
+    {
+      "id": "DV26-01741",
+      "score": 0.43416464714870184,
+      "model": "worktype_ranking",
+      "work_type": "Installation chambre froide / cuisine complète",
+      "basis": {
+        "n": 508,
+        "late": 221
+      },
+      "age_days": 1,
+      "rank": 20
+    },
+    {
+      "id": "DV26-01742",
+      "score": 0.43416464714870184,
+      "model": "worktype_ranking",
+      "work_type": "Installation chambre froide / cuisine complète",
+      "basis": {
+        "n": 508,
+        "late": 221
+      },
+      "age_days": 1,
+      "rank": 21
+    },
+    {
+      "id": "DV26-01690",
+      "score": 0.42216731734176505,
+      "model": "worktype_ranking",
+      "work_type": "Remplacement équipement",
+      "basis": {
+        "n": 1456,
+        "late": 615
+      },
+      "age_days": 13,
+      "rank": 22
+    },
+    {
+      "id": "DV26-01714",
+      "score": 0.42216731734176505,
+      "model": "worktype_ranking",
+      "work_type": "Remplacement équipement",
+      "basis": {
+        "n": 1456,
+        "late": 615
+      },
+      "age_days": 6,
+      "rank": 23
+    },
+    {
+      "id": "DV26-01718",
+      "score": 0.42216731734176505,
+      "model": "worktype_ranking",
+      "work_type": "Remplacement équipement",
+      "basis": {
+        "n": 1456,
+        "late": 615
+      },
+      "age_days": 6,
+      "rank": 24
+    },
+    {
+      "id": "DV26-01723",
+      "score": 0.42216731734176505,
+      "model": "worktype_ranking",
+      "work_type": "Remplacement équipement",
+      "basis": {
+        "n": 1456,
+        "late": 615
+      },
+      "age_days": 5,
+      "rank": 25
+    },
+    {
+      "id": "DV26-01726",
+      "score": 0.42216731734176505,
+      "model": "worktype_ranking",
+      "work_type": "Remplacement équipement",
+      "basis": {
+        "n": 1456,
+        "late": 615
+      },
+      "age_days": 5,
+      "rank": 26
+    },
+    {
+      "id": "DV26-01732",
+      "score": 0.42216731734176505,
+      "model": "worktype_ranking",
+      "work_type": "Remplacement équipement",
+      "basis": {
+        "n": 1456,
+        "late": 615
+      },
+      "age_days": 4,
+      "rank": 27
+    },
+    {
+      "id": "DLY-260498",
+      "score": 0.42216731734176505,
+      "model": "worktype_ranking",
+      "work_type": "Remplacement équipement",
+      "basis": {
+        "n": 1456,
+        "late": 615
+      },
+      "age_days": 1,
+      "rank": 28
+    },
+    {
+      "id": "DV26-01738",
+      "score": 0.42216731734176505,
+      "model": "worktype_ranking",
+      "work_type": "Remplacement équipement",
+      "basis": {
+        "n": 1456,
+        "late": 615
+      },
+      "age_days": 1,
+      "rank": 29
+    },
+    {
+      "id": "DV26-01701",
+      "score": 0.40380345566726417,
+      "model": "worktype_ranking",
+      "work_type": "Extension / ajout matériel",
+      "basis": {
+        "n": 594,
+        "late": 240
+      },
+      "age_days": 8,
+      "rank": 30
+    },
+    {
+      "id": "DV26-01717",
+      "score": 0.40380345566726417,
+      "model": "worktype_ranking",
+      "work_type": "Extension / ajout matériel",
+      "basis": {
+        "n": 594,
+        "late": 240
+      },
+      "age_days": 6,
+      "rank": 31
+    },
+    {
+      "id": "DV26-01740",
+      "score": 0.40380345566726417,
+      "model": "worktype_ranking",
+      "work_type": "Extension / ajout matériel",
+      "basis": {
+        "n": 594,
+        "late": 240
+      },
+      "age_days": 1,
+      "rank": 32
+    },
+    {
+      "id": "DV26-01731",
+      "score": 0.22463637858044078,
+      "model": "worktype_ranking",
+      "work_type": "Contrat de maintenance",
+      "basis": {
+        "n": 960,
+        "late": 214
+      },
+      "age_days": 4,
+      "rank": 33
+    },
+    {
+      "id": "DV26-01736",
+      "score": 0.22463637858044078,
+      "model": "worktype_ranking",
+      "work_type": "Contrat de maintenance",
+      "basis": {
+        "n": 960,
+        "late": 214
+      },
+      "age_days": 1,
+      "rank": 34
+    }
+  ],
+  "evaluation": {
+    "train_as_of": "2026-06-01",
+    "test_from": "2026-06-01",
+    "test_to": "2026-09-01",
+    "threshold_days": 7,
+    "k": 10,
+    "eligible": 663,
+    "late_rate_all": 0.46153846153846156,
+    "late_in_top_k": 4,
+    "precision_at_k": 0.4
+  },
+  "catboost": "not evaluated; baseline shipped"
+}

@@ -92,3 +92,61 @@ export function rankQuoteRisk(quotes: QuoteIntake[], baseline: WorkTypeBaseline,
   scored.sort((a, b) => b.score - a.score || a.requested_at.localeCompare(b.requested_at) || a.id.localeCompare(b.id));
   return scored.map(({ requested_at: _r, ...s }, i) => ({ ...s, rank: i + 1 }));
 }
+
+export interface TopKEvaluation {
+  train_as_of: string;
+  test_from: string;
+  test_to: string;
+  threshold_days: number;
+  k: number;
+  eligible: number;
+  late_rate_all: number;
+  late_in_top_k: number;
+  precision_at_k: number;
+}
+
+/**
+ * Chronological check: freeze the baseline at trainAsOf, rank requests made in [testFrom, testTo),
+ * count confirmed late cases (send delay > threshold, or never sent) in the top k slots.
+ */
+export function evaluateTopK(rows: Row[], trainAsOf: string, testFrom: string, testTo: string, k = 10, thresholdDays = 7): TopKEvaluation {
+  const baseline = buildWorkTypeBaseline(rows, trainAsOf, thresholdDays);
+  const test = rows.filter((r) => {
+    const d = toIsoDate(r.date_demande);
+    return d !== null && d >= testFrom && d < testTo;
+  });
+  const isLate = (r: Row) => {
+    const sent = toIsoDate(r.date_envoi);
+    return !sent || daysBetween(toIsoDate(r.date_demande)!, sent) > thresholdDays;
+  };
+  const lateById = new Map(test.map((r) => [r.devis_id, isLate(r)]));
+  const ranked = rankQuoteRisk(test.map(intakeFromDevisRow), baseline, testFrom).slice(0, k);
+  const lateTop = ranked.filter((r) => lateById.get(r.id)).length;
+  const lateAll = [...lateById.values()].filter(Boolean).length;
+  return {
+    train_as_of: trainAsOf,
+    test_from: testFrom,
+    test_to: testTo,
+    threshold_days: thresholdDays,
+    k,
+    eligible: test.length,
+    late_rate_all: test.length ? lateAll / test.length : 0,
+    late_in_top_k: lateTop,
+    precision_at_k: ranked.length ? lateTop / ranked.length : 0,
+  };
+}
+
+/** Ranking of quotes still to send (statut a_envoyer) at the snapshot, plus the chronological check. */
+export function buildRiskReport(devis: Row[], snapshot: string) {
+  const baseline = buildWorkTypeBaseline(devis, snapshot);
+  const open = devis.filter((r) => r.statut === "a_envoyer").map(intakeFromDevisRow);
+  return {
+    model: "worktype_ranking" as const,
+    features: ["objet (work type)"],
+    excluded_features: ["montant_ht", "statut", "date_envoi", "date_reponse"],
+    baseline,
+    ranked_a_envoyer: rankQuoteRisk(open, baseline, snapshot),
+    evaluation: evaluateTopK(devis, "2026-06-01", "2026-06-01", "2026-09-01"),
+    catboost: "not evaluated; baseline shipped",
+  };
+}
