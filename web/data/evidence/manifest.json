@@ -1,0 +1,551 @@
+{
+  "version": 1,
+  "data_snapshot": "2026-12-01",
+  "as_of": "2026-12-19",
+  "generator": "web/scripts/evidence/build.ts (facts from web/lib/evidence/facts.ts)",
+  "facts": [
+    {
+      "id": "six_days",
+      "title": "Median request-to-send time for sent quotes",
+      "value": 6,
+      "unit": "days",
+      "details": {
+        "sent_quotes": 4830,
+        "all_quotes": 4864,
+        "p25_days": 3,
+        "p75_days": 10,
+        "median_gennevilliers_days": 6,
+        "median_venissieux_days": 6
+      },
+      "sources": [
+        {
+          "file": "commerce/devis.csv",
+          "columns": [
+            "devis_id",
+            "date_demande",
+            "date_envoi",
+            "agence"
+          ]
+        }
+      ],
+      "method": "Rows with non-empty date_envoi. Delay = date_envoi - date_demande in whole calendar days. Median over all sent rows.",
+      "snapshot_date": "2026-12-01",
+      "sample_size": 4830,
+      "caveat": "Time from request to quote sent. Not time to customer acceptance and not a draft-ready SLA. Calendar days, not business days.",
+      "claimed": {
+        "value": 6,
+        "unit": "days",
+        "text": "6 days median request-to-send over 4,830 sent quotes"
+      },
+      "status": "reproduced",
+      "status_note": "Median 6 days over 4830 sent quotes.",
+      "citations": [
+        {
+          "file": "commerce/devis.csv",
+          "key": "date_envoi IS NOT NULL"
+        }
+      ]
+    },
+    {
+      "id": "unbilled_63k",
+      "title": "Older candidate unbilled work after conservative offsets (IDF)",
+      "value": 11971015,
+      "unit": "eur_cents",
+      "vat_basis": "HT",
+      "details": {
+        "completed_billable_type": 35504,
+        "no_invoice_link": 7778,
+        "out_of_contract": 593,
+        "no_blank_invoice_offset": 593,
+        "resolved_or_parts": 561,
+        "older_than_cutoff": 490,
+        "duplicate_id_dropped": 6,
+        "candidates": 484,
+        "cutoff_date": "2026-10-20",
+        "depannage_cents": 7990580,
+        "revisite_cents": 3661435,
+        "leak_check_cents": 319000,
+        "claimed_cents": 6358870,
+        "difference_cents": 5612145
+      },
+      "sources": [
+        {
+          "file": "interventions/interventions_idf.csv",
+          "columns": [
+            "intervention_id",
+            "type",
+            "statut",
+            "resultat",
+            "debut_intervention",
+            "duree_sur_site_min",
+            "client_ref",
+            "equipement_id",
+            "contrat_id"
+          ]
+        },
+        {
+          "file": "finance/factures_idf_sage.csv",
+          "columns": [
+            "intervention_id",
+            "client_ref",
+            "nature",
+            "date_facture"
+          ]
+        },
+        {
+          "file": "parc/parc_equipements.csv",
+          "columns": [
+            "equipement_id",
+            "contrat_id"
+          ]
+        },
+        {
+          "file": "contrats/contrats_maintenance.csv",
+          "columns": [
+            "client_ref",
+            "date_debut",
+            "date_fin"
+          ]
+        },
+        {
+          "file": "interventions/pieces_utilisees.csv",
+          "columns": [
+            "intervention_id",
+            "ref_piece",
+            "quantite"
+          ]
+        },
+        {
+          "file": "stock/catalogue_pieces.csv",
+          "columns": [
+            "ref",
+            "prix_vente_ht"
+          ]
+        }
+      ],
+      "method": "IDF visits, statut terminee, type depannage/revisite/controle_etancheite, no invoice with that intervention_id. Offsets: drop if visit contrat_id, parc contrat_id, or any client contract active at visit date; drop if the client has a blank-link intervention invoice 0-60 days after; drop non_resolu; drop duplicated visit ids. Older = visit before 2026-10-20 (six-week cut-off). Value = 2026 IDF rate card: travel €79 (not on revisite), labour €92/h per started half-hour with 1 h minimum, leak check €145, parts at catalogue sell price.",
+      "snapshot_date": "2026-12-01",
+      "sample_size": 484,
+      "caveat": "Candidate work only, priced at the 2026 rate card (older visits may have had other prices). Not verified collectible cash and not a guaranteed recovery. Lyon excluded: many Lyon invoices have a blank job link (Réf. bon), so exact matching overstates the gap. Never add to overdue invoices.",
+      "claimed": {
+        "value": 6358870,
+        "unit": "eur_cents",
+        "text": "~€63.6k (€63,588.70) older candidate unbilled work after conservative offsets"
+      },
+      "status": "not_reproduced",
+      "status_note": "The brief's €63,588.70 does not reproduce. The brief does not define its offsets. This documented method gives €119710.15 HT over 484 visits. Show this value with its method, or do not show the €63.6k figure.",
+      "citations": [
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00053"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00056"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00098"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00110"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00209"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00213"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00250"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00289"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00257"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00314"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00335"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00387"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00391"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00410"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00460"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00446"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00560"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00546"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00629"
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "key": "INT-IDF-2024-00634"
+        }
+      ]
+    },
+    {
+      "id": "scenario_1_32m",
+      "title": "Scenario: +5 pp conversion on Jan-Nov 2026 sent quote value",
+      "value": 132012017,
+      "unit": "eur_cents",
+      "vat_basis": "HT",
+      "exact": "1320120.1675 EUR",
+      "details": {
+        "base_sent_value_cents": 2640240335,
+        "quotes_in_base": 2258,
+        "uplift_pp": 5,
+        "accepted_value_rate_in_base": 0.2901590199363423
+      },
+      "sources": [
+        {
+          "file": "commerce/devis.csv",
+          "columns": [
+            "devis_id",
+            "date_envoi",
+            "montant_ht",
+            "statut"
+          ]
+        }
+      ],
+      "method": "Rows with date_envoi from 2026-01-01 to 2026-11-30 inclusive. Base = sum of montant_ht (HT). Scenario = base x 5%.",
+      "snapshot_date": "2026-12-01",
+      "sample_size": 2258,
+      "caveat": "Scenario math only. Additional accepted order value if conversion by value rose 5 points. Not profit, not cash, not causation, not a forecast. Do not add to other categories.",
+      "claimed": {
+        "value": 132000000,
+        "unit": "eur_cents",
+        "text": "~€1.32M on ~€26.44M Jan-Nov sent value"
+      },
+      "status": "reproduced_with_difference",
+      "status_note": "Headline €1.32M reproduces (exact 1320120.1675 EUR). Base is €26402403.35, which rounds to €26.40M, not the claimed ~€26.44M (difference 37596.65 EUR vs the rounded claim).",
+      "citations": [
+        {
+          "file": "commerce/devis.csv",
+          "key": "date_envoi BETWEEN 2026-01-01 AND 2026-11-30"
+        }
+      ]
+    },
+    {
+      "id": "dv26_01439",
+      "title": "DV26-01439: drafted quote never sent",
+      "value": 824209,
+      "unit": "eur_cents",
+      "vat_basis": "HT",
+      "details": {
+        "agence": "Gennevilliers",
+        "client_ref": "CLI-21562",
+        "date_demande": "2026-10-02",
+        "date_envoi": null,
+        "statut": "a_envoyer",
+        "objet": "Remplacement armoire réfrigérée",
+        "intervention_liee": "INT-IDF-2026-15304",
+        "days_unsent_as_of": 78,
+        "a_envoyer_count": 34,
+        "a_envoyer_total_cents": 52764471,
+        "check_agence_gennevilliers": true,
+        "check_client_cli_21562": true,
+        "check_requested_2026_10_02": true,
+        "check_intervention_int_idf_2026_15304": true,
+        "check_amount_824209_cents": true,
+        "check_statut_a_envoyer": true,
+        "check_date_envoi_empty": true,
+        "check_age_78_days": true,
+        "check_a_envoyer_count_34": true
+      },
+      "sources": [
+        {
+          "file": "commerce/devis.csv",
+          "columns": [
+            "devis_id",
+            "agence",
+            "client_ref",
+            "date_demande",
+            "date_envoi",
+            "objet",
+            "montant_ht",
+            "statut",
+            "intervention_liee"
+          ],
+          "keys": [
+            "DV26-01439"
+          ]
+        }
+      ],
+      "method": "Single row devis_id = DV26-01439. Age = 2026-12-19 - date_demande. Count of rows with statut = a_envoyer.",
+      "snapshot_date": "2026-12-01",
+      "as_of": "2026-12-19",
+      "sample_size": 1,
+      "caveat": "A drafted quote that was never sent. Not proven lost revenue. Age counts from request date to the demo day, past the export date.",
+      "claimed": {
+        "value": 824209,
+        "unit": "eur_cents",
+        "text": "€8,242.09 HT, a_envoyer, 78 days as of 19 Dec, 34 a_envoyer quotes"
+      },
+      "status": "reproduced",
+      "status_note": "All row facts match.",
+      "citations": [
+        {
+          "file": "commerce/devis.csv",
+          "key": "DV26-01439"
+        }
+      ]
+    },
+    {
+      "id": "parts_43_15",
+      "title": "Jobs awaiting parts, Dec 1-5, with the part in the branch warehouse",
+      "value": 43,
+      "unit": "count",
+      "details": {
+        "awaiting_parts": 43,
+        "in_branch_warehouse_qty_aware": 15,
+        "in_any_warehouse": 22,
+        "in_assigned_tech_van": 0,
+        "part_ref_not_in_stock_table": 0,
+        "matched_planif_ids": "PLAN-2026-0002,PLAN-2026-0005,PLAN-2026-0007,PLAN-2026-0014,PLAN-2026-0017,PLAN-2026-0037,PLAN-2026-0038,PLAN-2026-0042,PLAN-2026-0051,PLAN-2026-0053,PLAN-2026-0058,PLAN-2026-0065,PLAN-2026-0071,PLAN-2026-0076,PLAN-2026-0078"
+      },
+      "sources": [
+        {
+          "file": "interventions/interventions_planifiees.csv",
+          "columns": [
+            "planif_id",
+            "agence",
+            "statut",
+            "piece_attendue",
+            "technicien"
+          ]
+        },
+        {
+          "file": "stock/stock_magasins.csv",
+          "columns": [
+            "ref",
+            "stock_gennevilliers",
+            "stock_venissieux"
+          ]
+        },
+        {
+          "file": "stock/stock_vehicules.csv",
+          "columns": [
+            "technicien",
+            "ref",
+            "quantite"
+          ]
+        }
+      ],
+      "method": "Jobs with statut = en_attente_piece. Exact join piece_attendue = stock_magasins.ref (no alias table exists in the data room; all 43 refs match exactly). Match = quantity at the job's branch warehouse (Gennevilliers or Vénissieux) covers this job after earlier jobs in planif_id order take their unit.",
+      "snapshot_date": "2026-12-01",
+      "sample_size": 43,
+      "caveat": "Warehouse quantities are a single export snapshot with no reservations or in-transit data. A match means the part is listed in stock at the branch, not that it is free to use.",
+      "claimed": {
+        "value": 43,
+        "unit": "count",
+        "text": "43 awaiting parts; 15 with the part in the building"
+      },
+      "status": "reproduced",
+      "status_note": "43 awaiting parts; 15 have the part in the branch warehouse (quantity-aware, exact ref).",
+      "citations": [
+        {
+          "file": "interventions/interventions_planifiees.csv",
+          "key": "PLAN-2026-0002"
+        },
+        {
+          "file": "interventions/interventions_planifiees.csv",
+          "key": "PLAN-2026-0005"
+        },
+        {
+          "file": "interventions/interventions_planifiees.csv",
+          "key": "PLAN-2026-0007"
+        },
+        {
+          "file": "interventions/interventions_planifiees.csv",
+          "key": "PLAN-2026-0014"
+        },
+        {
+          "file": "interventions/interventions_planifiees.csv",
+          "key": "PLAN-2026-0017"
+        },
+        {
+          "file": "interventions/interventions_planifiees.csv",
+          "key": "PLAN-2026-0037"
+        },
+        {
+          "file": "interventions/interventions_planifiees.csv",
+          "key": "PLAN-2026-0038"
+        },
+        {
+          "file": "interventions/interventions_planifiees.csv",
+          "key": "PLAN-2026-0042"
+        },
+        {
+          "file": "interventions/interventions_planifiees.csv",
+          "key": "PLAN-2026-0051"
+        },
+        {
+          "file": "interventions/interventions_planifiees.csv",
+          "key": "PLAN-2026-0053"
+        },
+        {
+          "file": "interventions/interventions_planifiees.csv",
+          "key": "PLAN-2026-0058"
+        },
+        {
+          "file": "interventions/interventions_planifiees.csv",
+          "key": "PLAN-2026-0065"
+        },
+        {
+          "file": "interventions/interventions_planifiees.csv",
+          "key": "PLAN-2026-0071"
+        },
+        {
+          "file": "interventions/interventions_planifiees.csv",
+          "key": "PLAN-2026-0076"
+        },
+        {
+          "file": "interventions/interventions_planifiees.csv",
+          "key": "PLAN-2026-0078"
+        }
+      ]
+    },
+    {
+      "id": "visits_547",
+      "title": "Quotes linked to a technician visit",
+      "value": 547,
+      "unit": "count",
+      "details": {
+        "denominator_all_quotes": 4864,
+        "share": 0.11245888157894737,
+        "linked_ids_found_in_visit_files": 545,
+        "linked_by_origine_intervention": 547
+      },
+      "sources": [
+        {
+          "file": "commerce/devis.csv",
+          "columns": [
+            "devis_id",
+            "intervention_liee",
+            "origine"
+          ]
+        },
+        {
+          "file": "interventions/interventions_idf.csv",
+          "columns": [
+            "intervention_id"
+          ]
+        },
+        {
+          "file": "interventions/interventions_lyon.csv",
+          "columns": [
+            "N° bon"
+          ]
+        }
+      ],
+      "method": "Count devis rows with non-empty intervention_liee. Denominator = all devis rows. Join check: linked id exists in IDF intervention_id or Lyon N° bon.",
+      "snapshot_date": "2026-12-01",
+      "sample_size": 4864,
+      "caveat": "Quote records linked to technician visits, not all inbound quote requests. Keep the denominator explicit.",
+      "claimed": {
+        "value": 547,
+        "unit": "count",
+        "text": "547 of 4,864 quotes linked to visits"
+      },
+      "status": "reproduced",
+      "status_note": "547 of 4864; 545 linked ids resolve to a visit row.",
+      "citations": [
+        {
+          "file": "commerce/devis.csv",
+          "key": "intervention_liee IS NOT NULL"
+        }
+      ]
+    },
+    {
+      "id": "overdue_1_94m",
+      "title": "Overdue invoices at export date (incl. VAT)",
+      "value": 193592189,
+      "unit": "eur_cents",
+      "vat_basis": "TTC",
+      "details": {
+        "idf_cents": 151522234,
+        "lyon_cents": 42069955,
+        "idf_invoices": 1793,
+        "lyon_invoices": 546,
+        "overdue_with_zero_reminders": 978
+      },
+      "sources": [
+        {
+          "file": "finance/factures_idf_sage.csv",
+          "columns": [
+            "numero",
+            "montant_ttc",
+            "date_echeance",
+            "date_reglement",
+            "nb_relances"
+          ]
+        },
+        {
+          "file": "finance/factures_lyon_ebp.csv",
+          "columns": [
+            "N° pièce",
+            "Total TTC",
+            "Echéance",
+            "Réglée le",
+            "Relances"
+          ]
+        }
+      ],
+      "method": "Unpaid (blank paid date) and due date before 2026-12-01. Lyon due dates parsed from dd/mm/yy or dd/mm/yyyy; Lyon amounts from French decimals. Sum of TTC.",
+      "snapshot_date": "2026-12-01",
+      "sample_size": 2339,
+      "caveat": "Already billed and overdue at export date. Distinct from candidate unbilled work: never add the two. Not verified collectible.",
+      "claimed": {
+        "value": 193592189,
+        "unit": "eur_cents",
+        "text": "~€1.94M (€1,935,921.89) incl. VAT"
+      },
+      "status": "reproduced",
+      "status_note": "€1935921.89 TTC over 2339 invoices.",
+      "citations": [
+        {
+          "file": "finance/factures_idf_sage.csv",
+          "key": "date_reglement IS NULL AND date_echeance < 2026-12-01"
+        },
+        {
+          "file": "finance/factures_lyon_ebp.csv",
+          "key": "Réglée le IS NULL AND Echéance < 2026-12-01"
+        }
+      ]
+    }
+  ]
+}
