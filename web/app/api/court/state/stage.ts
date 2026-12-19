@@ -1,16 +1,33 @@
 // Stage state for the court scene (/court) and the clerk console (/clerk). One state per room code.
-// Demo commands ask the presenter screen to operate the live app.
+// The state is only what the presenter screen shows. Changing it never writes or deletes business data.
 
 import type { Store } from "@/lib/contract";
-import { CASES, EMPTY, type StageAction, type StageState } from "../../../../../ui/src/court-cases";
-export { ACTIONS, EMPTY, type StageAction, type StageState } from "../../../../../ui/src/court-cases";
 
-export const LAST_PIECE = CASES.length;
+export const LAST_PIECE = 5;
 /** piece 0 = bench only, 1..5 = pieces shown, 6 = plan accepted. */
 export const ACCEPTED = LAST_PIECE + 1;
 
+export interface StageState {
+  piece: number;
+  mode: "scene" | "live";
+  lapse: number; // start time (ms) of the latest time-lapse, 0 = none
+  hire: number; // time (ms) the clerk asked to show the hire card, 0 = none
+  rev: number;
+  demo: number; // 0 = none, 1..5 = the case whose flow is on the stage
+  step: number; // index in that case's flow
+  at: number; // ms of the last demo command; the stage re-runs when it changes
+}
+
+export type StageAction = "next" | "toggle" | "lapse" | "hire" | "reset" | "case" | "step" | "again";
+export const ACTIONS: readonly StageAction[] = ["next", "toggle", "lapse", "hire", "reset", "case", "step", "again"];
+
+export const EMPTY: StageState = { piece: 0, mode: "scene", lapse: 0, hire: 0, rev: 0, demo: 0, step: 0, at: 0 };
+
+/** Steps in each case's flow. Kept equal to ui/src/court-cases.ts by web/app/api/court/state/cases.test.ts. */
+export const CASE_STEPS: Record<number, number> = { 1: 4, 2: 3, 3: 2, 4: 2, 5: 3 };
+
 export function validCase(n: unknown): n is number {
-  return CASES.some((c) => c.n === n);
+  return typeof n === "number" && Number.isInteger(n) && n in CASE_STEPS;
 }
 
 const CODE = /^[0-9]{4}$/;
@@ -26,8 +43,8 @@ export function applyStage(s: StageState, action: StageAction, now: number, n?: 
     case "case":
       return validCase(n) ? { ...s, piece: Math.max(s.piece, n), mode: "live", demo: n, step: 0, at: now, rev } : s;
     case "step": {
-      const flow = CASES.find((c) => c.n === s.demo);
-      return flow ? { ...s, step: Math.min(s.step + 1, flow.steps.length - 1), at: now, rev } : s;
+      const steps = CASE_STEPS[s.demo];
+      return steps ? { ...s, step: Math.min(s.step + 1, steps - 1), at: now, rev } : s;
     }
     case "again":
       return { ...s, at: now, rev };
