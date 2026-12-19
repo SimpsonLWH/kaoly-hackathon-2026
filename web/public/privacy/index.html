@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy - Pemblo</title>
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon-32.png" sizes="32x32">
+<style>
+@font-face { font-family: "Neue Regrade"; src: url("/fonts/NeueRegrade-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Neue Regrade"; src: url("/fonts/NeueRegrade-Semibold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+:root { --page: rgb(251 250 247); --text: rgb(25 25 21); --muted: rgb(25 25 21 / 0.62); --line: rgb(25 25 21 / 0.12); --link: rgb(65 96 127); --note: rgb(227 164 87 / 0.3); }
+@media (prefers-color-scheme: dark) { :root { --page: rgb(20 21 19); --text: rgb(244 244 241); --muted: rgb(244 244 241 / 0.62); --line: rgb(244 244 241 / 0.14); --link: rgb(191 214 238); } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 400 17px/1.6 "Neue Regrade", ui-sans-serif, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 680px; margin: 0 auto; padding: 32px 16px 96px; }
+nav { display: flex; justify-content: space-between; gap: 16px; font-size: 15px; margin-bottom: 48px; }
+a { color: var(--link); }
+h1 { font-size: 34px; line-height: 1.15; margin: 0 0 8px; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 21px; line-height: 1.3; margin: 40px 0 8px; font-weight: 600; }
+p, li { margin: 0 0 12px; text-wrap: pretty; }
+ul { padding-left: 22px; margin: 0 0 12px; }
+.version { color: var(--muted); font-size: 15px; margin: 0 0 24px; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; margin: 8px 0 16px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
+code { font-size: 0.9em; }
+mark.owner { background: var(--note); color: inherit; border-radius: 4px; padding: 0 3px; }
+@media (max-width: 520px) { h1 { font-size: 28px; } th, td { padding-right: 8px; } }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="/">Pemblo</a><a href="/terms">Terms of Use</a></nav>
+<h1>Privacy Policy</h1>
+<p class="version">Version 2026-11-03</p>
+<p>Every legal choice is marked <mark class="owner">[OWNER: ...]</mark>. Every factual claim below is backed by code or a decision on record (<code>convex/consent/statements.ts</code>); do not add a claim without evidence there.</p>
+<h2>Who we are</h2>
+<p>Pemblo is run by <mark class="owner">[OWNER: company name and registered address]</mark>. Questions about your data: <mark class="owner">[OWNER: contact email]</mark>.</p>
+<h2>What Pemblo is</h2>
+<p>Pemblo is an assistant that does work for you. To do it, you connect it to your accounts and it acts for you, always asking for your yes before anything is sent or changed outside Pemblo.</p>
+<h2>What we connect to and read</h2>
+<ul><li><strong>Your Google account.</strong> When you connect it, we read your mail, calendar and files to do the things you ask, and to remember people, projects and preferences for you. We ask for access, you can disconnect it at any time, and disconnecting stops us reading it and clears what we derived from it.</li><li><strong>Text messages.</strong> If you text Pemblo, we receive and store your messages and our replies, and your phone number.</li><li><strong>The browser.</strong> When a task needs a website, Pemblo opens a browser on your behalf. It asks before it changes anything. Passwords it uses are kept in our vault, encrypted, and are only used for sites you let it sign in to.</li><li><strong>What you tell us.</strong> Your chats, notes, routines and anything you correct or ask us to forget.</li></ul>
+<h2>Nothing happens without your yes</h2>
+<p>Pemblo does not send an email or message, create or change an event, buy anything or submit a form in your name without showing you what it will do and getting your approval first.</p>
+<h2>What we store</h2>
+<p>We store your account details, your chats, the memory built from your connected accounts and chats, your routines and their results, and records of what Pemblo did and why. The tokens that let us read your connected accounts are encrypted by us before they are stored. Your data is stored with Convex in the EU (Dublin).</p>
+<p>Some things are kept only for a short time: unsent composer drafts are dropped after 30 days; product usage events after 90 days; run timing records after 14 days.</p>
+<h2>Who we send data to</h2>
+<p>We use these providers to run Pemblo. They receive only what the task needs.</p>
+<table><thead><tr><th>Provider</th><th>What for</th></tr></thead><tbody><tr><td>Anthropic</td><td>Models that read and write for you. Under its commercial terms Anthropic does not train on what we send it.</td></tr><tr><td>Voyage AI</td><td>Turns text into search vectors and reranks results so Pemblo can find the right memory. <mark class="owner">[OWNER: confirm what you want to say about Voyage's terms after the training opt-out decision, ADR 0009.]</mark></td></tr><tr><td>Convex</td><td>Our database and backend, in the EU (Dublin).</td></tr><tr><td>Amazon Web Services (eu-north-1, Stockholm)</td><td>Our always-on browser gateway and email sending and receiving.</td></tr><tr><td>Browser Use</td><td>The cloud browser Pemblo uses on your behalf; it sees the pages and actions of a browsing task.</td></tr><tr><td>Vercel</td><td>Hosts the website and web app.</td></tr><tr><td>Photon</td><td>Carries your text messages: it receives the words of your texts and of the replies and alerts Pemblo texts you.</td></tr></tbody></table>
+<p>We run no open-weight models on your data. The models that read and write for you are hosted by the providers above.</p>
+<h2>Your choices</h2>
+<ul><li><strong>Download your data</strong> from Settings, Account.</li><li><strong>Clear my data.</strong> Erase what Pemblo holds about you while keeping your account, sign-in and connected accounts. <mark class="owner">[OWNER: wording once this ships; it is behind a switch today.]</mark></li><li><strong>Delete your account.</strong> Erases everything we hold, including files, memory and chats, and asks Google and our browser provider to drop what they hold for you. It cannot be undone, and anything already done outside Pemblo (mail sent, events made) stays.</li><li><strong>Forget something.</strong> Tell Pemblo to forget a fact or a message and it is removed from memory and from later answers.</li><li><strong>Disconnect an account</strong> at any time.</li><li><strong>Using your chats to improve the product</strong> is off unless you turn it on, and you can turn it off again. <mark class="owner">[OWNER: confirm once the consent switch is on.]</mark></li></ul>
+<p><mark class="owner">[OWNER: the rights you want to name for your readers' countries (access, correction, erasure, objection) and the lawful bases you rely on. This draft names the actions the product offers, not legal bases.]</mark></p>
+<h2>Children</h2>
+<p><mark class="owner">[OWNER: minimum age, for example 16 or 18.]</mark> Pemblo is not for anyone younger.</p>
+<h2>Cookies</h2>
+<p><mark class="owner">[OWNER: describe the cookie notice once the analytics switch ships. Today, sign-in uses a session and, with your choice, product analytics.]</mark></p>
+<h2>Changes</h2>
+<p>When this policy changes we publish the new version here and, for a material change, ask you to accept it again before you carry on.</p>
+<h2>Contact</h2>
+<p><mark class="owner">[OWNER: contact email and postal address]</mark></p>
+</main>
+</body>
+</html>
