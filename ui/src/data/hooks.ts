@@ -30,7 +30,7 @@ const OLDER_PAGE = 50;
 /** You, as the screens' dashboard. Undefined until users.me arrives. */
 export function useMe(): Dashboard | undefined {
   const user = useQuery(api.users.me, {});
-  // What they asked to be called and the name of their Pemble: the greeting and the names on messages use them.
+  // What they asked to be called and the name of their AI employee: the greeting and the names on messages use them.
   const chosen = useQuery(api.assistantNames.get, {});
   return useMemo(
     () => (user === undefined || chosen === undefined ? undefined : dashboardFor(user, chosen)),

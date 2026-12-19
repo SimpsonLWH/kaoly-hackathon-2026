@@ -73,7 +73,7 @@ export function inventoryRows(tools: ToolSeen[]): InventoryRow[] {
 const list = (items: string[]) =>
   items.length < 2 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 
-/** One line under an app, in outcome words: what Pemblo can do on its own, and what waits for your Go. */
+/** One line under an app, in outcome words: what Kaoly can do on its own, and what waits for your Go. */
 export function inventoryLine(row: InventoryRow): string {
   const alone = [...row.reads, ...row.drafts];
   const parts: string[] = [];

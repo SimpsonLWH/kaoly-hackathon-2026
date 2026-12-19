@@ -55,7 +55,7 @@ const reportBlockedRef = makeFunctionReference<"mutation", Record<string, never>
   "orgWorkspace:reportBlocked",
 );
 
-/** What a company admin needs to allow Pemblo in Google's Admin console. Only admins may ask, so it is skipped for everyone else. */
+/** What a company admin needs to allow Kaoly in Google's Admin console. Only admins may ask, so it is skipped for everyone else. */
 export function useWorkspaceSetup(admin: boolean): WorkspaceSetup | undefined {
   const on = useContext(TeamsOnContext) === true;
   return useQuery(setupRef, on && admin ? {} : "skip");

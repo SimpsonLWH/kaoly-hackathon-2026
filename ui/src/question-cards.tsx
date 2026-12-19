@@ -131,7 +131,7 @@ export function ThreadQuestions({ agent, threadId }: { agent: string; threadId: 
     <AnimatePresence initial={false}>
       {unreadable > 0 && (
         <motion.p key="unreadable" className="needs-go-reason" {...FADE}>
-          Your Pemble asked something this page can't show.
+          Your AI employee asked something this page can't show.
         </motion.p>
       )}
       {cards.map((card) => (

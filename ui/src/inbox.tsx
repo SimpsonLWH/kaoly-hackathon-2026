@@ -21,7 +21,7 @@ export function LogsPage() {
         <h1>Logs</h1>
       </header>
       <p className="lead">
-        Everything your Pembles did for you: saved logins used, changes to your story and each job&apos;s steps. Names
+        Everything your AI employees did for you: saved logins used, changes to your story and each job&apos;s steps. Names
         of things, never what was typed or read.
       </p>
       <label className="content-label">

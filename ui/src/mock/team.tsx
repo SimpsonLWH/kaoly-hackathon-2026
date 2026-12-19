@@ -68,7 +68,7 @@ export function TeamMock({ params }: { params: URLSearchParams }) {
     {
       id: "r2",
       kind: "ask_contact",
-      text: "You asked Priya about the renewal deadline before. Ask Priya's Pemble again?",
+      text: "You asked Priya about the renewal deadline before. Ask Priya's AI employee again?",
     },
   ];
   let autoConnect = true;

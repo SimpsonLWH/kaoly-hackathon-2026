@@ -58,7 +58,7 @@ import "./threads-web-mock.css";
 // and the Square sit under the bell and at the foot of the sidebar.
 
 /** The agent's name in small caps on the agent card and in its messages. */
-export const AGENT_NAME = "Pemble";
+export const AGENT_NAME = "AI employee";
 
 /** Home (/): your main thread. /job/<id>: that thread. /new: a blank composer. All keep the sidebar. */
 export function Threads({ id, blank, inbox }: { id?: string; blank?: boolean; inbox?: ReactNode }) {
@@ -221,7 +221,7 @@ function ThreadsSidebar({
 }) {
   const me = useStore((s) => s.dashboard?.me);
   const board = useStore((s) => s.dashboard);
-  // The name you gave your Pemble and the character you picked.
+  // The name you gave your AI employee and the character you picked.
   const look = useAgentLook();
   const agentName = look.name;
   const [brokenMascot, setBrokenMascot] = useState<string | null>(null);

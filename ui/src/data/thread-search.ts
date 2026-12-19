@@ -4,7 +4,7 @@ import type { SearchMatch } from "../threads-types";
 import { api, convexClient } from "./backend";
 
 // Find in this thread (convex/search.ts `inThread`): the finished messages of one thread that hold the words, newest first, turned into
-// the rows the find window draws. `agentName` is what the Pemble is called; your own words read as "You".
+// the rows the find window draws. `agentName` is what the AI employee is called; your own words read as "You".
 export function matchesFrom(found: readonly ThreadMatch[], agentName: string): SearchMatch[] {
   return found.map((m) => ({
     id: m.messageId,

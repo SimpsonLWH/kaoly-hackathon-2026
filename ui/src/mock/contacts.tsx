@@ -204,7 +204,7 @@ export function ContactsMock({ params }: { params: URLSearchParams }) {
     if (name === "a2aHandoff:removeSender") senders = senders.filter((x) => x._id !== args.senderId);
     fake.update();
     if (name === "a2aHandoff:acceptHandoff") return "started";
-    return { message: "If that person uses Pemblo, they'll see your request." };
+    return { message: "If that person uses Kaoly, they'll see your request." };
   };
   return (
     <ConvexProvider client={fake.client}>

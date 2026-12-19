@@ -9,7 +9,7 @@ export function LoadTrouble({ onRetry }: { onRetry: () => void }) {
   return (
     <main className="load-trouble" role="alert">
       <AgentLogo size={40} />
-      <p>Pemblo is having trouble loading. Trying again…</p>
+      <p>Kaoly is having trouble loading. Trying again…</p>
       <button type="button" className="si-button" onClick={onRetry}>
         Try again
       </button>

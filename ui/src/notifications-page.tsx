@@ -32,7 +32,7 @@ import { Segmented } from "./ui";
 import "./notifications-page.css";
 
 // Notifications: a sample of what reaches you, as it is set (the morning brief, an alert of each kind with the ways it arrives, the
-// quiet hours), and two controls. Everything else is changed by talking to your Pemble, and the sample shows the result. The last
+// quiet hours), and two controls. Everything else is changed by talking to your AI employee, and the sample shows the result. The last
 // change can be undone for an hour.
 
 const SAMPLE_BRIEF: Record<string, string> = {

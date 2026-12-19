@@ -59,13 +59,13 @@ export interface AccountRow {
 }
 
 /** The line on a working account that needs one more permission. */
-export const MORE_PERMISSION = "Pemblo needs one more permission.";
+export const MORE_PERMISSION = "Kaoly needs one more permission.";
 
 export function accountRow(a: GoogleAccount): AccountRow {
   const leaving = a.status === "revoking" || a.revoke !== null;
   let status: string | null = null;
   if (leaving) status = "Disconnecting…";
-  else if (a.status === "needs_reconnect") status = "Google stopped letting Pemblo in. Reconnect to carry on.";
+  else if (a.status === "needs_reconnect") status = "Google stopped letting Kaoly in. Reconnect to carry on.";
   else if (a.morePermission) status = MORE_PERMISSION;
   return {
     id: a._id,
@@ -84,7 +84,7 @@ export function accountRow(a: GoogleAccount): AccountRow {
 
 /** What the Disconnect confirmation says: the whole account goes. */
 export function disconnectWarning(email: string): string {
-  return `This disconnects ${email}. Pemblo will no longer be able to use anything from it.`;
+  return `This disconnects ${email}. Kaoly will no longer be able to use anything from it.`;
 }
 
 /** What finishing a consent reports (convex/connections.ts, finishConnect). */
@@ -109,20 +109,20 @@ export function finishedLine(done: Finished): string {
   if (done.provider === "slack") {
     return done.sameAccount
       ? "Slack is connected."
-      : "That was a different Slack account, so Pemblo added it. The one you were reconnecting still needs reconnecting.";
+      : "That was a different Slack account, so Kaoly added it. The one you were reconnecting still needs reconnecting.";
   }
   const name = done.product ? PRODUCT_NAME[done.product] : "Your Google account";
   if (!done.sameAccount) {
-    return "That was a different Google account, so Pemblo added it. The account you were reconnecting still needs reconnecting.";
+    return "That was a different Google account, so Kaoly added it. The account you were reconnecting still needs reconnecting.";
   }
   if (!done.granted && done.product)
-    return `Google didn't give Pemblo access to ${name}. Connect it again and allow ${name}.`;
+    return `Google didn't give Kaoly access to ${name}. Connect it again and allow ${name}.`;
   if (!done.granted) {
     const left = done.missing.map((p) => PRODUCT_NAME[p]).join(", ");
-    return `Connected, but Google didn't give Pemblo access to ${left}. Switch it on to allow it.`;
+    return `Connected, but Google didn't give Kaoly access to ${left}. Switch it on to allow it.`;
   }
   if (done.extrasMissing)
-    return `${name} is connected, but Google didn't give Pemblo the extra permission. You can allow it later.`;
+    return `${name} is connected, but Google didn't give Kaoly the extra permission. You can allow it later.`;
   return `${name} is connected.`;
 }
 
@@ -154,6 +154,6 @@ export function readConsentReturn(hash: string): ConsentReturn {
 export function consentProblem(error: string): string {
   if (error === "access_denied") return "You didn't allow access, so nothing was connected.";
   if (error === "admin_policy_enforced")
-    return "Your organisation's Google settings don't allow Pemblo to connect. Ask your admin to allow it.";
+    return "Your organisation's Google settings don't allow Kaoly to connect. Ask your admin to allow it.";
   return "Google didn't finish connecting your account. Try again.";
 }

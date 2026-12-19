@@ -6,14 +6,14 @@ import { errorText, Group } from "./settings-parts";
 import { Button } from "./ui";
 import "./sharing-log.css";
 
-// What your Pemble shared: every time it answered a teammate's Pemble for you, newest first, with the question, what it said and where
-// that came from. Anything can be marked private, and your Pemble then never shares it again.
+// What your AI employee shared: every time it answered a teammate's AI employee for you, newest first, with the question, what it said and where
+// that came from. Anything can be marked private, and your AI employee then never shares it again.
 
 export function SharingLogPage() {
   return (
     <LoadBoundary>
       <p className="lead settings-lead">
-        When a teammate's Pemble asks yours something, it answers from your work and writes it down here. Anything you
+        When a teammate's AI employee asks yours something, it answers from your work and writes it down here. Anything you
         keep private is never shared again.
       </p>
       <Chunk cursor={undefined} />
@@ -26,7 +26,7 @@ function Chunk(props: { cursor: string | undefined }) {
   const [older, setOlder] = useState(false);
   if (page === undefined) return <p className="empty">Loading…</p>;
   if (page.rows.length === 0 && props.cursor === undefined)
-    return <p className="empty">Nothing yet. Your Pemble hasn't answered anyone for you.</p>;
+    return <p className="empty">Nothing yet. Your AI employee hasn't answered anyone for you.</p>;
   return (
     <>
       <Group title={props.cursor === undefined ? "Newest first" : "Earlier"}>
@@ -47,7 +47,7 @@ function Chunk(props: { cursor: string | undefined }) {
 }
 
 const VIA: Record<ShareRow["via"], string> = {
-  a2a: "asked your Pemble",
+  a2a: "asked your AI employee",
   team_memory: "used what you shared with the team",
   capped: "asked a lot, so it waited for your yes",
 };
@@ -70,7 +70,7 @@ function ShareItem(props: { row: ShareRow }) {
   async function keepPrivate() {
     const ok = await askConfirm({
       title: "Keep this private?",
-      body: "Your Pemble won't share it again, and it's taken out of what the team knows.",
+      body: "Your AI employee won't share it again, and it's taken out of what the team knows.",
       confirmLabel: "Keep private",
     });
     if (!ok) return;

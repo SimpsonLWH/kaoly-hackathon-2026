@@ -4,7 +4,7 @@ import { agentAccent, applyAgentAccent, castFor } from "./agent-accent";
 import { api } from "./data/backend";
 import { AGENT_NAME } from "./thread-panel-model";
 
-/** Your Pemble's name and character, for the pages where it speaks first and every place its face shows. The name is the one you gave
+/** Your AI employee's name and character, for the pages where it speaks first and every place its face shows. The name is the one you gave
  * it, the character the one you picked; until they load, or before you choose, the defaults. */
 export function useAgentLook(): {
   name: string;

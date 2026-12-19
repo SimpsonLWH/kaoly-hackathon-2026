@@ -6,7 +6,7 @@ import { errorText } from "./settings-parts";
 import { Button, SPRING } from "./ui";
 import "./team.css";
 
-// Invitations to join a team, as cards: the same cards Home uses for "Your Pemble is asking". Accepting puts you on the team;
+// Invitations to join a team, as cards: the same cards Home uses for "Your AI employee is asking". Accepting puts you on the team;
 // declining tells the team nothing more than that the invitation is closed.
 
 export function TeamInviteCards(props: { invites: MyInvite[] }) {
@@ -51,7 +51,7 @@ function InviteCard({ invite }: { invite: MyInvite }) {
         {invite.invitedByName ? `${invite.invitedByName} invited you` : "You're invited"} to the team {invite.teamName}.
       </p>
       <p className="card-note">
-        Your Pemble will know what the team knows. Your private things stay private, and you can leave any time.
+        Your AI employee will know what the team knows. Your private things stay private, and you can leave any time.
       </p>
       <div className="card-actions">
         <Button kind="primary" disabled={busy} onClick={() => void act(() => actions.accept(invite.inviteId))}>

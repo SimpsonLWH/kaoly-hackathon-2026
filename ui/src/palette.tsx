@@ -104,7 +104,7 @@ function fileRow(
     label: f.title,
     snippet: "",
     icon: KIND_ICON[f.kind] ?? "doc",
-    meta: `${KIND_LABEL[f.kind] ?? "File"} · Pemblo`,
+    meta: `${KIND_LABEL[f.kind] ?? "File"} · Kaoly`,
     route: !p
       ? null
       : p.route === "job"

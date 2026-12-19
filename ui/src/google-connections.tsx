@@ -222,10 +222,10 @@ export function GoogleConnections({ calls = connectionCalls }: { calls?: Connect
                     type="button"
                     className="accounts-button"
                     disabled={busy !== null}
-                    aria-label={`I've removed Pemblo from ${row.email}`}
+                    aria-label={`I've removed Kaoly from ${row.email}`}
                     onClick={() => void confirmRemoved(row.id)}
                   >
-                    I've removed Pemblo
+                    I've removed Kaoly
                   </button>
                 )}
                 {row.canDisconnect &&
@@ -279,10 +279,10 @@ export function GoogleConnections({ calls = connectionCalls }: { calls?: Connect
                   type="button"
                   className="accounts-button"
                   disabled={busy !== null}
-                  aria-label={`I've removed Pemblo from ${c.accountEmail}`}
+                  aria-label={`I've removed Kaoly from ${c.accountEmail}`}
                   onClick={() => void confirmCleanup(c._id)}
                 >
-                  I've removed Pemblo
+                  I've removed Kaoly
                 </button>
               </div>
             </li>

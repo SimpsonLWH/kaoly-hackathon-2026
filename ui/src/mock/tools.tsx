@@ -41,7 +41,7 @@ export function ToolsMock({ params }: { params: URLSearchParams }) {
           onAllow={async (r) => {
             const ok = await askConfirm({
               title: `Always allow: ${toolTitle(r)}?`,
-              body: "Your Pemble will do this without asking you first. You can revoke it here at any time.",
+              body: "Your AI employee will do this without asking you first. You can revoke it here at any time.",
               confirmLabel: "Always allow",
             });
             if (ok) set(r.tool, "always_allow");

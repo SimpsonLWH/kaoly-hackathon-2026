@@ -7,7 +7,7 @@ import { entryFromTyped, filterRows, type Suggestion, type TrustedList, trustedR
 import { AvatarStack, RowMenu } from "./trusted-parts";
 
 // People you trust as one table: a row per person or company with the group it is in, a search, a filter by group and one box to
-// add someone. Groups your Pemble found sit above it as single rows with Trust.
+// add someone. Groups your AI employee found sit above it as single rows with Trust.
 
 /** A relationship as a word, or a dash when none is known. */
 function relationshipWords(r: string | undefined): string {
@@ -75,7 +75,7 @@ export function TrustedTable(props: TrustedTableProps) {
   const remove = async (l: TrustedList, entry: string, name: string) => {
     const ok = await askConfirm({
       title: `Stop trusting ${name}?`,
-      body: "Your Pemble goes back to waiting for your Go for them.",
+      body: "Your AI employee goes back to waiting for your Go for them.",
       confirmLabel: "Stop trusting",
       danger: true,
     });

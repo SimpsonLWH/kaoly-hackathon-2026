@@ -118,7 +118,7 @@ const SETTING_WORDS: Record<string, string> = {
   alerts: "your alerts",
   email: "your email setting",
   costAlerts: "your routine cost alerts",
-  autowork: "what your Pemble prepares on its own",
+  autowork: "what your AI employee prepares on its own",
 };
 
 /** What the last change was about, for the Undo line. */

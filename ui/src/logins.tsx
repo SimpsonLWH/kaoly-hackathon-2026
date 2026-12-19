@@ -6,7 +6,7 @@ import { TIcon } from "./glyphs";
 import { useLater } from "./use-later";
 import "./logins.css";
 
-// Settings → Credentials: the website logins Pemblo may sign in with. The password goes from this form to the server once and
+// Settings → Credentials: the website logins Kaoly may sign in with. The password goes from this form to the server once and
 // never comes back: the list shows the site and its dates only, and no model ever sees it.
 
 const PROBLEM = "That didn't work. Try again.";
@@ -79,7 +79,7 @@ export function SavedLogins() {
   async function confirmRemove(login: SavedLogin) {
     const yes = await askConfirm({
       title: `Remove the ${siteName(login.origin)} login?`,
-      body: "Pemblo won't be able to sign in there for you until you save it again.",
+      body: "Kaoly won't be able to sign in there for you until you save it again.",
       confirmLabel: "Remove",
       danger: true,
     });
@@ -124,9 +124,9 @@ export function SavedLogins() {
       <h2 id="cred-title" className="cred-title">
         Saved credentials
       </h2>
-      <p className="cred-lede">Save website usernames and passwords for Pemblo to use in future browser sign-ins.</p>
+      <p className="cred-lede">Save website usernames and passwords for Kaoly to use in future browser sign-ins.</p>
       {logins === undefined && <p className="empty">Loading…</p>}
-      {logins?.length === 0 && <p className="empty cred-empty">No credentials saved in Pemblo yet.</p>}
+      {logins?.length === 0 && <p className="empty cred-empty">No credentials saved in Kaoly yet.</p>}
       {logins?.map((l) => (
         <div className="cred-row" key={l.origin}>
           <div className="cred-text">

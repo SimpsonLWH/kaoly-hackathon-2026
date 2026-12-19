@@ -18,10 +18,10 @@ export function possessive(name: string): string {
   return /s$/i.test(n) ? `${n}'` : `${n}'s`;
 }
 
-/** "from Priya's Pemble" for someone else's fact; nothing for the asker's own. */
+/** "from Priya's AI employee" for someone else's fact; nothing for the asker's own. */
 export function fromLine(from: string, mine: boolean): string {
   if (mine) return "";
-  return `from ${possessive(from)} Pemble`;
+  return `from ${possessive(from)} AI employee`;
 }
 
 const SOURCE_WORDS: Record<ClaimSourceKind, string> = { mail: "Email", calendar: "Calendar", chat: "Chat" };
@@ -173,7 +173,7 @@ export function nodeRows(node: GraphNode, graph: KnowledgeGraph): [string, strin
     ];
   }
   if (node.kind === "person") {
-    const rows: [string, string][] = [["Known from", around(["owns"]).join(", ") || "Their owner's Pemble"]];
+    const rows: [string, string][] = [["Known from", around(["owns"]).join(", ") || "Their owner's AI employee"]];
     const works = around(["link", "company"]);
     if (works.length) rows.push(["Works on", works.join(", ")]);
     return rows;

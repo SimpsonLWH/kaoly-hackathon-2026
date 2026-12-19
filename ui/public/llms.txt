@@ -1,17 +1,17 @@
-# Pemblo
+# Kaoly
 
-> Pemblo does all your work for you, and asks when it really counts.
+> Kaoly does all your work for you, and asks when it really counts.
 
-Pemblo gives you a Pemble: an AI assistant that does the work, not just the talking. Nothing goes out without your yes.
+Kaoly gives you an AI employee: an AI assistant that does the work, not just the talking. Nothing goes out without your yes.
 
 - It drafts and sends your emails, books your flights, sorts your calendar, writes your notes and buys your stuff, and asks before anything leaves.
 - It has its own browser: it does the searching, the forms and the checkout.
 - It can reach a friend's Mac, with their permission, to fetch something only they have.
 - It remembers, and shows you where each thing it knows came from.
-- Every Pemble has its own style (Pip, Dash, Juno, Moss, Bruno). You pick yours when you join.
+- Every AI employee has its own style (Pip, Dash, Juno, Moss, Bruno). You pick yours when you join.
 
-Pemblo is in early access: people are let in a few at a time. Join the waitlist at https://pemblo.com/.
+Kaoly is in early access: people are let in a few at a time. Join the waitlist at https://kaoly-brevane.vercel.app/.
 
 ## Links
 
-- [Website](https://pemblo.com/)
+- [Website](https://kaoly-brevane.vercel.app/)

@@ -4,11 +4,11 @@ import { TIcon } from "./glyphs";
 import { AgentLogo, Button } from "./ui";
 import "./page-talk.css";
 
-// What every Settings page shares: your Pemble's photo with a line about the page in its own voice, one input to talk to the page, a
+// What every Settings page shares: your AI employee's photo with a line about the page in its own voice, one input to talk to the page, a
 // short chat on the page itself, and the way a change is made: it waits for your yes, then the real control scrolls into view,
 // moves, and lights up. The controls stay on the page as the record.
 
-/** Your Pemble's photo and what is set right now, in its voice. */
+/** Your AI employee's photo and what is set right now, in its voice. */
 export function PageSummary({ slug, children }: { slug: string; children: ReactNode }) {
   return (
     <div className="page-lede">
@@ -53,7 +53,7 @@ interface Turn<C> {
 }
 
 export function TalkToPage<C>(props: {
-  /** Your Pemble's name, for the labels. */
+  /** Your AI employee's name, for the labels. */
   name: string;
   reply: (said: string) => PageReply<C>;
   /** Makes the changes on the page's own controls, one after another, so you can watch it happen. */

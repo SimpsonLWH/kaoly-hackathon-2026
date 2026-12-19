@@ -33,7 +33,7 @@ export function ToolPermissionsPage({ embedded }: { embedded?: boolean } = {}) {
       onAllow={async (row) => {
         const ok = await askConfirm({
           title: `Always allow: ${toolTitle(row)}?`,
-          body: "Your Pemble will do this without asking you first. You can revoke it here at any time.",
+          body: "Your AI employee will do this without asking you first. You can revoke it here at any time.",
           confirmLabel: "Always allow",
         });
         if (ok) void set(row, "always_allow");

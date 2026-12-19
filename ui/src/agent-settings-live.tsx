@@ -12,7 +12,7 @@ import { Switch } from "./settings-parts";
 import { AGENT_NAME } from "./thread-panel-model";
 import type { AgentIdentity } from "./types";
 
-// Settings → Your Pemble, live: its picture and name, the address it writes from, what to call you, then whatever the page puts under
+// Settings → Your AI employee, live: its picture and name, the address it writes from, what to call you, then whatever the page puts under
 // them (what it can do). Only what is stored is here: the two names, the character, its address, your own addresses and what it
 // remembers for you. Personality comes back with its own storage, so it is not drawn.
 
@@ -96,7 +96,7 @@ class Quiet extends Component<{ children: ReactNode }, { failed: boolean }> {
   }
 }
 
-/** What your Pemble remembers for you: the list, with Delete on each, and a field to add one. */
+/** What your AI employee remembers for you: the list, with Delete on each, and a field to add one. */
 function MemoryCard() {
   const { notes, problem, removeProblem, clearProblem, add, remove } = useMemoryNotes();
   const [going, setGoing] = useState<ReadonlySet<string>>(new Set());
@@ -133,7 +133,7 @@ function MemoryCard() {
     <div className="aide-card agent-memory">
       <h2 className="aide-card-title">Memory</h2>
       <p className="row-detail">
-        Things your Pemble remembers for you. Ask it in a chat to remember or forget something, or add one here.
+        Things your AI employee remembers for you. Ask it in a chat to remember or forget something, or add one here.
       </p>
       {notes === null && <p className="empty">Loading…</p>}
       {notes?.length === 0 && <p className="empty">Nothing saved yet.</p>}
@@ -184,14 +184,14 @@ function MemoryCard() {
   );
 }
 
-/** The overnight upkeep of what your Pemble knows about you: on by default, and one switch to pause it. */
+/** The overnight upkeep of what your AI employee knows about you: on by default, and one switch to pause it. */
 function UpkeepCard() {
   const { paused, problem, setPaused } = useMemoryUpkeep();
   return (
     <div className="aide-card agent-upkeep">
       <h2 className="aide-card-title">Keep my story up to date</h2>
       <p className="row-detail">
-        Each night your Pemble tidies your story, your goals and what it knows about your people. Turn this off to pause
+        Each night your AI employee tidies your story, your goals and what it knows about your people. Turn this off to pause
         that. Anything you asked it to forget stays forgotten either way.
       </p>
       <Switch
@@ -244,7 +244,7 @@ const PERSONALITIES: { value: PersonalityChoice; label: string; line: string; sa
   { value: "custom", label: "In your own words", line: "Describe how you want it to sound.", sample: "" },
 ];
 
-/** How your Pemble sounds: pick a style, or write your own. A pick is saved at once. */
+/** How your AI employee sounds: pick a style, or write your own. A pick is saved at once. */
 function PersonalityCard({ slug }: { slug: string }) {
   const { settings, problem, pick, saveCustom } = usePersonality();
   const [text, setText] = useState<string | null>(null);
@@ -303,7 +303,7 @@ function PersonalityCard({ slug }: { slug: string }) {
           )}
         </p>
       </div>
-      <p className="aide-note">How your Pemble sounds when it talks and writes for you.</p>
+      <p className="aide-note">How your AI employee sounds when it talks and writes for you.</p>
       {!settings && <p className="empty">Loading…</p>}
       {settings && (
         <fieldset className="aide-choices" aria-busy={busy}>
@@ -420,7 +420,7 @@ export function YourPembleLive({ children }: { children?: React.ReactNode }) {
           {mine?.pembleAddress && <p className="aide-hero-mail">{mine.pembleAddress}</p>}
           {first && (
             <p className="aide-hero-note">
-              {mine?.createdAt ? `Made by ${ownerName} on ${madeOn(mine.createdAt)}` : `${first}'s Pemble`}
+              {mine?.createdAt ? `Made by ${ownerName} on ${madeOn(mine.createdAt)}` : `${first}'s AI employee`}
             </p>
           )}
           <div className="aide-hero-actions">
@@ -436,17 +436,17 @@ export function YourPembleLive({ children }: { children?: React.ReactNode }) {
           {names ? (
             <>
               <NameField
-                label="What you call your Pemble"
+                label="What you call your AI employee"
                 value={names.agentName ?? ""}
                 placeholder={AGENT_NAME}
-                whenEmpty={`Left empty, your Pemble goes by ${AGENT_NAME}.`}
+                whenEmpty={`Left empty, your AI employee goes by ${AGENT_NAME}.`}
                 onSave={(n) => save("agent", n)}
               />
               <NameField
-                label="What your Pemble calls you"
+                label="What your AI employee calls you"
                 value={names.callName ?? ""}
                 placeholder={first ?? "Your first name"}
-                whenEmpty="Left empty, your Pemble uses your first name."
+                whenEmpty="Left empty, your AI employee uses your first name."
                 onSave={(n) => save("call", n)}
               />
             </>

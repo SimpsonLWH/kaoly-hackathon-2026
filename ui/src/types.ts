@@ -23,7 +23,7 @@ export interface Dashboard {
   // The name the agent calls the person (chosen, else sign-in, else the email's first word), and
   // the sign-in email. Menus and greetings use these; `me` stays the @mention handle.
   myName?: string;
-  /** What the person asked to be called (Settings > Your Pemble), when they set one; greetings use it before the sign-in first name. */
+  /** What the person asked to be called (Settings > Your AI employee), when they set one; greetings use it before the sign-in first name. */
   callName?: string;
   myEmail?: string | null;
   people?: string[];
@@ -93,7 +93,7 @@ export interface Message {
   author: string;
   /** The name of another person who wrote this in a shared thread; the label then comes from here, not from `names`. */
   authorName?: string;
-  /** In a shared thread, the name of the Pemble that wrote this reply (its owner's name when not yours). */
+  /** In a shared thread, the name of the AI employee that wrote this reply (its owner's name when not yours). */
   agentLabel?: string;
   kind?: "said" | "plan" | "result" | "note";
   text: string;

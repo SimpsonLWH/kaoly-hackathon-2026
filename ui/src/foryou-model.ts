@@ -43,8 +43,8 @@ export interface Group<T> {
 }
 
 /**
- * The words of a suggestion with the chosen name where the text says "Pemble" for the agent. The suggestions are written ahead of time
- * ("Name a few topics for Pemble to check in on", "From how you use Pemble"), so the name the owner picked is put in when they are shown,
+ * The words of a suggestion with the chosen name where the text says "AI employee" for the agent. The suggestions are written ahead of time
+ * ("Name a few topics for AI employee to check in on", "From how you use AI employee"), so the name the owner picked is put in when they are shown,
  * and the headings, titles and reasons all use the same one. The default name changes nothing.
  */
 export function asAgent(text: string, agent: string): string {

@@ -783,10 +783,10 @@ export function browserLine(
   const context = card.why.kind === "reading" ? card.why.context : "";
   const host = /\bon ((?:[a-z0-9-]+\.)+[a-z]{2,})\b/i.exec(context)?.[1]?.replace(/^www\./i, "");
   const where = host ? ` on ${host}` : "";
-  if (isSignIn(card.tool)) return `Pemblo wants to sign you in${host ? ` to ${host}` : ""}.`;
+  if (isSignIn(card.tool)) return `Kaoly wants to sign you in${host ? ` to ${host}` : ""}.`;
   // A held send, payment or post says what and where from the held request itself (the backend's own line); with none, the full card shows.
   if (card.tool === "browser.release") return card.releaseLine?.trim() ? card.releaseLine : null;
-  return `Pemblo wants to continue${where}.`;
+  return `Kaoly wants to continue${where}.`;
 }
 
 export function ApprovalCard({
@@ -829,16 +829,16 @@ export function ApprovalCard({
       <CardBody card={card} compact={compact} />
       {unreadable && (
         <div className="needs-go-cost" data-testid="cost-unreadable">
-          <p className="needs-go-cost-head">Pemblo can't read this page's total</p>
+          <p className="needs-go-cost-head">Kaoly can't read this page's total</p>
           <p className="needs-go-cost-note">Take control to finish it yourself.</p>
         </div>
       )}
       {unchecked && !unreadable && (
         <div className="needs-go-cost" data-testid="cost-ask">
-          <p className="needs-go-cost-head">Pemblo can't confirm the total</p>
+          <p className="needs-go-cost-head">Kaoly can't confirm the total</p>
           {mentions && <p className="needs-go-cost-note">{mentions}</p>}
           <p className="needs-go-cost-note">
-            This may cost money, and Pemblo can't tell how much. Check the page, then say what it costs.
+            This may cost money, and Kaoly can't tell how much. Check the page, then say what it costs.
           </p>
           <label className="needs-go-cost-field">
             <span>What it costs</span>

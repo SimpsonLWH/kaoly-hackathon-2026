@@ -9,18 +9,18 @@ const CHOICES: { kind: ChoiceKind; label: string; detail: string }[] = [
   {
     kind: "marketing_email",
     label: "News by email",
-    detail: "Now and then, hear what's new in Pemblo. Emails about your account are sent either way.",
+    detail: "Now and then, hear what's new in Kaoly. Emails about your account are sent either way.",
   },
   {
     kind: "cookies_analytics",
-    label: "Count how Pemblo is used",
+    label: "Count how Kaoly is used",
     detail:
-      "Let Pemblo count which pages get used so it can be made better. Otherwise it only keeps what it needs to work.",
+      "Let Kaoly count which pages get used so it can be made better. Otherwise it only keeps what it needs to work.",
   },
   {
     kind: "ai_training",
-    label: "Help improve Pemblo for everyone",
-    detail: "Let your chats be used to make Pemblo better. Nothing is used this way unless you turn this on.",
+    label: "Help improve Kaoly for everyone",
+    detail: "Let your chats be used to make Kaoly better. Nothing is used this way unless you turn this on.",
   },
 ];
 

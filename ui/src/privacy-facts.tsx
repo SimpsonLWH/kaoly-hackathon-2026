@@ -1,7 +1,7 @@
 import { usePrivacyFacts } from "./data/privacy-facts";
 import { Group, Row } from "./settings-parts";
 
-// Privacy: what Pemblo does with your data, and who helps (docs/specs/consent-compliance.md section 5; parity rows 16.22, 16.24, 16.26, 23.4).
+// Privacy: what Kaoly does with your data, and who helps (docs/specs/consent-compliance.md section 5; parity rows 16.22, 16.24, 16.26, 23.4).
 // Shows only what the server says is confirmed, and nothing at all while consent records are off or the answer isn't here.
 
 export function PrivacyFacts() {
@@ -10,7 +10,7 @@ export function PrivacyFacts() {
   return (
     <>
       {facts.statements.length > 0 && (
-        <Group title="What Pemblo does with your data">
+        <Group title="What Kaoly does with your data">
           {facts.statements.map((s) => (
             <Row key={s.id} label={s.claim}>
               {null}
@@ -19,7 +19,7 @@ export function PrivacyFacts() {
         </Group>
       )}
       {facts.processors.length > 0 && (
-        <Group title="Who helps" foot="These are the companies that handle some of your data to make Pemblo work.">
+        <Group title="Who helps" foot="These are the companies that handle some of your data to make Kaoly work.">
           {facts.processors.map((p) => (
             <Row
               key={p.name}

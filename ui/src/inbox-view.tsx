@@ -319,7 +319,7 @@ export function InboxView(props: InboxViewProps) {
             <NeedsAction {...needs} />
             {!rows && !problem && <p className="empty">Loading…</p>}
             {rows && notes.length === 0 && waiting === 0 && contactsWaiting === 0 && (
-              <p className="empty">Nothing new. Heads-ups from your Pemble show up here.</p>
+              <p className="empty">Nothing new. Heads-ups from your AI employee show up here.</p>
             )}
             <Groups
               rows={notes}

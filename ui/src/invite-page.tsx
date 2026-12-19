@@ -9,13 +9,13 @@ import { Button } from "./ui";
 import "./invite-page.css";
 
 // Invite: your link, how your invites are going, and a friend's address to invite (docs/specs/step-9/invites-referrals.md; parity rows 20.1,
-// 20.2, 20.5, 20.6, 20.7). Inviting by address opens a chat where your Pemble writes the mail in your voice; nothing is sent until you say yes.
+// 20.2, 20.5, 20.6, 20.7). Inviting by address opens a chat where your AI employee writes the mail in your voice; nothing is sent until you say yes.
 
 const STATE: Record<string, string> = {
   drafted: "Draft started",
   sent: "Invited",
   signedUp: "Signed up",
-  active: "Using Pemblo",
+  active: "Using Kaoly",
 };
 
 // A refused or failed load says why in a line, with a Try again (LoadBoundary).
@@ -108,7 +108,7 @@ function Body() {
       </Group>
       <Group
         title="Invite someone"
-        foot="Your Pemble writes the invite in your voice and shows it to you. It goes out only when you say yes."
+        foot="Your AI employee writes the invite in your voice and shows it to you. It goes out only when you say yes."
       >
         <form
           onSubmit={(e) => {
@@ -144,7 +144,7 @@ function Body() {
       <Group title="How it's going">
         <Row label="Invited">{counts.invited}</Row>
         <Row label="Signed up">{counts.signedUp}</Row>
-        <Row label="Using Pemblo">{counts.active}</Row>
+        <Row label="Using Kaoly">{counts.active}</Row>
         {people.map((p: any) => (
           <Row key={`${p.who}-${p.at}`} label={p.who} detail={STATE[p.state] ?? p.state}>
             {friendlyDate(p.at)}

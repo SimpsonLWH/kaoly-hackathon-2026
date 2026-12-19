@@ -197,7 +197,7 @@ function Comments({
     <section className="content-section" aria-label="Comments">
       <h2 className="wiki-list-heading">Comments</h2>
       {doc.comments.length === 0 && (
-        <p className="empty">No comments yet. Your Pemble reads these when you ask it to address them.</p>
+        <p className="empty">No comments yet. Your AI employee reads these when you ask it to address them.</p>
       )}
       <ul className="content-comments">
         {doc.comments.map((c) => (
@@ -238,7 +238,7 @@ function Comments({
       <div className="content-inline-form">
         <input
           aria-label="Add a comment"
-          placeholder="Add a comment. Mention @Pemblo to ask your Pemble"
+          placeholder="Add a comment. Mention @Kaoly to ask your AI employee"
           value={text}
           onChange={(e) => setText(e.target.value)}
           maxLength={2000}
@@ -279,7 +279,7 @@ function ReplyForm({
     <div className="content-inline-form">
       <input
         aria-label={`Reply to ${comment.author}`}
-        placeholder="Reply. Mention @Pemblo to ask your Pemble"
+        placeholder="Reply. Mention @Kaoly to ask your AI employee"
         value={text}
         onChange={(e) => setText(e.target.value)}
         maxLength={2000}

@@ -1,4 +1,4 @@
-// The trust section of the landing page: a compact copy of the in-app "What your Pemble can do" page, in one centred card.
+// The trust section of the landing page: a compact copy of the in-app "What your AI employee can do" page, in one centred card.
 // Each unlocked row takes a segmented control (On its own, Ask first, Off); the locked row shows a lock and nudges when pressed.
 // Logos are local files (public/landing) or the app's own brand marks, so the page makes no network calls. Mock state only.
 
@@ -229,7 +229,7 @@ export function TrustScene({ reduce }: { reduce: boolean }) {
   return (
     <section className={`lp-section lp-trust${reduce ? " is-reduce" : ""}`} aria-labelledby={headingId}>
       <h2 id={headingId} className="lp-trust-h">
-        You decide how much your Pemble does.
+        You decide how much your AI employee does.
       </h2>
       <ul className="lp-trust-card">
         {ROWS.map((row) => (

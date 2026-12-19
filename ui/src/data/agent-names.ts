@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import { plainError } from "../request";
 import { api } from "./backend";
 
-// The name the owner gave their Pemble, and what they asked to be called (convex/assistantNames.ts), live. A name is saved by the page
+// The name the owner gave their AI employee, and what they asked to be called (convex/assistantNames.ts), live. A name is saved by the page
 // and the page updates when the stored value changes; a refusal is shown in plain words. Null while loading.
 
 export interface AgentNames {

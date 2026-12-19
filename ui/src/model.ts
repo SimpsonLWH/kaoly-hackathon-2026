@@ -89,7 +89,7 @@ export function partLine(
   me: string | undefined,
 ): { owner: string; detail: string; tone: "done" | "running" | "needs-you" | "waiting" | "failed" } {
   const mine = p.person === me;
-  const owner = mine ? "Your Pemble" : `${p.person}’s Pemble`;
+  const owner = mine ? "Your AI employee" : `${p.person}’s AI employee`;
   switch (p.status) {
     case "done":
       return { owner, detail: "Done", tone: "done" };

@@ -4,7 +4,7 @@ import { plainError } from "../request";
 import { settingChanged } from "./analytics";
 import { api } from "./backend";
 
-// What your Pemble remembers for you, as a list you can add to and take from (convex/memoryNotes.ts), live. Null while loading.
+// What your AI employee remembers for you, as a list you can add to and take from (convex/memoryNotes.ts), live. Null while loading.
 // A refusal (empty, too long, private details) is shown in the backend's own plain words.
 
 export interface MemoryNote {

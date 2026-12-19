@@ -7,14 +7,14 @@ import type { AgentIdentity } from "../types";
 import { settingChanged } from "./analytics";
 import { api } from "./backend";
 
-// What Your Pemble shows beyond its names (convex/yourPemble.ts): the character you picked, the address it writes from, and your own
+// What Your AI employee shows beyond its names (convex/yourPemble.ts): the character you picked, the address it writes from, and your own
 // addresses. A change to the character or the name is saved here; the page and every face redraw when the stored values change.
 
 export interface YourPemble {
   character: AgentIdentity["character"];
   pembleAddress: string | null;
   ownAddresses: string[];
-  /** When this Pemble was set up, in ms. Missing until the backend sends it. */
+  /** When this AI employee was set up, in ms. Missing until the backend sends it. */
   createdAt?: number;
 }
 
@@ -38,7 +38,7 @@ export function useYourPemble() {
   return { mine, save };
 }
 
-/** The day a Pemble was made, written in the browser's own language and time zone. */
+/** The day an AI employee was made, written in the browser's own language and time zone. */
 export function madeOn(ms: number): string {
   return new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }

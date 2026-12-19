@@ -86,7 +86,7 @@ export async function archiveWithUndo(id: string): Promise<boolean> {
 export function confirmDeleteThread(): Promise<boolean> {
   return askConfirm({
     title: "Delete this thread for good?",
-    body: "This can't be undone. It deletes the thread and what your Pemble remembered from it. Emails or invites already sent stay sent.",
+    body: "This can't be undone. It deletes the thread and what your AI employee remembered from it. Emails or invites already sent stay sent.",
     confirmLabel: "Delete",
     danger: true,
   });

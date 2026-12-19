@@ -76,7 +76,7 @@ const MODES: { value: AgentMode; label: string; detail: string }[] = [
     value: "auto",
     label: "Auto",
     detail:
-      "Anyone in this job can ask your Pemble to look things up. Anything that sends, posts, changes or deletes still asks you first.",
+      "Anyone in this job can ask your AI employee to look things up. Anything that sends, posts, changes or deletes still asks you first.",
   },
   {
     value: "balanced",
@@ -99,7 +99,7 @@ function YourAgent({ id, settings }: { id: string; settings: AgentSettings }) {
   const dirty = text.trim() !== settings.instructions;
   return (
     <>
-      <div className="agent-modes" role="radiogroup" aria-label="How your Pemble works in this job">
+      <div className="agent-modes" role="radiogroup" aria-label="How your AI employee works in this job">
         {MODES.map((m) => (
           <button
             key={m.value}
@@ -185,7 +185,7 @@ export function JobPanelSettings({ id, session, me }: { id: string; session: Ses
           <p className="empty">Pages and files this job uses show up here.</p>
         )}
       </PanelSection>
-      <PanelSection id="agent" title="Your Pemble">
+      <PanelSection id="agent" title="Your AI employee">
         <YourAgent id={id} settings={session.settings ?? DEFAULT_SETTINGS} />
       </PanelSection>
       <div className="job-actions">

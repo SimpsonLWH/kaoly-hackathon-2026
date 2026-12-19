@@ -24,7 +24,7 @@ export function byAccount(
 
 /**
  * The reference's Calendars card body: for each account a 6px box on the faint fill, its address on top, then each
- * calendar with a Primary tag and a switch for whether the Pemble reads it by default. An account's main calendar
+ * calendar with a Primary tag and a switch for whether the AI employee reads it by default. An account's main calendar
  * always stays on. Only the main calendar shows until "Show N more" opens the rest.
  */
 export function CalendarPicks(props: {

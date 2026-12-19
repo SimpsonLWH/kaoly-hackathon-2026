@@ -90,7 +90,7 @@ export function WikiSearchPanel({ onClose, onOpen }: { onClose: () => void; onOp
                 <li key={`${h.ownerId}-${h.kind}-${h.ref}-${i}`}>
                   <p>{snippet(h.text)}</p>
                   <div className="wiki-search-meta">
-                    <span className="row-detail">{h.mine ? "From your Pemble" : fromLine(h.from, false)}</span>
+                    <span className="row-detail">{h.mine ? "From your AI employee" : fromLine(h.from, false)}</span>
                     {slug && (
                       <button
                         type="button"

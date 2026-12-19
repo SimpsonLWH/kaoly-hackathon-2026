@@ -10,8 +10,8 @@ import "./sign-in.css";
 // Before the app: a signed-in person who hasn't accepted the current terms and privacy policy is asked to, in one step. When acceptance is off
 // on the server, or the answer can't be read, nothing is shown and the app opens as usual. The same screen is the first step of setup.
 
-export const TERMS_URL = "https://pemblo.com/terms";
-export const PRIVACY_URL = "https://pemblo.com/privacy";
+export const TERMS_URL = "https://kaoly-brevane.vercel.app/terms";
+export const PRIVACY_URL = "https://kaoly-brevane.vercel.app/privacy";
 
 type Kind = "terms" | "privacy";
 
@@ -36,7 +36,7 @@ export function TermsScreen(props: {
       <section className="si-card" aria-labelledby="terms-title">
         <div className="si-logo">
           <AgentLogo size={28} />
-          <span className="si-wordmark">Pemblo</span>
+          <span className="si-wordmark">Kaoly</span>
         </div>
         <h1 id="terms-title" className="si-title">
           {props.seenBefore ? "Our terms have changed" : "Before you start"}

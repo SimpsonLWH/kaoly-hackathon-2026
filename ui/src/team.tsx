@@ -89,7 +89,7 @@ export function TeamRequests() {
   }, []);
   if (!items.length) return null;
   return (
-    <section className="team-requests" aria-label="Your Pemble is asking">
+    <section className="team-requests" aria-label="Your AI employee is asking">
       <AnimatePresence initial={false}>
         {items.map((w) => (
           <RequestCard key={w.id} item={w} onDone={() => setItems((list) => list.filter((x) => x.id !== w.id))} />
@@ -126,16 +126,16 @@ function RequestCard({ item, onDone }: { item: Waiting; onDone: () => void }) {
     >
       <h3>
         {question
-          ? `${item.askerName} asked your Pemble something it doesn't know`
+          ? `${item.askerName} asked your AI employee something it doesn't know`
           : `Can I share this with ${item.askerName}?`}
       </h3>
       <p className="card-detail">“{item.question}”</p>
       {item.categoryLabel && (
-        <p className="card-note">It touches {item.categoryLabel.toLowerCase()}, so your Pemble asked first.</p>
+        <p className="card-note">It touches {item.categoryLabel.toLowerCase()}, so your AI employee asked first.</p>
       )}
       <textarea
         className="team-answer"
-        aria-label={question ? "Your answer" : "What your Pemble would say"}
+        aria-label={question ? "Your answer" : "What your AI employee would say"}
         placeholder={question ? "Your answer" : ""}
         maxLength={8000}
         rows={3}
@@ -229,18 +229,18 @@ export function SharingSettings() {
   return (
     <>
       <p className="lead settings-lead">
-        When a teammate asks something nobody was named in, Pemblo asks the people whose Pembles know the topic. Your
-        Pemble shares work answers on its own, asks you first about sensitive things, and only ever publishes topic
+        When a teammate asks something nobody was named in, Kaoly asks the people whose AI employees know the topic. Your
+        AI employee shares work answers on its own, asks you first about sensitive things, and only ever publishes topic
         names about you, never what your notes say.
       </p>
 
       <Group
         title="What the team sees about you"
-        foot="Topics your Pemble publishes from your story and your work, with how strongly. Hide one and it's never used to route questions to you."
+        foot="Topics your AI employee publishes from your story and your work, with how strongly. Hide one and it's never used to route questions to you."
       >
         {topics === null && !problem && <p className="empty">Loading…</p>}
         {topics?.length === 0 && (
-          <p className="empty">Nothing yet. Your Pemble publishes topics after it learns about your work.</p>
+          <p className="empty">Nothing yet. Your AI employee publishes topics after it learns about your work.</p>
         )}
         {visible.map((t) => (
           <div className="topic-row" key={t.key}>
@@ -320,7 +320,7 @@ export function SharingSettings() {
 
       {rules && (
         <>
-          <Group title="Ask me about" foot="Topics you own. Questions about them come to your Pemble first.">
+          <Group title="Ask me about" foot="Topics you own. Questions about them come to your AI employee first.">
             <div className="chip-list">
               {rules.askMeAbout.map((t) => (
                 <span className="chip" key={t}>
@@ -358,7 +358,7 @@ export function SharingSettings() {
             </form>
           </Group>
 
-          <Group title="Ask me first" foot="Your Pemble always checks with you before sharing anything on these.">
+          <Group title="Ask me first" foot="Your AI employee always checks with you before sharing anything on these.">
             <p className="row-detail">{builtIn.map((b) => b.label).join(", ")}, and:</p>
             {rules.extra.map((c) => (
               <div className="topic-row" key={c.name}>
@@ -408,7 +408,7 @@ export function SharingSettings() {
           </Group>
 
           {rules.allowed.length > 0 && (
-            <Group title="Always shared" foot="People you let your Pemble tell about a sensitive topic without asking.">
+            <Group title="Always shared" foot="People you let your AI employee tell about a sensitive topic without asking.">
               {rules.allowed.map((a) => (
                 <div className="topic-row" key={`${a.askerId}|${a.category}`}>
                   <span className="settings-label">
@@ -431,7 +431,7 @@ export function SharingSettings() {
         </>
       )}
 
-      <Group title="What your Pemble told people" foot="Take any answer back and the job it was posted in says so.">
+      <Group title="What your AI employee told people" foot="Take any answer back and the job it was posted in says so.">
         {shares === null && !problem && <p className="empty">Loading…</p>}
         {shares?.length === 0 && <p className="empty">Nothing shared yet.</p>}
         {shares?.slice(0, 100).map((s) => (

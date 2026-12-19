@@ -56,7 +56,7 @@ export function waiting(sections: readonly ProfileSection[]): number {
 /** The line under the title: how much has been checked. */
 export function summaryLine(sections: readonly ProfileSection[]): string {
   const total = sections.reduce((n, s) => n + s.fields.length, 0);
-  if (total === 0) return "Nothing here yet. Your Pemble builds this from the email you send.";
+  if (total === 0) return "Nothing here yet. Your AI employee builds this from the email you send.";
   const open = waiting(sections);
   if (open === 0) return "Everything here looks right to you.";
   return `${open} ${open === 1 ? "thing is" : "things are"} waiting for you to say if it looks right.`;

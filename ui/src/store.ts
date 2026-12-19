@@ -82,7 +82,7 @@ function same<T>(a: T | null | undefined, b: T): boolean {
 
 function failed(e: unknown) {
   if (e instanceof ApiError && e.status === 401) set({ signedOut: true });
-  else set({ problem: plainError(e, "Can't reach Pemblo right now.") });
+  else set({ problem: plainError(e, "Can't reach Kaoly right now.") });
 }
 
 // Every request that may write into the state gets a number; a response older than the newest one

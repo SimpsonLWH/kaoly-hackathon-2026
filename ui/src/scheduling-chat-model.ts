@@ -2,7 +2,7 @@ import { timesIn } from "./notifications-chat-model";
 import { type PageReply, seen } from "./page-talk";
 import { type Prefs, phoneOk, type StartStyle } from "./scheduling-model";
 
-// What your Pemble says about the Scheduling page, and what it answers when you talk to it. A change is a proposal until you say yes.
+// What your AI employee says about the Scheduling page, and what it answers when you talk to it. A change is a proposal until you say yes.
 // It names the row it shows in so the page can open it, scroll to it and light it; it is merged into your settings as they are when
 // you say yes, never as they were when you asked.
 
@@ -55,7 +55,7 @@ const daysWords = (days: readonly number[]): string => {
   return d.map((x) => DAY_FULL[x]).join(", ");
 };
 
-/** What is set right now, in your Pemble's voice. */
+/** What is set right now, in your AI employee's voice. */
 export function schedulingSummary(p: Prefs): string {
   const days = [...new Set(p.workingHours.map((h) => h.day))];
   if (days.length === 0) return "I haven't got your work hours yet. Tell me when you work.";

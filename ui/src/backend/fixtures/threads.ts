@@ -21,129 +21,44 @@ type Seed = {
   said: [role: "user" | "assistant", text: string][];
 };
 
+// Static guide threads. They explain what each AI employee does and claim no action: the live case threads
+// (src/backend/live.ts) sit above them.
 const SEEDS: Seed[] = [
   {
-    id: "thread_invoices",
-    title: "Chase the three unpaid invoices",
+    id: "thread_billing",
+    title: "Billing chaser: visits not invoiced yet",
     ago: 18 * MINUTE,
     pinned: true,
-    working: true,
     said: [
-      ["user", "Three invoices are past due. Chase them, but keep it friendly. Nothing rude."],
+      ["user", "Which finished visits have no invoice yet?"],
       [
         "assistant",
-        "I found three past due:\n\n- **Fieldnotes Co.** — £4,200, 21 days late\n- **Orbit Pay** — £1,850, 9 days late\n- **Brandt Law** — £760, 4 days late\n\nI have drafted a short note for each. The Brandt one is only four days late, so I kept it very light. Want to read them before I send?",
-      ],
-      ["user", "Show me the Fieldnotes one."],
-      [
-        "assistant",
-        "Here it is:\n\n> Hi Mara, hope the launch went well. Invoice 2041 (£4,200) came due on the 28th. No rush if it is already in the run, just flagging it in case it slipped. Thanks!\n\nI can send it now, or change the tone.",
+        "I compare finished visits with issued invoices in the synthetic Brévane data. Each draft invoice waits on Home for your approval. Approving records a sandbox draft only: no invoice is issued and no email is sent.",
       ],
     ],
   },
   {
-    id: "thread_lisbon",
-    title: "Book the Lisbon trip in March",
+    id: "thread_dispatch",
+    title: "Dispatch: accepted jobs",
     ago: 2 * HOUR,
-    waiting: true,
     said: [
-      ["user", "I need to be in Lisbon the week of the 16th. Flights and a hotel near the old town."],
+      ["user", "What happens when a customer accepts a quote?"],
       [
         "assistant",
-        "I have held the best pair I could find:\n\n- **Out** Mon 16 Mar, 07:40 LHR → 10:25 LIS, £118\n- **Back** Fri 20 Mar, 19:05 LIS → 21:50 LHR, £131\n- **Hotel** Casa Mayor, Alfama, 4 nights, £620\n\nThat is £869 all in. The hold runs out in about forty minutes. Shall I book it?",
+        "I propose a sandbox calendar slot for the right technician. No technician is booked and no message is sent. This guide thread is static text.",
       ],
     ],
   },
   {
-    id: "thread_notes",
-    title: "Write up Tuesday's call with Rowan",
+    id: "thread_parts",
+    title: "Parts coordinator: not hired yet",
     ago: 5 * HOUR,
-    unread: true,
     said: [
-      ["user", "Turn my call notes into something I can send round."],
+      ["user", "Do we need someone to check parts stock?"],
       [
         "assistant",
-        "Done. Three decisions, two open questions, one thing for Imani:\n\n**Decided**\n1. Ship the new onboarding behind a switch first.\n2. Drop the second survey. It was not earning its place.\n3. Rowan owns the design review on Thursday.\n\n**Open**\n- Do we still need the legacy importer?\n- Who talks to Orbit Pay about the rate change?\n\n**For Imani** — the migration script needs a dry run before Thursday.",
+        "The parts coordinator is not hired yet. Brévane hires it only when the data shows a need. This guide thread is static text.",
       ],
-    ],
-  },
-  {
-    id: "thread_groceries",
-    title: "Weekly shop, same as last week",
-    ago: 26 * HOUR,
-    said: [
-      ["user", "Same shop as last week, but swap the oat milk for whole milk and add coffee."],
-      [
-        "assistant",
-        "Basket is ready: 23 items, £61.40, delivery Saturday 09:00 to 10:00. I swapped the oat milk for two litres of whole, and added the Monmouth beans you had in November. Nothing else changed.",
-      ],
-      ["user", "Perfect, go ahead."],
-      ["assistant", "Ordered. You will get the slot confirmation by email in a minute or two."],
-    ],
-  },
-  {
-    id: "thread_contract",
-    title: "Read the Brandt contract and flag anything odd",
-    ago: 2 * DAY,
-    said: [
-      ["user", "Read this and tell me what I should push back on."],
-      [
-        "assistant",
-        "Two clauses I would push on:\n\n**9.2 — Notice period.** They want 90 days from you and 30 from them. Make it even.\n\n**14.1 — IP assignment.** As written it covers work made *before* the agreement starts. That is too wide. Narrow it to work made under this contract.\n\nThe rest reads normal for this kind of deal.",
-      ],
-    ],
-  },
-  {
-    id: "thread_standup",
-    title: "Monday standup summary",
-    ago: 3 * DAY,
-    said: [
-      ["user", "Summarise the standup thread and tell me what is blocked."],
-      [
-        "assistant",
-        "Blocked: the migration (waiting on Imani's dry run) and the Orbit Pay rate change (waiting on their legal). Everything else moved. Teo closed the two support tickets from Friday.",
-      ],
-    ],
-  },
-  {
-    id: "thread_dentist",
-    title: "Move the dentist to the afternoon",
-    ago: 4 * DAY,
-    said: [
-      ["user", "The dentist is at 9am on the 12th. Move it to an afternoon that week."],
-      ["assistant", "Moved to Thursday 14 Mar, 15:30. They confirmed by text. Your calendar is updated."],
-    ],
-  },
-  {
-    id: "thread_hiring",
-    title: "Draft the engineer job post",
-    ago: 6 * DAY,
-    said: [
-      ["user", "We need a job post for a product engineer. Short, no buzzwords."],
-      [
-        "assistant",
-        "Here is a first pass, 180 words, no buzzwords. I kept the salary band in because you said you wanted it visible. Have a read and tell me what to cut.",
-      ],
-    ],
-  },
-  {
-    id: "thread_receipts",
-    title: "Sort last quarter's receipts",
-    ago: 9 * DAY,
-    archived: true,
-    said: [
-      ["user", "Pull the receipts out of my email for Q4 and group them."],
-      ["assistant", "41 receipts, £3,812 in total, grouped into travel, software, and meals. The sheet is in your Docs."],
-    ],
-  },
-  {
-    id: "thread_birthday",
-    title: "Find a present for Rowan",
-    ago: 12 * DAY,
-    archived: true,
-    said: [
-      ["user", "Rowan's birthday is in two weeks. Something under £60, not another mug."],
-      ["assistant", "Three ideas, all under £60 and none of them a mug. The bookbinding kit is my pick."],
     ],
   },
 ];
@@ -209,10 +124,7 @@ export const STATES = SEEDS.filter((s) => s.working || s.waiting).map((s) => ({
 }));
 
 export const FOLDERS = {
-  collections: [
-    { id: "folder_work", name: "Work", threadIds: ["thread_invoices", "thread_notes", "thread_contract"] },
-    { id: "folder_home", name: "Home", threadIds: ["thread_groceries", "thread_dentist"] },
-  ],
+  collections: [{ id: "folder_work", name: "AI employees", threadIds: ["thread_billing", "thread_dispatch", "thread_parts"] }],
 };
 
 export const LIVE = THREADS.filter((t) => !t.archived);

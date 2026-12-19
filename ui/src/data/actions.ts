@@ -218,7 +218,7 @@ export function createActions(deps: {
       );
     },
     /** A message sent while a reply is being made: it steers the work. The words are kept and put first at once, so the reply stops at a safe
-     * point (never in the middle of a send, or while a card waits) and Pemblo answers this message next, with the thread so far as context. */
+     * point (never in the middle of a send, or while a card waits) and Kaoly answers this message next, with the thread so far as context. */
     interrupt: (
       threadId: string,
       raw: string,

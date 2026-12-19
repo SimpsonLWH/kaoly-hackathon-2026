@@ -57,7 +57,7 @@ function SignInForm({
       <Head agent={agent} onCancel={onCancel} busy={busy} />
       <h3 className="needs-go-question">How do you sign in?</h3>
       <p className="needs-go-reason">{row.origin}</p>
-      <p className="needs-go-reason">{`Sign in to ${site} so your Pemble can carry on.`}</p>
+      <p className="needs-go-reason">{`Sign in to ${site} so your AI employee can carry on.`}</p>
       <p className="needs-go-reason">You can remove saved logins any time in Settings.</p>
       <div className="needs-go-answer">
         <input
@@ -197,7 +197,7 @@ function CardForm({
       <Head agent={agent} onCancel={onCancel} busy={busy} />
       <h3 className="needs-go-question">{`Enter your card for ${site}`}</h3>
       <p className="needs-go-reason">
-        You type it here and it goes straight into the payment page. Your Pemble never sees it, and it is not saved.
+        You type it here and it goes straight into the payment page. Your AI employee never sees it, and it is not saved.
       </p>
       <div className="needs-go-answer">
         <input
@@ -354,7 +354,7 @@ export function BrowserPrompts({ agent, threadId }: { agent: string; threadId: s
               <Head agent={agent} onCancel={cancel} busy={isBusy} />
               <h3 className="needs-go-question">{`${site} wants you to finish a check`}</h3>
               <p className="needs-go-reason">
-                Finish it on your phone or on the page below. Your Pemble carries on when it is done.
+                Finish it on your phone or on the page below. Your AI employee carries on when it is done.
               </p>
             </motion.section>
           );

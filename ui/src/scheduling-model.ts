@@ -34,7 +34,7 @@ export interface Prefs {
   proposalDays: number;
   conferencing: { provider: Provider; phone?: string; when: "always" | "with_guests" };
   other: string;
-  // Which calendars count as busy (none listed: every calendar that is on), where new meetings are booked, whether your Pemble is
+  // Which calendars count as busy (none listed: every calendar that is on), where new meetings are booked, whether your AI employee is
   // copied on scheduling emails, when proposed times start, and the gap in minutes between proposed options.
   busyCalendars?: CalendarRef[];
   bookOn?: CalendarRef;

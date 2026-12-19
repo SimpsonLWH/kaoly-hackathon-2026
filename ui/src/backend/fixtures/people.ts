@@ -1,14 +1,14 @@
-// The person using the app, their Pemble, and the people around them. Everything on screen is made up.
+// The person using the app, their AI employee, and the people around them. Everything on screen is made up.
 
 export const OWNER = {
   _id: "user_ash",
   name: "Ash Thapa",
-  email: "ash@northgate.studio",
+  email: "ash@brevane.fr",
   image: null,
   createdAt: Date.parse("2026-09-02T09:12:00Z"),
 };
 
-export const AGENT = { name: "Pip", callName: "Ash" };
+export const AGENT = { name: "Tom", callName: "Ash" };
 
 export type Person = {
   _id: string;
@@ -25,7 +25,7 @@ export const TEAMMATES: Person[] = [
     _id: "member_ash",
     userId: "user_ash",
     name: "Ash Thapa",
-    email: "ash@northgate.studio",
+    email: "ash@brevane.fr",
     role: "owner",
     title: "Founder",
     initials: "AT",
@@ -34,7 +34,7 @@ export const TEAMMATES: Person[] = [
     _id: "member_rowan",
     userId: "user_rowan",
     name: "Rowan Diaz",
-    email: "rowan@northgate.studio",
+    email: "rowan@brevane.fr",
     role: "admin",
     title: "Design lead",
     initials: "RD",
@@ -43,7 +43,7 @@ export const TEAMMATES: Person[] = [
     _id: "member_imani",
     userId: "user_imani",
     name: "Imani Okafor",
-    email: "imani@northgate.studio",
+    email: "imani@brevane.fr",
     role: "member",
     title: "Engineer",
     initials: "IO",
@@ -52,7 +52,7 @@ export const TEAMMATES: Person[] = [
     _id: "member_teo",
     userId: "user_teo",
     name: "Teo Lindqvist",
-    email: "teo@northgate.studio",
+    email: "teo@brevane.fr",
     role: "member",
     title: "Operations",
     initials: "TL",
@@ -68,7 +68,7 @@ export const CONTACTS = [
 
 export const TEAM = {
   _id: "team_northgate",
-  name: "Northgate Studio",
+  name: "Brévane",
   slug: "northgate",
   memberCount: TEAMMATES.length,
   plan: "Team",

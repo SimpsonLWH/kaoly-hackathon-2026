@@ -6,7 +6,7 @@ import { plainError } from "./request";
 import { go } from "./router";
 import "./home-card.css";
 
-// The day's card on Home: what Pemble can take off the owner's plate today, from the live For you list. A row starts the task or sets up
+// The day's card on Home: what AI employee can take off the owner's plate today, from the live For you list. A row starts the task or sets up
 // the routine (the same action as on For you); "More ideas" opens For you. The first row carries its one reason line.
 
 const dayWords = (at: number) =>

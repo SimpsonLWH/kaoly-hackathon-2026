@@ -105,7 +105,7 @@ export function usePresenceBeat(on = true, calls: PresenceCalls = live, threadId
   }, [on, calls]);
 }
 
-// The teammate's-agent cards for the pop-up (convex/teammatePresence.ts): a teammate's Pemble asking this person's, one fixed line each.
+// The teammate's-agent cards for the pop-up (convex/teammatePresence.ts): a teammate's AI employee asking this person's, one fixed line each.
 export async function teammateCards(): Promise<{ items: PresenceItem[] }> {
   const cards = await convexClient().query(api.teammatePresence.feed, {});
   return { items: cards.map((c: any) => ({ ...c, actor: { ...c.actor, id: String(c.actor.id) } })) };

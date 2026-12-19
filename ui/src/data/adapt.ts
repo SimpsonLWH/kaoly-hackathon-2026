@@ -18,7 +18,7 @@ export const FAILED_REPLY = "This reply stopped before it finished. Send it agai
 /** The same line when the owner pressed Stop. */
 export const STOPPED_REPLY = "You stopped this reply.";
 /** Under a message sent while the last reply was being saved: it starts once that run ends. */
-export const STEER_NOTE = "Pemblo will see this on its next step";
+export const STEER_NOTE = "Kaoly will see this on its next step";
 export const QUEUED_NOTE = "I'll get to this next.";
 
 const TITLE_MAX = 60;
@@ -101,7 +101,7 @@ export function threadHome(
  * menu use the full name and email; messages show your first name. Null while loading. */
 export function dashboardFor(
   user: { name: string | null; email: string | null } | null | undefined,
-  /** What the owner asked to be called, and the name they gave their Pemble (assistantNames.get). */
+  /** What the owner asked to be called, and the name they gave their AI employee (assistantNames.get). */
   chosen: { agentName?: string | null; callName?: string | null } = {},
 ): Dashboard {
   const name = user?.name?.trim() || null;

@@ -22,7 +22,7 @@ import {
 } from "./notification-model";
 import type { PageReply } from "./page-talk";
 
-// What your Pemble says about the Notifications page, and what it answers when you talk to it. A change is a proposal until you say
+// What your AI employee says about the Notifications page, and what it answers when you talk to it. A change is a proposal until you say
 // yes. It names the part of the sample the result shows in, so the page can scroll there and light it.
 
 export type NotificationDo =
@@ -87,7 +87,7 @@ export function spanWords(span: Span | null, days: readonly number[]): string {
   return `on ${daysWords(days)}`;
 }
 
-/** What is set right now, in your Pemble's voice. */
+/** What is set right now, in your AI employee's voice. */
 export function notificationsSummary(s: NotificationSettings): string {
   const brief = s.brief
     ? `I send your morning brief at ${s.brief.time} ${spanWords(spanOf(s.brief.days), s.brief.days)}.`

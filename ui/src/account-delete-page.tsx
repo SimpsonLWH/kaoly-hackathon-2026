@@ -21,7 +21,7 @@ export function AccountDeletePage() {
     if (busy || email.trim() === "") return;
     const ok = await askConfirm({
       title: "Delete your account?",
-      body: "This can't be undone. Everything your Pemble holds about you is erased.",
+      body: "This can't be undone. Everything your AI employee holds about you is erased.",
       confirmLabel: "Delete my account",
       danger: true,
     });

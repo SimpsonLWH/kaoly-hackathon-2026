@@ -52,7 +52,7 @@ export function TeamOverview(props: { team: MyTeam }) {
                 <div className="team-person" key={m.userId}>
                   <span className="team-person-text">
                     <span className="team-person-name">{m.name ?? m.email ?? "Someone"}</span>
-                    {/* Their Pemble's name, as the chat sidebar's header shows yours. */}
+                    {/* Their AI employee's name, as the chat sidebar's header shows yours. */}
                     <span className="team-person-pemble">{m.pemble?.name || AGENT_NAME}</span>
                   </span>
                   <PembleFace character={m.pemble?.character} className="team-person-face" size={104} />
@@ -79,7 +79,7 @@ export function dayOf(at: number, now: number = Date.now()): string {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }) });
 }
 
-/** A Pemble's picture: the same mascot the chat sidebar's header shows for yours. */
+/** A AI employee's picture: the same mascot the chat sidebar's header shows for yours. */
 function PembleFace(props: { character: string | null | undefined; className: string; size: number }) {
   const slug = castFor({ character: props.character ?? null }).slug;
   return (
@@ -103,7 +103,7 @@ function Lately(props: { teamId: Id<"teams"> }) {
             <span className="team-lately-text">
               {i.kind === "pemble_updated" ? (
                 <>
-                  <span className="team-lately-who">{i.actorName ?? "Someone"}</span> updated their Pemble:{" "}
+                  <span className="team-lately-who">{i.actorName ?? "Someone"}</span> updated their AI employee:{" "}
                   {i.detail || AGENT_NAME}
                 </>
               ) : (

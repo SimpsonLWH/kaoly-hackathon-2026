@@ -25,7 +25,7 @@ export function TeamNotesGroup(props: { teamId: Id<"teams"> }) {
   async function takeOff(id: Id<"claims">) {
     const ok = await askConfirm({
       title: "Take this off?",
-      body: "The team stops seeing it, and your Pembles stop using it.",
+      body: "The team stops seeing it, and your AI employees stop using it.",
       confirmLabel: "Take off",
       danger: true,
     });
@@ -34,7 +34,7 @@ export function TeamNotesGroup(props: { teamId: Id<"teams"> }) {
   return (
     <Group
       title="What the team knows"
-      foot="Everyone on the team can read these, and your Pemble uses them when it helps you. Work things only."
+      foot="Everyone on the team can read these, and your AI employee uses them when it helps you. Work things only."
     >
       {notes === undefined && <p className="empty">Loading…</p>}
       {notes?.length === 0 && <p className="empty">Nothing yet. Add what everyone should know.</p>}

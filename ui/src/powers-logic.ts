@@ -114,7 +114,7 @@ export function triggerText(trigger: Trigger): string {
         ? `When an email matches: ${c.condition}`
         : "When an email matches a rule";
     case "email-to-agent":
-      return "When you email the Pemble";
+      return "When you email the AI employee";
     case "calendar-start":
       return `${offsetText(c.offset)} an event starts`;
     case "calendar-end":
@@ -132,7 +132,7 @@ export function triggerText(trigger: Trigger): string {
     case "slack-mention":
       return "When someone mentions you in Slack";
     case "voice":
-      return "When you talk to the Pemble";
+      return "When you talk to the AI employee";
     case "webhook":
       return "When another app starts it";
     default:
@@ -144,7 +144,7 @@ export function triggerText(trigger: Trigger): string {
 export function stepText(step: Step): string {
   if (step.kind === "ai") {
     const tools = step.tools.length ? ` Uses ${step.tools.map(toolLabel).join(", ")}.` : "";
-    return `Ask the Pemble to work.${tools}`;
+    return `Ask the AI employee to work.${tools}`;
   }
   if (step.kind === "call") return "Run another routine";
   const keys = Object.keys(step.transform);

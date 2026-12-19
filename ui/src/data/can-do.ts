@@ -5,7 +5,7 @@ import { plainError } from "../request";
 import { settingChanged } from "./analytics";
 import { api } from "./backend";
 
-// What your Pemble can do (convex/canDo.ts), live: each action and how much it may do on its own, the things that always ask, and
+// What your AI employee can do (convex/canDo.ts), live: each action and how much it may do on its own, the things that always ask, and
 // what it did on its own this week. A level is saved by the action's id; a refusal is put in plain words.
 
 export interface ServerAction {

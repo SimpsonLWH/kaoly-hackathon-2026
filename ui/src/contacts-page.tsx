@@ -26,14 +26,14 @@ import { errorText, Group, RemoveButton, Row } from "./settings-parts";
 import { Button, Segmented } from "./ui";
 import "./team-settings.css";
 
-// Settings → Contacts (convex/a2a.ts): the Pembles you are connected to, what each may ask yours, the requests going each way, and
+// Settings → Contacts (convex/a2a.ts): the AI employees you are connected to, what each may ask yours, the requests going each way, and
 // the questions asked and answered.
 
 const WHEN = (t: number) => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
 const LEVEL_DETAIL: Record<Level, string> = {
   ask: "Every answer comes to you first.",
-  auto: "Your Pemble answers by itself.",
+  auto: "Your AI employee answers by itself.",
   off: "They can't ask this.",
 };
 const TASK_DETAIL: Record<TaskLevel, string> = {
@@ -103,7 +103,7 @@ function ContactsBody() {
   async function remove(c: Contact) {
     const ok = await askConfirm({
       title: `Remove ${c.name}?`,
-      body: `You and ${c.name} stop asking each other's Pembles. A question still waiting between you is closed.`,
+      body: `You and ${c.name} stop asking each other's AI employees. A question still waiting between you is closed.`,
       confirmLabel: "Remove",
       danger: true,
     });
@@ -113,16 +113,16 @@ function ContactsBody() {
   return (
     <>
       <p className="lead settings-lead">
-        Connect your Pemble to other people's. Ask someone's Pemble something and it answers from what that person
+        Connect your AI employee to other people's. Ask someone's AI employee something and it answers from what that person
         knows, after they say yes. Your own things stay yours: they only get what you approve.
       </p>
       <ContactRequestCards requests={pending.requests} />
       <TeamOfferCards offers={teamOffers ?? []} />
       <HandoffCards handoffs={handoffs ?? []} onNote={setNote} />
-      <AnswerCards questions={pending.questions} agent="your Pemble" />
+      <AnswerCards questions={pending.questions} agent="your AI employee" />
       <Group
         title="Connected"
-        foot={connected.length === 0 ? undefined : "Choose what each person's Pemble can ask yours."}
+        foot={connected.length === 0 ? undefined : "Choose what each person's AI employee can ask yours."}
       >
         {connected.length === 0 && <p className="empty">No one yet.</p>}
         {connected.map((c) => (
@@ -163,7 +163,7 @@ function ContactsBody() {
               <Row
                 stacked
                 label="Tasks"
-                detail={`Jobs ${c.name.split(" ")[0]}'s Pemble hands yours. ${TASK_DETAIL[c.permissions?.tasks ?? "ask"]}`}
+                detail={`Jobs ${c.name.split(" ")[0]}'s AI employee hands yours. ${TASK_DETAIL[c.permissions?.tasks ?? "ask"]}`}
               >
                 <Segmented
                   id={`perm-${c._id}-tasks`}
@@ -189,7 +189,7 @@ function ContactsBody() {
           </div>
         ))}
       </Group>
-      <Group title="Ask to connect" foot="They see your request in Pemblo and choose. You'll see it here once they do.">
+      <Group title="Ask to connect" foot="They see your request in Kaoly and choose. You'll see it here once they do.">
         <form className="email-form team-invite" onSubmit={request} aria-label="Ask to connect">
           <input
             aria-label="Email"
@@ -249,7 +249,7 @@ const ASKED_OUTCOME: Record<Asked["status"], string> = {
 };
 const RECEIVED_OUTCOME: Record<Received["status"], string> = {
   offered: "Waiting for you to start it",
-  running: "Your Pemble is on it",
+  running: "Your AI employee is on it",
   drafting: "Writing a draft",
   needs_approval: "Waiting for you",
   delivered: "Answered",

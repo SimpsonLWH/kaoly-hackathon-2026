@@ -30,7 +30,7 @@ const WAITING: ApprovalCardData[] = [
   card(
     "dr-aerolume",
     "Pay £138 to Aerolume",
-    "London to Lisbon, 12 to 15 Nov. You asked Pemblo to book it and pay with the saved card.",
+    "London to Lisbon, 12 to 15 Nov. You asked Kaoly to book it and pay with the saved card.",
     [
       field("merchant", "Aerolume"),
       field("route", "London ⇄ Lisbon, 12–15 Nov"),
@@ -71,7 +71,7 @@ const SEED_DECIDED: DecidedApproval[] = [
   },
 ];
 
-// The notifications on the Inbox: what Pemblo did for you since you last looked.
+// The notifications on the Inbox: what Kaoly did for you since you last looked.
 const NOTICES: InboxRow[] = [
   {
     id: "notice-lisbon",

@@ -24,7 +24,7 @@ export const MAIL_CLIENT_LABEL: Record<MailClient, string> = {
 /** The sign-off with the names filled in, as the email will read. */
 export function signOffLine(template: string, names: { agent: string; owner: string | null }): string {
   const owner = names.owner?.trim();
-  // With no name to put in front, "{owner}'s" reads as "your" ("your Pemble") rather than as a stray "'s".
+  // With no name to put in front, "{owner}'s" reads as "your" ("your AI employee") rather than as a stray "'s".
   const line = owner ? template : template.replaceAll("{owner}'s", "your");
   return line
     .replaceAll("{agent}", names.agent)
@@ -32,7 +32,7 @@ export function signOffLine(template: string, names: { agent: string; owner: str
     .trim();
 }
 
-/** The line as someone typed it, back to the stored form: the Pemble's name and yours become the tokens again. */
+/** The line as someone typed it, back to the stored form: the AI employee's name and yours become the tokens again. */
 export function signOffTemplate(text: string, names: { agent: string; owner: string | null }): string {
   const owner = names.owner?.trim();
   let out = text;

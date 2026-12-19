@@ -105,7 +105,7 @@ export function RecordingPage({ id }: { id: string }) {
         recorder.current.start(5_000);
       }
     } catch {
-      setProblem("Pemblo can't use the microphone here. Check the browser's permission, then try again.");
+      setProblem("Kaoly can't use the microphone here. Check the browser's permission, then try again.");
       return;
     }
     const Ctor = speechCtor();

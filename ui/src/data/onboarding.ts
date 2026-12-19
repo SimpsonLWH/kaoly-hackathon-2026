@@ -28,7 +28,7 @@ export function useSetupActions() {
     setName: async (name: string) => {
       await setName({ name });
     },
-    // How the person heard of Pemblo (ON-18): one word from the list, with their own words only for "other".
+    // How the person heard of Kaoly (ON-18): one word from the list, with their own words only for "other".
     answerSurvey: async (answer: string, other?: string) => {
       await survey(other ? { answer, other } : { answer });
     },

@@ -105,7 +105,7 @@ export const QUERIES: Record<string, Answer> = {
   // Invites.
   "referrals:overview": () => ({
     enabled: true,
-    link: "https://pemblo.com/i/ash-7KQ2",
+    link: "https://kaoly-brevane.vercel.app/i/ash-7KQ2",
     counts: { invited: 4, sent: 1, signedUp: 2, active: 1 },
     people: [
       { who: "lena.k@gmail.com", state: "active", via: "invite", at: ago(21) },
@@ -182,7 +182,7 @@ export const QUERIES: Record<string, Answer> = {
       title: "Sent an email",
       authorisedBy: "Trusted: Northgate team",
       lists: ["Northgate team"],
-      touched: [TEAMMATES[1]?.email ?? "rowan@northgate.studio"],
+      touched: [TEAMMATES[1]?.email ?? "rowan@brevane.fr"],
       about: "Notes from Tuesday's call",
       status: "done",
       undoable: false,
@@ -227,7 +227,7 @@ export const QUERIES: Record<string, Answer> = {
     {
       name: "Northgate team",
       addresses: TEAMMATES.filter((t) => t.userId !== OWNER._id).map((t) => t.email),
-      domains: ["northgate.studio"],
+      domains: ["brevane.fr"],
       agentKeys: [],
       mode: "skip",
       updatedAt: ago(12),
@@ -253,7 +253,7 @@ export const QUERIES: Record<string, Answer> = {
   // Scheduling.
   "calendarPrefs:list": () => [
     { connection: WORK_ACCOUNT, calendarId: OWNER.email, name: "Ash Thapa", primary: true, on: true },
-    { connection: WORK_ACCOUNT, calendarId: "team@northgate.studio", name: "Northgate team", primary: false, on: true },
+    { connection: WORK_ACCOUNT, calendarId: "team@brevane.fr", name: "Northgate team", primary: false, on: true },
     { connection: HOME_ACCOUNT, calendarId: "ash.thapa@gmail.com", name: "Personal", primary: true, on: true },
     { connection: HOME_ACCOUNT, calendarId: "family@group.calendar.google.com", name: "Family", primary: false, on: false },
   ],

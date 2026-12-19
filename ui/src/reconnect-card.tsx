@@ -13,7 +13,7 @@ const PROVIDER_NAME: Record<string, string> = { google: "Google", slack: "Slack"
 
 export function reconnectWords(provider: string): string {
   const name = PROVIDER_NAME[provider] ?? "The account";
-  return `${name} stopped letting Pemblo in. Reconnect to carry on.`;
+  return `${name} stopped letting Kaoly in. Reconnect to carry on.`;
 }
 
 export function ThreadReconnects({ agent, threadId }: { agent: string; threadId: string }) {

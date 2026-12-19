@@ -86,14 +86,14 @@ const TOP: Item[] = [
   { id: "privacy", label: "Privacy", icon: "shield" },
   { id: "team", label: "Team", icon: "briefcase" },
   { id: "invite", label: "Invite", icon: "user" },
-  { id: "shared", label: "What Pemble shared", icon: "lock" },
+  { id: "shared", label: "What AI employee shared", icon: "lock" },
 ];
 const MORE: Item[] = [
   { id: "contacts", label: "Contacts", icon: "link" },
   { id: "trusted-contacts", label: "People you trust", icon: "user" },
   { id: "scheduling", label: "Scheduling", icon: "calendar" },
   { id: "credentials", label: "Credentials", icon: "doc" },
-  { id: "agent", label: "Your Pemble", icon: "bulb" },
+  { id: "agent", label: "Your AI employee", icon: "bulb" },
   { id: "delete-account", label: "Delete account", icon: "trash" },
 ];
 
@@ -126,7 +126,7 @@ function live(id: SectionId): boolean {
     case "contacts":
       return enabled("contacts") && contactsOn();
     case "trusted-contacts":
-      // Your Pemble holds the same table once that page is on.
+      // Your AI employee holds the same table once that page is on.
       return enabled("trusted-lists") && !enabled("can-do");
     case "privacy":
       return enabled("account-export") || enabled("consent-choices") || enabled("clear-data");
@@ -134,7 +134,7 @@ function live(id: SectionId): boolean {
       return enabled("email-settings");
     case "scheduling":
       return enabled("scheduling");
-    // Your Pemble: its name and picture, with what it can do under them. Hidden until that page is on.
+    // Your AI employee: its name and picture, with what it can do under them. Hidden until that page is on.
     case "agent":
       return enabled("can-do");
     case "credentials":
@@ -159,7 +159,7 @@ function firstLive(): SectionId {
 
 function resolve(name: string | undefined): SectionId {
   const id = name && PAGE_IDS.has(name) ? (name as SectionId) : name ? ALIAS[name] : undefined;
-  // The old Permissions and trusted addresses open Your Pemble when that page has taken their place.
+  // The old Permissions and trusted addresses open Your AI employee when that page has taken their place.
   if ((id === "permissions" || id === "trusted-contacts") && !live(id) && live("agent")) return "agent";
   return id && live(id) ? id : firstLive();
 }
@@ -178,37 +178,37 @@ function sectionFor(route?: SettingsSection): SectionId {
 const THEME_LABEL: Record<Theme, string> = { system: "System", light: "Light", dark: "Dark" };
 
 const HEAD: Record<SectionId, { title: string; lede?: string }> = {
-  general: { title: "General", lede: "General preferences for your Pemble." },
+  general: { title: "General", lede: "General preferences for your AI employee." },
   "connected-accounts": {
     title: "Connected accounts",
-    lede: "Choose what Pemblo can use from each Google account.",
+    lede: "Choose what Kaoly can use from each Google account.",
   },
-  email: { title: "Email", lede: "How your Pemble drafts emails for you, and how it signs them." },
+  email: { title: "Email", lede: "How your AI employee drafts emails for you, and how it signs them." },
   notifications: { title: "Notifications", lede: "Choose what you hear about, and where it's delivered." },
   privacy: { title: "Privacy", lede: "Your data, your choices, and a fresh start." },
   "trusted-contacts": {
     title: "People you trust",
     lede: "People here are trusted in group threads. Add the people you work with most.",
   },
-  scheduling: { title: "Scheduling", lede: "Set how your Pemble reads your calendar and books time for you." },
+  scheduling: { title: "Scheduling", lede: "Set how your AI employee reads your calendar and books time for you." },
   credentials: {
     title: "Credentials",
-    lede: "Saved sign-ins and API keys your Pemble can use. Keys are never shown back to it.",
+    lede: "Saved sign-ins and API keys your AI employee can use. Keys are never shown back to it.",
   },
-  invite: { title: "Invite", lede: "Bring a friend to Pemblo." },
+  invite: { title: "Invite", lede: "Bring a friend to Kaoly." },
   "delete-account": {
     title: "Delete account",
-    lede: "Erase your account and everything your Pemble holds about you.",
+    lede: "Erase your account and everything your AI employee holds about you.",
   },
-  agent: { title: "Your Pemble" },
-  reach: { title: "Apps", lede: "Other ways to reach your Pemble." },
-  appearance: { title: "Theme", lede: "How Pemblo looks on this browser." },
+  agent: { title: "Your AI employee" },
+  reach: { title: "Apps", lede: "Other ways to reach your AI employee." },
+  appearance: { title: "Theme", lede: "How Kaoly looks on this browser." },
   team: { title: "Team" },
   contacts: {
     title: "Contacts",
-    lede: "The people whose Pembles can ask yours, and the ones yours can ask.",
+    lede: "The people whose AI employees can ask yours, and the ones yours can ask.",
   },
-  shared: { title: "What your Pemble shared" },
+  shared: { title: "What your AI employee shared" },
   permissions: {
     title: "Permissions",
     lede: "Anything that sends or posts waits for your Go, unless you allow it here. Revoke puts it back to asking.",
@@ -247,14 +247,14 @@ export function Settings(props: {
 }
 
 const MANAGE: { id: SectionId; title: string; detail: string }[] = [
-  { id: "agent", title: "Your Pemble", detail: "Its name, picture, and what it can do." },
+  { id: "agent", title: "Your AI employee", detail: "Its name, picture, and what it can do." },
   { id: "trusted-contacts", title: "People you trust", detail: "Trusted in group threads." },
-  { id: "scheduling", title: "Scheduling", detail: "How your Pemble reads your calendar and books time." },
+  { id: "scheduling", title: "Scheduling", detail: "How your AI employee reads your calendar and books time." },
   { id: "credentials", title: "Credentials", detail: "Saved sign-ins and API keys." },
 ];
 
 function SettingsOverviewPage() {
-  // Only the older approval default (Your Pemble's page off) still reads the old settings document; every other card is live.
+  // Only the older approval default (Your AI employee's page off) still reads the old settings document; every other card is live.
   const state = useSettings(!enabled("can-do"));
   const manage: ManageRow[] = MANAGE.filter((m) => live(m.id)).map((m) => ({
     ...m,
@@ -613,7 +613,7 @@ function GeneralSettings({ state }: { state: SettingsState }) {
 // The agent's name for the copy that names it; "your agent" until it loads (or if it can't).
 function useAgentName(): string {
   const look = useAgentLook();
-  return look.named ? look.name : "your Pemble";
+  return look.named ? look.name : "your AI employee";
 }
 
 function PermissionSettings({ state }: { state: SettingsState }) {

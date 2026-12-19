@@ -427,7 +427,7 @@ function McpServers() {
           </Button>
         )}
       </div>
-      <p className="powers-help">Each one gives your Pemble more tools. Up to 10.</p>
+      <p className="powers-help">Each one gives your AI employee more tools. Up to 10.</p>
       {adding && (
         <form
           className="powers-card powers-form"
@@ -465,7 +465,7 @@ function McpServers() {
       {!list.data && !list.error && <p className="empty">Loading…</p>}
       {list.data && servers.length === 0 && !adding && (
         <Empty
-          line="None yet. Add one to give your Pemble more tools."
+          line="None yet. Add one to give your AI employee more tools."
           action="Add one"
           onAction={() => setAdding(true)}
         />

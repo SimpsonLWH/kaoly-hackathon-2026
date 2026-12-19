@@ -1,4 +1,4 @@
-// Mock data for the landing page: Ash Thapa, a student who works part-time, and Pip, her Pemble. Nothing here is fetched or real.
+// Mock data for the landing page: Ash Thapa, a student who works part-time, and Pip, her AI employee. Nothing here is fetched or real.
 // The shapes match the app's own types, so the real components render them as they render live data.
 
 import type { ApprovalCardData } from "./data/approvals";

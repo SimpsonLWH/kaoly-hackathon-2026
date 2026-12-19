@@ -5,7 +5,7 @@ import { type ProfileField, shownSuggestion, shownValue } from "./profile-model"
 import { cityOnly, maskLast4, type Shape } from "./you-groups";
 import type { YouViewProps } from "./you-page";
 
-/** One fact: its value, a quiet "Not sure" when your Pemble is unsure, and a quiet line when newer mail disagrees. */
+/** One fact: its value, a quiet "Not sure" when your AI employee is unsure, and a quiet line when newer mail disagrees. */
 export function Fact({
   section,
   f,
@@ -146,7 +146,7 @@ export function Fact({
   );
 }
 
-/** A fact the profile does not have: never a blank row; say so quietly, and you can tell your Pemble in the chat above. */
+/** A fact the profile does not have: never a blank row; say so quietly, and you can tell your AI employee in the chat above. */
 export function MissingFact({ label }: { label: string; kind?: "find" | "tell" }) {
   return (
     <div className="you-fact">

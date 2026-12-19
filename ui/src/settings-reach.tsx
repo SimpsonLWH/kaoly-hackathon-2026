@@ -27,12 +27,12 @@ export function ReachSection() {
     <>
       <Group
         title="Email"
-        foot="Your Pemble has its own address. Mail you send to it starts work. Mail from others that copies it becomes a draft for you to send."
+        foot="Your AI employee has its own address. Mail you send to it starts work. Mail from others that copies it becomes a draft for you to send."
       >
         <Info label={status.email.address ?? "Not set up yet"} detail={emailDetail(status.email.enabled)} />
       </Group>
 
-      <Group title="Text Messaging" foot="Text your Pemble from your phone and get the same answers as here.">
+      <Group title="Text Messaging" foot="Text your AI employee from your phone and get the same answers as here.">
         <Info label="Not set up yet" detail="Texting isn't available yet." />
       </Group>
     </>

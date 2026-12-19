@@ -41,7 +41,7 @@ export interface TeamDetails {
   name: string;
   role: TeamRole;
   abilities: string[];
-  /** Whether a teammate who joins is linked to everyone else's Pemble (on unless switched off). */
+  /** Whether a teammate who joins is linked to everyone else's AI employee (on unless switched off). */
   autoConnect?: boolean;
   memberCount: number;
   maxMembers: number;
@@ -56,7 +56,7 @@ export interface TeamMember {
   email: string | null;
   role: TeamRole;
   joinedAt: number | null;
-  /** The member's Pemble as their own app shows it: its picture (character id) and the name they gave it. */
+  /** The member's AI employee as their own app shows it: its picture (character id) and the name they gave it. */
   pemble?: { character: string; name: string | null };
 }
 
@@ -186,9 +186,9 @@ export interface ActivityItem {
   at: number;
   actorName: string | null;
   targetName: string | null;
-  /** The audit view carries it; the team's feed only on a Pemble change (the Pemble's name). */
+  /** The audit view carries it; the team's feed only on an AI employee change (the AI employee's name). */
   detail?: string | null;
-  /** On a Pemble change: the Pemble's picture (character id). */
+  /** On an AI employee change: the AI employee's picture (character id). */
   character?: string | null;
 }
 
@@ -418,7 +418,7 @@ export interface SharingSettings {
   myLevel: SharingLevel | null;
 }
 
-/** How much this person's Pemble tells teammates' Pembles without asking, for one team (convex/sharing.ts). Nothing while loading or when off. */
+/** How much this person's AI employee tells teammates' AI employees without asking, for one team (convex/sharing.ts). Nothing while loading or when off. */
 export function useSharingSettings(teamId: Id<"teams">): SharingSettings | undefined {
   const r = useTeamsQuery(api.sharing.settings, { teamId }) as SharingSettings | undefined;
   return r ? { teamLevel: r.teamLevel, myLevel: r.myLevel } : undefined;
@@ -601,7 +601,7 @@ export function useTeamSettingsActions() {
   );
 }
 
-// ---- Linking teammates' Pembles (convex/teamsLinks.ts, not on main yet: called by name) ----
+// ---- Linking teammates' AI employees (convex/teamsLinks.ts, not on main yet: called by name) ----
 
 const setAutoConnectRef = makeFunctionReference<"mutation", { teamId: Id<"teams">; on: boolean }, null>(
   "teamsLinks:setAutoConnect",

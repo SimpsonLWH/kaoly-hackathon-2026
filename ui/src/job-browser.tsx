@@ -220,7 +220,7 @@ export function ControlSheet({
         <div className="control-banner">
           <div>
             <p className="control-title">You have the wheel</p>
-            <p className="card-detail">Close this window to give the browser back to your Pemble.</p>
+            <p className="card-detail">Close this window to give the browser back to your AI employee.</p>
           </div>
           <Button kind="primary" onClick={onHandBack}>
             Give back

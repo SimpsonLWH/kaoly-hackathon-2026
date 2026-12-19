@@ -19,7 +19,7 @@ import { docIdFrom, guestLink } from "./guest-doc-model";
 import { errorText, Group, RemoveButton } from "./settings-parts";
 import { Button, Segmented } from "./ui";
 
-// Settings → Shared documents (convex/docSharing.ts): share one Google Doc with people or by a secret link, and ask your Pemble
+// Settings → Shared documents (convex/docSharing.ts): share one Google Doc with people or by a secret link, and ask your AI employee
 // about a document someone shared with you. Shared documents are read live, so removing someone stops them at once.
 
 type Actions = ReturnType<typeof useDocActions>;
@@ -263,7 +263,7 @@ function YourDocs({ actions }: { actions: Actions }) {
   return (
     <Group
       title="Your shared documents"
-      foot="Paste the link to a Google Doc. People you share it with can ask their Pemble about it. It's read from Google each time, so changes you make show up and removing someone stops them at once."
+      foot="Paste the link to a Google Doc. People you share it with can ask their AI employee about it. It's read from Google each time, so changes you make show up and removing someone stops them at once."
     >
       {docs.length === 0 && <p className="empty">You haven't shared a document yet.</p>}
       {docs.map((d) => (

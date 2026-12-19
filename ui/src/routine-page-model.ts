@@ -89,7 +89,7 @@ export function triggerWords(trigger: TriggerView): string {
     case "webhook":
       return "When another app sends it a message";
     case "email_to_agent":
-      return "When you email your Pemble";
+      return "When you email your AI employee";
     default:
       return "When it is started";
   }

@@ -5,7 +5,7 @@ import { useStore } from "./store";
 import { AgentLogo } from "./ui";
 import "./sign-in.css";
 
-// Pemblo can be invite-only: an email that isn't on the list is refused. A signed-in call then fails with the fixed code
+// Kaoly can be invite-only: an email that isn't on the list is refused. A signed-in call then fails with the fixed code
 // "InviteOnly", and a sign-in for an unlisted email just doesn't come back signed in. Either way the person is told plainly
 // what to do, and can sign out.
 
@@ -15,7 +15,7 @@ export function InviteOnlyScreen({ email, onSignOut }: { email?: string | null; 
       <section className="si-card" aria-labelledby="invite-title" role="alert">
         <div className="si-logo">
           <AgentLogo size={28} />
-          <span className="si-wordmark">Pemblo</span>
+          <span className="si-wordmark">Kaoly</span>
         </div>
         <h1 id="invite-title" className="si-title">
           You're not on the list yet
@@ -41,7 +41,7 @@ export function SessionEndedScreen({ onSignOut }: { onSignOut: () => unknown }) 
       <section className="si-card" aria-labelledby="ended-title" role="alert">
         <div className="si-logo">
           <AgentLogo size={28} />
-          <span className="si-wordmark">Pemblo</span>
+          <span className="si-wordmark">Kaoly</span>
         </div>
         <h1 id="ended-title" className="si-title">
           Please sign in again

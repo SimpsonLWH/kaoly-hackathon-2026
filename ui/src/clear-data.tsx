@@ -5,7 +5,7 @@ import { askConfirm } from "./dialogs";
 import { Group, Row } from "./settings-parts";
 import { Button } from "./ui";
 
-// Privacy: clear my data (docs/specs/account-data.md section 6; parity C:users "clear my data"). Erases what Pemblo holds about you and keeps
+// Privacy: clear my data (docs/specs/account-data.md section 6; parity C:users "clear my data"). Erases what Kaoly holds about you and keeps
 // the account. Nothing happens until the owner types their email AND says yes in the last dialog; the server checks the email again.
 
 const day = (t: number) =>
@@ -54,7 +54,7 @@ export function ClearData() {
   if (started) {
     return (
       <Group title="Clearing your data">
-        <p className="empty">You're signed out while Pemblo clears your data. Sign in again in a few minutes.</p>
+        <p className="empty">You're signed out while Kaoly clears your data. Sign in again in a few minutes.</p>
       </Group>
     );
   }
@@ -67,8 +67,8 @@ export function ClearData() {
             label={`Cleared on ${day(status.finishedAt)}`}
             detail={
               rebuilt
-                ? "Pemblo is learning about you again."
-                : "Pemblo starts fresh. It learns about you again only when you ask."
+                ? "Kaoly is learning about you again."
+                : "Kaoly starts fresh. It learns about you again only when you ask."
             }
           >
             {!rebuilt && (
@@ -90,7 +90,7 @@ export function ClearData() {
       >
         <Row
           label="What goes"
-          detail="Your chats, memory, routines, files and saved logins are erased, and Pemblo starts fresh."
+          detail="Your chats, memory, routines, files and saved logins are erased, and Kaoly starts fresh."
         >
           {null}
         </Row>

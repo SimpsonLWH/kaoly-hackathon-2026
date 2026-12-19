@@ -223,7 +223,7 @@ export function DraftsScene({ reduce }: { reduce: boolean }) {
 
 // --- Trust ------------------------------------------------------------------------------------------------------------------
 
-// The four actions Ash's Pemble can take. Pay always asks: its row has no "Always allow" to give.
+// The four actions Ash's AI employee can take. Pay always asks: its row has no "Always allow" to give.
 const TRUST_TOOLS: Array<{ tool: string; title: string; canAlwaysAllow: boolean }> = [
   { tool: "send", title: "send an email", canAlwaysAllow: true },
   { tool: "event", title: "book a calendar event", canAlwaysAllow: true },
@@ -233,10 +233,10 @@ const TRUST_TOOLS: Array<{ tool: string; title: string; canAlwaysAllow: boolean 
 // Each allowed row flips at its own point in the scroll, in the order listed. Pay never flips.
 const TRUST_FLIP_AT = [0.12, 0.24, 0.36];
 const TRUST_LINES: ReadonlyArray<readonly [string, string, [number, number]]> = [
-  ["You set the limits.", "Choose what your Pemble can read and do, app by app.", [0.44, 0.52]],
+  ["You set the limits.", "Choose what your AI employee can read and do, app by app.", [0.44, 0.52]],
   ["Nothing goes out without you.", "Every email, invite and purchase waits for your yes.", [0.52, 0.6]],
-  ["Hand over more as you go.", "As your days change, give your Pemble more or take it back.", [0.6, 0.68]],
-  ["See everything it did.", "A full log of what your Pemble read and did.", [0.68, 0.76]],
+  ["Hand over more as you go.", "As your days change, give your AI employee more or take it back.", [0.6, 0.68]],
+  ["See everything it did.", "A full log of what your AI employee read and did.", [0.68, 0.76]],
 ];
 
 const TRUST_APP: Record<string, BrandName | "card"> = {
@@ -270,10 +270,10 @@ export function TrustScene({ reduce }: { reduce: boolean }) {
     <section
       ref={ref}
       className={reduce ? "lp-section lp-b-trust" : "lp-scene lp-b-trust"}
-      aria-label="You decide how much your Pemble does"
+      aria-label="You decide how much your AI employee does"
     >
       <div className="lp-b-stage">
-        <h2 className="lp-h2">You decide how much your Pemble does.</h2>
+        <h2 className="lp-h2">You decide how much your AI employee does.</h2>
         <div className="lp-b-column">
           <ToolPermissionsView
             rows={rows}

@@ -1,4 +1,4 @@
-// "Your Pemble remembers": one scripted chat with Hana, in the app's real thread view, beside Your story, the memory it writes as
+// "Your AI employee remembers": one scripted chat with Hana, in the app's real thread view, beside Your story, the memory it writes as
 // the chat plays. The chat shows three things in turn: it connects the dots (a shift it found), it learns from a correction (short
 // replies to Hana), and it shows where it learned something (the two sources of the shift, with dates). The composer is inert:
 // this is a demo, so a visitor can't type or get an error. The run starts when the section is in view, through the shared scene
@@ -206,7 +206,7 @@ export function PembleMemory({ reduce }: { reduce: boolean }) {
       <div className="lpm-stick">
         <div className="lpm-inner">
           <h2 id="lpm-title" className="lpm-h2">
-            Your Pemble remembers, and shows you where from.
+            Your AI employee remembers, and shows you where from.
           </h2>
 
           <div className="lpm-stage">

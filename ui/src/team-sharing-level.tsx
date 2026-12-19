@@ -4,7 +4,7 @@ import { type SharingLevel, useSharingActions, useSharingSettings, useSharingSug
 import { errorText, Group, Row } from "./settings-parts";
 import { Button, Segmented } from "./ui";
 
-// How much your Pemble tells teammates' Pembles without asking, and the suggestions about what to share (convex/sharing.ts,
+// How much your AI employee tells teammates' AI employees without asking, and the suggestions about what to share (convex/sharing.ts,
 // convex/sharingRecommendations.ts). The team has one setting, changed by people who manage it; each person may be stricter for themselves,
 // never looser. Nothing shows while it loads or when it isn't switched on for this person.
 
@@ -13,7 +13,7 @@ const LABEL: Record<SharingLevel, string> = { open: "Open", normal: "Normal", as
 const DETAIL: Record<SharingLevel, string> = {
   open: "Work information is shared without asking.",
   normal: "Ordinary Work information is shared without asking.",
-  ask_first: "Your Pemble asks you before it shares anything.",
+  ask_first: "Your AI employee asks you before it shares anything.",
 };
 const FOOT = "Personal things and anything you've kept private are never shared, whatever you pick.";
 const FOLLOW = "team" as const;
@@ -42,7 +42,7 @@ export function SharingLevelGroup(props: { teamId: Id<"teams">; canManage: boole
   const myLevel = settings.myLevel && ORDER.indexOf(settings.myLevel) > floor ? settings.myLevel : null;
   const mineValue = myLevel ?? FOLLOW;
   return (
-    <Group title="What your Pemble shares" foot={problem ?? FOOT}>
+    <Group title="What your AI employee shares" foot={problem ?? FOOT}>
       <Row label="Team setting" detail={DETAIL[settings.teamLevel]} stacked>
         {props.canManage ? (
           <Segmented
@@ -74,7 +74,7 @@ export function SharingLevelGroup(props: { teamId: Id<"teams">; canManage: boole
   );
 }
 
-// What Pemble thinks might be worth sharing or asking. Saying "Got it" only hides the line; sharing or asking still goes through its own
+// What AI employee thinks might be worth sharing or asking. Saying "Got it" only hides the line; sharing or asking still goes through its own
 // card with your yes.
 export function SharingSuggestionsGroup() {
   const { list, dismiss } = useSharingSuggestions();

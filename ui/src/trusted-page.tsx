@@ -7,7 +7,7 @@ import type { Suggestion, TrustedList } from "./trusted-model";
 import { TrustedTable } from "./trusted-table";
 import "./trusted-page.css";
 
-// People you trust: one table of the people and companies your Pemble may count as trusted, with the groups it found that you can
+// People you trust: one table of the people and companies your AI employee may count as trusted, with the groups it found that you can
 // trust in one tap. Adding is one box; removing asks first.
 
 export function TrustedPage() {
@@ -60,7 +60,7 @@ export interface TrustedViewProps {
   /** A real name for an address, in lower case, when one is known; the row shows it instead of the address's handle. */
   names?: Record<string, string>;
   onType: (typed: string) => void;
-  /** Lets your Pemble write to a group without waiting for your Go. */
+  /** Lets your AI employee write to a group without waiting for your Go. */
   onTrustGroup: (l: TrustedList) => Promise<unknown>;
   /** A group whose rows are lit for a moment. */
   flashGroup?: string;

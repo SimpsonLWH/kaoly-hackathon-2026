@@ -70,7 +70,7 @@ export function SettingsOverview(props: {
 }) {
   const { state } = props;
   const look = useAgentLook();
-  const agent = look.named ? look.name : "your Pemble";
+  const agent = look.named ? look.name : "your AI employee";
   const doc = state.doc;
   return (
     <div className="so-page">
@@ -82,7 +82,7 @@ export function SettingsOverview(props: {
         <GeneralCard agent={agent} />
         <PermissionsCard state={state} agent={agent} />
         {props.showDelete && (
-          <Card title="Delete account" lede="Erase your account and everything your Pemble holds about you.">
+          <Card title="Delete account" lede="Erase your account and everything your AI employee holds about you.">
             <button
               type="button"
               className="so-button so-button-danger"
@@ -154,7 +154,7 @@ export const LANGUAGE_OPTIONS: { value: string; label: string }[] = [
 
 export const TEAM_TAB_NOTE = "The Team tab is always shown while you're a member of a team.";
 
-// General, on the server: the time zone (users.setTimezone), the language the Pemble replies in (users.setLanguage) and whether the
+// General, on the server: the time zone (users.setTimezone), the language the AI employee replies in (users.setLanguage) and whether the
 // rail shows Team while you are on no team (users.setShowTeamTab). Show Team tab is offered only where teams are on for you.
 function GeneralCard({ agent }: { agent: string }) {
   const { zone, problem, change } = useTimeZoneSetting();
@@ -164,7 +164,7 @@ function GeneralCard({ agent }: { agent: string }) {
   const onATeam = (teams?.teams.length ?? 0) > 0;
   const device = deviceZone();
   return (
-    <Card title="General" lede="General preferences for your Pemble.">
+    <Card title="General" lede="General preferences for your AI employee.">
       {zone === undefined ? (
         <p className="so-sub">Loading…</p>
       ) : (
@@ -270,7 +270,7 @@ function LiveApprovals({ agent }: { agent: string }) {
       <div className="so-rows">
         <Row
           label="Approval default"
-          // Ours applies only to the threads the Pemble starts for you (convex/lib/approvalDefaults.ts, ownThreads); group threads have
+          // Ours applies only to the threads the AI employee starts for you (convex/lib/approvalDefaults.ts, ownThreads); group threads have
           // their own rows below, so the reference's "approval safeguard in group threads" would not be true here.
           detail={`Used for threads with just you and ${agent} that ${agent} starts for you.`}
         >

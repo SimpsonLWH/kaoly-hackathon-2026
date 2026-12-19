@@ -140,7 +140,7 @@ export interface SearchResults {
   items: { id: string; kind: LibraryKind; title: string; snippet: string; threadId?: string }[];
   people: { name: string; slug: string; detail?: string }[];
   pages: { slug: string; title: string; snippet: string }[];
-  /** What Pemblo noted about you that matches: the Content tab, next to the files. */
+  /** What Kaoly noted about you that matches: the Content tab, next to the files. */
   notes: { id: string; snippet: string }[];
   routines: { id: string; name: string }[];
   settings: { title: string }[];

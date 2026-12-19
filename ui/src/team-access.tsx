@@ -30,8 +30,8 @@ const MODE_LABEL: Record<AccountMode, string> = {
   routinesOnly: "Routines",
 };
 const MODE_FOOT: Record<AccountMode, string> = {
-  all: "Everyone on the team can have their Pemble use this account.",
-  restricted: "Only the people you pick can have their Pemble use this account.",
+  all: "Everyone on the team can have their AI employee use this account.",
+  restricted: "Only the people you pick can have their AI employee use this account.",
   routinesOnly: "Only the team's routines use it. Nobody's own chat does.",
 };
 const PROVIDER_NAME: Record<string, string> = { google: "Google", microsoft: "Microsoft" };
@@ -95,7 +95,7 @@ export function TeamAccountsGroup(props: { teamId: Id<"teams">; canManage: boole
   return (
     <Group
       title="Team accounts"
-      foot="Shared accounts belong to the team. Your Pemble uses them on your say-so, and never touches anyone's own accounts."
+      foot="Shared accounts belong to the team. Your AI employee uses them on your say-so, and never touches anyone's own accounts."
     >
       {accounts.map((a) => (
         <AccountBlock

@@ -7,7 +7,7 @@ import { errorText, Group, RemoveButton, Row, Switch } from "./settings-parts";
 import { Button } from "./ui";
 import { useLater } from "./use-later";
 
-// Contacts → Other assistants (convex/a2aHandoff.ts): who may mail your Pemble a request, and the public description of your Pemble.
+// Contacts → Other assistants (convex/a2aHandoff.ts): who may mail your AI employee a request, and the public description of your AI employee.
 
 const cardUrl = (handle: string) => `${CONVEX_URL ? siteUrl(CONVEX_URL) : ""}/.well-known/agent-card/${handle}`;
 
@@ -64,7 +64,7 @@ export function OutsideAssistants() {
   async function turnOnPage() {
     const ok = await askConfirm({
       title: "Show a public page?",
-      body: "Anyone with its link can see your Pemble's name and how to send it a request. It shows nothing about you.",
+      body: "Anyone with its link can see your AI employee's name and how to send it a request. It shows nothing about you.",
       confirmLabel: "Show it",
     });
     if (ok) await run(() => actions.setCard(true));
@@ -93,7 +93,7 @@ export function OutsideAssistants() {
     <>
       <Group
         title="Other assistants"
-        foot="An assistant outside Pemblo can mail yours a request from an address you allow. It waits here for your yes."
+        foot="An assistant outside Kaoly can mail yours a request from an address you allow. It waits here for your yes."
       >
         <Row
           label="Take requests from other assistants"
@@ -138,8 +138,8 @@ export function OutsideAssistants() {
         </form>
       </Group>
       <Group
-        title="Your Pemble's public page"
-        foot="A short public description of your Pemble: its name, and how to send it a request if you take them. It shows nothing about you."
+        title="Your AI employee's public page"
+        foot="A short public description of your AI employee: its name, and how to send it a request if you take them. It shows nothing about you."
       >
         <Row label="Show a public page" detail={settings.cardEnabled ? undefined : "Off until you turn it on."}>
           <Switch

@@ -2,7 +2,7 @@ import type { PageReply } from "./page-talk";
 import { type ProfileField, type ProfileSection, sectionConfirmable, waiting } from "./profile-model";
 import { findFact, GROUPS, isPayment } from "./you-groups";
 
-// What your Pemble says about the You page and what it answers when you talk to it. A change (confirming a fact, correcting it, or
+// What your AI employee says about the You page and what it answers when you talk to it. A change (confirming a fact, correcting it, or
 // forgetting it) waits for your yes. A value is never read out in a reply: only which facts there are.
 
 export interface YouChange {
@@ -16,7 +16,7 @@ export interface YouChange {
 
 const rowOf = (section: string, field: ProfileField) => `${section}/${field.key}`;
 
-/** What I know and what I am unsure of, in your Pemble's voice. */
+/** What I know and what I am unsure of, in your AI employee's voice. */
 export function youSummary(sections: readonly ProfileSection[], first: string | null): string {
   const total = sections.reduce((n, s) => n + s.fields.length, 0);
   if (total === 0) return "I don't know much about you yet. I learn it from your email, and you can tell me too.";

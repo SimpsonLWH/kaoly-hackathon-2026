@@ -45,8 +45,8 @@ interface Teammate {
 }
 
 export const MODES: { value: Mode; label: string; line: string }[] = [
-  { value: "strict", label: "Strict", line: "Pemble answers without reading anyone's memory." },
-  { value: "balanced", label: "Balanced", line: "Pemble reads only what everyone here already shares through a team." },
+  { value: "strict", label: "Strict", line: "AI employee answers without reading anyone's memory." },
+  { value: "balanced", label: "Balanced", line: "AI employee reads only what everyone here already shares through a team." },
   {
     value: "auto",
     label: "Auto",
@@ -121,7 +121,7 @@ export function groupLine(readers: { kind: "user" | "team"; name: string; isYou:
   return teams.length > 0 ? `${who} · ${teams.join(", ")} can see this chat` : `${who} in this chat`;
 }
 
-/** The People section of the thread details card: who is in the chat, adding and leaving, and what Pemble may read. */
+/** The People section of the thread details card: who is in the chat, adding and leaving, and what AI employee may read. */
 export function GroupPanel(props: { threadId: string; view: GroupView }) {
   const { threadId, view } = props;
   const add = useMutation(api.threadMembers.add);
@@ -253,8 +253,8 @@ export function GroupPanel(props: { threadId: string; view: GroupView }) {
 
       {view.mode !== undefined && (
         <>
-          <h3 className="group-title">What Pemble can read here</h3>
-          <div className="group-modes" role="radiogroup" aria-label="What Pemble can read here">
+          <h3 className="group-title">What AI employee can read here</h3>
+          <div className="group-modes" role="radiogroup" aria-label="What AI employee can read here">
             {MODES.map((m) => (
               <button
                 key={m.value}
@@ -281,9 +281,9 @@ export function GroupPanel(props: { threadId: string; view: GroupView }) {
           </div>
           {view.mode === "auto" && !view.isCreator && (
             <div className="group-row">
-              <span>Let my Pemble share ordinary work facts here without asking</span>
+              <span>Let my AI employee share ordinary work facts here without asking</span>
               <Switch
-                label="Let my Pemble share ordinary work facts here without asking"
+                label="Let my AI employee share ordinary work facts here without asking"
                 on={view.autoShare}
                 disabled={busy}
                 onChange={(on) =>

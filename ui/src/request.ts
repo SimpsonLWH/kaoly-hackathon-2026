@@ -3,7 +3,7 @@ import { inviteOnlyLine, isInviteOnly } from "./invite-only-model";
 
 // Plain words for failures, so nothing technical ever reaches the screen.
 
-export const BUSY = "Pemblo is busy. Try again in a moment.";
+export const BUSY = "Kaoly is busy. Try again in a moment.";
 export const OFFLINE = "You're offline. Check your connection.";
 export const PROBLEM = "That didn't work. Try again.";
 

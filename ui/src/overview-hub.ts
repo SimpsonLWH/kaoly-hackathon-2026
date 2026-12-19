@@ -9,7 +9,7 @@ const HUB: ReadonlyArray<{ slug: string; label: string; line: string }> = [
   { slug: "goals", label: "Goals", line: "what you are aiming for" },
   { slug: "projects", label: "Projects", line: "what you are working on now" },
   { slug: "people", label: "People", line: "the people who matter to you" },
-  { slug: "notes", label: "Notes", line: "what your Pemble has been asked to keep" },
+  { slug: "notes", label: "Notes", line: "what your AI employee has been asked to keep" },
 ];
 
 /** The pages the hub points to, only those that exist, each with a short line. */

@@ -139,7 +139,7 @@ const APPS = ["Gmail", "Google Calendar", "Slack", "Notion"].map((name, i) => ({
   status: i < 2 ? "connected" : "available",
   reason: null,
   docsUrl: "https://example.com",
-  description: `${name} for Pemblo.`,
+  description: `${name} for Kaoly.`,
   popular: true,
   app: name.toLowerCase(),
 }));

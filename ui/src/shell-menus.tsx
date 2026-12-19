@@ -422,7 +422,7 @@ export function AccountMenu({
             <Item icon="bug" label="Send Feedback" disabled />
             <Item icon="external" label="Terms of Service" disabled />
             <Item icon="external" label="Privacy Policy" disabled />
-            <p className="menu-caption">These pages aren't published for Pemblo yet.</p>
+            <p className="menu-caption">These pages aren't published for Kaoly yet.</p>
           </SubMenu>
         )}
       </AnimatePresence>
@@ -455,7 +455,7 @@ export function HelpMenu({ anchor, onClose }: { anchor: RefObject<HTMLElement | 
       ) : (
         <>
           <Item icon="bug" label="Send feedback" disabled />
-          <p className="menu-caption">Pemblo doesn't collect feedback yet.</p>
+          <p className="menu-caption">Kaoly doesn't collect feedback yet.</p>
         </>
       )}
     </RailMenu>
@@ -513,7 +513,7 @@ export function ShellDialogs() {
 }
 
 /** What the agent is told, ahead of the person's question, so it answers as Split's help. */
-export const HELP_PREFIX = "I need help with Pemblo: ";
+export const HELP_PREFIX = "I need help with Kaoly: ";
 /** Dialogs enter over 200ms (menus take 150ms). */
 const DIALOG_IN = { ...POP_TRANSITION, duration: 0.2 } as const;
 
@@ -569,7 +569,7 @@ function GetHelpDialog({ agent, onClose }: { agent: string | null; onClose: () =
           Ask for help
         </h2>
         <p className="help-lead">
-          Ask your question below. {agent ?? "Your Pemble"} answers it in a new thread, and checks with you before
+          Ask your question below. {agent ?? "Your AI employee"} answers it in a new thread, and checks with you before
           anything is sent or changed.
         </p>
         <textarea
@@ -590,7 +590,7 @@ function GetHelpDialog({ agent, onClose }: { agent: string | null; onClose: () =
         />
         <div className="help-actions">
           <button type="submit" className="help-primary" disabled={!text.trim() || busy}>
-            {busy ? "Asking…" : `Ask ${agent ?? "my Pemble"}`}
+            {busy ? "Asking…" : `Ask ${agent ?? "my AI employee"}`}
           </button>
         </div>
       </motion.form>

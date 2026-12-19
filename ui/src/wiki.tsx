@@ -141,7 +141,7 @@ function NotesPage() {
       </p>
       {notes && notes.length === 0 && (
         <p className="wiki-body-text">
-          This page collects the notes your Pemble saves about you, sorted into themed groups. Groups will be added as
+          This page collects the notes your AI employee saves about you, sorted into themed groups. Groups will be added as
           notes build up.
         </p>
       )}
@@ -188,7 +188,7 @@ function ParkedList() {
   );
 }
 
-// What your Pemble noticed and wants confirmed before it remembers it: the waiting memory proposals, answered here or anywhere else.
+// What your AI employee noticed and wants confirmed before it remembers it: the waiting memory proposals, answered here or anywhere else.
 function SuggestedList() {
   const cards = useAllApprovals();
   const [busy, setBusy] = useState<string | null>(null);
@@ -250,7 +250,7 @@ function PageView({ slug, pages, onRecent }: { slug: string; pages: WikiPageSumm
   if (page === null)
     // The first page is always there to open, even before anything is learned: that is an empty story, not a missing page.
     return slug === "overview" || pages.some((p) => p.slug === slug) ? (
-      <p className="t-empty">There is nothing on this page yet. It fills in as your Pemble learns about you.</p>
+      <p className="t-empty">There is nothing on this page yet. It fills in as your AI employee learns about you.</p>
     ) : (
       <p className="t-empty">There is no such page.</p>
     );
@@ -280,7 +280,7 @@ function PageView({ slug, pages, onRecent }: { slug: string; pages: WikiPageSumm
       {slug === "notes" && <SuggestedList />}
       <div className="wiki-top">
         <div className="wiki-main">
-          {!written && <p className="t-empty">Nothing written on this page yet. Ask your Pemble to fill it in.</p>}
+          {!written && <p className="t-empty">Nothing written on this page yet. Ask your AI employee to fill it in.</p>}
           {page.sections.map((s) => (
             <SectionView
               key={s.id}
@@ -401,14 +401,14 @@ function Infobox({
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
 const TRUST_LIST = "People I trust";
 
-/** Under a person's card: ask them to join Pemblo (opens a note in the owner's mail, nothing is sent) and trust them. */
+/** Under a person's card: ask them to join Kaoly (opens a note in the owner's mail, nothing is sent) and trust them. */
 function PersonActions({ name, email }: { name: string; email: string }) {
   const address = email.match(EMAIL)?.[0].toLowerCase() ?? "";
   const { lists, save, problem } = useTrustedLists();
   const trusted = !!address && (lists ?? []).some((l) => l.addresses.some((a) => a.toLowerCase() === address));
   if (!address) return null;
   const first = name.split(" ")[0] || name;
-  const note = `Hi ${first},\n\nI use Pemblo to keep on top of my work. Come and try it: https://pemblo.com`;
+  const note = `Hi ${first},\n\nI use Kaoly to keep on top of my work. Come and try it: https://kaoly-brevane.vercel.app`;
   const [adding, setAdding] = useState(false);
   const trust = () => {
     if (adding) return;
@@ -426,9 +426,9 @@ function PersonActions({ name, email }: { name: string; email: string }) {
     <div className="wiki-person-actions">
       <a
         className="wiki-person-invite"
-        href={`mailto:${encodeURIComponent(address).replace(/%40/g, "@")}?subject=${encodeURIComponent("Come and try Pemblo")}&body=${encodeURIComponent(note)}`}
+        href={`mailto:${encodeURIComponent(address).replace(/%40/g, "@")}?subject=${encodeURIComponent("Come and try Kaoly")}&body=${encodeURIComponent(note)}`}
       >
-        Invite to Pemblo
+        Invite to Kaoly
       </a>
       <button type="button" className="wiki-person-trust" disabled={trusted || !lists || adding} onClick={trust}>
         <TIcon name="shield" size={16} />
@@ -486,7 +486,7 @@ function PageFooter({ page, pages }: { page: WikiPage; pages: WikiPageSummary[] 
 }
 
 /** Under the Overview title when the page has no summary of its own. */
-const OVERVIEW_LEDE = "The hub of what your Pemble knows about you.";
+const OVERVIEW_LEDE = "The hub of what your AI employee knows about you.";
 
 /** The Overview's Recent updates card: the newest two dated lines, Show more, and View all updates. */
 export function RecentBox({ onAll }: { onAll: () => void }) {
@@ -630,7 +630,7 @@ function TeamPageBody({ slug, team }: { slug: string; team: TeamPage }) {
       <div className="wiki-top">
         <div className="wiki-main">
           {!written && claims.length === 0 && (
-            <p className="t-empty">Nothing written on this page yet. Ask your Pemble to fill it in.</p>
+            <p className="t-empty">Nothing written on this page yet. Ask your AI employee to fill it in.</p>
           )}
           {problem && (
             <p className="problem" role="alert">
@@ -880,7 +880,7 @@ export function MapPage() {
       )}
       {!graph && !problem && <p className="t-empty">Loading…</p>}
       {layout && layout.nodes.length === 0 && (
-        <p className="t-empty">Nothing on the map yet. It fills in as Pemblo learns about your people and projects.</p>
+        <p className="t-empty">Nothing on the map yet. It fills in as Kaoly learns about your people and projects.</p>
       )}
       {layout && node && (
         <div className="wiki-top">

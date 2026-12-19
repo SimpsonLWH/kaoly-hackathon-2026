@@ -9,8 +9,8 @@ import { useStore } from "./store";
 import { AgentLogo, Segmented } from "./ui";
 import "./email-page.css";
 
-// Email: a sample of an email your Pemble writes, exactly as it will go out, and two controls. Everything else (the sign-off line,
-// plain text or formatting, the picture, who signs when you are copied, which mail app opens) is changed by talking to your Pemble,
+// Email: a sample of an email your AI employee writes, exactly as it will go out, and two controls. Everything else (the sign-off line,
+// plain text or formatting, the picture, who signs when you are copied, which mail app opens) is changed by talking to your AI employee,
 // and the sample shows the result.
 
 const SIGN_OPTIONS: { value: SignWhen; label: string }[] = [
@@ -82,7 +82,7 @@ export function EmailPage() {
   );
 }
 
-/** A real-looking email from your Pemble on a plain white page, ending in the sign-off exactly as your settings send it. */
+/** A real-looking email from your AI employee on a plain white page, ending in the sign-off exactly as your settings send it. */
 function SampleEmail({
   e,
   agent,

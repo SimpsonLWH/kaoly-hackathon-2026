@@ -157,27 +157,14 @@ const PEOPLE = TEAMMATES.map((p, i) => ({
   joinedAt: TEAM.createdAt + i * 3 * DAY,
 }));
 
-const FEED = [
-  { id: "a1", kind: "join_requested", role: null, at: NOW - 2 * HOUR, actorName: "Lena Hart", targetName: null },
-  { id: "a2", kind: "joined", role: null, at: NOW - 3 * DAY, actorName: "Teo Lindqvist", targetName: null },
-  {
-    id: "a3",
-    kind: "role_changed",
-    role: "admin",
-    at: NOW - 6 * DAY,
-    actorName: "Ash Thapa",
-    targetName: "Rowan Diaz",
-  },
-  { id: "a4", kind: "joined", role: null, at: NOW - 9 * DAY, actorName: "Imani Okafor", targetName: null },
-  { id: "a5", kind: "created", role: null, at: TEAM.createdAt, actorName: "Ash Thapa", targetName: null },
-];
+const FEED = [{ id: "a1", kind: "created", role: null, at: TEAM.createdAt, actorName: "Kaoly demo", targetName: null }];
 
 const ASKING = [
   {
     requestId: "request_lena",
     userId: "user_lena",
     name: "Lena Hart",
-    email: "lena@northgate.studio",
+    email: "lena@brevane.fr",
     requestedAt: NOW - 2 * HOUR,
   },
 ];
@@ -231,14 +218,14 @@ const TEAM_CHATS = [
 const ACCOUNTS = [
   {
     connectionId: "connection_studio",
-    accountEmail: "studio@northgate.studio",
+    accountEmail: "studio@brevane.fr",
     mode: "all",
     userIds: [],
     status: "active",
   },
   {
     connectionId: "connection_billing",
-    accountEmail: "billing@northgate.studio",
+    accountEmail: "billing@brevane.fr",
     mode: "restricted",
     userIds: [OWNER._id, "user_teo"],
     status: "active",
@@ -300,11 +287,11 @@ export const QUERIES: Record<string, Answer> = {
     logoUrl: null,
   }),
   "teams:pendingInvites": () => [
-    { inviteId: "invite_mo", email: "mo@northgate.studio", role: "member", expiresAt: NOW + 10 * DAY },
+    { inviteId: "invite_mo", email: "mo@brevane.fr", role: "member", expiresAt: NOW + 10 * DAY },
   ],
   "orgs:mine": () => ({ state: "none" }),
   "teamsJoin:joinable": () => [],
-  "teamsJoin:joinSettings": () => ({ policy: "request", domains: ["northgate.studio"] }),
+  "teamsJoin:joinSettings": () => ({ policy: "request", domains: ["brevane.fr"] }),
   "teamsJoin:listRequests": () => ASKING,
   "teamsJoin:listRequestsAwaitingMyReview": () => ASKING.map((r) => ({ ...r, teamId: TEAM_ID, teamName: TEAM.name })),
   "teamsConnections:listForTeam": () => ACCOUNTS,

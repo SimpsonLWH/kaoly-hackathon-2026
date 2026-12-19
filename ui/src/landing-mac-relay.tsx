@@ -1,4 +1,4 @@
-// Mac to Mac: three Pembles, each at their owner's MacBook, passing requests between the Macs. Pip on Ash's Mac asks Hana's Mac
+// Mac to Mac: three AI employees, each at their owner's MacBook, passing requests between the Macs. Pip on Ash's Mac asks Hana's Mac
 // for the rubric, Hana allows it once, the file comes back, and Dash on Lisa's Mac sends over the lab report example. The cards
 // fly between the Macs on one CSS loop that runs only while the scene is on screen. Reduced motion shows the end state, no cards.
 // It draws the laptops with the crew's MacBook styles, so both scenes share one look.
@@ -36,7 +36,7 @@ const STATIONS: Station[] = [
     side: "left",
     screen: (
       <div className="lr-app lr-ask">
-        <p className="lr-app-h">Ash's Pemble wants Rubric.pdf</p>
+        <p className="lr-app-h">Ash's AI employee wants Rubric.pdf</p>
         <p className="lr-msg">Nothing else is opened.</p>
         <div className="lr-btns">
           <span className="lr-btn">Deny</span>

@@ -56,7 +56,7 @@ export function TeamRoutinesGroup(props: { teamId: Id<"teams">; can: (ability: s
   return (
     <Group
       title="Team routines"
-      foot="A routine here is a starting point. Nothing runs from it. When a person adds it, they get their own copy, switched off, that runs as their own Pemble."
+      foot="A routine here is a starting point. Nothing runs from it. When a person adds it, they get their own copy, switched off, that runs as their own AI employee."
     >
       {routines === undefined && <p className="empty">Loading…</p>}
       {routines?.length === 0 && <p className="empty">No routines yet. Write one the whole team can add.</p>}

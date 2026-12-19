@@ -276,7 +276,7 @@ export function JoinableGroup() {
                 if (t.policy === "open") {
                   const ok = await askConfirm({
                     title: `Join ${t.name}?`,
-                    body: "You'll see what the team knows, and your Pemble will use it when it helps you.",
+                    body: "You'll see what the team knows, and your AI employee will use it when it helps you.",
                     confirmLabel: "Join",
                   });
                   if (!ok) return;
@@ -326,7 +326,7 @@ const ACTIVITY_WORDS: Record<string, Words> = {
   domain_added: (who) => `${who} added a work email domain`,
   team_account_used: (who) => `${who} used a team account`,
   domain_removed: (who) => `${who} removed a work email domain`,
-  pemble_updated: (who, _to, _role, _named, detail) => `${who} updated their Pemble: ${detail || "Pemble"}`,
+  pemble_updated: (who, _to, _role, _named, detail) => `${who} updated their AI employee: ${detail || "AI employee"}`,
 };
 
 export function activityLine(item: ActivityItem): string {

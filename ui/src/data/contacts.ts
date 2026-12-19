@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import type { Id } from "../backend/data-model";
 import { api } from "./backend";
 
-// Pemble-to-Pemble contacts, live (convex/a2a.ts, behind the backend flag a2a.contacts). Every read and write is answered by the
+// AI employee-to-AI employee contacts, live (convex/a2a.ts, behind the backend flag a2a.contacts). Every read and write is answered by the
 // backend for the signed-in person; a refusal reaches the screens as plain words.
 
 export type Category = "availability" | "work" | "general";
@@ -61,7 +61,7 @@ export interface Asked {
   answeredAt?: number;
 }
 
-/** Teammates your Pemble can connect to after you joined a team. */
+/** Teammates your AI employee can connect to after you joined a team. */
 export interface TeamOffer {
   _id: Id<"a2aOffers">;
   teamName: string;
@@ -77,11 +77,11 @@ export const CATEGORIES = Object.keys(CATEGORY_LABEL) as Category[];
 
 export const LEVEL_LABEL: Record<Level, string> = { ask: "Ask me", auto: "Answer", off: "Off" };
 
-/** "Henry's Pemble": the first name, with the possessive. */
+/** "Henry's AI employee": the first name, with the possessive. */
 export function theirPemble(name: string): string {
   const first = name.trim().split(/\s+/)[0];
-  if (!first) return "Their Pemble";
-  return `${first}${first.endsWith("s") ? "'" : "'s"} Pemble`;
+  if (!first) return "Their AI employee";
+  return `${first}${first.endsWith("s") ? "'" : "'s"} AI employee`;
 }
 
 /** Your contacts, in every state. Undefined while loading. */
@@ -100,7 +100,7 @@ export function useContactsWaiting(): number {
   return (pending?.requests.length ?? 0) + (pending?.questions.length ?? 0);
 }
 
-/** Teams you joined whose members' Pembles you haven't connected to yet. Undefined while loading. */
+/** Teams you joined whose members' AI employees you haven't connected to yet. Undefined while loading. */
 export function useTeamOffers(): TeamOffer[] | undefined {
   return useQuery(api.a2a.offers, {}) as TeamOffer[] | undefined;
 }
@@ -174,7 +174,7 @@ export function useContactActions() {
   );
 }
 
-// Requests from assistants outside Pemblo (convex/a2aHandoff.ts): who may send them, what is waiting, and the public description.
+// Requests from assistants outside Kaoly (convex/a2aHandoff.ts): who may send them, what is waiting, and the public description.
 
 export interface Handoff {
   _id: Id<"a2aHandoffs">;

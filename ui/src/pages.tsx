@@ -107,10 +107,10 @@ export function SignIn() {
       >
         <div className="si-logo">
           <AgentLogo size={28} />
-          <span className="si-wordmark">Pemblo</span>
+          <span className="si-wordmark">Kaoly</span>
         </div>
         <h1 id="si-title" className="si-title">
-          Sign in to Pemblo
+          Sign in to Kaoly
         </h1>
         {enabled("mac-sign-in") && connectRequested() && <p className="si-lead">Sign in to connect your Mac.</p>}
         <AnimatePresence mode="wait" initial={false}>
@@ -122,7 +122,7 @@ export function SignIn() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
             >
-              Check your email. The link signs you in here. If nothing comes, Pemblo may be invite-only right now: ask
+              Check your email. The link signs you in here. If nothing comes, Kaoly may be invite-only right now: ask
               the person who invited you to add your email.
             </motion.p>
           ) : (
@@ -199,7 +199,7 @@ async function startFromHome(text: string, _mode: unknown, files: Parameters<typ
   go({ name: "job", id });
 }
 
-/** The new-thread box: the same one a thread has, with @ for your routines, your Pemble, your other threads and people you know. */
+/** The new-thread box: the same one a thread has, with @ for your routines, your AI employee, your other threads and people you know. */
 function HomeComposer(props: {
   prefill: ComponentProps<typeof Composer>["initial"];
   serverDraft: ComponentProps<typeof Composer>["serverDraft"];

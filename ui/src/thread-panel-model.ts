@@ -8,7 +8,7 @@ import type { AgentMode } from "./types";
 export const MODE_NAMES: Record<AgentMode, string> = { auto: "Auto", balanced: "Balanced", strict: "Strict" };
 
 /** The assistant's own name until its identity loads (never the product name). */
-export const AGENT_NAME = "Pemble";
+export const AGENT_NAME = "AI employee";
 
 /** The accordion's sections, in order. */
 export const DETAIL_SECTIONS = ["today", "resources", "work", "people", "permissions", "settings"] as const;
@@ -51,8 +51,8 @@ export function approvalWhy(mode: AgentMode, shared: boolean): string {
 }
 
 export const PERMISSION_HELP: Partial<Record<AgentMode, string>> = {
-  auto: "Pemblo checks with you before it sends anything new.",
-  strict: "Pemblo checks with you before it changes or sends anything.",
+  auto: "Kaoly checks with you before it sends anything new.",
+  strict: "Kaoly checks with you before it changes or sends anything.",
 };
 
 /** Save is live once the permission or the instructions differ from what's saved. */

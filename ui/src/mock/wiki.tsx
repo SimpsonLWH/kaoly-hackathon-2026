@@ -114,7 +114,7 @@ function Overview() {
               </div>
             </div>
             <CitedProse
-              text={`This is the story of **${ME.first}**. It fills in as Pemblo reads your mail and calendar, and every claim links to where it came from.\n\n- The people pages hold what is known about the people you work with. Priya Shah is the most active.\n- The project pages hold the work in flight, starting with the Northwind renewal.\n- The map shows how it all connects, with you at the centre.`}
+              text={`This is the story of **${ME.first}**. It fills in as Kaoly reads your mail and calendar, and every claim links to where it came from.\n\n- The people pages hold what is known about the people you work with. Priya Shah is the most active.\n- The project pages hold the work in flight, starting with the Northwind renewal.\n- The map shows how it all connects, with you at the centre.`}
             />
           </section>
         </div>
@@ -129,7 +129,7 @@ function Overview() {
               <dd>{ME.email}</dd>
             </div>
             <div>
-              <dt>Pemble's email</dt>
+              <dt>AI employee's email</dt>
               <dd>{AGENT_EMAIL}</dd>
             </div>
             <div>
@@ -219,7 +219,7 @@ function Person() {
                   <td>Standing Tuesday call with you</td>
                   <td>High</td>
                   <td>Oct 28, 2026, 9:02 AM</td>
-                  <td>Calendar: Priya / Pemblo</td>
+                  <td>Calendar: Priya / Kaoly</td>
                 </tr>
                 <tr>
                   <td>Asked for a reply by Friday</td>
@@ -236,7 +236,7 @@ function Person() {
             <Avatar name="Priya Shah" size={96} />
             <div className="wiki-person-name">Priya Shah</div>
             <button type="button" className="t-primary-btn">
-              Invite to Pemblo
+              Invite to Kaoly
             </button>
             <button type="button" className="button button-glass">
               Add as trusted contact
@@ -321,7 +321,7 @@ function Block({ heading, children }: { heading: string; children: ReactNode }) 
 }
 
 const NODES: { id: string; label: string; sub: string; x: number; y: number; kind: "you" | "person" | "project" }[] = [
-  { id: "you", label: "You", sub: "Pemblo", x: 500, y: 300, kind: "you" },
+  { id: "you", label: "You", sub: "Kaoly", x: 500, y: 300, kind: "you" },
   { id: "priya", label: "Priya Shah", sub: "Sales lead", x: 230, y: 170, kind: "person" },
   { id: "jun", label: "Jun Park", sub: "Northwind", x: 220, y: 440, kind: "person" },
   { id: "tom", label: "Tom Reid", sub: "Investor", x: 790, y: 150, kind: "person" },
@@ -347,7 +347,7 @@ const DETAILS: Record<string, { title: string; rows: [string, string][] }> = {
   you: {
     title: "You",
     rows: [
-      ["Pemblo", "The centre of the map. Everything here connects to you."],
+      ["Kaoly", "The centre of the map. Everything here connects to you."],
       ["Pages", "4 people, 2 active projects"],
     ],
   },

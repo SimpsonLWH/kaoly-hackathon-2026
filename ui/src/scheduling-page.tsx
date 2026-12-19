@@ -40,7 +40,7 @@ import { SettingsSelect } from "./settings-select";
 import { Segmented } from "./ui";
 import { WeekView } from "./week-view";
 
-// Scheduling: when your Pemble may offer times, how the day is shaped, how proposals read, the standing rules and where you are.
+// Scheduling: when your AI employee may offer times, how the day is shaped, how proposals read, the standing rules and where you are.
 // Every control saves on its own, the way the rest of Settings does.
 
 export function SchedulingPage() {
@@ -113,7 +113,7 @@ export function SchedulingPage() {
       )}
       <Group
         title="Working hours"
-        foot="When you're open to meetings. Times your Pemble offers stay inside these hours."
+        foot="When you're open to meetings. Times your AI employee offers stay inside these hours."
       >
         <div className={`settings-row stacked${lit("hours") ? " flash" : ""}`} data-row="hours">
           {/* The reference lists the windows; our own drawn week view opens from Edit. */}
@@ -204,7 +204,7 @@ function Profile(props: {
       {exact && calendars.length > 0 && (
         <Group
           title="Calendars"
-          foot="Pick the calendars your Pemble reads by default when it checks your free time or answers about your schedule. It can still read the others when you ask."
+          foot="Pick the calendars your AI employee reads by default when it checks your free time or answers about your schedule. It can still read the others when you ask."
         >
           <CalendarPicks calendars={calendars} emailOf={emailOf} setProblem={setProblem} />
         </Group>
@@ -248,7 +248,7 @@ function Profile(props: {
         </Group>
       )}
 
-      <Group title="Scheduling preferences" foot="How your Pemble spreads meetings across your day.">
+      <Group title="Scheduling preferences" foot="How your AI employee spreads meetings across your day.">
         <Row
           rowId="shaping"
           flash={lit("shaping")}
@@ -429,7 +429,7 @@ function Profile(props: {
         </Row>
       </Group>
 
-      <Group title="Scheduling proposals" foot="How your Pemble offers times to other people.">
+      <Group title="Scheduling proposals" foot="How your AI employee offers times to other people.">
         <Row
           rowId="notice"
           flash={lit("notice")}
@@ -554,18 +554,18 @@ function Profile(props: {
         <Row
           rowId="copy"
           flash={lit("copy")}
-          label="Copy your Pemble"
-          detail="Your Pemble is copied on the scheduling emails it writes for you."
+          label="Copy your AI employee"
+          detail="Your AI employee is copied on the scheduling emails it writes for you."
         >
           <Switch
-            label="Copy your Pemble on scheduling emails"
+            label="Copy your AI employee on scheduling emails"
             on={prefs.copyAssistant ?? false}
             onChange={(copyAssistant) => set({ ...prefs, copyAssistant })}
           />
         </Row>
       </Group>
 
-      <Group title="Conferencing" foot="The meeting link your Pemble adds to an invite.">
+      <Group title="Conferencing" foot="The meeting link your AI employee adds to an invite.">
         <Row rowId="link" flash={lit("link")} label="Add to new meetings">
           <Segmented<Provider>
             id="conferencing"

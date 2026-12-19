@@ -17,8 +17,8 @@ import { Button, SPRING } from "./ui";
 import "./needs-go.css";
 import "./team.css";
 
-// What waits on you from other people's Pembles: a request to connect, and a question to answer. A request is the same card Home
-// uses for "Your Pemble is asking"; a question is the same approval card a thread shows, with what the answer will say in it.
+// What waits on you from other people's AI employees: a request to connect, and a question to answer. A request is the same card Home
+// uses for "Your AI employee is asking"; a question is the same approval card a thread shows, with what the answer will say in it.
 // A card leaves by itself once the backend has it settled.
 
 function useAct() {
@@ -67,7 +67,7 @@ function RequestCard({ request }: { request: Contact }) {
       transition={SPRING}
     >
       <h3>Connect with {request.name}?</h3>
-      <p className="card-detail">{request.name} wants to ask your Pemble questions, and have you ask theirs.</p>
+      <p className="card-detail">{request.name} wants to ask your AI employee questions, and have you ask theirs.</p>
       <p className="card-note">
         You choose what they can ask, and every answer comes to you first unless you say otherwise. You can end it any
         time.
@@ -100,7 +100,7 @@ function RequestCard({ request }: { request: Contact }) {
 export function TeamOfferCards(props: { offers: TeamOffer[] }) {
   if (props.offers.length === 0) return null;
   return (
-    <section className="team-requests" aria-label="Teammates' Pembles">
+    <section className="team-requests" aria-label="Teammates' AI employees">
       <AnimatePresence initial={false}>
         {props.offers.map((o) => (
           <TeamOfferCard key={o._id} offer={o} />
@@ -110,7 +110,7 @@ export function TeamOfferCards(props: { offers: TeamOffer[] }) {
   );
 }
 
-/** "You joined a team": one click connects your Pemble to the teammates' Pembles with the ordinary defaults, so each one still asks you. */
+/** "You joined a team": one click connects your AI employee to the teammates' AI employees with the ordinary defaults, so each one still asks you. */
 function TeamOfferCard({ offer }: { offer: TeamOffer }) {
   const actions = useContactActions();
   const { busy, problem, act } = useAct();
@@ -127,12 +127,12 @@ function TeamOfferCard({ offer }: { offer: TeamOffer }) {
       exit={{ opacity: 0, height: 0 }}
       transition={SPRING}
     >
-      <h3>Connect with your teammates' Pembles?</h3>
+      <h3>Connect with your teammates' AI employees?</h3>
       <p className="card-detail">
         You joined {offer.teamName}. {who} {offer.names.length === 1 ? "is" : "are"} there too.
       </p>
       <p className="card-note">
-        You can ask each other's Pembles questions. Every answer comes to you first unless you say otherwise, and you
+        You can ask each other's AI employees questions. Every answer comes to you first unless you say otherwise, and you
         can end it with any of them at any time.
       </p>
       <div className="card-actions">
@@ -173,7 +173,7 @@ export function HandoffCards(props: { handoffs: Handoff[]; onNote: (note: string
   );
 }
 
-/** A request another assistant mailed you, from an address you allowed. It only runs if you take it on, and your Pemble still
+/** A request another assistant mailed you, from an address you allowed. It only runs if you take it on, and your AI employee still
  * asks before anything leaves. */
 function HandoffCard({ handoff: h, onNote }: { handoff: Handoff; onNote: (note: string) => void }) {
   const actions = useOutsideActions();
@@ -201,7 +201,7 @@ function HandoffCard({ handoff: h, onNote }: { handoff: Handoff; onNote: (note: 
         </span>
       </div>
       <p className="needs-go-meta">
-        If you take it on, your Pemble does it with your own things and asks you before anything leaves. Nothing goes
+        If you take it on, your AI employee does it with your own things and asks you before anything leaves. Nothing goes
         back to {h.from} unless you ask.
       </p>
       <div className="needs-go-options decide" role="group" aria-label="Choose one">
@@ -215,7 +215,7 @@ function HandoffCard({ handoff: h, onNote }: { handoff: Handoff; onNote: (note: 
               const result = await actions.acceptHandoff(h._id);
               onNote(
                 result === "started"
-                  ? "Your Pemble is on it. It's in your chats."
+                  ? "Your AI employee is on it. It's in your chats."
                   : "That request can't be taken on any more.",
               );
             })
@@ -241,7 +241,7 @@ function HandoffCard({ handoff: h, onNote }: { handoff: Handoff; onNote: (note: 
   );
 }
 
-/** A task another person's Pemble handed yours. Nothing happens until you say so; then your Pemble does it with your own things, and
+/** A task another person's AI employee handed yours. Nothing happens until you say so; then your AI employee does it with your own things, and
  * the result only goes back after you've read it and approved it. */
 function TaskOfferCard({ task: q }: { task: Waiting }) {
   const actions = useContactActions();
@@ -270,7 +270,7 @@ function TaskOfferCard({ task: q }: { task: Waiting }) {
         </span>
       </div>
       <p className="needs-go-meta">
-        If you start it, your Pemble does it with your own things and asks you before anything leaves. Nothing goes back
+        If you start it, your AI employee does it with your own things and asks you before anything leaves. Nothing goes back
         to {q.from.trim().split(/\s+/)[0] || "them"} until you've read the result and said yes.
       </p>
       <div className="needs-go-options decide" role="group" aria-label="Choose one">
@@ -344,7 +344,7 @@ export function AnswerCards(props: { questions: Waiting[]; agent: string }) {
 
 type Mode = "view" | "edit" | "steer";
 
-/** One question another person's Pemble asked yours. Approve sends the draft as it is; Edit sends your own words; Change it has the
+/** One question another person's AI employee asked yours. Approve sends the draft as it is; Edit sends your own words; Change it has the
  * draft written again from one instruction; Refuse tells them you chose not to answer. */
 function AnswerCard({ question: q, agent }: { question: Waiting; agent: string }) {
   const actions = useContactActions();

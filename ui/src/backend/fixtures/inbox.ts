@@ -83,31 +83,7 @@ const INBOX = [
 ];
 
 // Approvals already answered, newest first.
-const HISTORY = [
-  {
-    _id: "approval_done_1",
-    title: "Send email",
-    fields: [],
-    outcome: "approved",
-    decidedAt: NOW - 3 * HOUR,
-    result: "Sent",
-  },
-  {
-    _id: "approval_done_2",
-    title: "Add calendar event",
-    fields: [],
-    outcome: "approved",
-    decidedAt: NOW - DAY,
-    result: "Added",
-  },
-  {
-    _id: "approval_done_3",
-    title: "Reply to Halden Studio",
-    fields: [],
-    outcome: "rejected",
-    decidedAt: NOW - 2 * DAY,
-  },
-];
+const HISTORY: { _id: string; title: string; fields: never[]; outcome: string; decidedAt: number; result?: string }[] = [];
 
 // For you: suggestions, each in one section.
 const FOR_YOU = [
@@ -210,11 +186,11 @@ const PROFILE = [
   },
   {
     section: "places",
-    fields: [field("home", "Berlin, Kreuzberg"), field("work", "Northgate Studio, Oranienstrasse 25, Berlin")],
+    fields: [field("home", "Berlin, Kreuzberg"), field("work", "Brévane, Oranienstrasse 25, Berlin")],
   },
   {
     section: "work",
-    fields: [field("organisation", "Northgate Studio"), field("role", "Founder"), field("start date", "March 2021")],
+    fields: [field("organisation", "Brévane"), field("role", "Founder"), field("start date", "March 2021")],
   },
   {
     section: "booking",
@@ -257,20 +233,20 @@ const WIKI_PAGES = [
 
 const WIKI_TEXT: Record<string, string[]> = {
   overview: [
-    "Ash Thapa runs Northgate Studio, a small design and engineering studio in Berlin with four people.",
+    "Ash Thapa runs Brévane, a small design and engineering studio in Berlin with four people.",
     "## This month\n\nAsh is closing the Brandt & Co contract, hiring a second engineer and planning a trip to Lisbon in March.",
     "## How Ash works\n\nShort emails, no meetings before 9:30, and invoices chased after two weeks.",
   ],
   profile: ["Ash lives in Kreuzberg, speaks English and German, and prefers aisle seats and vegetarian meals."],
-  "profile-work": ["Founder of Northgate Studio since March 2021. Reports to nobody; Rowan Diaz leads design."],
+  "profile-work": ["Founder of Brévane since March 2021. Reports to nobody; Rowan Diaz leads design."],
   goals: ["- Sign two new clients before the end of the quarter\n- Hire a second engineer\n- Take a week off in March"],
   projects: [
     "## Brandt & Co website\n\nContract in final review. Payment terms agreed on the latest call.",
     "## Engineer hire\n\nJob post drafted by Imani, waiting on Ash's review.",
   ],
   people: ["Rowan Diaz (design lead), Imani Okafor (engineer) and Teo Lindqvist (operations) work with Ash."],
-  "rowan-diaz": ["Design lead at Northgate Studio. Runs the Monday standup and owns the Brandt & Co designs."],
-  "imani-okafor": ["Engineer at Northgate Studio. Wrote the draft job post for the second engineer role."],
+  "rowan-diaz": ["Design lead at Brévane. Runs the Monday standup and owns the Brandt & Co designs."],
+  "imani-okafor": ["Engineer at Brévane. Wrote the draft job post for the second engineer role."],
   notes: ["Ash likes the Thursday lunch place on Oranienstrasse and books it for client lunches."],
 };
 
@@ -318,15 +294,7 @@ const WIKI_CHANGES = [
 export const QUERIES: Record<string, Answer> = {
   "nudgeControls:state": () => ({ mutedKinds: [] }),
   "a2a:pending": () => ({
-    requests: [
-      {
-        _id: "contact_lena",
-        name: "Lena Brandt",
-        email: "lena@brandt.co",
-        state: "pending_in",
-        createdAt: NOW - 4 * HOUR,
-      },
-    ],
+    requests: [],
     questions: [],
   }),
   "forYou:summary": () => ({

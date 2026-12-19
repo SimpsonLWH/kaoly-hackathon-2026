@@ -1,5 +1,5 @@
 // Pure helpers for the Trusted contacts page (convex/trustedLists.ts): a list is a name, the people and domains on it, whether
-// your Pemble may send to them without waiting for your Go ("skip") or only counts them as known, and which Pembles it is for.
+// your AI employee may send to them without waiting for your Go ("skip") or only counts them as known, and which AI employees it is for.
 
 export type ListMode = "skip" | "known";
 
@@ -15,8 +15,8 @@ export interface TrustedList {
 export const MODE_LABEL: Record<ListMode, string> = { skip: "Send without asking", known: "Only counted as known" };
 
 export const MODE_DETAIL: Record<ListMode, string> = {
-  skip: "Your Pemble sends to these people without waiting for your Go.",
-  known: "Your Pemble still waits for your Go, and knows these people.",
+  skip: "Your AI employee sends to these people without waiting for your Go.",
+  known: "Your AI employee still waits for your Go, and knows these people.",
 };
 
 /** What was typed, one entry per comma, space or line, with blanks dropped and repeats removed. */
@@ -45,7 +45,7 @@ export function entriesText(list: Pick<TrustedList, "addresses" | "domains">): s
 const norm = (list: readonly string[]) => new Set(list.map((e) => e.trim().toLowerCase()));
 
 /** The people and domains newly added to a list that sends without asking, or null when saving needs no confirm. A list that
- * sends without asking asks first when it is new, when it was not that before, when entries are added, or when your Pemble is
+ * sends without asking asks first when it is new, when it was not that before, when entries are added, or when your AI employee is
  * newly given the list (it then sends to everyone on it at once). */
 export function newlyTrusted(
   before: TrustedList | null,
@@ -90,7 +90,7 @@ export function changed(
   );
 }
 
-/** A group your Pemble found that you may want to trust (from convex/trustedLists.ts `suggestions`). */
+/** A group your AI employee found that you may want to trust (from convex/trustedLists.ts `suggestions`). */
 export interface Suggestion {
   id: string;
   name: string;

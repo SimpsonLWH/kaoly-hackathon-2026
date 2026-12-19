@@ -44,7 +44,7 @@ export function PrivacyPage(props: { get?: (path: string) => Promise<ArrayBuffer
   return (
     <Group
       title="Your data"
-      foot="Your chats, memory, routines and settings, as plain files you can open without Pemblo. Passwords and saved logins are never in it."
+      foot="Your chats, memory, routines and settings, as plain files you can open without Kaoly. Passwords and saved logins are never in it."
     >
       {ready && !tooBig ? (
         <Row label="Your data is ready" detail={`Ready to download until ${until(status.expiresAt)}.`}>

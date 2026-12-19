@@ -199,7 +199,7 @@ function BrowserWindow({
           </span>
           {cursorTip && (
             <span role="tooltip" className="lp-mb-tip is-on">
-              Jump in anytime. Your Pemble pauses.
+              Jump in anytime. Your AI employee pauses.
             </span>
           )}
         </span>
@@ -381,11 +381,11 @@ export function MagicBrowserScene({ reduce }: { reduce: boolean }) {
     <section
       ref={ref}
       className={reduce ? "lp-section lp-mb" : "lp-scene lp-mb"}
-      aria-label="Your Pemble books a flight to Lisbon on Google Flights and pays with the saved card"
+      aria-label="Your AI employee books a flight to Lisbon on Google Flights and pays with the saved card"
       data-run={run}
     >
       <div ref={stage} className="lp-mb-stage">
-        <h2 className="lp-h2 lp-mb-h">Your Pemble has its own browser.</h2>
+        <h2 className="lp-h2 lp-mb-h">Your AI employee has its own browser.</h2>
         <p className="lp-mb-sub">It does the searching, the forms and the checkout. You just pack.</p>
         <div className="lp-mb-row">
           <div className="lp-mb-chat">

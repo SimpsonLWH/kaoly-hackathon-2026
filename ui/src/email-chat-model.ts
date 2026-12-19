@@ -7,7 +7,7 @@ import {
 } from "./email-settings-model";
 import { type PageReply, seen } from "./page-talk";
 
-// What your Pemble says about the Email page, and what it answers when you talk to it. A change is a proposal until you say yes; it
+// What your AI employee says about the Email page, and what it answers when you talk to it. A change is a proposal until you say yes; it
 // names the row it lands on so the page can scroll to it and light it.
 
 export interface EmailChange {
@@ -23,7 +23,7 @@ export interface EmailChatContext {
   names: { agent: string; owner: string | null };
 }
 
-/** What is set right now, in your Pemble's voice. */
+/** What is set right now, in your AI employee's voice. */
 export function emailSummary({ settings: e, names }: EmailChatContext): string {
   const line = signOffLine(e.signOff, names);
   const where = e.signNew && e.signReplies ? "new emails and replies" : e.signNew ? "new emails" : "replies";

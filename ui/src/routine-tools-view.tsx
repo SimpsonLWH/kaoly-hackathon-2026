@@ -2,7 +2,7 @@ import type { RoutineRun } from "./data/routine-runs";
 import "./settings-modal.css";
 import "./routine-tools.css";
 
-// A routine's permissions page, laid out like the Settings pages: your Pemble's face with one plain line about what is set, a box to
+// A routine's permissions page, laid out like the Settings pages: your AI employee's face with one plain line about what is set, a box to
 // talk to the page, a row for each action or draft the routine uses (with an icon, what it means and a dropdown for whether it asks
 // every time, follows your usual settings, or just does it), and what happened the last few times it ran. Shown when the
 // "routine-tools" feature is on.

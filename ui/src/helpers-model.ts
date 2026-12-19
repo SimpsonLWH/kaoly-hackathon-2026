@@ -1,4 +1,4 @@
-// Pure helpers for the helper strip: the helpers a thread's Pemble has called in, as the server lists them, and the one
+// Pure helpers for the helper strip: the helpers a thread's AI employee has called in, as the server lists them, and the one
 // line that sums them up (convex/subagents.ts `listForThread`, parity row 5.13). The words of each row are fixed by the
 // server; nothing here shows a helper's name or its inner workings.
 
@@ -31,7 +31,7 @@ const ACTIVE: ReadonlySet<HelperStatus> = new Set([
   "needs_attention",
 ]);
 
-/** Whether any helper is going, so the Pemble is shown typing. */
+/** Whether any helper is going, so the AI employee is shown typing. */
 export const anyWorking = (rows: readonly HelperRow[]): boolean => rows.some((r) => r.status === "running");
 
 /** Whether a helper is still going or waiting on someone. */

@@ -32,7 +32,7 @@ const BASE_QUERIES: Record<string, Answer> = {
   }),
   "yourPemble:get": () => ({
     character: "bean",
-    pembleAddress: "pip@northgate.studio",
+    pembleAddress: "tom@brevane.fr",
     ownAddresses: [OWNER.email],
     createdAt: Date.parse("2026-09-02T09:20:00Z"),
   }),

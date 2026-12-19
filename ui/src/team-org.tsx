@@ -36,7 +36,7 @@ export function WorkspaceSetupCard() {
     <section className="team-org-start" aria-label="Google setup for your company">
       <h3>Let your people connect Google</h3>
       <p>
-        If your company limits which apps can use Google, people see "Access blocked" when they connect. Allow Pemblo
+        If your company limits which apps can use Google, people see "Access blocked" when they connect. Allow Kaoly
         once here and it is fixed for everyone. Each person still says yes for themselves.
       </p>
       {status && status.blocked > 0 && (
@@ -58,7 +58,7 @@ export function WorkspaceSetupCard() {
         ))}
       </ol>
       <details>
-        <summary>Permissions Pemblo asks for</summary>
+        <summary>Permissions Kaoly asks for</summary>
         <ul>
           {setup.scopes.map((scope) => (
             <li key={scope}>

@@ -9,7 +9,7 @@ import { useFocusTrap } from "./focus-trap";
 
 // The "Other ways to reach <agent>" dialog, measured at 1440 wide: a 540px card with a
 // character tile over a row of overlapping channel tiles, then one row per way to reach the agent.
-// Pemblo shows Email and Text Messaging only (Slack, an iPhone app and a Mac app are left out for now;
+// Kaoly shows Email and Text Messaging only (Slack, an iPhone app and a Mac app are left out for now;
 // owner, 3 Nov). Nothing here invents a number, a code or a download.
 //
 // Motion (measured): the backdrop fades in 150ms; the card fades and scales from 0.95 in 200ms;
@@ -164,7 +164,7 @@ export function ReachDialog(props: {
           </Row>
 
           <Row icon="imessage" title="Text Messaging" detail={textDetail(agentName, status)} last>
-            {status && !status.text && <p className="reach-caption">Not available on Pemblo yet.</p>}
+            {status && !status.text && <p className="reach-caption">Not available on Kaoly yet.</p>}
           </Row>
         </div>
       </motion.div>

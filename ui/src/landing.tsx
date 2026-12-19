@@ -60,7 +60,7 @@ import {
 import { TrustScene } from "./landing-trust";
 
 // The public front door (/welcome). The app is the picture: its own rail, approval card, helper list and composer, rendered with
-// Ash's sample morning. Pip talks to the reader in its own voice, and the other Pembles (Dash, Juno, Moss, Bruno) show up where the work is.
+// Ash's sample morning. Pip talks to the reader in its own voice, and the other AI employees (Dash, Juno, Moss, Bruno) show up where the work is.
 
 // The landing page is one look in both system modes: while it is mounted the document is forced to the app's light theme,
 // so the landing tokens, the embedded app window, form fields and scrollbars stay light even when the OS is dark.
@@ -160,7 +160,7 @@ export function Landing({ join }: { join: (email: string) => Promise<string> }) 
         <div className="lp-nav-pill">
           <span className="lp-mark">
             <img className="lp-mark-bean" src="/landing/logo-bean.webp" width={28} height={28} alt="" />
-            Pemblo
+            Kaoly
           </span>
           <button type="button" className="lp-btn" onClick={() => void openTomCase()}>
             Your bakery freezer died. Ask Tom.
@@ -168,20 +168,20 @@ export function Landing({ join }: { join: (email: string) => Promise<string> }) 
         </div>
       </header>
 
-      <section className={reduce ? "lp-hero-track lp-static" : "lp-hero-track"} ref={trackRef} aria-label="Pemblo">
+      <section className={reduce ? "lp-hero-track lp-static" : "lp-hero-track"} ref={trackRef} aria-label="Kaoly">
         <div className="lp-hero" ref={heroRef}>
           {/* On a phone the headline stays above the phone as it rises; only the wordmark fades, under it. */}
           <HeroHead progress={progress} reduce={reduce || phone}>
             <Reveal as="h1" className="lp-title">
-              Meet your Pemble.
+              Meet the Brévane AI team.
             </Reveal>
-            <p className="lp-subline">Pemblo does all your work for you, and asks when it really counts.</p>
+            <p className="lp-subline">Tom quotes, the billing chaser chases, Dispatch plans. Nothing goes out without your yes.</p>
             <motion.p
               className="lp-hero-word"
               aria-hidden="true"
               style={phone && !reduce ? { opacity: wordFade } : undefined}
             >
-              <span className="lp-word">Pemblo</span>
+              <span className="lp-word">Kaoly</span>
             </motion.p>
           </HeroHead>
           <div className="lp-hero-window-wrap">
@@ -203,7 +203,7 @@ export function Landing({ join }: { join: (email: string) => Promise<string> }) 
                 role="group"
                 inert
                 aria-hidden="true"
-                aria-label="Pemblo's app: Ash's threads, her morning brief, and the Inbox with three cards waiting for her go. Nothing has gone out."
+                aria-label="Kaoly's app: Ash's threads, her morning brief, and the Inbox with three cards waiting for her go. Nothing has gone out."
                 onClickCapture={(e) => {
                   // The demo does not leave the page: a press inside the window does nothing beyond the fixed state. The demo's own
                   // cursor press is the one exception, so its Approve runs the real button's action.
@@ -236,7 +236,7 @@ export function Landing({ join }: { join: (email: string) => Promise<string> }) 
 
       <PembleMemory reduce={reduce} />
 
-      {/* "You decide how much your Pemble does" is a desktop section: the phone page goes from memory to the crew. */}
+      {/* "You decide how much your AI employee does" is a desktop section: the phone page goes from memory to the crew. */}
       {!phone && (
         <div className="lp-pin-trust">
           <TrustScene reduce={reduce} />
@@ -249,7 +249,7 @@ export function Landing({ join }: { join: (email: string) => Promise<string> }) 
       <CloseScene reduce={reduce} waitlist={<Waitlist join={join} />} />
 
       <footer className="lp-foot">
-        <span>Pemblo</span>
+        <span>Kaoly</span>
       </footer>
     </div>
   );
@@ -1130,7 +1130,7 @@ function OvernightScene({ reduce }: { reduce: boolean }) {
       aria-label="Work done before you ask"
     >
       <div className="lp-scene-stick lp-ov-stick">
-        <h2 className="lp-h2">How your morning looks with Pemblo.</h2>
+        <h2 className="lp-h2">How your morning looks with Kaoly.</h2>
         <OvernightCard progress={scrollYProgress} reduce={reduce} />
       </div>
     </section>
@@ -1140,7 +1140,7 @@ function OvernightScene({ reduce }: { reduce: boolean }) {
 // The statements: two lines, pinned. Each sentence's words light from dim to full ink as it comes up, and Pip under it holds
 // the card for that line. The last line lands with the wink. Reduced motion shows both lines lit, at rest.
 const STATEMENTS = [
-  { text: "Your Pemble does the work, not just the talking.", card: "relay" },
+  { text: "Your AI employee does the work, not just the talking.", card: "relay" },
   { text: "Nothing goes out without your yes.", card: "none" },
 ] as const;
 type StatementCard = "mail" | "clock" | "calendar" | "voice" | "relay" | "none";
@@ -1260,7 +1260,7 @@ function StatementsScene({ reduce }: { reduce: boolean }) {
   const scrollYProgress = useSceneProgress(ref, 8, { reduce });
   if (reduce) {
     return (
-      <section ref={ref} className="lp-section lp-bg-paper lp-statements-still" aria-label="What your Pemble did">
+      <section ref={ref} className="lp-section lp-bg-paper lp-statements-still" aria-label="What your AI employee did">
         <ol className="lp-statement-list">
           {STATEMENTS.map(({ text }) => (
             <li key={text}>{text}</li>
@@ -1270,7 +1270,7 @@ function StatementsScene({ reduce }: { reduce: boolean }) {
     );
   }
   return (
-    <section ref={ref} className="lp-scene lp-statements lp-bg-paper" aria-label="What your Pemble did">
+    <section ref={ref} className="lp-scene lp-statements lp-bg-paper" aria-label="What your AI employee did">
       <div className="lp-scene-stick">
         <div className="lp-statement-stage">
           {STATEMENTS.map(({ text, card }, i) => (
@@ -1499,7 +1499,7 @@ function Reveal({
   );
 }
 
-/** A Pemble from the artwork. Its name, when given, is said beside it, never in a picture caption. */
+/** An AI employee from the artwork. Its name, when given, is said beside it, never in a picture caption. */
 function PipFigure({ pose, size, label }: { pose: string; size: number; label?: string }) {
   return (
     <figure className="lp-figure">

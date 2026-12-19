@@ -26,7 +26,7 @@ export const rhythmApi = {
 const TOPICS: { id: Topic; label: string }[] = [
   { id: "schedule", label: "Your schedule" },
   { id: "flags", label: "Flags: deadlines and things to watch" },
-  { id: "team", label: "What your Pemble shared, and requests" },
+  { id: "team", label: "What your AI employee shared, and requests" },
   { id: "jobs", label: "Jobs that finished" },
   { id: "help", label: "Ways I can help" },
 ];
@@ -71,7 +71,7 @@ export function BriefingSettings() {
   return (
     <>
       <p className="lead settings-lead">
-        Your Pemble posts a briefing to your main thread each morning, and a longer one once a week.
+        Your AI employee posts a briefing to your main thread each morning, and a longer one once a week.
       </p>
       <Group title="Morning briefing">
         <Switch

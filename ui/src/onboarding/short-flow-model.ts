@@ -1,4 +1,4 @@
-// The short setup: connect Google, confirm the time zone, wait while Pemblo reads, check what it learned. Terms come first, in their own screen
+// The short setup: connect Google, confirm the time zone, wait while Kaoly reads, check what it learned. Terms come first, in their own screen
 // (terms-gate.tsx). Which screen is shown comes only from what the server says is done, so a refresh or another device resumes in the same place.
 
 export type Screen = "connect" | "zone" | "reading" | "check" | "finishing";
@@ -12,7 +12,7 @@ export interface SetupState {
   enabled: boolean;
   version?: number;
   finished: boolean;
-  /** The question "how did you hear about Pemblo" has been answered (kept on the server, per account). */
+  /** The question "how did you hear about Kaoly" has been answered (kept on the server, per account). */
   surveyed?: boolean;
   steps: readonly Entry[];
   ready: { terms: boolean; google: boolean; timezone: boolean; building: "not_started" | "running" | "done" } | null;

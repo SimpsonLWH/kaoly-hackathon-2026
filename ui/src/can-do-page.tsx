@@ -21,7 +21,7 @@ import { TrustedGroups, type TrustedViewProps, useTrustedViewProps } from "./tru
 import { Segmented } from "./ui";
 import "./can-do.css";
 
-// What your Pemble can do: one page for what it may do on its own, what always asks, who you trust, and what it did on its own this
+// What your AI employee can do: one page for what it may do on its own, what always asks, who you trust, and what it did on its own this
 // week. The levels, the always-ask list and the activity all come from what the gate really does. Plain words throughout.
 
 export interface CanDoViewProps {
@@ -29,7 +29,7 @@ export interface CanDoViewProps {
   actions: ServerAction[] | undefined;
   /** The things that always ask; the page's own list until the real one arrives. */
   locked?: LockedAsk[];
-  /** What your Pemble did on its own in the last week; undefined while loading. */
+  /** What your AI employee did on its own in the last week; undefined while loading. */
   feed?: DoneOnItsOwn[];
   /** Saves one action's level; false when it did not go through. */
   onLevel: (action: string, level: Level) => Promise<boolean>;
@@ -39,7 +39,7 @@ export interface CanDoViewProps {
   problem?: string | null;
   /** Why a change to how a new chat starts did not save. */
   startsProblem?: string | null;
-  /** Your Pemble: its photo and name for the top of the page, and the chat on it. */
+  /** Your AI employee: its photo and name for the top of the page, and the chat on it. */
   pemble?: { name: string; slug: string };
 }
 
@@ -100,7 +100,7 @@ function StartRow<M extends StartMode>(props: {
   );
 }
 
-/** Everything under your Pemble's name and picture, as the rest of Settings: groups of rows with the control on the right. */
+/** Everything under your AI employee's name and picture, as the rest of Settings: groups of rows with the control on the right. */
 export function CanDoView({
   actions,
   locked,
@@ -151,7 +151,7 @@ export function CanDoView({
   const asks = locked && locked.length > 0 ? locked : ALWAYS_ASKS;
   return (
     <div className="can-do aide-card">
-      <h2 className="aide-card-title">What your Pemble can do</h2>
+      <h2 className="aide-card-title">What your AI employee can do</h2>
       {pemble && <PageSummary slug={pemble.slug}>{summaryLine(ctx)}</PageSummary>}
       {pemble && (
         <TalkToPage<Change>

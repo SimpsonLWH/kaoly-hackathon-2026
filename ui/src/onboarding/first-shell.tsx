@@ -10,7 +10,7 @@ import { Rail } from "../shell";
 import { Composer } from "../ui";
 
 // The agent the first landing shows before the owner has named it: the product's default (the same as agent-accent's fallback).
-const AGENT = "Pemblo";
+const AGENT = "Kaoly";
 const AGENT_SLUG = "owl";
 const AGENT_HEX = "#A199BD";
 
@@ -102,7 +102,7 @@ export function ThreadsColumn({
   inbox?: { count: number; on: boolean };
   rows?: ThreadRows;
 }) {
-  const agentLine = "Welcome to Pemblo. Pick an idea to start.";
+  const agentLine = "Welcome to Kaoly. Pick an idea to start.";
   return (
     <aside className="t-side" aria-label="Threads">
       <div className="t-side-top">

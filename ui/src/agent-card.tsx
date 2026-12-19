@@ -86,8 +86,8 @@ export function AgentCard({
           <button
             type="button"
             className="agent-action"
-            aria-label="Edit Pemble"
-            data-tip="Edit Pemble"
+            aria-label="Edit AI employee"
+            data-tip="Edit AI employee"
             onClick={onEdit}
           >
             <TIcon name="pencil" size={14} />
@@ -95,8 +95,8 @@ export function AgentCard({
           <button
             type="button"
             className="agent-action"
-            aria-label="Share Pemble"
-            data-tip="Sharing a Pemble isn't on the website yet"
+            aria-label="Share AI employee"
+            data-tip="Sharing an AI employee isn't on the website yet"
             disabled
           >
             <TIcon name="share" size={14} />

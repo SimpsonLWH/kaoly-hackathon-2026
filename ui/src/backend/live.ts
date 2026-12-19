@@ -94,12 +94,12 @@ const KIND_OWNER: Record<string, string> = {
   emp_dispatch_01: "Dispatch",
 };
 
-/** The pending approvals as the home screen's request cards. Quotes first, then the rest, three at most. */
+/** The pending approvals as the home screen's request cards. Quotes first, then the rest, two at most. */
 async function approvalCards(): Promise<Any[]> {
   const items: Any[] = (await once("/api/approvals?state=pending")).items ?? [];
   const pending = items.filter((i) => i.state === "pending");
   pending.sort((a, b) => Number(b.kind === "quote") - Number(a.kind === "quote"));
-  return pending.slice(0, 3).map((i) => ({
+  return pending.slice(0, 2).map((i) => ({
     requestId: i.id,
     userId: i.owner,
     name: KIND_OWNER[i.owner] ?? i.owner,

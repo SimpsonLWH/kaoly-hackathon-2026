@@ -1,4 +1,4 @@
-// Pemblo can be invite-only: an email that is not on the list is refused. A signed-in call then fails with the fixed code
+// Kaoly can be invite-only: an email that is not on the list is refused. A signed-in call then fails with the fixed code
 // "InviteOnly", and a sign-in for an unlisted email just does not come back signed in. These are the words and the check.
 
 /** Whether an error is the invite-only refusal (a Convex error whose data is the fixed code). */
@@ -24,12 +24,12 @@ export function isSessionGone(err: unknown): boolean {
 /** The line shown, naming the email when it is known. */
 export function inviteOnlyLine(email?: string | null): string {
   const who = email?.trim();
-  return `Pemblo is invite-only right now. Ask the person who invited you to add ${who ? who : "you"}.`;
+  return `Kaoly is invite-only right now. Ask the person who invited you to add ${who ? who : "you"}.`;
 }
 
 /** The line shown on the sign-in page when sign-in comes back without signing you in. */
 export const INVITE_HINT =
-  "That sign-in didn't go through. If your email isn't on the list, Pemblo is invite-only right now: ask the person who invited you to add it.";
+  "That sign-in didn't go through. If your email isn't on the list, Kaoly is invite-only right now: ask the person who invited you to add it.";
 
 // An unlisted email signing in with Google or Apple comes back from the provider without being signed in, with nothing to say why.
 // A note left just before leaving for the provider lets the sign-in page, on return, say what is likely wrong.

@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import { plainError } from "../request";
 import { api } from "./backend";
 
-// How your Pemble sounds (convex/memorySettings.ts): one of five presets, or your own words. Null while loading. A refusal (too long,
+// How your AI employee sounds (convex/memorySettings.ts): one of five presets, or your own words. Null while loading. A refusal (too long,
 // private details, "custom" with nothing written) is shown in the backend's own plain words.
 
 export type Preset = "warm" | "direct" | "concise" | "playful" | "formal";

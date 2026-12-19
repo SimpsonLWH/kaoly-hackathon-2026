@@ -105,7 +105,7 @@ function CreateTeam(props: { invites: MyInvite[] }) {
       {props.invites.length > 0 && <TeamInviteCards invites={props.invites} />}
       <OrgStart />
       <p className="lead settings-lead">
-        A team shares what it knows. Your own Pemble keeps your private things private, and uses what the team knows
+        A team shares what it knows. Your own AI employee keeps your private things private, and uses what the team knows
         when it helps you.
       </p>
       <form className="email-form team-create" onSubmit={create} aria-label="Start a team">
@@ -156,8 +156,8 @@ function TeamPage(props: { team: MyTeam }) {
       const r = await actions.invite(teamId, email.trim());
       setNote(
         r.notified
-          ? "They'll see the invitation the next time they open Pemblo."
-          : "They don't have a Pemblo account yet. The invitation is waiting for when they sign up with that address.",
+          ? "They'll see the invitation the next time they open Kaoly."
+          : "They don't have a Kaoly account yet. The invitation is waiting for when they sign up with that address.",
       );
       setEmail("");
     });
@@ -216,7 +216,7 @@ function TeamPage(props: { team: MyTeam }) {
         ))}
       </Group>
       {canInvite && (
-        <Group title="Invite" foot="They get the invitation in Pemblo and choose to join. It's good for two weeks.">
+        <Group title="Invite" foot="They get the invitation in Kaoly and choose to join. It's good for two weeks.">
           <form className="email-form team-invite" onSubmit={invite} aria-label="Invite someone">
             <input
               aria-label="Email"
@@ -372,8 +372,8 @@ export function ApiKeySettings() {
   return (
     <>
       <p className="lead settings-lead">
-        Save API keys instead of pasting them into a chat. Pemblo uses a key only for your own jobs and never shows it
-        to your Pemble. Keys can't be shown again after saving.
+        Save API keys instead of pasting them into a chat. Kaoly uses a key only for your own jobs and never shows it
+        to your AI employee. Keys can't be shown again after saving.
       </p>
       <Group title="API keys">
         {keys === null && !problem && <p className="empty">Loading…</p>}

@@ -14,7 +14,7 @@ export interface CastCharacter {
   name: string; // the character's name in the cast
   caption: string; // the CAST word for its default voice
   hex: string; // body colour, the accent
-  defaultName: string; // suggested only when the person hasn't named their Pemble yet
+  defaultName: string; // suggested only when the person hasn't named their AI employee yet
   preset: Personality; // the personality it starts with, when the person hasn't changed it
 }
 

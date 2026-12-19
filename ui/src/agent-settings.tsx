@@ -22,7 +22,7 @@ function errorText(err: unknown): string {
   return plainError(err);
 }
 
-/** Your Pemble: its name and picture at the top, then whatever the page adds beneath (what it can do, when that page is on). */
+/** Your AI employee: its name and picture at the top, then whatever the page adds beneath (what it can do, when that page is on). */
 export function YourAgent({ children }: { children?: React.ReactNode } = {}) {
   const [identity, setIdentity] = useState<AgentIdentity | null>(null);
   const [memories, setMemories] = useState<Memory[] | null>(null);
@@ -62,7 +62,7 @@ export function YourAgent({ children }: { children?: React.ReactNode } = {}) {
               {identity.name}
             </h1>
             {email && <p className="aide-hero-mail">{email}</p>}
-            {owner && <p className="aide-hero-note">{owner}'s Pemble</p>}
+            {owner && <p className="aide-hero-note">{owner}'s AI employee</p>}
             <div className="aide-hero-actions">
               <button type="button" className="aide-outline" onClick={() => setPickerOpen(true)}>
                 <TIcon name="loop" size={16} /> Change
@@ -224,14 +224,14 @@ function IdentityForm({
 
         {email && (
           <div className="aide-field">
-            <span className="aide-label">Your Pemble's email</span>
+            <span className="aide-label">Your AI employee's email</span>
             <div className="aide-mailbox">
               <div className="aide-mailbox-row">
                 <span className="aide-mono aide-mailbox-address">{email}</span>
                 <button
                   type="button"
                   className="aide-icon"
-                  aria-label={copied ? "Copied" : "Copy your Pemble's email address"}
+                  aria-label={copied ? "Copied" : "Copy your AI employee's email address"}
                   title="Copy"
                   onClick={() => void copyEmail()}
                 >
@@ -239,7 +239,7 @@ function IdentityForm({
                 </button>
               </div>
               <p className="aide-mailbox-note">
-                Your Pemble will only respond to incoming email from{" "}
+                Your AI employee will only respond to incoming email from{" "}
                 {ownerEmail ? (
                   <strong>
                     {[ownerEmail, ...identity.ownAddresses.filter((a) => a !== ownerEmail.toLowerCase())].join(", ")}
@@ -321,7 +321,7 @@ function IdentityForm({
         <label className="aide-field">
           <span>Voice</span>
           <input value={draft.voice} onChange={(e) => set("voice", e.target.value)} maxLength={40} />
-          <small>A free-text note for how it sounds. Pemblo doesn't offer a voice list yet.</small>
+          <small>A free-text note for how it sounds. Kaoly doesn't offer a voice list yet.</small>
         </label>
         <label className="aide-field">
           <span>What should {draft.name} call you?</span>
@@ -331,7 +331,7 @@ function IdentityForm({
             maxLength={40}
             placeholder={identity.ownerName.trim() ? undefined : myName}
           />
-          <small>Pemblo shows you by this name everywhere, and {draft.name} calls you by it.</small>
+          <small>Kaoly shows you by this name everywhere, and {draft.name} calls you by it.</small>
         </label>
         <label className="aide-field">
           <span>Sign-off</span>
@@ -345,7 +345,7 @@ function IdentityForm({
 
       {!moved && (
         <div className="aide-card">
-          <h2 className="aide-card-title">What your Pemble can do</h2>
+          <h2 className="aide-card-title">What your AI employee can do</h2>
           <p className="aide-note">Tool permissions aren't set here yet. Your connected apps are in Powers.</p>
         </div>
       )}
@@ -405,7 +405,7 @@ function MemoryList({
     <div className="aide-card agent-memory">
       <h2 className="aide-card-title">Memory</h2>
       <p className="row-detail">
-        Things your Pemble remembers for you. Ask it in a chat to remember or forget something, or add one here.
+        Things your AI employee remembers for you. Ask it in a chat to remember or forget something, or add one here.
       </p>
       {memories === null && <p className="empty">Loading…</p>}
       {memories?.length === 0 && <p className="empty">Nothing saved yet.</p>}

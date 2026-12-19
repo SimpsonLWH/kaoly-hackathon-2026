@@ -1,7 +1,7 @@
 import { type RefObject, useEffect, useState } from "react";
 import { api, convexClient } from "./backend";
 
-// The live picture of your Pemble's own browser (docs/specs/magic-browser.md, "The live picture"): Convex gives a one-minute ticket and the
+// The live picture of your AI employee's own browser (docs/specs/magic-browser.md, "The live picture"): Convex gives a one-minute ticket and the
 // gateway's address (convex/browserLive.ts open), the socket takes the ticket as its first message, and from then on each binary message is
 // one picture of the page. A text message {"paused":true} says the picture is held back (a private page, a hold or an open card); the next
 // picture ends the pause. This step is view-only: nothing is ever sent but the ticket. open answers null when the live picture is off for

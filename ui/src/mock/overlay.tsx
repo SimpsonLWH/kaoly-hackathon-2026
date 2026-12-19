@@ -12,13 +12,13 @@ import "./overlay.css";
 const toneStyle = (slug: string) => ({ "--agent": agentTone(slug) }) as CSSProperties;
 
 export type Teammate = { name: string; slug: string; frame: string };
-export const HENRY: Teammate = { name: "Henry's Pemble", slug: "bear", frame: "Henry" };
-export const PRIYA: Teammate = { name: "Priya's Pemble", slug: "fox", frame: "Priya" };
+export const HENRY: Teammate = { name: "Henry's AI employee", slug: "bear", frame: "Henry" };
+export const PRIYA: Teammate = { name: "Priya's AI employee", slug: "fox", frame: "Priya" };
 
 const CYCLE = [
-  "Henry's Pemble is asking about Northwind",
-  "Henry's Pemble is checking your calendar",
-  "Henry's Pemble is reading your email",
+  "Henry's AI employee is asking about Northwind",
+  "Henry's AI employee is checking your calendar",
+  "Henry's AI employee is reading your email",
 ];
 
 export function useCycle(lines: string[], enabled: boolean): string {
@@ -129,21 +129,21 @@ export function OverlayMock({ frame }: { frame: number }) {
       return (
         <Scene>
           <div className="ov-stack">
-            <AgentCard agent={HENRY} line="Henry's Pemble is reading your email" />
-            <AgentCard agent={PRIYA} line="Priya's Pemble is checking your calendar" />
+            <AgentCard agent={HENRY} line="Henry's AI employee is reading your email" />
+            <AgentCard agent={PRIYA} line="Priya's AI employee is checking your calendar" />
           </div>
         </Scene>
       );
     case 3:
       return (
         <Scene>
-          <AgentCard agent={HENRY} line="Henry's Pemble is using Chrome on your Mac" />
+          <AgentCard agent={HENRY} line="Henry's AI employee is using Chrome on your Mac" />
         </Scene>
       );
     case 4:
       return (
         <WebScene>
-          <AgentCard agent={HENRY} line="Henry's Pemble is asking about Northwind" />
+          <AgentCard agent={HENRY} line="Henry's AI employee is asking about Northwind" />
         </WebScene>
       );
     default:

@@ -67,7 +67,7 @@ export function routeEnabled(route: Route): boolean {
   return enabled(routeFeature(route)) && extraRedirect(route) === null;
 }
 
-/** Settings pages the reference has no page for: Theme, What your Pemble shared, Team, Contacts, Apps (also /settings/apps) and Invite. */
+/** Settings pages the reference has no page for: Theme, What your AI employee shared, Team, Contacts, Apps (also /settings/apps) and Invite. */
 export const EXTRA_SETTINGS: ReadonlySet<string> = new Set([
   "appearance",
   "shared",

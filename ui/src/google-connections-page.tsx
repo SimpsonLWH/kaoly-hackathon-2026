@@ -14,7 +14,7 @@ export function GoogleConnectionsPage({ calls }: { calls?: ConnectionCalls }) {
           <h1 id="settings-sheet-title" className="settings-title">
             Connected accounts
           </h1>
-          <p className="settings-lede">Choose what Pemblo can use from each Google account.</p>
+          <p className="settings-lede">Choose what Kaoly can use from each Google account.</p>
         </header>
         <GoogleConnections calls={calls} />
       </section>

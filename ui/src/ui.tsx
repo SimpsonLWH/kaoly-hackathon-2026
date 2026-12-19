@@ -972,7 +972,7 @@ export function Composer(props: {
               type="button"
               className="send send-talk"
               style={{ "--talk": props.accent ?? CLAY } as CSSProperties}
-              aria-label="Talk to my Pemble"
+              aria-label="Talk to my AI employee"
               title="Talking out loud isn't on the website yet"
               disabled
             >

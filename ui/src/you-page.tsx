@@ -14,7 +14,7 @@ import { findFact, GROUPS, type Placed, unplaced } from "./you-groups";
 import "./settings-modal.css";
 import "./you-page.css";
 
-// You: what your Pemble knows about you, in Settings. Your Pemble speaks first, then six groups of facts. A fact it is unsure
+// You: what your AI employee knows about you, in Settings. Your AI employee speaks first, then six groups of facts. A fact it is unsure
 // about says "Not sure", with one button to say they are all right; one it does not have says so quietly, never a blank row. A newer value
 // beside one you confirmed is one quiet line under it. A private value stays hidden until you ask to see it. Payment details are
 // never shown. Everything shown is drawn inert: a hidden character is a visible mark.
@@ -125,7 +125,7 @@ export function YouView(props: YouViewProps) {
       )
       .map((field) => ({ kind: "confirm" as const, row: `${sec.section}/${field.key}`, section: sec.section, field })),
   );
-  // The same count the Pemble speaks: every fact it is not sure of, whether or not the button below can confirm it.
+  // The same count the AI employee speaks: every fact it is not sure of, whether or not the button below can confirm it.
   const open = waiting(sections);
   const unsure = [...(youReply("everything looks right", sections).proposal?.changes ?? []), ...seenPrivate];
   return (

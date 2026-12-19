@@ -3,7 +3,7 @@ import { type ConnectionCalls, connectionCalls, useSlackAccounts } from "./data/
 import { errorText } from "./settings-parts";
 import { useSingleFlight } from "./single-flight";
 
-// Settings → Connected accounts: Slack. Pemblo reads the channels the person is already in, so it knows what is said at work. It never
+// Settings → Connected accounts: Slack. Kaoly reads the channels the person is already in, so it knows what is said at work. It never
 // reads direct messages and never posts. Shown only when the "slack-connection" feature is on (the page passes `on`).
 
 export function SlackConnection({ calls = connectionCalls }: { calls?: ConnectionCalls }) {
@@ -49,8 +49,8 @@ export function SlackConnection({ calls = connectionCalls }: { calls?: Connectio
                 {leaving(a.status, a.revoke)
                   ? "Disconnecting…"
                   : a.status === "needs_reconnect"
-                    ? "Slack stopped letting Pemblo in. Reconnect to carry on."
-                    : "Pemblo reads the channels you are in."}
+                    ? "Slack stopped letting Kaoly in. Reconnect to carry on."
+                    : "Kaoly reads the channels you are in."}
               </span>
             </div>
             <div className="accounts-actions">
@@ -66,7 +66,7 @@ export function SlackConnection({ calls = connectionCalls }: { calls?: Connectio
               )}
               {confirming === a._id ? (
                 <>
-                  <span className="accounts-line">Pemblo will stop reading this workspace.</span>
+                  <span className="accounts-line">Kaoly will stop reading this workspace.</span>
                   <button
                     type="button"
                     className="accounts-button"
@@ -100,7 +100,7 @@ export function SlackConnection({ calls = connectionCalls }: { calls?: Connectio
           <li className="accounts-row">
             <div className="accounts-text">
               <span className="accounts-name">Slack</span>
-              <span className="accounts-line">Let Pemblo read the channels you are in. No direct messages.</span>
+              <span className="accounts-line">Let Kaoly read the channels you are in. No direct messages.</span>
             </div>
             <div className="accounts-actions">
               <button type="button" className="accounts-button" disabled={busy !== null} onClick={() => void connect()}>

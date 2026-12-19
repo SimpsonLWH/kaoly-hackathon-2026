@@ -124,7 +124,7 @@ export function mentionGroups(
         }),
     },
     {
-      title: "Pembles",
+      title: "AI employees",
       items:
         agent && hit(agent.name)
           ? [

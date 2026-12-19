@@ -5,7 +5,7 @@ import { anyWorking, type HelperRow, helperSummary, helperTime, isActive } from 
 import { go } from "./router";
 import "./helpers-strip.css";
 
-// The helpers your Pemble called in for this thread, above the composer: one line that sums them up, and a list that opens
+// The helpers your AI employee called in for this thread, above the composer: one line that sums them up, and a list that opens
 // under it. Each row says what it is doing in plain words, never the helper's name. A helper with a thread of its own opens it.
 
 // A live query throws when the backend refuses it, which would take the whole thread down. The strip is extra, so a refusal
@@ -71,7 +71,7 @@ export function HelperList({ rows, now, slug }: { rows: HelperRow[]; now: number
   const summary = helperSummary(rows);
   const working = anyWorking(rows);
   const visible = useTabVisible();
-  // One small settle when the last helper finishes and your Pemble stands up again; never on the first look.
+  // One small settle when the last helper finishes and your AI employee stands up again; never on the first look.
   const was = useRef(working);
   const [settling, setSettling] = useState(false);
   useEffect(() => {
@@ -88,7 +88,7 @@ export function HelperList({ rows, now, slug }: { rows: HelperRow[]; now: number
         onClick={() => setChosen(!open)}
       >
         <TIcon name="chevronDown" size={14} />
-        {/* Your own Pemble beside the summary: typing while a helper works, standing otherwise. The only picture in the strip. */}
+        {/* Your own AI employee beside the summary: typing while a helper works, standing otherwise. The only picture in the strip. */}
         <img
           className={`helper-pemble${working ? " typing" : ""}${working && !visible ? " paused" : ""}${settling && !working ? " settle" : ""}`}
           src={working ? `/mascots/typing/${slug}.png` : `/mascots/${slug}.png`}

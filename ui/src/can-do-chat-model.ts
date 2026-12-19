@@ -1,13 +1,13 @@
 import { ACTIONS, LEVEL_MEANING, type Level, levelFor } from "./can-do-model";
 import type { PageReply } from "./page-talk";
 
-// The page's own chat for "What your Pemble can do": the one-line summary at the top, and what your Pemble answers when you talk to
+// The page's own chat for "What your AI employee can do": the one-line summary at the top, and what your AI employee answers when you talk to
 // the page. For now the answers are worked out here, from what is on the page; a settings change is only ever a proposal, and it
 // is applied after you say yes.
 
 export interface ChatGroup {
   name: string;
-  /** "skip" means your Pemble may write to them without waiting for your Go. */
+  /** "skip" means your AI employee may write to them without waiting for your Go. */
   mode: "skip" | "known";
 }
 
@@ -29,7 +29,7 @@ export type Reply = PageReply<Change>;
 
 const SEND = ACTIONS.find((a) => a.id === "send-email") as (typeof ACTIONS)[number];
 
-/** What is set right now, in your Pemble's voice, for the top of the page. */
+/** What is set right now, in your AI employee's voice, for the top of the page. */
 export function summaryLine(ctx: ChatContext): string {
   const level = levelFor(SEND, ctx.levels["send-email"]);
   const skipping = ctx.groups.filter((g) => g.mode === "skip").length;

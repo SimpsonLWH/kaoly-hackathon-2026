@@ -129,7 +129,7 @@ function PickerDialog({
         className="aide-dialog"
         role="dialog"
         aria-modal="true"
-        aria-label="Change your Pemble's character"
+        aria-label="Change your AI employee's character"
         style={{ "--agent": sel.hex } as CSSProperties}
         initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1, transition: { duration: reduce ? 0 : 0.2, ease: EASE } }}
@@ -140,7 +140,7 @@ function PickerDialog({
             <div className="aide-dialog-nameline">
               <input
                 className="aide-dialog-name"
-                aria-label="Your Pemble's name"
+                aria-label="Your AI employee's name"
                 value={name}
                 maxLength={24}
                 size={Math.max(4, name.length)}

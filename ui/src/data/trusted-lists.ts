@@ -32,7 +32,7 @@ export function useTrustedLists() {
   };
 }
 
-// The groups your Pemble suggests, and trusting one (convex/trustedLists.ts `suggestions`, `acceptSuggestion`). Only used while the
+// The groups your AI employee suggests, and trusting one (convex/trustedLists.ts `suggestions`, `acceptSuggestion`). Only used while the
 // "trusted-suggestions" switch is on, so a page without that backend never asks for it.
 const suggestionsRef = makeFunctionReference<"query", Record<string, never>, Suggestion[]>("trustedLists:suggestions");
 const acceptRef = makeFunctionReference<"mutation", { id: string; mode: ListMode; agentKeys: string[] }, null>(

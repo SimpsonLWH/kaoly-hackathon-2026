@@ -153,7 +153,7 @@ export function Job({
   const board = useStore((s) => s.dashboard);
   const me = meOverride ?? board?.me ?? session?.me;
   const item = needsYouFor(board, session);
-  // The name you gave your Pemble and the character you picked: the header, the message labels and the Go card use them.
+  // The name you gave your AI employee and the character you picked: the header, the message labels and the Go card use them.
   const look = useAgentLook();
   const agentName = look.name;
   const group = useGroup(id);
@@ -668,7 +668,7 @@ export function Bubble({
     return (
       <div className={`bubble-row${mine ? " mine" : ""}`}>
         {/* A person's turn carries their initial, yours or a teammate's; only the agent's carries its mascot, so a
-            teammate never looks like the Pemble wrote it. */}
+            teammate never looks like the AI employee wrote it. */}
         <Avatar name={name} size={32} />
         <div className="bubble-stack">
           <div className="bubble">
@@ -910,7 +910,7 @@ export function Skeleton() {
 }
 
 /** One plain line for what's happening now: the step running, or who or what it waits for. */
-export function progress(session: Session | null | undefined, me: string, agent = "Your Pemble"): string | null {
+export function progress(session: Session | null | undefined, me: string, agent = "Your AI employee"): string | null {
   if (!session) return null;
   if (session.status === "planning") return "Making a plan";
   if (session.status === "merging") return "Putting the answers together";
@@ -918,7 +918,7 @@ export function progress(session: Session | null | undefined, me: string, agent 
   const parts = (session.parts ?? []).filter((p) => !p.superseded);
   const running = [...parts].reverse().find((p) => p.status === "working");
   // Your own agent goes by its name (Sage); someone else's by theirs.
-  const whose = (person: string) => (person === me ? agent : `${shownName(session, null, person)}’s Pemble`);
+  const whose = (person: string) => (person === me ? agent : `${shownName(session, null, person)}’s AI employee`);
   if (running) {
     const who = whose(running.person);
     const step = session.activity?.find((a) => a.partId === running.id)?.steps?.at(-1);

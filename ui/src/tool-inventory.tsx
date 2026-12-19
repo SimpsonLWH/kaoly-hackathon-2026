@@ -10,7 +10,7 @@ export function ToolInventoryView({ tools }: { tools: ToolSeen[] | null }) {
   const rows: InventoryRow[] = inventoryRows(tools);
   if (rows.length === 0) return <p className="tp-muted">Nothing is switched on for this thread yet.</p>;
   return (
-    <ul className="tool-inventory" aria-label="What Pemblo can use here">
+    <ul className="tool-inventory" aria-label="What Kaoly can use here">
       {rows.map((row) => (
         <li key={row.app} className="tool-inventory-row">
           <span className="tool-inventory-app">{row.app}</span>
@@ -25,7 +25,7 @@ export function ToolInventoryView({ tools }: { tools: ToolSeen[] | null }) {
 export function ToolInventory({ threadId }: { threadId: string }) {
   const run = useQuery(api.runs.latest, { threadId: threadId as Id<"threads"> });
   const tools = useQuery(api.toolInventory.forRun, run ? { runId: run._id } : "skip");
-  if (run === null) return <p className="tp-muted">This shows once Pemblo has started on this thread.</p>;
+  if (run === null) return <p className="tp-muted">This shows once Kaoly has started on this thread.</p>;
   return <ToolInventoryView tools={run === undefined || tools === undefined ? null : (tools as ToolSeen[])} />;
 }
 

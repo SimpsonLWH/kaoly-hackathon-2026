@@ -1,7 +1,7 @@
-// What your Pemble can do, in plain words: each action and how much it may do on its own, the things that always ask, and who may give
-// it instructions. Pure data and rules for the "What your Pemble can do" page.
+// What your AI employee can do, in plain words: each action and how much it may do on its own, the things that always ask, and who may give
+// it instructions. Pure data and rules for the "What your AI employee can do" page.
 
-/** How much of an action your Pemble does on its own. */
+/** How much of an action your AI employee does on its own. */
 export type Level = "ask" | "trusted" | "do";
 
 export const LEVEL_LABEL: Record<Level, string> = {
@@ -76,7 +76,7 @@ export function levelFor(spec: ActionSpec, chosen: Level | undefined): Level {
   return level === "trusted" ? "ask" : DEFAULT_LEVEL;
 }
 
-/** How many actions your Pemble does on its own to some degree, for the summary line. */
+/** How many actions your AI employee does on its own to some degree, for the summary line. */
 export function loosened(levels: Record<string, Level | undefined>): number {
   return ACTIONS.filter((a) => levelFor(a, levels[a.id]) !== "ask").length;
 }

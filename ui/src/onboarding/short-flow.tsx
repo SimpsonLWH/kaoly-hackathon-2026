@@ -22,7 +22,7 @@ import {
 import "../sign-in.css";
 import "./short-flow.css";
 
-// Getting set up, in our own short way: connect Google, confirm the time zone, wait while Pemblo reads your mail and calendar, check what it
+// Getting set up, in our own short way: connect Google, confirm the time zone, wait while Kaoly reads your mail and calendar, check what it
 // learned, done. Terms and privacy come first (terms-gate.tsx). When setup is off, or can't be read, the app opens as usual.
 
 /** Puts focus on a screen's heading when the screen appears, so a screen reader announces it and the keyboard starts there. */
@@ -49,7 +49,7 @@ function Card(props: { screen: Screen | "survey"; title: string; lead: string; c
       <section className={`si-card ob-short${props.wide ? " wide" : ""}`} aria-labelledby="setup-title">
         <div className="si-logo">
           <AgentLogo size={28} />
-          <span className="si-wordmark">Pemblo</span>
+          <span className="si-wordmark">Kaoly</span>
         </div>
         {props.screen !== "survey" && <p className="ob-count">{position(props.screen)}</p>}
         <h1 id="setup-title" className="si-title" ref={heading} tabIndex={-1}>
@@ -72,7 +72,7 @@ export function ConnectScreen(props: {
     <Card
       screen="connect"
       title="Connect your Google account"
-      lead="Pemblo reads your mail and calendar to learn who you are and what's on your plate. It never sends anything without your yes."
+      lead="Kaoly reads your mail and calendar to learn who you are and what's on your plate. It never sends anything without your yes."
     >
       {props.problem && (
         <p className="si-problem" role="alert">
@@ -103,7 +103,7 @@ export function ZoneScreen(props: {
     <Card
       screen="zone"
       title="Is this right?"
-      lead="Pemblo uses your name and time zone to write times the way you'd say them."
+      lead="Kaoly uses your name and time zone to write times the way you'd say them."
     >
       <dl className="ob-rows">
         <div>
@@ -161,7 +161,7 @@ export function SurveyScreen(props: {
   return (
     <Card
       screen="survey"
-      title="How did you hear about Pemblo?"
+      title="How did you hear about Kaoly?"
       lead="One quick question. It only helps us know where people find us."
     >
       <fieldset className="ob-survey">
@@ -208,7 +208,7 @@ export function ReadingScreen(props: { done: boolean; onContinue: () => void }) 
   return (
     <Card
       screen="reading"
-      title={props.done ? "Pemblo has read your mail and calendar" : "Pemblo is reading your mail and calendar"}
+      title={props.done ? "Kaoly has read your mail and calendar" : "Kaoly is reading your mail and calendar"}
       lead={
         props.done
           ? "Next you can check what it learned."
@@ -230,7 +230,7 @@ export function CheckScreen(props: { busy: boolean; problem: string | null; onDo
       <header className="ob-check-head">
         <p className="ob-count">{position("check")}</p>
         <h1 id="check-title" className="si-title" ref={heading} tabIndex={-1}>
-          Here's what Pemblo learned about you
+          Here's what Kaoly learned about you
         </h1>
         <p className="si-lead">Fix anything that's off. You can change all of this later.</p>
       </header>

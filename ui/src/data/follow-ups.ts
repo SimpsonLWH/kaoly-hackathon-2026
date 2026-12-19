@@ -10,7 +10,7 @@ export interface QueuedMessage {
   text: string;
   /** "Send now" was pressed: it goes before the others. */
   first: boolean;
-  /** Sent while the browser works: Pemblo reads it at its next step, so there is nothing to send now. */
+  /** Sent while the browser works: Kaoly reads it at its next step, so there is nothing to send now. */
   steer: boolean;
 }
 

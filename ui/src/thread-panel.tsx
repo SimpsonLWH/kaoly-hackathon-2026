@@ -169,7 +169,7 @@ function ResourcesBody({ id, session }: { id: string; session: Session }) {
           ))}
         </ul>
       )}
-      <h3 className="tp-subhead">What Pemblo can use here</h3>
+      <h3 className="tp-subhead">What Kaoly can use here</h3>
       <ThreadToolInventory threadId={id} />
       <SavedFiles />
     </>

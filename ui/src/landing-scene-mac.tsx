@@ -1,7 +1,7 @@
 // "Pip on a friend's Mac" in three acts. Act 1 is Ash's view: the app's real thread (Job, in mock mode) in a large window, where
 // Ash asks for the file and Pip answers. Act 2 is Hana's view: her MacBook, with Ash's chat shrunk to a card at the bottom left and
 // Pip hopping from the card onto the lid. Her request banner, her own Allow once, then Pip's working overlay (the clay edge glow and
-// a "Ash's Pemble is working · Stop" pill), Finder, and the file sent. Act 3 brings Ash's window back to the centre, dims Hana's
+// a "Ash's AI employee is working · Stop" pill), Finder, and the file sent. Act 3 brings Ash's window back to the centre, dims Hana's
 // Mac and shows Pip's last turn with the file, while Pip hops down beside the chat. The three acts run in order on one timed
 // sequence (landing-sequence.ts): it starts when the scene is 15% in view, each act waits for the one before, and a flick shows the
 // end state. Timing: 1.6s glides, 350ms dwells, 58ms a letter. Pip's clay pointer and the file's flight are
@@ -51,7 +51,7 @@ const QUERY = "rubric";
 const ASK = "Can you get the genetics practical rubric from Hana?";
 const PIP_REPLY = "It's only on Hana's Mac. I'll ask her. Nothing gets opened without her yes.";
 const PIP_DONE = "Got it from Hana's Mac. She allowed it once, and nothing else was opened.";
-export const NAME = "Ash's Pemble";
+export const NAME = "Ash's AI employee";
 const REQUEST_BODY = "wants to find one file on your Mac: Genetics practical rubric";
 const DONE_BODY = "sent Genetics practical rubric.pdf to Ash. Nothing else was opened.";
 export const PIP_MASCOT = "/landing/pose-pip-peek.webp";
@@ -543,10 +543,10 @@ export function DesktopMacScene({ reduce }: { reduce: boolean }) {
     <section
       ref={ref}
       className={reduce ? "lp-section lp-b-mac" : "lp-scene lp-b-mac"}
-      aria-label="Your Pemble on a friend's Mac"
+      aria-label="Your AI employee on a friend's Mac"
     >
       <div className="lp-b-mac-stage" ref={stage}>
-        <h2 className="lp-h2 lp-b-mac-head">Your Pemble can reach a friend's Mac.</h2>
+        <h2 className="lp-h2 lp-b-mac-head">Your AI employee can reach a friend's Mac.</h2>
 
         {/* Ash's window: the app's real thread. Large in Act 1 and 3, a card at the bottom left in Act 2. */}
         <div className={`lp-a-win${act === 2 ? " is-card" : ""}`} ref={winRef}>
@@ -791,7 +791,7 @@ export function DesktopMacScene({ reduce }: { reduce: boolean }) {
 
         <div className="lp-b-mac-agent" ref={agent} aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 20 20" role="img">
-            <title>Your Pemble's pointer</title>
+            <title>Your AI employee's pointer</title>
             <path
               d="M2 1.5 L2 15.5 L5.8 12 L8.4 18 L10.8 17 L8.2 11.2 L13.4 11.2 Z"
               style={{ fill: "var(--lp-clay)" }}

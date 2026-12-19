@@ -3,7 +3,7 @@ import { makeFunctionReference } from "../backend/server";
 import { useContext, useMemo } from "react";
 import { TeamsOnContext } from "./teams";
 
-// What your Pemble told teammates' Pembles (convex/sharing.ts, #1845 and #1855, not on main yet: called by name until they merge).
+// What your AI employee told teammates' AI employees (convex/sharing.ts, #1845 and #1855, not on main yet: called by name until they merge).
 
 export interface ShareRow {
   id: string;

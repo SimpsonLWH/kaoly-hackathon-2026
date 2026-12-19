@@ -192,9 +192,9 @@ export function PembleCrew({ reduce }: { reduce: boolean }) {
     <CrewOn.Provider value={on}>
       <section ref={ref} className={`lpc${on ? " is-on" : ""}`} aria-labelledby="lpc-heading">
         <h2 id="lpc-heading" className="lpc-heading">
-          So many Pembles to choose from.
+          So many AI employees to choose from.
         </h2>
-        <p className="lpc-sub">Every Pemble has its own style. Pick yours when you join.</p>
+        <p className="lpc-sub">Every AI employee has its own style. Pick yours when you join.</p>
         <ul className="lpc-row-list">
           {MEMBERS.map((m, i) => (
             <li

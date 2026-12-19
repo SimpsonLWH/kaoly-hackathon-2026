@@ -1,5 +1,5 @@
 // A friend's invite link is <site>/join?ref=<code> (convex/lib/referralRules.ts, linkFor). The page keeps only that code, only from that
-// link, until the person has signed in and Pemblo has said where they came from (referrals.claimSource, step-9/invites-referrals.md 26.10).
+// link, until the person has signed in and Kaoly has said where they came from (referrals.claimSource, step-9/invites-referrals.md 26.10).
 // Nothing else about the visit is kept. The server checks the code; this only keeps its shape.
 
 const KEY = "pemblo-referral-code";
@@ -44,7 +44,7 @@ export function keptReferralCode(store: Pick<Storage, "getItem"> | null = safeSt
   }
 }
 
-/** Forgets the code once Pemblo has the answer. */
+/** Forgets the code once Kaoly has the answer. */
 export function forgetReferralCode(store: Pick<Storage, "removeItem"> | null = safeStore()) {
   try {
     store?.removeItem(KEY);

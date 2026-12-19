@@ -52,7 +52,7 @@ function ChatStep({ reduce, id, messages }: { reduce: boolean; id: string; messa
     <Reveal reduce={reduce} className="lpp-step">
       <p className="lpp-tag">{phone ? "Ash's Mac" : "Ash"}</p>
       <div className="lpp-chat">
-        <MacWindowBar title="Pemblo" />
+        <MacWindowBar title="Kaoly" />
         <ConvexProvider client={sceneFake.client}>
           <ThreadDataProvider value={macThreadSource(messages)}>
             <div className="threads-main">
@@ -121,8 +121,8 @@ function HanaStep({ reduce }: { reduce: boolean }) {
 
 export function PhoneMacStory({ reduce }: { reduce: boolean }) {
   return (
-    <section className="lp-section lpp" aria-label="Your Pemble on a friend's Mac">
-      <h2 className="lp-h2 lpp-head">Your Pemble can reach a friend's Mac.</h2>
+    <section className="lp-section lpp" aria-label="Your AI employee on a friend's Mac">
+      <h2 className="lp-h2 lpp-head">Your AI employee can reach a friend's Mac.</h2>
       <div className="lpp-story">
         <ChatStep reduce={reduce} id="t-hana-1" messages={[ASK_MSG, REPLY_MSG]} />
         <Reveal reduce={reduce} className="lpp-gap">

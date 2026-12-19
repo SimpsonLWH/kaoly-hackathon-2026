@@ -37,7 +37,7 @@ export function LandingEntry() {
   // Development only: ?waitlist-stub=1 answers the join at once, so the success state can be captured without the live call.
   // A production build drops this branch.
   if (import.meta.env.DEV && new URLSearchParams(location.search).get("waitlist-stub") === "1") {
-    return <Landing join={async () => "You're on the list. Your Pemble will be in touch when there is a place."} />;
+    return <Landing join={async () => "You're on the list. Your AI employee will be in touch when there is a place."} />;
   }
   // This hackathon build has no waitlist service, so the form stores nothing and says so.
   return <Landing join={async () => "Thanks. This is the Kaoly demo for Brévane: nothing was stored and no email will be sent."} />;

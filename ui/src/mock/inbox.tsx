@@ -155,7 +155,7 @@ const REF_ROWS: InboxRow[] = [
     id: "r1",
     kind: "other",
     title: "Your first suggestions are ready",
-    body: "Visit For You to see a few things Pemble can help you with.",
+    body: "Visit For You to see a few things AI employee can help you with.",
     trigger: null,
     status: "unread",
     at: OCT_25,
@@ -164,7 +164,7 @@ const REF_ROWS: InboxRow[] = [
     id: "r2",
     kind: "other",
     title: "Your wiki is ready",
-    body: "Explore what Pemble has learned about you, your work, and your people.",
+    body: "Explore what AI employee has learned about you, your work, and your people.",
     trigger: null,
     status: "unread",
     at: OCT_25,
@@ -172,7 +172,7 @@ const REF_ROWS: InboxRow[] = [
   {
     id: "r3",
     kind: "other",
-    title: "How did you hear about Pemblo?",
+    title: "How did you hear about Kaoly?",
     body: "Answer a quick question and earn 500 credits",
     trigger: null,
     status: "unread",
@@ -342,7 +342,7 @@ export function InboxMock({ params }: { params: URLSearchParams }) {
                   onExit={noop}
                   needs={{
                     initiallyOpen: (params.get("open") ?? "").split(",").filter(Boolean),
-                    agent: "Pemblo",
+                    agent: "Kaoly",
                     groups,
                     busy: {},
                     selected,

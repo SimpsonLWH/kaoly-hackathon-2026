@@ -8,10 +8,10 @@ export const ME = {
 };
 
 // The agent: its name, character (a mascot from web/public/mascots) and accent, as agent-accent.ts gives them.
-export const AGENT = "Pemblo";
+export const AGENT = "Kaoly";
 export const AGENT_SLUG = "owl";
 export const AGENT_HEX = "#A199BD";
-export const AGENT_EMAIL = "pemble@my.pemblo.com";
+export const AGENT_EMAIL = "pemble@my.kaoly-brevane.vercel.app";
 
 export const PEOPLE = [
   { name: "Priya Shah", role: "Sales lead, Northwind", count: 24 },
