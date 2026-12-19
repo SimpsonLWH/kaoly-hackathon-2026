@@ -1,6 +1,6 @@
 import { AbsoluteFill, Easing, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { FACE_COLOR, FACE_OF, StillFace, type FaceKey } from "./face";
-import { agents, ceo, counter, eur, humans, n, quote, tomVisits } from "./data";
+import { agents, ceo, counter, eur, humans, n, parts, quote, tomVisits } from "./data";
 
 // The 15-second preview: Motion Remix title (0-3 s), the team and org chart (3-7 s), Tom's quote flow (7-12 s),
 // Motion Remix close (12-15 s). Every number comes from data/snapshot.json.
@@ -21,9 +21,9 @@ const DUTY: Record<FaceKey, string> = {
   parts: "Finds parts in stock",
 };
 
-function TeamCard({ id, i }: { id: string; i: number }) {
+function TeamCard({ id, i, at }: { id: string; i: number; at?: number }) {
   const f = useCurrentFrame();
-  const s = useSpring(4 + i * 9, 13);
+  const s = useSpring(at ?? 4 + i * 9, 13);
   const face = FACE_OF[id];
   const a = agents.find((e) => e.id === id)!;
   const c = FACE_COLOR[face];
@@ -49,7 +49,7 @@ const TEAM_EN: Record<string, string> = {
 };
 const AI_TEAM: Record<string, FaceKey> = { Commerce: "tom", Finance: "billing", Planification: "dispatch", Logistique: "parts" };
 
-function OrgChart() {
+export function OrgChart({ hireAt }: { hireAt?: number }) {
   const f = useCurrentFrame();
   const teams = TEAM_ORDER.map((t) => ({ t, size: humans.filter((h) => h.service === t).length })).filter((x) => x.size);
   const W = 1760, colW = W / teams.length, top = 110, row = 250;
@@ -80,7 +80,8 @@ function OrgChart() {
               <div style={{ font: "600 16px/1.2 var(--font)", whiteSpace: "nowrap", overflow: "hidden" }}>{TEAM_EN[x.t]}</div>
               <div style={{ font: "500 15px/1.2 var(--font)", color: "var(--text-tertiary)" }}>{x.size}</div>
             </div>
-            {ai && (
+            {ai === "parts" && hireAt !== undefined && <GapToHire hireAt={hireAt} />}
+            {ai && !(ai === "parts" && hireAt !== undefined) && (
               <div style={{ marginTop: 14, display: "inline-flex", padding: 8, borderRadius: 18, background: `color-mix(in srgb, ${FACE_COLOR[ai]} 12%, #fff)`, border: `1.5px solid color-mix(in srgb, ${FACE_COLOR[ai]} 45%, transparent)`, opacity: glow, transform: `scale(${0.6 + 0.4 * glow})`, boxShadow: `0 0 ${40 * glow * pulse}px color-mix(in srgb, ${FACE_COLOR[ai]} 70%, transparent)` }}>
                 <StillFace face={ai} size={52} t={f / FPS} />
               </div>
@@ -89,6 +90,66 @@ function OrgChart() {
         );
       })}
     </div>
+  );
+}
+
+// A dashed gap under Logistics ("43 jobs wait for a part") that turns into the Parts coordinator on the hire frame.
+function GapToHire({ hireAt }: { hireAt: number }) {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const gapIn = interpolate(f, [70, 82], [0, 1], clamp);
+  const hire = spring({ frame: f - hireAt, fps, config: { damping: 11, mass: 0.7 } });
+  const burst = interpolate(f, [hireAt, hireAt + 24], [0, 1], clamp);
+  const pulse = 0.75 + 0.25 * Math.sin(f / 6);
+  const c = FACE_COLOR.parts;
+  return (
+    <div style={{ position: "relative", marginTop: 14, height: 120, display: "flex", justifyContent: "center" }}>
+      {f < hireAt + 6 && (
+        <div style={{ position: "absolute", top: 0, width: 132, padding: "10px 8px", borderRadius: 16, border: "2px dashed #d27d06", background: "#fdf4e4", color: "#8d4b09", font: "600 15px/1.25 var(--font)", opacity: gapIn * (1 - interpolate(f, [hireAt, hireAt + 6], [0, 1], clamp)), transform: `scale(${0.9 + 0.1 * gapIn})` }}>
+          {parts.awaiting} jobs wait for a part
+        </div>
+      )}
+      {f >= hireAt && (
+        <>
+          <span style={{ position: "absolute", top: 34 - 60 * burst, width: 120 * burst + 10, height: 120 * burst + 10, borderRadius: 999, border: `3px solid ${c}`, opacity: 1 - burst }} />
+          <div style={{ display: "inline-flex", padding: 8, borderRadius: 18, background: `color-mix(in srgb, ${c} 12%, #fff)`, border: `1.5px solid color-mix(in srgb, ${c} 45%, transparent)`, transform: `scale(${hire})`, boxShadow: `0 0 ${44 * pulse}px color-mix(in srgb, ${c} 75%, transparent)`, height: "fit-content" }}>
+            <StillFace face="parts" size={52} t={f / FPS} />
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+// The two captions of the hire shot, outside the camera so a push-in never crops them.
+export function TeamHireCaptions({ hireAt }: { hireAt: number }) {
+  const f = useCurrentFrame();
+  const cap = interpolate(f, [hireAt + 30, hireAt + 42], [0, 1], clamp);
+  const hired = interpolate(f, [hireAt + 4, hireAt + 14], [0, 1], clamp);
+  return (
+    <AbsoluteFill style={{ alignItems: "center" }}>
+      <div style={{ position: "absolute", bottom: 60, font: "600 36px/1 var(--font)", opacity: Math.max(hired - cap, 0), transform: `translateY(${(1 - hired) * 12}px)`, color: FACE_COLOR.parts }}>
+        Hired: Parts coordinator
+      </div>
+      <div style={{ position: "absolute", bottom: 60, font: "600 36px/1 var(--font)", opacity: cap, transform: `translateY(${(1 - cap) * 12}px)` }}>
+        {agents.length} AI employees. Headcount unchanged.
+      </div>
+    </AbsoluteFill>
+  );
+}
+
+export function TeamHireScene({ hireAt }: { hireAt: number }) {
+  return (
+    <AbsoluteFill className="stage" style={{ alignItems: "center", paddingTop: 70 }}>
+      <div style={{ display: "flex", gap: 24 }}>
+        {agents.map((a, i) => (
+          <TeamCard key={a.id} id={a.id} i={i} at={FACE_OF[a.id] === "parts" ? hireAt + 2 : 4 + i * 9} />
+        ))}
+      </div>
+      <div style={{ marginTop: 70 }}>
+        <OrgChart hireAt={hireAt} />
+      </div>
+    </AbsoluteFill>
   );
 }
 
@@ -124,7 +185,7 @@ function Cursor({ x, y, press }: { x: number; y: number; press: number }) {
   );
 }
 
-function QuoteScene() {
+export function QuoteScene() {
   const f = useCurrentFrame();
   const typed = Math.round(interpolate(f, [4, 34], [0, ASK.length], clamp));
   const sent = f >= 38;
