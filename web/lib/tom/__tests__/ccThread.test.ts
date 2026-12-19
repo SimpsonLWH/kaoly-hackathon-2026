@@ -57,6 +57,8 @@ beforeEach(() => {
 
 const deliver = async (raw: string) => handleInbound(await signedMockRequest(SECRET, raw), deps);
 const ashFirst = () => mail({ from: ASH, to: JUDGE, cc: TOM, id: "ash-1", body: "Hi, our bakery freezer is broken. Can you get us a quote?" });
+const ashReply = (body: string, id: string) =>
+  mail({ from: ASH, to: JUDGE, cc: TOM, id, subject: "Re: Broken freezer, quote please", inReplyTo: "judge-1", refs: "<ash-1@mail.test> <judge-1@mail.test>", body });
 const judgeReplyAll = (body = "Tom, please take this one.", id = "judge-1") =>
   mail({ from: JUDGE, to: ASH, cc: TOM, id, subject: "Re: Broken freezer, quote please", inReplyTo: "ash-1", refs: "<ash-1@mail.test>", body });
 
@@ -82,23 +84,27 @@ describe("cc pickup", () => {
     expect(provider.sent[0].to).toBe(ASH);
     expect(provider.sent[0].cc ?? []).toEqual([]);
     expect(provider.sent[0].headers["In-Reply-To"]).toBe("<ash-1@mail.test>");
-    expect(provider.sent[0].text).toMatch(/serial number/);
+    expect(provider.sent[0].text).not.toMatch(/serial number/);
+    expect(provider.sent[0].text).toMatch(/Estimated €\d+\.\d\d excl. VAT/);
     expect((await railCase()).pickup).toBe("cc");
   });
 });
 
 describe("thread binding across senders", () => {
-  it("binds the judge's reply-all to the same rail case and Tom case, and replies to the judge with Ash in Cc", async () => {
+  it("binds the judge's reply-all to the same Tom case, stays silent to the judge, and replies to Ash with the judge in Cc", async () => {
     await deliver(ashFirst());
     await deliver(judgeReplyAll());
     expect(results).toHaveLength(2);
     expect(results[1].tom_case_id).toBe(results[0].tom_case_id);
+    expect(results[1]).toMatchObject({ reply: null, send: "office_logged" });
+    expect(provider.sent).toHaveLength(1);
     const t = await railCase();
     expect(t.participants).toEqual([ASH, JUDGE]);
+    await deliver(ashReply("When can you come?", "ash-2"));
     const reply = provider.sent[1];
-    expect(reply.to).toBe(JUDGE);
-    expect(reply.cc).toEqual([ASH]);
-    expect(reply.headers["In-Reply-To"]).toBe("<judge-1@mail.test>");
+    expect(reply.to).toBe(ASH);
+    expect(reply.cc).toEqual([JUDGE]);
+    expect(reply.headers["In-Reply-To"]).toBe("<ash-2@mail.test>");
     expect(reply.headers.References).toContain("<ash-1@mail.test>");
   });
 
@@ -106,7 +112,7 @@ describe("thread binding across senders", () => {
     await deliver(ashFirst());
     const subject = provider.sent[0].subject;
     expect(subject).toMatch(/\[KAO-[A-Z2-9]{6}\]/);
-    await deliver(mail({ from: JUDGE, to: TOM, id: "judge-nohdr", subject, body: "When can you come?" }));
+    await deliver(mail({ from: ASH, to: TOM, id: "ash-nohdr", subject, body: "When can you come?" }));
     expect(results[1].tom_case_id).toBe(results[0].tom_case_id);
     expect(results[1].reply).toBe("when");
   });
@@ -167,28 +173,32 @@ describe("quote only after approval", () => {
     expect(provider.sent.every((s) => !s.attachments?.length)).toBe(true);
 
     // Price question before approval: no amount is told.
-    await deliver(judgeReplyAll("Can it be cheaper?", "judge-2"));
+    await deliver(ashReply("Can it be cheaper?", "ash-2"));
     expect(results[2].reply).toBe("price");
     expect(provider.sent.at(-1)!.text).not.toMatch(/€\d/);
 
     // Acceptance before approval is refused.
-    await deliver(judgeReplyAll("I accept", "judge-3"));
+    await deliver(ashReply("I accept", "ash-3"));
     expect(results[3].reply).toBe("accept_blocked");
 
     const r = await approve(tom, tomCase, "ash");
     expect(r.ok).toBe(true);
     const quoteMail = provider.sent.at(-1)!;
     expect(quoteMail.attachments?.[0].content_type).toBe("application/pdf");
-    expect(quoteMail.to).toBe(JUDGE);
-    expect(quoteMail.cc).toEqual([ASH]);
+    expect(quoteMail.to).toBe(ASH);
+    expect(quoteMail.cc).toEqual([JUDGE]);
     expect((await getCaseView(store, tomCase))!.quote.state).toBe("sent");
 
     // Price question after the send: the same total, no negotiation.
     const total = (await getCaseView(store, tomCase))!.quote.value_cents;
-    await deliver(judgeReplyAll("Can it be cheaper?", "judge-4"));
+    await deliver(ashReply("Can it be cheaper?", "ash-4"));
     expect(provider.sent.at(-1)!.text).toContain(`€${(total / 100).toFixed(2)}`);
 
+    // The office cannot accept for the customer: its mail is logged, nothing changes.
     await deliver(judgeReplyAll("I accept", "judge-5"));
+    expect(results.at(-1)!.reply).toBeNull();
+    expect((await getCaseView(store, tomCase))!.quote.state).toBe("sent");
+    await deliver(ashReply("I accept", "ash-5"));
     expect(results.at(-1)!.reply).toBe("accepted");
     expect((await getCaseView(store, tomCase))!.quote.state).toBe("accepted");
     expect(await store.get(bridgeKeys.railCase(tomCase))).toBeTruthy();

@@ -448,6 +448,25 @@ export async function intakeEmail(deps: TomDeps, email: NormalizedEmail, opts: I
   return { handled: "updated", result: { ok: true, status: 200, view: await viewOrThrow(store, caseId) }, intent };
 }
 
+/**
+ * A Brévane staff mail on the customer's thread (any sender other than the requester).
+ * Logged on the case timeline only: no intent extraction, no state change, no reply.
+ */
+export async function logOfficeReply(deps: TomDeps, caseId: string, email: NormalizedEmail): Promise<"logged" | "duplicate" | "case_not_found"> {
+  const { store, now } = ctx(deps);
+  if (!email.message_id) return "duplicate";
+  if (!(await store.setIfAbsent(keys.inbound(email.message_id), now().toISOString()))) return "duplicate";
+  const l = await load(store, caseId);
+  if (!l) return "case_not_found";
+  const { c, q, m } = l;
+  await store.set(keys.msgid(email.message_id), caseId);
+  m.message_ids.push(email.message_id);
+  m.thread.push({ id: email.message_id, ts: now().toISOString(), from: "office", to: [], kind: "note", text: email.text.slice(0, 4000), simulated: false, label: "Reply on the email thread" });
+  await store.set(keys.meta(caseId), m);
+  await note(deps, c, q, "Office replied on the thread", "live_email");
+  return "logged";
+}
+
 async function note(deps: TomDeps, c: Case, q: Quote, label: string, mode: Mode) {
   const { store, now } = ctx(deps);
   await emit(store, {
@@ -798,7 +817,7 @@ export async function sendQuote(deps: TomDeps, caseId: string): Promise<Result> 
     await deps.email!.send({
       to: m.customer_email!,
       subject: `Quote ${q.id} [${m.case_code}]`,
-      text: `${cover}\n\nReference: ${m.case_code}\nThis quote is not a commercial offer.`,
+      text: /not a commercial offer/i.test(cover) ? cover : `${cover}\n\nThis quote is not a commercial offer.`,
       message_id: messageId,
       in_reply_to: lastInbound,
       references: m.message_ids.slice(-10),

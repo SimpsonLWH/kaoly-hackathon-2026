@@ -90,7 +90,7 @@ const employees = async (): Promise<Employee[]> => (await once("/api/employees")
 const employeesSoon = (ms: number): Promise<Employee[]> =>
   Promise.race([employees().catch(() => []), new Promise<Employee[]>((r) => setTimeout(() => r([]), ms))]);
 
-const KNOWN: Record<string, string> = { emp_tom_01: "Tom", emp_billing_01: "Billing chaser", emp_dispatch_01: "Dispatch" };
+const KNOWN: Record<string, string> = { emp_tom_01: "Tom", emp_billing_01: "Billing chaser", emp_dispatch_01: "Dispatch", office: "Brévane office" };
 
 function nameOf(list: Employee[], id: string): string {
   if (id === "customer") return "Customer";
