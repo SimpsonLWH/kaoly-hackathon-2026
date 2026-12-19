@@ -10,7 +10,7 @@ export function findDataDir(): string {
     process.env.KAOLY_DATA_DIR,
     path.resolve(process.cwd(), "data"),
     path.resolve(process.cwd(), "../data"),
-    path.resolve(__dirname ?? ".", "../../../data"),
+    typeof __dirname === "string" ? path.resolve(__dirname, "../../../data") : undefined,
   ].filter(Boolean) as string[];
   for (const c of candidates) if (existsSync(path.join(c, "SCHEMA.json")) && existsSync(path.join(c, "commerce"))) return c;
   throw new Error(`raw data folder not found (tried ${candidates.join(", ")}); set KAOLY_DATA_DIR`);
