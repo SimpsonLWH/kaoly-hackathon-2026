@@ -99,6 +99,14 @@ function ActionLink({ action, children }: { action: string; children?: ReactNode
       </button>
     );
   }
+  // Folding the step list: a quiet toggle that stays.
+  if (action.startsWith("toggle-timeline:")) {
+    return (
+      <button type="button" className="text-action timeline-toggle" onClick={() => void runAction(action)}>
+        {children}
+      </button>
+    );
+  }
   if (said !== null) return <>{said}</>;
   const run = async () => {
     if (busy) return;
