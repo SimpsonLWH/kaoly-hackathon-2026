@@ -9,6 +9,9 @@ import "./court.css";
 
 const ACCEPTED = 6;
 
+// The clerk preview iframe loads /court?preview=1: it mirrors the stage but never repeats its clicks.
+const PREVIEW = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("preview");
+
 function roomCode(): string {
   const previewCode = window.frameElement?.getAttribute("data-clerk-code");
   if (previewCode && /^\d{4}$/.test(previewCode)) return previewCode;
@@ -218,6 +221,7 @@ function LiveBrowser({ stage: { url, op, opAt, text }, code }: { stage: Stage; c
   const lastOp = useRef(0);
   const [status, setStatus] = useState("");
   useEffect(() => {
+    if (PREVIEW) return;
     setStatus("");
     if (!op || !opAt || lastOp.current === opAt) return;
     // A scene toggle or preview resize remounts this frame. Don't resend or approve twice.
@@ -261,6 +265,7 @@ function LiveDemo({ stage: { demo, step, at, mode } }: { stage: Stage }) {
     const iframe = frame.current;
     const command = `${step}:${at}`;
     if (!iframe || !flow || !action || mode !== "live" || finished.current === command) return;
+    if (PREVIEW) return;
     // A repeat of step zero reuses the frame, which may now be on a job page.
     const route = action.route ?? (step === 0 && last.current && last.current !== command ? flow.page : undefined);
     const previous = route ? iframe.contentDocument : null;
