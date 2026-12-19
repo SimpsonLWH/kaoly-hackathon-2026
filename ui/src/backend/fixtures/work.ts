@@ -49,44 +49,8 @@ const routine = (
   color,
 });
 
-export const ROUTINES = [
-  routine(
-    "routine_brief",
-    "Morning brief",
-    "At 7:30 on weekdays, today's meetings, mail that needs an answer and anything due.",
-    true,
-    "#8b6fd8",
-    60,
-    3,
-  ),
-  routine(
-    "routine_invoices",
-    "Chase unpaid invoices",
-    "Every Monday, find invoices more than 14 days overdue and draft a polite reminder for each.",
-    true,
-    "#d4666b",
-    40,
-    26,
-  ),
-  routine(
-    "routine_receipts",
-    "File receipts",
-    "When a receipt lands in Gmail, save it to the Receipts folder in Drive and log the amount.",
-    true,
-    "#4fb86e",
-    32,
-    50,
-  ),
-  routine(
-    "routine_weekly",
-    "Friday wrap-up",
-    "Friday at 5pm, what got done this week, what slipped and what is first on Monday.",
-    false,
-    "#e0a43b",
-    18,
-    120,
-  ),
-];
+// No routines are set up in this demo: the AI employees work from the Brévane data, not on a schedule.
+export const ROUTINES: ReturnType<typeof routine>[] = [];
 
 const STOCK = [
   {

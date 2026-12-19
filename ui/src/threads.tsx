@@ -320,13 +320,15 @@ function ThreadsSidebar({
 
         <div className="t-side-bar">
           <NewSplitButton collections={home?.collections ?? []} onProblem={onProblem} onChanged={() => void load()} />
-          {/* The reference's voice button, in its place and size; talking isn't on the website yet, so it stays disabled. */}
+          {/* The voice button opens /talk: a spoken conversation with Tom (web/app/talk, realtime voice). */}
           <button
             type="button"
             className="t-talk"
-            disabled
             aria-label="Talk"
-            data-tip="Talking out loud isn't on the website yet"
+            data-tip="Talk to Tom out loud"
+            onClick={() => {
+              location.href = "/talk";
+            }}
           >
             <TIcon name="wave" size={16} />
           </button>

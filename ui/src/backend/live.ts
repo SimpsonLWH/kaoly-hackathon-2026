@@ -90,7 +90,7 @@ const BRANCH: Record<string, string> = { paris: "Paris branch", lyon: "Lyon bran
 // ---- Team ----
 
 async function members(): Promise<Any[]> {
-  const list = await employees();
+  const [list, parts] = await Promise.all([employees(), partsHire().catch(() => ({ hired: false }))]);
   const ai = list.filter((e) => e.kind === "ai");
   const humans = list.filter((e) => e.kind === "human");
   return [...ai, ...humans].map((e, i) => ({
@@ -98,7 +98,7 @@ async function members(): Promise<Any[]> {
     name: e.name,
     email:
       e.kind === "ai"
-        ? e.status === "active"
+        ? (e.id === "emp_parts_01" ? parts.hired : e.status === "active")
           ? "AI employee, hired"
           : "AI employee, not hired yet"
         : (BRANCH[e.branch ?? ""] ?? e.branch ?? null),
@@ -164,6 +164,12 @@ function modeLine(e: { simulated?: boolean; mode?: string }): string {
   return e.simulated ? `Simulated. ${mode}` : mode;
 }
 
+const ACTOR_THREAD: Record<string, string> = {
+  emp_billing_01: "thread_billing",
+  emp_dispatch_01: "thread_dispatch",
+  emp_parts_01: "thread_parts",
+};
+
 async function inboxRows(): Promise<Any[]> {
   const [events, list] = await Promise.all([feed(), employees()]);
   return [...events]
@@ -178,6 +184,7 @@ async function inboxRows(): Promise<Any[]> {
       tainted: false,
       createdAt: at(e.ts),
       deliveredAt: at(e.ts),
+      threadId: e.ref?.case_id ?? ACTOR_THREAD[e.actor] ?? null,
     }));
 }
 
@@ -325,6 +332,9 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
   "inbox:list": () => inboxRows(),
   "inbox:unreadCount": async () => ({ count: (await feed()).length }),
   "kaoly:counter": () => once("/api/counter"),
+  // The thread details card: no tool runs or session outcomes are recorded for these threads.
+  "toolInventory:forRun": async () => [],
+  "sessionOutcomes:listForThread": async () => [],
   // Home's "What I can take off your plate today" card: one row per AI employee, the bakery demo first.
   "home:today": async () => ({
     briefOn: true,
