@@ -24,3 +24,8 @@
   .emp-head { flex-direction: column; align-items: flex-start; gap: 12px; }
   .emp-why li { flex-direction: column; gap: 4px; }
 }
+.emp-act-card { margin-top: 8px; padding: 12px; border: 1px solid var(--t-line); border-radius: 12px; display: grid; gap: 6px; }
+.emp-act-title { font: 600 14px/20px var(--font); }
+.emp-act-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: calc(405 + var(--w-lift)) 14px/21px var(--font); }
+.emp-act-rows li { display: flex; justify-content: space-between; gap: 12px; }
+.emp-act-open { justify-self: start; margin-top: 8px; }
