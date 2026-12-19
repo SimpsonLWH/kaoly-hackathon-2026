@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getTomDeps, newSessionId, readSession, sessionCookie } from "@/lib/tom/server";
 import { runDispatch } from "@/lib/dispatch/run";
-import { MAX_TTS_CHARS, normalizeLang, speechKey, synthesize, transcribe } from "@/lib/speech/eleven";
+import { MAX_TTS_CHARS, normalizeLang, speechKey, synthesize, transcribe, voiceFor } from "@/lib/speech/eleven";
 import { MAX_AUDIO_BYTES, takeChars, takeTurn } from "@/lib/speech/limits";
 import { AI_LABEL } from "@/lib/speech/reply";
 import { runTurn } from "@/lib/speech/turn";
@@ -67,7 +67,7 @@ export async function POST(req: Request) {
     else if (!(await takeChars(deps.store, say.length))) audio_error = "daily voice budget spent";
     else {
       try {
-        audio_base64 = Buffer.from(await synthesize(key, say, turn.language)).toString("base64");
+        audio_base64 = Buffer.from(await synthesize(key, say, turn.language, voiceFor(turn.employee))).toString("base64");
       } catch (e) {
         audio_error = "voice provider failed";
         console.info(`[speech] tts failed reason=${(e as Error).message}`);

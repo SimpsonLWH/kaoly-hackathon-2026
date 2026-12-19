@@ -42,8 +42,13 @@ export async function transcribe(key: string, audio: Blob, filename = "speech.we
 }
 
 /** Returns MP3 bytes. Text is cut to MAX_TTS_CHARS to protect the character quota. */
-export async function synthesize(key: string, text: string, lang: "fr" | "en"): Promise<ArrayBuffer> {
-  const voice = process.env.ELEVENLABS_VOICE_ID || DEFAULT_VOICE_ID;
+/** Tom speaks with TOM_VOICE_ID; Billing chaser, Dispatch and Parts coordinator speak with GABE_VOICE_ID. */
+export function voiceFor(employee: string | null | undefined): string {
+  const tom = process.env.TOM_VOICE_ID || process.env.ELEVENLABS_VOICE_ID || DEFAULT_VOICE_ID;
+  return employee && employee !== "tom" ? process.env.GABE_VOICE_ID || tom : tom;
+}
+
+export async function synthesize(key: string, text: string, lang: "fr" | "en", voice = voiceFor("tom")): Promise<ArrayBuffer> {
   const res = await fetch(`${API}/text-to-speech/${voice}?output_format=mp3_44100_64`, {
     method: "POST",
     headers: { "xi-api-key": key, "content-type": "application/json", accept: "audio/mpeg" },

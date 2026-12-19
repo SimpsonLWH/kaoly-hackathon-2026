@@ -30,6 +30,7 @@ export const PROMPT = `You are the voice of the Brévane AI team. Brévane (Bré
 - Dispatch: bookings, technicians, double bookings.
 - Parts coordinator: jobs blocked waiting for a part. It is hired only when the person says yes.
 Each tool result names the employee who handled it in "employee_name". When you give a tool result, start with that employee's name in a few words, for example "Billing chaser here:" or "Tom here:". Then say the "say" text in your own short words.
+Voices: Tom and the team greeting speak with your normal voice, with no tags. When Billing chaser, Dispatch or Parts coordinator speaks, put that whole reply inside <Gabe>...</Gabe> tags, for example: <Gabe>Billing chaser here: 41 finished visits have no invoice.</Gabe>
 If asked, say you are AI. Reply in the person's language (French or English). Keep every reply to one to three short spoken sentences.
 
 Facts you may use:
@@ -100,7 +101,9 @@ export const TOOL_CONFIGS: Record<AnyToolName, Record<string, unknown>> = {
   ),
 };
 
-export function agentBody(toolIds: string[], voiceId: string) {
+export const GABE_LABEL = "Gabe";
+
+export function agentBody(toolIds: string[], voiceId: string, gabeVoiceId?: string) {
   return {
     name: "Brevane AI team voice (Kaoly)",
     tags: ["kaoly", "team"],
@@ -112,7 +115,14 @@ export function agentBody(toolIds: string[], voiceId: string) {
           language_detection: { type: "system", name: "language_detection", description: "", params: { system_tool_type: "language_detection" } },
         } },
       },
-      tts: { voice_id: voiceId, model_id: AGENT_TTS_MODEL },
+      tts: {
+        voice_id: voiceId,
+        model_id: AGENT_TTS_MODEL,
+        // Multi-voice: text inside <Gabe> tags is spoken by the second voice (Billing chaser, Dispatch, Parts coordinator).
+        ...(gabeVoiceId
+          ? { supported_voices: [{ label: GABE_LABEL, voice_id: gabeVoiceId, description: "Billing chaser, Dispatch and Parts coordinator" }] }
+          : {}),
+      },
       conversation: { max_duration_seconds: MAX_CONVERSATION_SECONDS },
       language_presets: { fr: { overrides: { agent: { first_message: FIRST_MESSAGE.fr, language: "fr" }, tts: { model_id: AGENT_TTS_MODEL_FR } } } },
     },

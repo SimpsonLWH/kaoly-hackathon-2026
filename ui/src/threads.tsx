@@ -303,19 +303,25 @@ function ThreadsSidebar({
             {brokenMascot === look.slug ? (
               agentName[0]
             ) : (
-              <AgentFace
-                face="tom"
-                size={56}
-                fallback={
-                  <img
-                    src={mascotUrl(look.slug)}
-                    alt=""
-                    width={40}
-                    height={40}
-                    onError={() => setBrokenMascot(look.slug)}
+              // The whole AI team, one small face each: no single employee is "the" assistant.
+              <span style={{ display: "grid", gridTemplateColumns: "repeat(2, 28px)", gap: 0 }}>
+                {(["tom", "billing", "dispatch", "parts"] as const).map((f) => (
+                  <AgentFace
+                    key={f}
+                    face={f}
+                    size={28}
+                    fallback={
+                      <img
+                        src={mascotUrl(look.slug)}
+                        alt=""
+                        width={20}
+                        height={20}
+                        onError={() => setBrokenMascot(look.slug)}
+                      />
+                    }
                   />
-                }
-              />
+                ))}
+              </span>
             )}
           </span>
           <span className="agent-viewport">
@@ -328,12 +334,12 @@ function ThreadsSidebar({
 
         <div className="t-side-bar">
           <NewSplitButton collections={home?.collections ?? []} onProblem={onProblem} onChanged={() => void load()} />
-          {/* The voice button opens the call dialog with Tom over this page (voice-call.tsx). */}
+          {/* The voice button opens the call dialog with the AI team over this page (voice-call.tsx). */}
           <button
             type="button"
             className="t-talk"
             aria-label="Talk"
-            data-tip="Talk to Tom out loud"
+            data-tip="Talk to your AI team out loud"
             onClick={openCall}
           >
             <TIcon name="wave" size={16} />

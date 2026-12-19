@@ -31,10 +31,12 @@ async function main() {
       ids.push(id);
     } else ids.push((await call("POST", "/tools", { tool_config: TOOL_CONFIGS[name] })).id);
   }
-  const body = agentBody(ids, process.env.TOM_VOICE_ID || DEFAULT_TOM_VOICE_ID);
+  const body = agentBody(ids, process.env.TOM_VOICE_ID || DEFAULT_TOM_VOICE_ID, process.env.GABE_VOICE_ID || undefined);
   if (agentId) {
     await call("PATCH", `/agents/${agentId}`, body);
-    console.log(`updated agent ${agentId}`);
+    const back = await call("GET", `/agents/${agentId}`);
+    const voices = (back.conversation_config?.tts?.supported_voices ?? []).map((v: { label?: string }) => v.label);
+    console.log(`updated agent ${agentId}; tools=${ids.length}; supported_voices=${JSON.stringify(voices)}`);
   } else {
     const r = await call("POST", "/agents/create", body);
     console.log(`created agent ${r.agent_id}`);

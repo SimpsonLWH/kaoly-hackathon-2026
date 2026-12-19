@@ -217,14 +217,23 @@ export async function startRouted(text: string, rememberCase: (id: string) => vo
   return { threadId: id };
 }
 
-async function answerIn(threadId: string, who: Employee, text: string): Promise<void> {
+/** Who answers a company question: the AI employee whose domain the words name, else Tom. */
+export function answererFor(text: string): Exclude<Employee, "ask"> {
+  for (const [who, rule] of RULES) if (who !== "ask" && rule.test(text)) return who;
+  return "tom";
+}
+
+async function answerIn(threadId: string, asked: Employee, text: string): Promise<void> {
+  // A company question is answered by the most relevant AI employee (Tom when none fits).
+  const who = asked === "ask" ? answererFor(text) : asked;
+  const scope = asked === "ask" && who === "tom" ? undefined : EMPLOYEE_ID[who];
   // The employee's face thinks until the first words, talks while they arrive.
   const face = faceKeyOf(EMPLOYEE_ID[who]) ?? "tom";
   const reply = sayLive(threadId, EMPLOYEE_NAME[who]);
   let first: () => void = () => {};
   void track(face, new Promise<void>((done) => { first = done; }));
   try {
-    const answer = await askCompany(text, EMPLOYEE_ID[who], (t) => {
+    const answer = await askCompany(text, scope, (t) => {
       first();
       setTalking(face, true);
       reply.write(t);

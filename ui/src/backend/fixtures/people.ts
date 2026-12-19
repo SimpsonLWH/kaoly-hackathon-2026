@@ -8,7 +8,7 @@ export const OWNER = {
   createdAt: Date.parse("2026-09-02T09:12:00Z"),
 };
 
-export const AGENT = { name: "Tom", callName: "Ash" };
+export const AGENT = { name: "Brévane AI team", callName: "Ash" };
 
 export type Person = {
   _id: string;

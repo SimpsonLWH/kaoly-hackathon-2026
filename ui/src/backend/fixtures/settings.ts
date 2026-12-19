@@ -247,7 +247,7 @@ type Note = { id: string };
 export const WRITES: Record<string, Answer> = {
   // Names and the picture show on screen only; the API and Tom's messages keep the name Tom.
   "assistantNames:setAgentName": (args) => {
-    updateEvery("assistantNames:get", (v) => ({ ...(v as object), agentName: String(args.name ?? "").trim() || "Tom" }));
+    updateEvery("assistantNames:get", (v) => ({ ...(v as object), agentName: String(args.name ?? "").trim() || "Brévane AI team" }));
     return null;
   },
   "assistantNames:setCallName": (args) => {

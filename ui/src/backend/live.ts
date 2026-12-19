@@ -116,7 +116,7 @@ async function members(): Promise<Any[]> {
 // ---- Approvals ----
 
 const KIND_OWNER: Record<string, string> = {
-  emp_tom_01: "Tom, Quote Desk",
+  emp_tom_01: "Tom, Repair quotes",
   emp_billing_01: "Billing chaser",
   emp_dispatch_01: "Dispatch",
 };
@@ -182,7 +182,7 @@ function plainCard(i: Any): { title: string; detail: string; note: string } {
       detail,
       note: byEmail
         ? "On approve: Tom emails the quote to the customer."
-        : "On approve: quote is marked approved and goes to Dispatch.",
+        : "On approve: the quote goes to the customer. Dispatch books it once they accept.",
     };
   }
   if (i.kind === "invoice_draft") {

@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { mascotUrl } from "./agent-accent";
 import { AgentFace } from "./agent-face";
 import { useAgentLook } from "./agent-look";
-import { setListening, setTalking, track } from "./agent-mood";
+import { setListening, setTalking, track, type FaceKey } from "./agent-mood";
 import { rememberCase } from "./backend/live";
+import { routeRequest } from "./backend/live-threads";
 import "./dialogs.css";
 import "./chip-set.css";
 import "./voice-call.css";
@@ -14,16 +15,20 @@ import { TIcon } from "./glyphs";
 import { FADE, usePop } from "./motion";
 import { go } from "./router";
 
-// A spoken call with Tom in a dialog over the app (ElevenLabs Agents over WebRTC, as web/lib/speech/conversation.tsx).
-// openCall() opens it from anywhere; closing the dialog ends the call. Tom's tools run here as fetch calls to
+// A spoken call with the AI team in a dialog over the app (ElevenLabs Agents over WebRTC). It is the voice version of
+// the home composer: whichever AI employee handles the request answers, and the face and name switch to that employee.
+// openCall() opens it from anywhere; closing the dialog ends the call. The agent's tools run here as fetch calls to
 // /api/speech/tool with the visitor's cookie. Without a microphone, or when the provider fails, the person types
-// instead and the turn goes to POST /api/speech/turn.
+// instead and the turn goes to POST /api/speech/turn with the home composer's routing pick.
 
 type Lang = "fr" | "en";
-type Line = { role: "user" | "agent"; text: string; id: number };
+type Line = { role: "user" | "agent"; text: string; id: number; who?: string };
 type Activity = { id: number; text: string; caseId: string | null };
 type ToolResult = {
   ok?: boolean;
+  employee?: FaceKey;
+  employee_name?: string;
+  employee_role?: string;
   case_id?: string | null;
   case_code?: string | null;
   quote_state?: string | null;
@@ -31,14 +36,44 @@ type ToolResult = {
 };
 
 const FIRST: Record<Lang, string> = {
-  en: "Hi, I am Tom, Brevane's AI quote desk. What has broken down?",
-  fr: "Bonjour, je suis Tom, l'assistant IA des devis de Brevane. Quelle machine est en panne ?",
+  en: "Hi, this is your AI team. What needs doing?",
+  fr: "Bonjour, ici votre équipe IA. Qu'y a-t-il à faire ?",
+};
+const SERVER_TOOLS = [
+  "ask_company",
+  "start_repair_quote",
+  "quote_status",
+  "unbilled_visits",
+  "dispatch_status",
+  "blocked_parts",
+  "hire_parts_coordinator",
+] as const;
+/** Who works on each tool while it runs, before the result names who answered. */
+const TOOL_OWNER: Record<string, FaceKey> = {
+  ask_company: "tom",
+  start_repair_quote: "tom",
+  quote_status: "tom",
+  unbilled_visits: "billing",
+  dispatch_status: "dispatch",
+  blocked_parts: "parts",
+  hire_parts_coordinator: "parts",
+};
+const MEMBER: Record<FaceKey, { name: string; role: Record<Lang, string> }> = {
+  tom: { name: "Tom", role: { en: "Repair quotes", fr: "Devis de réparation" } },
+  billing: { name: "Billing chaser", role: { en: "Invoices", fr: "Factures" } },
+  dispatch: { name: "Dispatch", role: { en: "Scheduling", fr: "Planning" } },
+  parts: { name: "Parts coordinator", role: { en: "Parts", fr: "Pièces" } },
 };
 const TOOL_BUSY: Record<string, Record<Lang, string>> = {
-  start_repair_case: { en: "Opening your case…", fr: "Ouverture du dossier…" },
-  get_quote_status: { en: "Checking your quote…", fr: "Vérification du devis…" },
-  accept_quote: { en: "Accepting the quote…", fr: "Acceptation du devis…" },
+  ask_company: { en: "Checking the company brain…", fr: "Recherche dans la mémoire de l'entreprise…" },
+  start_repair_quote: { en: "Opening your case…", fr: "Ouverture du dossier…" },
+  quote_status: { en: "Checking your quote…", fr: "Vérification du devis…" },
+  unbilled_visits: { en: "Checking unbilled visits…", fr: "Vérification des visites non facturées…" },
+  dispatch_status: { en: "Checking bookings…", fr: "Vérification du planning…" },
+  blocked_parts: { en: "Checking blocked parts…", fr: "Vérification des pièces…" },
+  hire_parts_coordinator: { en: "Parts coordinator…", fr: "Coordinateur pièces…" },
 };
+const isFace = (v: unknown): v is FaceKey => typeof v === "string" && v in MEMBER;
 
 let open = false;
 const listeners = new Set<() => void>();
@@ -54,13 +89,13 @@ export function openCall(): void {
 let nextId = 1;
 const euro = (n: number) => `€${n.toFixed(2)}`;
 
-function activityText(name: string, r: ToolResult): string {
+function activityText(name: string, r: ToolResult): string | null {
   const code = r.case_code ?? r.case_id ?? "";
-  if (r.ok === false) return name === "accept_quote" ? "Quote not accepted yet" : "Tom could not reach the case";
-  if (name === "accept_quote") return `Quote accepted${code ? ` · ${code}` : ""}`;
+  if (name !== "start_repair_quote" && name !== "quote_status") return null;
+  if (r.ok === false) return "Tom could not reach the case";
   if (r.total_eur_excl_vat != null && r.quote_state && r.quote_state !== "new" && r.quote_state !== "triaging")
     return `Quote ready: ${euro(r.total_eur_excl_vat)}`;
-  if (name === "start_repair_case") return `Opened case ${code}`.trim();
+  if (name === "start_repair_quote") return `Opened case ${code}`.trim();
   return `Quote status: ${r.quote_state ?? "unknown"}${code ? ` · ${code}` : ""}`;
 }
 
@@ -121,42 +156,76 @@ function CallDialog({ onClose }: { onClose: () => void }) {
   const langRef = useRef(lang);
   langRef.current = lang;
   const scroller = useRef<HTMLDivElement>(null);
+  // The AI employee speaking now: the face, name and transcript labels follow it. null = the team greeting.
+  const [speaker, setSpeaker] = useState<FaceKey | null>(null);
+  const speakerRef = useRef<FaceKey | null>(null);
+  speakerRef.current = speaker;
+  const lastCase = useRef<string | null>(null);
+  const face: FaceKey = speaker ?? "tom";
 
   const onTool = useCallback(async (name: string, params: Record<string, unknown>): Promise<string> => {
     setBusyTool(name);
+    const owner = TOOL_OWNER[name] ?? "tom";
+    setSpeaker(owner);
     try {
       const res = await track(
-        "tom",
+        owner,
         fetch("/api/speech/tool", {
           method: "POST",
           credentials: "same-origin",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ name, language: params.language ?? langRef.current }),
+          body: JSON.stringify({
+            name,
+            language: params.language ?? langRef.current,
+            question: params.question,
+            description: params.description,
+            confirmed: params.confirmed === true,
+          }),
         }),
       );
       const j = (await res.json()) as ToolResult;
-      if (j.case_id) rememberCase(j.case_id);
-      setActs((a) => [...a, { id: nextId++, text: activityText(name, j), caseId: j.case_id ?? null }]);
+      if (isFace(j.employee)) setSpeaker(j.employee);
+      if (j.case_id) {
+        rememberCase(j.case_id);
+        lastCase.current = j.case_id;
+      }
+      const text = activityText(name, j);
+      if (text) setActs((a) => [...a, { id: nextId++, text, caseId: j.case_id ?? null }]);
       return JSON.stringify(j);
     } catch {
-      return JSON.stringify({ ok: false, say: "The quote system did not answer. Ask the visitor to try again." });
+      return JSON.stringify({ ok: false, say: "The AI team did not answer. Ask the person to try again." });
     } finally {
       setBusyTool(null);
     }
   }, []);
 
+  // open_in_app runs only here: it moves the app to a page and ends nothing.
+  const openInApp = useCallback((params: Record<string, unknown>): string => {
+    const t = String(params.target ?? "");
+    if (t === "quote" && lastCase.current) go({ name: "job", id: lastCase.current });
+    else if (t === "billing") go({ name: "job", id: "thread_billing" });
+    else if (t === "dispatch") go({ name: "job", id: "thread_dispatch" });
+    else if (t === "parts") go({ name: "job", id: "thread_parts" });
+    else if (t === "wiki") go({ name: "wiki" });
+    else go({ name: "home" });
+    return JSON.stringify({ ok: true, say: t === "approvals" || !t ? "The home screen with the approvals is open." : `The ${t} page is open.` });
+  }, []);
+
   const conv = useConversation({
     clientTools: {
-      start_repair_case: (p) => onTool("start_repair_case", p),
-      get_quote_status: (p) => onTool("get_quote_status", p),
-      accept_quote: (p) => onTool("accept_quote", p),
+      ...Object.fromEntries(SERVER_TOOLS.map((n) => [n, (p: Record<string, unknown>) => onTool(n, p)])),
+      open_in_app: (p: Record<string, unknown>) => openInApp(p),
     },
     onMessage: (m) => {
       if (!m.message) return;
-      setLines((l) => [...l, { role: m.source === "user" ? "user" : "agent", text: m.message, id: nextId++ }]);
+      const user = m.source === "user";
+      const who = user ? undefined : speakerRef.current ? MEMBER[speakerRef.current].name : "AI team";
+      // Voice tags (<Gabe>…</Gabe>) pick the voice; they are not words to show.
+      const text = m.message.replace(/<\/?Gabe>/gi, "").trim();
+      setLines((l) => [...l, { role: user ? "user" : "agent", text, id: nextId++, who }]);
     },
     onError: () => {
-      setError("Tom's voice line had a problem.");
+      setError("The voice line had a problem.");
       setTyping(true);
     },
   });
@@ -166,16 +235,13 @@ function CallDialog({ onClose }: { onClose: () => void }) {
 
   // The face follows the call: talking while Tom speaks, listening while the line is open to the person.
   useEffect(() => {
-    setTalking("tom", live && isSpeaking);
-    setListening("tom", live && !isSpeaking && !isMuted);
-  }, [live, isSpeaking, isMuted]);
-  useEffect(
-    () => () => {
-      setTalking("tom", false);
-      setListening("tom", false);
-    },
-    [],
-  );
+    setTalking(face, live && isSpeaking);
+    setListening(face, live && !isSpeaking && !isMuted);
+    return () => {
+      setTalking(face, false);
+      setListening(face, false);
+    };
+  }, [face, live, isSpeaking, isMuted]);
 
   // Closing the dialog (unmount) ends the call.
   const endRef = useRef(endSession);
@@ -211,19 +277,20 @@ function CallDialog({ onClose }: { onClose: () => void }) {
       const s = await navigator.mediaDevices.getUserMedia({ audio: true });
       s.getTracks().forEach((t) => t.stop());
     } catch {
-      setError("Tom can't hear you: the microphone is blocked. Type to him instead.");
+      setError("The microphone is blocked. Type instead.");
       setTyping(true);
       return;
     }
     const res = await fetch("/api/speech/session", { method: "POST", credentials: "same-origin" }).catch(() => null);
     const j = res ? await res.json().catch(() => null) : null;
     if (!res?.ok || !j?.ok) {
-      setError("Tom's voice line is busy right now. Type to him instead.");
+      setError("The voice line is busy right now. Type instead.");
       setTyping(true);
       return;
     }
     maxSeconds.current = Number(j.max_seconds) || 180;
     setLines([]);
+    setSpeaker(null);
     try {
       await startSession({
         conversationToken: j.token,
@@ -231,7 +298,7 @@ function CallDialog({ onClose }: { onClose: () => void }) {
         overrides: { agent: { language: lang, firstMessage: FIRST[lang] }, tts: { voiceId: j.voice_id } },
       });
     } catch {
-      setError("Tom's voice line did not connect. Type to him instead.");
+      setError("The voice line did not connect. Type instead.");
       setTyping(true);
     }
   };
@@ -247,12 +314,20 @@ function CallDialog({ onClose }: { onClose: () => void }) {
       form.append("text", text);
       form.append("lang", lang);
       form.append("speak", "0");
-      const res = await track("tom", fetch("/api/speech/turn", { method: "POST", body: form, credentials: "same-origin" }));
+      // The same routing as the home composer.
+      const route = routeRequest(text);
+      form.append("route", route);
+      const owner: FaceKey = route === "ask" ? "tom" : route;
+      setSpeaker(owner);
+      const res = await track(owner, fetch("/api/speech/turn", { method: "POST", body: form, credentials: "same-origin" }));
       const j = await res.json();
       if (!res.ok || !j.ok) throw new Error();
-      setLines((l) => [...l, { role: "agent", text: String(j.reply ?? ""), id: nextId++ }]);
+      const who: FaceKey = isFace(j.employee) ? j.employee : owner;
+      setSpeaker(who);
+      setLines((l) => [...l, { role: "agent", text: String(j.reply ?? ""), id: nextId++, who: MEMBER[who].name }]);
       if (j.case_id) {
         rememberCase(j.case_id);
+        lastCase.current = j.case_id;
         const v = j.view as { meta?: { case_code?: string }; quote?: { state?: string; value_cents?: number; lines?: unknown[] } } | null;
         const r: ToolResult = {
           ok: true,
@@ -261,7 +336,8 @@ function CallDialog({ onClose }: { onClose: () => void }) {
           quote_state: v?.quote?.state ?? null,
           total_eur_excl_vat: v?.quote?.lines?.length ? (v.quote.value_cents ?? 0) / 100 : null,
         };
-        setActs((a) => [...a, { id: nextId++, text: activityText("start_repair_case", r), caseId: j.case_id }]);
+        const t = activityText("start_repair_quote", r);
+        if (t) setActs((a) => [...a, { id: nextId++, text: t, caseId: j.case_id }]);
       }
     } catch {
       setLines((l) => [...l, { role: "agent", text: "Sorry, I did not get that. Please try again.", id: nextId++ }]);
@@ -272,17 +348,17 @@ function CallDialog({ onClose }: { onClose: () => void }) {
 
   const fr = lang === "fr";
   const statusLine = busyTool
-    ? TOOL_BUSY[busyTool]?.[lang] ?? (fr ? "Tom travaille…" : "Tom is working…")
+    ? TOOL_BUSY[busyTool]?.[lang] ?? (fr ? "L'équipe travaille…" : "The team is working…")
     : connecting
       ? fr ? "Connexion…" : "Connecting…"
       : live
         ? isSpeaking
-          ? fr ? "Tom parle" : "Tom is talking"
+          ? fr ? "Parle" : "Talking"
           : isMuted
             ? fr ? "Micro coupé" : "Microphone muted"
             : fr ? "À l'écoute…" : "Listening…"
         : typing
-          ? sending ? (fr ? "Tom écrit…" : "Tom is typing…") : fr ? "Écrivez à Tom" : "Type to Tom"
+          ? sending ? (fr ? "Écrit…" : "Typing…") : fr ? "Écrivez à l'équipe" : "Type to the team"
           : fr ? "Prêt à appeler" : "Ready to call";
   const mm = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}`;
 
@@ -291,7 +367,7 @@ function CallDialog({ onClose }: { onClose: () => void }) {
       <motion.div
         role="dialog"
         aria-modal="true"
-        aria-label="Call with Tom"
+        aria-label="Talk to your AI team"
         className="app-dialog voice-call"
         onClick={(e) => e.stopPropagation()}
         {...pop}
@@ -301,15 +377,17 @@ function CallDialog({ onClose }: { onClose: () => void }) {
         </button>
         <div className="voice-call-face">
           <AgentFace
-            face="tom"
+            key={face}
+            face={face}
             size={180}
-            label="Tom"
+            label={speaker ? MEMBER[speaker].name : "AI team"}
             fallback={<img src={mascotUrl(look.slug)} alt="" width={140} height={140} />}
           />
         </div>
         <div className="voice-call-head">
-          <h2 className="app-dialog-title">Tom · Quote desk</h2>
+          <h2 className="app-dialog-title">{fr ? "Parlez à votre équipe IA" : "Talk to your AI team"}</h2>
           <p className="app-dialog-body voice-call-status" role="status" aria-live="polite">
+            {speaker ? `${MEMBER[speaker].name} · ${MEMBER[speaker].role[lang]} · ` : ""}
             {statusLine}
             {live && <span className="voice-call-timer"> · {mm}</span>}
           </p>
@@ -325,12 +403,13 @@ function CallDialog({ onClose }: { onClose: () => void }) {
           {lines.length === 0 ? (
             <p className="voice-call-empty">
               {fr
-                ? "Parlez français ou anglais. Essayez : « Le congélateur de ma boulangerie est en panne »."
-                : "Speak French or English. Try: “My bakery freezer died.”"}
+                ? "Parlez français ou anglais. Essayez : « Le congélateur de ma boulangerie est en panne » ou « Quels sont nos plus gros problèmes ? »."
+                : "Speak French or English. Try: “My bakery freezer died” or “What are our biggest problems?”"}
             </p>
           ) : (
             lines.map((l) => (
               <p key={l.id} className={`voice-call-line ${l.role}`}>
+                {l.who && <strong>{l.who}: </strong>}
                 {l.text}
               </p>
             ))
@@ -372,8 +451,8 @@ function CallDialog({ onClose }: { onClose: () => void }) {
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder={fr ? "Mon congélateur est en panne" : "My bakery freezer died"}
-              aria-label="Type to Tom"
+              placeholder={fr ? "Qu'y a-t-il à faire ?" : "What needs doing?"}
+              aria-label="Type to the team"
               maxLength={500}
               autoFocus
             />
@@ -406,7 +485,7 @@ function CallDialog({ onClose }: { onClose: () => void }) {
                 </button>
               )}
               <button type="button" className="app-dialog-confirm" onClick={() => void start()}>
-                {typing ? (fr ? "Réessayer la voix" : "Try voice again") : fr ? "Appeler Tom" : "Start call"}
+                {typing ? (fr ? "Réessayer la voix" : "Try voice again") : fr ? "Appeler" : "Start call"}
               </button>
             </>
           ) : (
@@ -427,7 +506,7 @@ function CallDialog({ onClose }: { onClose: () => void }) {
             </>
           )}
         </div>
-        <p className="voice-call-note">{fr ? "Voix IA : Tom, le bureau des devis." : "AI voice: Tom, the quote desk."}</p>
+        <p className="voice-call-note">{fr ? "Voix IA." : "AI voices."}</p>
       </motion.div>
     </motion.div>
   );
