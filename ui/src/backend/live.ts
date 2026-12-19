@@ -415,7 +415,7 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
 const HOME_ROWS: [id: string, title: string, reason: string][] = [
   ["home_bakery", "Your bakery freezer died. Ask Tom for a repair quote.", "Tom opens a repair case, prices it from the 2026 rate card and asks you to approve the quote."],
   ["home_billing", "Billing chaser: review finished visits with no invoice", ""],
-  ["home_dispatch", "Dispatch: see accepted jobs and sandbox calendar slots", ""],
+  ["home_dispatch", "Dispatch: see accepted jobs and their test bookings", ""],
   ["home_parts", "Parts coordinator: check jobs blocked waiting for a part", ""],
 ];
 
