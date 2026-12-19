@@ -34,8 +34,8 @@ export const PIECES: Piece[] = [
       { text: "Roughly €1M per year better on the bottom line, and cash generated as early as the first half.", doc: "procedure", line: 19 },
     ],
     facts: ["six_days"],
-    answer: "6 days: the median wait for a quote today. Tom drafts one on the spot, and a person signs off.",
-    href: "/case/new",
+    answer: "6 days: the median wait for a quote. 34 drafts were never sent. Pick one, and Tom works it for a person to check.",
+    href: "/quotes/waiting",
     linkLabel: "See it working",
   },
   {
@@ -56,7 +56,7 @@ export const PIECES: Piece[] = [
     quotes: [{ text: "No investment above €10k without her approval.", doc: "procedure", line: 13 }],
     facts: [],
     answer: "€250/month per software subscription. €9,000/year for three, under the €10k figure.",
-    href: "/present?panel=cost",
+    href: "/team/org",
     linkLabel: "See it working",
   },
   {
