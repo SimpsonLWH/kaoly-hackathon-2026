@@ -1,0 +1,32 @@
+Authentication-Results: mx.provider.test; spf=pass; dkim=pass header.d=example.org; dmarc=pass
+From: =?UTF-8?Q?Ren=C3=A9e_Test?= <renee@example.org>
+To: "Tom" <tom+kao-H3P9XA@rail.example.net>
+Subject: =?UTF-8?B?RGV2aXMgcG91ciBsZSBmb3VyIMOgIHBhaW4=?=
+Message-ID: <mp-2@mail.example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="outer"
+
+--outer
+Content-Type: multipart/alternative; boundary="alt"
+
+--alt
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Le four =C3=A0 pain ne chauffe plus. Merci de nous envoyer un devis.
+
+Le ven. 18 d=C3=A9c. 2026, Tom a =C3=A9crit :
+> ancien message
+--alt
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: base64
+
+PHA+TGUgZm91ciDDoCBwYWluIG5lIGNoYXVmZmUgcGx1cy48L3A+
+--alt--
+--outer
+Content-Type: application/pdf; name="plaque.pdf"
+Content-Disposition: attachment; filename="plaque.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQKJSVFT0YK
+--outer--

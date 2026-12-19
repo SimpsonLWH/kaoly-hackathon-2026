@@ -1,0 +1,15 @@
+Return-Path: <judge@example.org>
+Authentication-Results: mx.provider.test; spf=pass smtp.mailfrom=example.org; dkim=pass header.d=example.org; dmarc=pass header.from=example.org
+From: "Jo Judge" <judge@example.org>
+To: tom@rail.example.net
+Subject: Freezer quote [KAO-K7Q4MZ]
+Message-ID: <req-1@mail.example.org>
+Date: Sat, 19 Dec 2026 12:00:00 +0100
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hello Tom,
+
+Our bakery freezer stopped last night. Can you quote a repair?
+
+Jo
