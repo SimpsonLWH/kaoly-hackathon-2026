@@ -20,7 +20,7 @@ export const COMPANY_DOMAINS = ["brevane-fc.fr"];
 
 function context(pages: WikiPage[]): string {
   return pages
-    .map((p) => block("wiki_page", `${p.summary}\n${p.facts.slice(0, 40).map((f) => `[${f.id}] ${redactContacts(f.text, COMPANY_DOMAINS)}`).join("\n")}`, 12000, { slug: p.slug, title: p.title }))
+    .map((p) => block("wiki_page", `${p.summary}\n${p.facts.slice(0, 40).map((f) => `[${f.id}] ${redactContacts(f.text, COMPANY_DOMAINS)}`).join("\n")}`, 12000, { slug: p.slug, title: p.title, type: p.type }))
     .join("\n\n");
 }
 
@@ -35,6 +35,7 @@ Rules:
 - At most 4 short sentences, everyday words. No file names, column names, codes or jargon. Round numbers in plain words ("about 4 in 10").
 - Every sentence that states a fact ends with its fact id in square brackets, for example [topic-overdue#12]. Use only ids that appear in the pages.
 - Never invent or compute new numbers. Only round numbers that appear in the pages.
+- Interview and document pages record what people said, not measured data; when a contradiction page covers the same claim, trust its data finding and never state the claim as fact (you may note what the person believed).
 - If the question is a greeting or small talk, reply in one friendly sentence and say you answer questions about Brévane.
 - If the pages do not answer the question, say so plainly in one sentence and name what you can answer from the pages instead.
 ${NEVER}
@@ -60,12 +61,49 @@ export function isSmallTalk(question: string): boolean {
 
 const isFrench = (q: string) => /\b(bonjour|bonsoir|salut|coucou|merci|ça|ca va|est-ce|combien|pourquoi|comment|quels?|quelles?|qui|nous|nos|devis|factur|qu'on|est-ce)\b/i.test(q);
 
+function normalizeSourceFile(file: string): string {
+  return file
+    .replace(/\\/g, "/")
+    .replace(/\/+/g, "/")
+    .replace(/^(?:\.\/)+/, "")
+    .replace(/^context-en\//, "");
+}
+
+/** Adds contradiction pages that cite the same source files as interview or document hits. */
+export function withContradictions(pages: WikiPage[], max = 2): WikiPage[] {
+  const limit = Math.max(0, Math.floor(max));
+  if (!(limit > 0)) return pages;
+
+  const sourceFiles = new Set(
+    pages
+      .filter((page) => page.type === "interview" || page.type === "document")
+      .flatMap((page) => page.facts.flatMap((fact) => fact.sources.map((source) => normalizeSourceFile(source.file))))
+      .filter(Boolean),
+  );
+  if (!sourceFiles.size) return pages;
+
+  const seen = new Set(pages.map((page) => page.slug));
+  const contradictions: WikiPage[] = [];
+  for (const page of getIndex().pages) {
+    if (page.type !== "contradiction" || seen.has(page.slug)) continue;
+    const overlaps = page.facts.some((fact) =>
+      fact.sources.some((source) => sourceFiles.has(normalizeSourceFile(source.file))),
+    );
+    if (!overlaps) continue;
+    seen.add(page.slug);
+    contradictions.push(page);
+    if (contradictions.length >= limit) break;
+  }
+
+  return contradictions.length ? [...pages, ...contradictions] : pages;
+}
+
 /** The pages to answer from: matches for the question (whole brain when the scoped search finds none), else the
  * Overview and the contradiction pages, so a vague question still gets an answer from the company's headline facts. */
 function pagesFor(question: string, opts: { employee?: string; limit?: number }) {
   let hits = searchWiki(question, { employee: opts.employee, limit: opts.limit ?? 5 });
   if (!hits.length && opts.employee) hits = searchWiki(question, { limit: opts.limit ?? 5 });
-  if (hits.length) return { hits, pages: hits.map((h) => getPage(h.slug)!).filter(Boolean), broad: false };
+  if (hits.length) return { hits, pages: withContradictions(hits.map((h) => getPage(h.slug)!).filter(Boolean)), broad: false };
   const broad = [getPage("company"), ...getIndex().pages.filter((p) => p.type === "contradiction").slice(0, 4)].filter((p): p is WikiPage => !!p);
   return { hits, pages: broad, broad: true };
 }

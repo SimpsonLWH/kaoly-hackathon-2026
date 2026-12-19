@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
+import * as askModule from "./ask";
+import { getPage } from "./index";
+import type { WikiPage } from "./types";
 import { askWiki, askWikiStream, capUnits, dedupeMarks, isSmallTalk, STARTERS } from "./ask";
+
+const withContradictions = (askModule as typeof askModule & {
+  withContradictions?: (pages: WikiPage[], max?: number) => WikiPage[];
+}).withContradictions;
 
 const reply = (text: string) => (async () => new Response(JSON.stringify({ content: [{ type: "text", text }] }), { status: 200 })) as typeof fetch;
 
@@ -52,6 +59,56 @@ describe("wiki ask: small talk and no-match questions", () => {
     delete process.env.ANTHROPIC_API_KEY;
     const a = await askWiki("refrigerant leak inspections", { employee: "emp_tom_01" });
     expect(a.pages.length).toBeGreaterThan(0);
+  });
+});
+
+describe("wiki ask: contradictions", () => {
+  it("adds contradiction findings that cite the interview's source files", () => {
+    const interview = getPage("interview-02-daf");
+    expect(withContradictions).toBeTypeOf("function");
+    expect(interview).not.toBeNull();
+    const pages = withContradictions!([interview!]);
+    expect(pages.map((p) => p.slug)).toContain("contradiction-dso");
+
+    const shortPaths = {
+      ...interview!,
+      facts: interview!.facts.map((fact) => ({
+        ...fact,
+        sources: fact.sources.map((source) => ({
+          ...source,
+          file: source.file.replace(/^context-en\//, ""),
+        })),
+      })),
+    };
+    expect(withContradictions!([shortPaths]).map((p) => p.slug)).toContain("contradiction-dso");
+  });
+
+  it("leaves topic-only hit lists unchanged", () => {
+    const topic = getPage("topic-invoices");
+    expect(withContradictions).toBeTypeOf("function");
+    expect(topic).not.toBeNull();
+    const pages = [topic!];
+    expect(withContradictions!(pages)).toEqual(pages);
+  });
+
+  it("includes the DSO contradiction for the Lyon customer question", async () => {
+    delete process.env.ANTHROPIC_API_KEY;
+    const answer = await askWiki("Which Lyon customers owe us the most?");
+    expect(answer.pages.map((page) => page.slug)).toContain("contradiction-dso");
+  });
+
+  it("labels context pages by type and distinguishes claims from measured data", async () => {
+    process.env.ANTHROPIC_API_KEY = "test";
+    let sent = "";
+    const spy = (async (_url: unknown, init?: RequestInit) => {
+      sent = String(init?.body);
+      return reply("The data finding has priority.")("");
+    }) as typeof fetch;
+    await askWiki("Which Lyon customers owe us the most?", { fetchImpl: spy });
+    delete process.env.ANTHROPIC_API_KEY;
+    expect(sent).toContain('type=\\"interview\\"');
+    expect(sent).toContain('type=\\"contradiction\\"');
+    expect(sent).toContain("Interview and document pages record what people said, not measured data");
   });
 });
 
