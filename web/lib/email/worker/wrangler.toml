@@ -7,6 +7,8 @@ workers_dev = true
 WEBHOOK_URL = "https://kaoly-brevane.vercel.app/api/email/inbound"
 SEND_DOMAIN = "brevane.pemblo.com"
 ALLOWED_TO = "ash@pemblo.com"
+TEST_SEND_DOMAIN = "client.pemblo.com"
+TEST_ALLOWED_TO = "ash@pemblo.com,tom@brevane.pemblo.com"
 
 [[send_email]]
 name = "EMAIL"
