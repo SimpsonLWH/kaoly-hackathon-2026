@@ -133,8 +133,9 @@ export function anthropicLlm(apiKey: string): Llm {
                 required: ["intent", "machine_hint", "branch"],
                 properties: {
                   intent: { type: "string", enum: INTENTS },
-                  machine_hint: { type: ["string", "null"] },
-                  branch: { type: ["string", "null"], enum: ["paris", "lyon", null] },
+                  machine_hint: { anyOf: [{ type: "string" }, { type: "null" }] },
+                  // A type array with an enum is rejected by the API (HTTP 400); anyOf is accepted.
+                  branch: { anyOf: [{ type: "string", enum: ["paris", "lyon"] }, { type: "null" }] },
                 },
               },
             },
