@@ -1,5 +1,6 @@
-// The settings pages. Everything here is made up.
+// The settings pages. Local preferences for this visit; nothing here reaches the API.
 
+import { updateEvery } from "../store";
 import { CONTACTS, OWNER, TEAMMATES } from "./people";
 
 type Args = Record<string, unknown>;
@@ -88,14 +89,13 @@ const PREFS_PERSONAL = {
 const KNOWN = [
   ...TEAMMATES.filter((t) => t.userId !== OWNER._id).map((t) => ({ name: t.name, email: t.email, relationship: "Teammate" })),
   ...CONTACTS.map((c) => ({ name: c.name, email: c.email, relationship: c.relationship })),
-  { name: "Harlow Accounts", email: "books@harlowaccounts.co.uk", relationship: "Accountant" },
 ];
 
 const asked = (args: Args) => new Set(((args.emails as string[] | undefined) ?? []).map((e) => e.toLowerCase()));
 
 export const QUERIES: Record<string, Answer> = {
   // You, with the time zone and language Settings > General shows.
-  "users:me": () => ({ ...OWNER, timezone: "Europe/London", language: "auto" }),
+  "users:me": () => ({ ...OWNER, timezone: "Europe/Paris", language: "auto" }),
 
   // Connected accounts and how mail reading is going.
   "connections:list": () => ACCOUNTS,
@@ -160,10 +160,11 @@ export const QUERIES: Record<string, Answer> = {
   }),
 
   // What your assistant may do on its own.
+  // Every outward action waits for your approval on Home, so sending is "Ask" only; the rest is not built for Brévane.
   "canDo:actions": () => [
-    { id: "send-email", available: true, levels: ["ask", "trusted", "do"], level: "trusted" },
+    { id: "send-email", available: true, levels: ["ask"], level: "ask" },
     { id: "reply", available: false, levels: ["ask", "trusted", "do"], level: "ask" },
-    { id: "create-event", available: true, levels: ["ask", "do"], level: "do" },
+    { id: "create-event", available: false, levels: ["ask", "do"], level: "ask" },
     { id: "edit-drive", available: false, levels: ["ask", "do"], level: "ask" },
     { id: "tidy-mail", available: false, levels: ["ask", "do"], level: "ask" },
   ],
@@ -175,49 +176,14 @@ export const QUERIES: Record<string, Answer> = {
     { id: "share", title: "Sharing a file with anyone outside" },
     { id: "stranger", title: "Writing to someone you've never emailed" },
   ],
-  "canDo:onItsOwn": () => [
-    {
-      at: NOW - 2 * 60 * 60 * 1000,
-      tool: "send-email",
-      title: "Sent an email",
-      authorisedBy: "Trusted: Northgate team",
-      lists: ["Northgate team"],
-      touched: [TEAMMATES[1]?.email ?? "rowan@brevane.fr"],
-      about: "Notes from Tuesday's call",
-      status: "done",
-      undoable: false,
-    },
-    {
-      at: ago(1),
-      tool: "create-event",
-      title: "Created a calendar event",
-      authorisedBy: "Allowed: Create a calendar event",
-      lists: [],
-      touched: [OWNER.email],
-      about: "Dentist, moved to 15:30",
-      status: "done",
-      undoable: true,
-      undo: { text: "Delete the event" },
-    },
-    {
-      at: ago(3),
-      tool: "send-email",
-      title: "Sent an email",
-      authorisedBy: "Trusted: Accountant",
-      lists: ["Accountant"],
-      touched: ["books@harlowaccounts.co.uk"],
-      about: "November receipts",
-      status: "done",
-      undoable: false,
-    },
-  ],
+  // Answered live from /api/feed (backend/live-voice.ts).
+  "canDo:onItsOwn": () => [],
 
   // What it remembers and how it sounds.
   "memoryNotes:list": () => [
-    { id: "note_1", kind: "preference", text: "Prefers short emails with the ask in the first line.", createdAt: ago(40) },
-    { id: "note_2", kind: "fact", text: "Northgate's invoices go out on the 1st, due in 30 days.", createdAt: ago(30) },
-    { id: "note_3", kind: "rule", text: "Never book meetings on Friday afternoons.", createdAt: ago(18) },
-    { id: "note_4", kind: "fact", text: "Accountant is Harlow Accounts (books@harlowaccounts.co.uk).", createdAt: ago(7) },
+    { id: "note_1", kind: "preference", text: "Quotes are in euros, excluding VAT, with the source of each line.", createdAt: ago(40) },
+    { id: "note_2", kind: "fact", text: "Brévane has two branches: Paris (Gennevilliers) and Lyon (Vénissieux).", createdAt: ago(30) },
+    { id: "note_3", kind: "rule", text: "Never send a quote to a customer before Ash approves it.", createdAt: ago(18) },
   ],
   "memorySettings:getPaused": () => false,
   "memorySettings:getPersonalitySettings": () => ({ personality: "direct", customText: null, customMaxChars: 500 }),
@@ -225,7 +191,7 @@ export const QUERIES: Record<string, Answer> = {
   // People you trust.
   "trustedLists:list": () => [
     {
-      name: "Northgate team",
+      name: "Brévane team",
       addresses: TEAMMATES.filter((t) => t.userId !== OWNER._id).map((t) => t.email),
       domains: ["brevane.fr"],
       agentKeys: [],
@@ -233,17 +199,9 @@ export const QUERIES: Record<string, Answer> = {
       updatedAt: ago(12),
     },
     {
-      name: "Accountant",
-      addresses: ["books@harlowaccounts.co.uk"],
-      domains: [],
-      agentKeys: [],
-      mode: "skip",
-      updatedAt: ago(20),
-    },
-    {
       name: "Clients",
-      addresses: CONTACTS.slice(0, 3).filter((_, i) => i !== 1).map((c) => c.email),
-      domains: ["brandt.law"],
+      addresses: CONTACTS.map((c) => c.email),
+      domains: [],
       agentKeys: [],
       mode: "known",
       updatedAt: ago(5),
@@ -253,7 +211,7 @@ export const QUERIES: Record<string, Answer> = {
   // Scheduling.
   "calendarPrefs:list": () => [
     { connection: WORK_ACCOUNT, calendarId: OWNER.email, name: "Ash Thapa", primary: true, on: true },
-    { connection: WORK_ACCOUNT, calendarId: "team@brevane.fr", name: "Northgate team", primary: false, on: true },
+    { connection: WORK_ACCOUNT, calendarId: "team@brevane.fr", name: "Brévane team", primary: false, on: true },
     { connection: HOME_ACCOUNT, calendarId: "ash.thapa@gmail.com", name: "Personal", primary: true, on: true },
     { connection: HOME_ACCOUNT, calendarId: "family@group.calendar.google.com", name: "Family", primary: false, on: false },
   ],
@@ -282,4 +240,43 @@ export const QUERIES: Record<string, Answer> = {
 
 export const LISTS: Record<string, (args: Args) => unknown[]> = {};
 
-export const WRITES: Record<string, Answer> = {};
+type Named = { name: string };
+type Note = { id: string };
+
+// Local writes for this visit: the lists on screen change at once, and a reload brings the fixtures back.
+export const WRITES: Record<string, Answer> = {
+  // Names and the picture show on screen only; the API and Tom's messages keep the name Tom.
+  "assistantNames:setAgentName": (args) => {
+    updateEvery("assistantNames:get", (v) => ({ ...(v as object), agentName: String(args.name ?? "").trim() || "Tom" }));
+    return null;
+  },
+  "assistantNames:setCallName": (args) => {
+    updateEvery("assistantNames:get", (v) => ({ ...(v as object), callName: String(args.name ?? "").trim() || "Ash" }));
+    return null;
+  },
+  "yourPemble:setCharacter": (args) => {
+    updateEvery("yourPemble:get", (v) => ({ ...(v as object), character: args.character }));
+    return null;
+  },
+  "memoryNotes:add": (args) => {
+    const note = { id: `note_${Date.now()}`, kind: "fact", text: String(args.text ?? "").trim(), createdAt: Date.now() };
+    updateEvery("memoryNotes:list", (v) => [...((v as Note[]) ?? []), note]);
+    return note.id;
+  },
+  "memoryNotes:remove": (args) => {
+    updateEvery("memoryNotes:list", (v) => ((v as Note[]) ?? []).filter((n) => n.id !== args.id));
+    return null;
+  },
+  "trustedLists:save": (args) => {
+    const list = { ...args, updatedAt: Date.now() } as unknown as Named;
+    updateEvery("trustedLists:list", (v) => {
+      const all = (v as Named[]) ?? [];
+      return all.some((l) => l.name === list.name) ? all.map((l) => (l.name === list.name ? list : l)) : [...all, list];
+    });
+    return null;
+  },
+  "trustedLists:remove": (args) => {
+    updateEvery("trustedLists:list", (v) => ((v as Named[]) ?? []).filter((l) => l.name !== args.name));
+    return null;
+  },
+};

@@ -3,7 +3,7 @@ import { useAgentLook } from "./agent-look";
 import { START_LABEL } from "./can-do-model";
 import { type StartMode, useApprovalDefaults } from "./data/approval-defaults";
 import { useEmailSettings } from "./data/email-settings";
-import { useLanguageSetting, useShowTeamTabSetting } from "./data/general-settings";
+import { useShowTeamTabSetting } from "./data/general-settings";
 import { useNotificationSettings } from "./data/notification-settings";
 import { useTimeZoneSetting } from "./data/time-zone-setting";
 import { SIGN_PATCH, type SignWhen, signWhen } from "./email-chat-model";
@@ -77,7 +77,7 @@ export function SettingsOverview(props: {
       <div className="so-col">
         <header className="so-head">
           <h1 className="so-title">Settings</h1>
-          <p className="so-sub">Manage your account, preferences, and connected services.</p>
+          <p className="so-sub">Your preferences and your AI employee.</p>
         </header>
         <GeneralCard agent={agent} />
         <PermissionsCard state={state} agent={agent} />
@@ -102,7 +102,7 @@ export function SettingsOverview(props: {
           </Card>
         )}
         {props.manage.length > 0 && (
-          <Card title="Manage" lede="Profile, assistant, scheduling, credentials, and billing.">
+          <Card title="Manage" lede="Your AI employee: its name, writing style and what it may do.">
             <ul className="so-manage">
               {props.manage.map((m) => (
                 <li key={m.id}>
@@ -158,7 +158,6 @@ export const TEAM_TAB_NOTE = "The Team tab is always shown while you're a member
 // rail shows Team while you are on no team (users.setShowTeamTab). Show Team tab is offered only where teams are on for you.
 function GeneralCard({ agent }: { agent: string }) {
   const { zone, problem, change } = useTimeZoneSetting();
-  const lang = useLanguageSetting();
   const teamTab = useShowTeamTabSetting();
   const teams = useTeams();
   const onATeam = (teams?.teams.length ?? 0) > 0;
@@ -184,19 +183,6 @@ function GeneralCard({ agent }: { agent: string }) {
               </button>
             </Row>
           )}
-          {lang.language !== undefined && (
-            <Row
-              label="Language"
-              detail={`The language ${agent} replies in. With Automatic, ${agent} replies in the language you write in.`}
-            >
-              <SettingsSelect
-                label="Language"
-                value={lang.language}
-                options={LANGUAGE_OPTIONS}
-                onChange={lang.change}
-              />
-            </Row>
-          )}
           {teams && teamTab.on !== undefined && (
             <Row label="Show Team tab" detail={TEAM_TAB_NOTE}>
               <Switch label="Show Team tab" on={onATeam || teamTab.on} disabled={onATeam} onChange={teamTab.change} />
@@ -204,7 +190,7 @@ function GeneralCard({ agent }: { agent: string }) {
           )}
         </>
       )}
-      {[problem, lang.problem, teamTab.problem].filter(Boolean).map((p) => (
+      {[problem, teamTab.problem].filter(Boolean).map((p) => (
         <p key={p} className="so-problem" role="alert">
           {p}
         </p>
@@ -221,7 +207,7 @@ function PermissionsCard({ state, agent }: { state: SettingsState; agent: string
   return (
     <Card
       title="Permissions and access"
-      lede={`Set who can invoke ${agent} in group threads and when ${agent} asks for your approval. Group thread defaults apply when a thread is created, and you can change them in each thread.`}
+      lede={`Quotes, invoices and every other outward action of ${agent} always wait for your approval on Home. These thread defaults are kept for this visit only and do not change that.`}
     >
       {live || !p ? (
         <LiveApprovals agent={agent} />

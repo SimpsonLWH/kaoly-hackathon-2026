@@ -26,6 +26,7 @@ export function inboxRow(item: Item): InboxRow {
     // Mail-derived text is somebody else's words: the page shows it as quoted content.
     quoted: item.tainted,
     ...(item.mailId ? { mailId: item.mailId } : {}),
+    ...("threadId" in item && item.threadId ? { threadId: String(item.threadId) } : {}),
     ...("page" in item && item.page === "contacts" ? { page: "contacts" as const } : {}),
     at: item.createdAt,
   };
