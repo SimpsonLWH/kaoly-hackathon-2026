@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parseCsv } from "./csv";
 import { buildProfiles, parseCatalogue, parseRateCard, type TomData } from "./evidence";
+import { buildBases, buildReplacements, buildRoster } from "./understand";
 
 export function findDataDir(): string {
   const candidates = [
@@ -22,17 +23,20 @@ export function loadTomData(dataDir = findDataDir()): TomData {
   if (cached) return cached;
   const read = (f: string) => readFileSync(path.join(dataDir, f), "utf8");
   const catalogue = parseCatalogue(parseCsv(read("stock/catalogue_pieces.csv")));
+  const interventions = parseCsv(read("interventions/interventions_idf.csv"));
+  const parc = parseCsv(read("parc/parc_equipements.csv"));
+  const pieces = parseCsv(read("interventions/pieces_utilisees.csv"));
+  const salaries = parseCsv(read("rh/salaries.csv"));
+  const quotes = parseCsv(read("commerce/devis.csv"));
   cached = {
     rates: parseRateCard(read("documents/grille_tarifaire_2026.md")),
     catalogue,
     profiles: buildProfiles({
-      interventions: parseCsv(read("interventions/interventions_idf.csv")),
-      parc: parseCsv(read("parc/parc_equipements.csv")),
-      pieces: parseCsv(read("interventions/pieces_utilisees.csv")),
-      catalogue,
-      salaries: parseCsv(read("rh/salaries.csv")),
-    }),
-    quotes: parseCsv(read("commerce/devis.csv")),
+interventions, parc, pieces, catalogue, salaries }),
+    quotes,
+    bases: buildBases({ interventions, parc, pieces, catalogue }),
+    replacements: buildReplacements(quotes),
+    roster: buildRoster(salaries),
   };
   return cached;
 }

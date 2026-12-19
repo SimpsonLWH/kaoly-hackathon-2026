@@ -56,7 +56,8 @@ export async function POST(req: Request) {
   }
 
   const route = typeof form.get("route") === "string" ? String(form.get("route")) : null;
-  const turn = await runTurn(deps, sid, text, lang, route);
+  const requestId = typeof form.get("request_id") === "string" ? String(form.get("request_id")) : null;
+  const turn = await runTurn(deps, sid, text, lang, route, requestId);
   if (turn.action === "accepted") await runDispatch().catch(() => []);
 
   let audio_base64: string | null = null;

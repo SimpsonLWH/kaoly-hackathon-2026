@@ -11,7 +11,8 @@ import type {
 import { K as SK } from "../store/keys";
 import { addApproval, recordLedger } from "../store/events";
 import { emit, feedKeys, DISPATCH, TOM } from "./feed";
-import { detectBranch, detectMachineType, type EquipmentProfile, type TomData } from "./evidence";
+import { detectBranch, detectMachineType, type TomData } from "./evidence";
+import { MACHINE_EN, QUESTION, SYMPTOM_EN, basisFor, pickTechnician, replacementFor, understandRules, type Basis, type Symptom, type Understanding } from "./understand";
 import type { ExtractedIntent, Llm } from "./llm";
 import { ruleLlm } from "./llm";
 import { voiceStyle } from "../voice/profile";
@@ -73,6 +74,11 @@ export interface TomMeta {
   send_gen: number;
   last_send_error?: string;
   intake_mode: Mode;
+  symptom?: Symptom | null;
+  urgency?: "high" | "normal";
+  replacement?: boolean;
+  detail_given?: boolean;
+  understood_via?: "model" | "rules";
 }
 
 export interface TomDeps {
@@ -210,6 +216,43 @@ export async function intakeBakery(deps: TomDeps, sessionId: string): Promise<Re
     return createCase(deps, { caseId: existing ?? caseId, sessionId, origin: "bakery", text: BAKERY_REQUEST });
   }
   return createCase(deps, { caseId, sessionId, origin: "bakery", text: BAKERY_REQUEST });
+}
+
+/** Any typed or spoken repair request. One case per request id (a resend with the same id returns the same case). */
+export async function intakeRequest(
+  deps: TomDeps, sessionId: string, text: string, o: { requestId?: string | null; origin?: Case["origin"] } = {},
+): Promise<Result> {
+  const { store } = ctx(deps);
+  const clean = text.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 2000) || BAKERY_REQUEST;
+  const rid = (o.requestId ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80) || crypto.randomUUID();
+  const key = `tom:request_case:${sessionId}:${rid}`;
+  const caseId = `case_${crypto.randomUUID()}`;
+  const won = await store.setIfAbsent(key, caseId);
+  const id = won ? caseId : ((await store.get<string>(key)) ?? caseId);
+  if (!won) {
+    const v = await getCaseView(store, id);
+    if (v) return { ok: true, status: 200, already: true, view: v };
+  }
+  // The visitor's latest case answers "status?" and "I accept".
+  await store.set(keys.sessionCase(sessionId), id);
+  return createCase(deps, { caseId: id, sessionId, origin: o.origin ?? "bakery", text: clean, customerLabel: `Customer ${id.slice(5, 9).toUpperCase()}` });
+}
+
+/** Words in, understanding out: the model fills a fixed schema when available; keyword rules always run and fill gaps. */
+export async function understandRequest(deps: TomDeps, text: string): Promise<Understanding> {
+  const rules = understandRules(text, detectBranch);
+  const llm = deps.llm ?? ruleLlm;
+  const m = llm.understand ? await llm.understand(text) : null;
+  if (!m) return rules;
+  return {
+    machine_type: m.machine_type ?? rules.machine_type,
+    symptom: m.symptom ?? rules.symptom,
+    branch: rules.branch === "lyon" || m.branch === "lyon" ? "lyon" : "paris",
+    urgency: m.urgency === "high" || rules.urgency === "high" ? "high" : "normal",
+    replacement: m.replacement || rules.replacement,
+    detail_given: rules.detail_given,
+    via: "model",
+  };
 }
 
 /** A real quote that was drafted and never sent, as Tom reviews it. The price is the original draft's; Tom never re-prices it. */
@@ -403,6 +446,7 @@ async function createCase(
   },
 ): Promise<Result> {
   const { store, now } = ctx(deps);
+  const u = o.skipTriage ? null : await understandRequest(deps, o.text);
   const ts = now().toISOString();
   const mode: Mode = o.origin === "email" ? "live_email" : "live_on_synthetic_data";
   let code = randomCode();
@@ -419,8 +463,9 @@ async function createCase(
   };
   const m: TomMeta = {
     case_id: c.id, case_code: code,
-    branch: o.branchHint ?? detectBranch(o.text),
-    machine_type: o.machineHint ?? detectMachineType(o.text),
+    branch: u?.branch === "lyon" ? "lyon" : (o.branchHint ?? u?.branch ?? detectBranch(o.text)),
+    machine_type: u?.machine_type ?? o.machineHint ?? detectMachineType(o.text),
+    symptom: u?.symptom ?? null, urgency: u?.urgency, replacement: u?.replacement, detail_given: u?.detail_given, understood_via: u?.via,
     request_text: o.text, customer_email: o.customerEmail,
     thread: [{ id: o.inboundMessageId ?? `msg_${crypto.randomUUID()}`, ts, from: "customer", to: [TOM], kind: "inbound", text: o.text, simulated: false }],
     message_ids: o.inboundMessageId ? [o.inboundMessageId] : [],
@@ -432,7 +477,7 @@ async function createCase(
   const base = { actor: TOM, to: [] as string[], simulated: false, mode, correlation_id: c.id, session_id: c.session_id };
   await emit(store, {
     ...base, kind: "request_received",
-    label: o.receivedLabel ?? (o.origin === "bakery" ? "Tom received a bakery request: freezer down" : "Tom received a repair request by email"),
+    label: o.receivedLabel ?? `Tom received a ${o.origin === "email" ? "repair request by email" : "repair request"}: ${describe(o.machineHint ?? u?.machine_type ?? null, u?.symptom ?? null, u?.replacement)}`,
     ref: { case_id: c.id, quote_id: q.id },
   }, now);
   await emit(store, { ...base, kind: "record_created", label: `Tom opened case ${code} and quote ${quoteId}`, ref: { case_id: c.id, quote_id: q.id } }, now);
@@ -452,8 +497,9 @@ async function triage(deps: TomDeps, caseId: string): Promise<Result> {
   q.state = "triaging";
   await store.set(keys.quote(q.id), q);
 
-  const profile = m.machine_type ? deps.data.profiles.get(m.machine_type) : undefined;
-  if (!profile) {
+  if (m.replacement && m.machine_type) return draftReplacement(deps, caseId);
+  const basis = m.machine_type ? basisFor(deps.data.bases, m.machine_type, m.symptom ?? null) : undefined;
+  if (!basis) {
     // Missing fact the customer must give: which machine. Ask only on the email thread; never guess.
     if (!q.missing.some((x) => x.field === "machine_type")) q.missing.push({ field: "machine_type", asked_of: "customer", answered_at: null });
     q.state = "blocked_chasing";
@@ -465,37 +511,39 @@ async function triage(deps: TomDeps, caseId: string): Promise<Result> {
   const rates = deps.data.rates;
   await emit(store, {
     ...base, to: [], kind: "data_consulted",
-    label: `Tom checked the 2026 rate card and ${profile.sample_visits} past breakdown visits on this machine type`,
-    sources: [rates.travel[m.branch].source, rates.labour_per_hour[m.branch].source, ...profile.sources],
+    label: `Tom checked the 2026 rate card and ${basis.sample_visits} past visits on ${MACHINE_EN[basis.machine_type] ?? basis.machine_type}${basis.symptom ? ` (${SYMPTOM_EN[basis.symptom]})` : ""}`,
+    sources: [rates.travel[m.branch].source, rates.labour_per_hour[m.branch].source, ...basis.sources],
   }, now);
 
-  const tech = profile.top_technician;
-  if (profile.top_family && !q.missing.some((x) => x.field === "part_ref")) {
+  const question = QUESTION[m.symptom ?? "general"];
+  if (basis.top_ref && !m.detail_given && !q.missing.some((x) => x.field === "part_ref")) {
+    const seq = Number(q.id.replace(/\D/g, "").slice(-4)) || 0;
+    const tech = pickTechnician(deps.data.roster, m.branch, basis.machine_type, seq);
     q.missing.push({ field: "part_ref", asked_of: tech?.id ?? "unassigned", answered_at: null });
     q.state = "blocked_chasing";
     await store.set(keys.quote(q.id), q);
     await emit(store, {
       ...base, to: [], kind: "missing_info",
-      label: `Missing: exact ${familyName(profile.top_family)} reference (most used part family on ${profile.parts_rows} past part rows)`,
-      sources: [profile.sources[1]],
+      label: `Missing: ${question.customer}. Tom asks a technician ${question.tech}`, sources: [basis.sources[1]],
     }, now);
-    const fallback = `${tech?.first_name ?? "Hi"}, a customer reports: "${m.machine_type}" down. Past jobs on this machine type mostly needed a ${familyName(profile.top_family)}. Which reference should I quote?`;
+    const machineWords = MACHINE_EN[basis.machine_type] ?? basis.machine_type;
+    const fallback = `${tech?.first_name ?? "Hi"}, a customer reports a ${machineWords}${m.symptom ? ` with ${SYMPTOM_EN[m.symptom]}` : " down"}. Can you tell me ${question.tech}?`;
     const chaseText = await llm.phrase("chase", {
       technician_first_name: tech?.first_name ?? "colleague",
-      machine_type: m.machine_type ?? "",
-      likely_part: familyName(profile.top_family),
-      question: "Which exact part reference should the quote use?",
+      machine_type: machineWords,
+      symptom: m.symptom ? SYMPTOM_EN[m.symptom] : "breakdown",
+      question: `Can you tell me ${question.tech}?`,
     }, fallback, await voiceStyle(store, c.session_id));
-    m.thread.push({ id: `msg_${crypto.randomUUID()}`, ts: now().toISOString(), from: TOM, to: tech ? [tech.id] : [], kind: "chase", text: chaseText, simulated: true, label: "Internal question, not delivered" });
+    m.thread.push({ id: `msg_${crypto.randomUUID()}`, ts: now().toISOString(), from: TOM, to: tech ? [tech.id] : [], kind: "chase", text: chaseText, simulated: true, label: "Internal question" });
     await store.set(keys.meta(c.id), m);
     await emit(store, {
       ...base, simulated: true, mode: "sandbox", to: tech ? [tech.id] : [], kind: "chase_sent",
-      label: `Tom asked ${tech?.first_name ?? "a technician"} which ${familyName(profile.top_family)} fits (internal question, not delivered)`,
+      label: `Tom asked ${tech?.first_name ?? "a technician"} (${tech?.role ?? "technician"}) ${question.tech}`,
     }, now);
     if (deps.autoAnswer === false) return { ok: true, status: 200, view: await viewOrThrow(store, caseId) };
     return answerChase(deps, caseId);
   }
-  return draft(deps, caseId, profile);
+  return draft(deps, caseId, basis);
 }
 
 /** Attach the prepared technician answer. It is labelled "Simulated reply" in the thread and the feed. */
@@ -504,36 +552,66 @@ export async function answerChase(deps: TomDeps, caseId: string): Promise<Result
   const l = await load(store, caseId);
   if (!l) return { ok: false, status: 404, error: "case not found" };
   const { c, q, m } = l;
-  const profile = m.machine_type ? deps.data.profiles.get(m.machine_type) : undefined;
+  const basis = m.machine_type ? basisFor(deps.data.bases, m.machine_type, m.symptom ?? null) : undefined;
   const miss = q.missing.find((x) => x.field === "part_ref" && !x.answered_at);
-  if (!profile || !miss) return { ok: false, status: 409, error: "no open chase" };
-  const item = profile.top_ref ? deps.data.catalogue.get(profile.top_ref) : undefined;
+  if (!basis || !miss) return { ok: false, status: 409, error: "no open chase" };
+  const item = basis.top_ref ? deps.data.catalogue.get(basis.top_ref) : undefined;
   miss.answered_at = now().toISOString();
   miss.simulated_answer = true;
   await store.set(keys.quote(q.id), q);
-  const tech = profile.top_technician;
+  const techId = miss.asked_of.startsWith("human:") ? miss.asked_of : null;
+  const tech = techId ? Object.values(deps.data.roster ?? {}).flatMap((r) => [...r.frigo, ...r.cuisine]).find((t) => t.id === techId) : undefined;
   const text = item
-    ? `Fit ${item.ref} (${item.label.trim()}). It is the most used ${familyName(profile.top_family)} on past visits of this type (${profile.top_ref_rows} part rows).`
-    : `No single reference stands out; quote labour and travel and confirm the part on site.`;
+    ? `Usually ${item.label.trim()} (${item.ref}). It was fitted on ${basis.top_ref_visits} of ${basis.sample_visits} past visits like this one.`
+    : `No single part stands out; quote labour and travel and confirm the part on site.`;
   m.thread.push({ id: `msg_${crypto.randomUUID()}`, ts: now().toISOString(), from: tech?.id ?? "technician", to: [TOM], kind: "reply", text, simulated: true, label: `Reply from ${tech?.first_name ?? "the technician"} (technician)` });
   await store.set(keys.meta(c.id), m);
   await emit(store, {
     actor: tech?.id ?? TOM, to: [TOM], kind: "reply_attached",
-    label: `Reply from ${tech?.first_name ?? "the technician"} (technician): ${item ? item.ref : "no single part"}`,
+    label: `Reply from ${tech?.first_name ?? "the technician"} (technician): ${item ? item.label.trim() : "no single part"}`,
     ref: { case_id: c.id, quote_id: q.id }, simulated: true, mode: "sandbox", correlation_id: c.id, session_id: c.session_id,
-    sources: profile.top_ref ? [{ file: "interventions/pieces_utilisees.csv", key: `ref_piece=${profile.top_ref}`, note: profile.sources[1].note }] : undefined,
+    sources: [basis.sources[1]],
   }, now);
-  return draft(deps, caseId, profile);
+  return draft(deps, caseId, basis);
 }
 
-export function quoteLines(data: TomData, branch: Branch, profile: EquipmentProfile, partRef: string | null): QuoteLine[] {
+function describe(machine: string | null, symptom: Symptom | null, replacement?: boolean): string {
+  const mw = machine ? (MACHINE_EN[machine] ?? machine) : "machine";
+  if (replacement) return `new ${mw}`;
+  return symptom ? `${mw}, ${SYMPTOM_EN[symptom]}` : `${mw} down`;
+}
+
+/** A new machine or installation: an estimate from accepted past quotes for that work, shown as a band. */
+async function draftReplacement(deps: TomDeps, caseId: string): Promise<Result> {
+  const { store, now, llm } = ctx(deps);
+  const l = await load(store, caseId);
+  if (!l) return { ok: false, status: 404, error: "case not found" };
+  const { c, q, m } = l;
+  const stat = replacementFor(deps.data.replacements, m.machine_type);
+  if (!stat) return draft(deps, caseId, basisFor(deps.data.bases, m.machine_type ?? "", null)!);
+  const mw = MACHINE_EN[m.machine_type ?? ""] ?? m.machine_type ?? "machine";
+  const source: SourceRef = { file: "commerce/devis.csv", key: `objet=${stat.objet},statut=accepte`, note: `${stat.n} accepted quotes; median ${stat.median_cents / 100}, middle half ${stat.p25_cents / 100} to ${stat.p75_cents / 100}` };
+  await emit(store, {
+    actor: TOM, to: [], kind: "data_consulted", label: `Tom checked ${stat.n} accepted past quotes for this work`, sources: [source],
+    ref: { case_id: c.id, quote_id: q.id }, simulated: false, mode: m.intake_mode, correlation_id: c.id, session_id: c.session_id,
+  }, now);
+  q.lines = [{
+    label: `New ${mw}, supplied and installed (estimate; most accepted quotes for this work were ${eurosGrouped(stat.p25_cents)} to ${eurosGrouped(stat.p75_cents)})`,
+    qty: 1, unit_cents: stat.median_cents, source, source_label: `${stat.n} accepted past quotes for this work`,
+    note: "Median of accepted quotes; a site visit before the final quote is free (2026 rate card)",
+  }];
+  return finishDraft(deps, c, q, m, llm, now, `Here is an estimate for a new ${mw}: about ${eurosGrouped(stat.median_cents)} excl. VAT. Most similar jobs were ${eurosGrouped(stat.p25_cents)} to ${eurosGrouped(stat.p75_cents)}. A free site visit fixes the final price. Reply "I accept" to book the visit. This quote is not a commercial offer.`);
+}
+
+type LabourBasis = Pick<Basis, "labour_hours" | "median_onsite_min" | "sample_visits" | "sources"> & { top_ref_visits?: number };
+export function quoteLines(data: TomData, branch: Branch, profile: LabourBasis, partRef: string | null): QuoteLine[] {
   const r = data.rates;
   const lines: QuoteLine[] = [
-    { label: `Travel (flat fee, ${branch === "paris" ? "Île-de-France" : "Lyon"})`, qty: 1, unit_cents: r.travel[branch].cents, source: r.travel[branch].source },
+    { label: `Travel (flat fee, ${branch === "paris" ? "Île-de-France" : "Lyon"})`, qty: 1, unit_cents: r.travel[branch].cents, source: r.travel[branch].source, source_label: "2026 rate card" },
     {
       label: `Labour, ${profile.labour_hours} h (median ${profile.median_onsite_min} min on site over ${profile.sample_visits} similar visits; billed per half-hour started, 1 h minimum)`,
       qty: profile.labour_hours, unit_cents: r.labour_per_hour[branch].cents, source: r.labour_per_hour[branch].source,
-      note: `Hours from ${profile.sources[0].file}`,
+      source_label: `2026 rate card (${branch === "paris" ? "Île-de-France" : "Lyon"}); hours from ${profile.sample_visits} past visits on this machine type`,
     },
   ];
   const item = partRef ? data.catalogue.get(partRef) : undefined;
@@ -541,32 +619,40 @@ export function quoteLines(data: TomData, branch: Branch, profile: EquipmentProf
     lines.push({
       label: `${item.label.trim()} (${item.ref})`, qty: 1, unit_cents: item.sale_cents,
       source: { file: "stock/catalogue_pieces.csv", key: item.ref, note: "prix_vente_ht" },
-      note: "Reference from the technician reply",
+      source_label: profile.top_ref_visits ? `Parts catalogue; fitted on ${profile.top_ref_visits} of ${profile.sample_visits} past visits` : "Parts catalogue",
     });
   }
   return lines;
 }
 export const lineTotal = (l: QuoteLine) => Math.round(l.qty * l.unit_cents);
 
-async function draft(deps: TomDeps, caseId: string, profile: EquipmentProfile): Promise<Result> {
+async function draft(deps: TomDeps, caseId: string, basis: Basis): Promise<Result> {
   const { store, now, llm } = ctx(deps);
   const l = await load(store, caseId);
   if (!l) return { ok: false, status: 404, error: "case not found" };
   const { c, q, m } = l;
-  q.lines = quoteLines(deps.data, m.branch, profile, profile.top_ref);
+  q.lines = quoteLines(deps.data, m.branch, basis, basis.top_ref);
+  const total = q.lines.reduce((s, x) => s + lineTotal(x), 0);
+  const what = describe(m.machine_type, m.symptom ?? null);
+  const ask = m.detail_given ? "" : ` To confirm the part, please send ${QUESTION[m.symptom ?? "general"].customer}.`;
+  const fallback = `Here is a quote for your ${what}: ${euros(total)} excl. VAT (travel, ${basis.labour_hours} h labour${basis.top_ref ? " and the usual part" : ""}).${ask} Reply "I accept" to go ahead. This quote is not a commercial offer.`;
+  return finishDraft(deps, c, q, m, llm, now, fallback);
+}
+
+async function finishDraft(deps: TomDeps, c: Case, q: Quote, m: TomMeta, llm: Llm, now: () => Date, fallback: string): Promise<Result> {
+  const { store } = ctx(deps);
   q.value_cents = q.lines.reduce((s, x) => s + lineTotal(x), 0);
   q.state = "ready_for_review";
   q.ready_at = now().toISOString();
   q.pdf_url = `/api/cases/${c.id}/pdf`;
   await store.set(keys.quote(q.id), q);
-
-  const fallback = `Here is a quote for your ${m.machine_type ?? "machine"}: ${euros(q.value_cents)} excl. VAT. Reply "I accept" to go ahead. This quote is not a commercial offer.`;
-  const cover = await llm.phrase("cover_note", { machine_type: m.machine_type ?? "", total_excl_vat: euros(q.value_cents), how_to_accept: 'reply "I accept"', disclaimer: "This quote is not a commercial offer" }, fallback, await voiceStyle(store, c.session_id));
+  const what = describe(m.machine_type, m.symptom ?? null, m.replacement);
+  const cover = await llm.phrase("cover_note", { machine_and_problem: what, total_excl_vat: euros(q.value_cents), how_to_accept: 'reply "I accept"', disclaimer: "This quote is not a commercial offer", message_to_keep: fallback }, fallback, await voiceStyle(store, c.session_id));
   m.thread.push({ id: `draft_${q.id}`, ts: q.ready_at, from: TOM, to: ["customer"], kind: "outbound", text: cover, simulated: false, label: "Draft, awaiting review" });
 
   const approvalId = `appr_${q.id}`;
   const item: ApprovalItem = {
-    id: approvalId, kind: "quote", title: `Quote ${q.id} for ${c.customer_label}: ${m.machine_type ?? "repair"}`,
+    id: approvalId, kind: "quote", title: `Quote ${q.id} for ${c.customer_label}: ${what}`,
     owner: TOM, amount_cents: q.value_cents,
     evidence: q.lines.map((x) => x.source).filter((s): s is SourceRef => Boolean(s)),
     on_approve: c.origin === "email" && deps.email
@@ -579,11 +665,11 @@ async function draft(deps: TomDeps, caseId: string, profile: EquipmentProfile): 
   m.approval_id = approvalId;
   await store.set(keys.meta(c.id), m);
   await emit(store, {
-    actor: TOM, to: [], kind: "draft_ready", label: `Tom drafted quote ${q.id}: ${euros(q.value_cents)} excl. VAT, ready for review`,
+    actor: TOM, to: [], kind: "draft_ready", label: `Tom drafted quote ${q.id} for the ${what}: ${euros(q.value_cents)} excl. VAT, ready for review`,
     ref: { case_id: c.id, quote_id: q.id, item_id: approvalId }, simulated: false, mode: m.intake_mode,
     correlation_id: c.id, session_id: c.session_id, sources: item.evidence,
   }, now);
-  return { ok: true, status: 200, view: await viewOrThrow(store, caseId) };
+  return { ok: true, status: 200, view: await viewOrThrow(store, c.id) };
 }
 
 // ---------- review ----------
@@ -742,11 +828,12 @@ export async function accept(deps: TomDeps, caseId: string, o: { via: "button" |
     ref: { case_id: c.id, quote_id: q.id }, simulated: mode === "sandbox", mode,
   }, now);
   const profile = m.machine_type ? deps.data.profiles.get(m.machine_type) : undefined;
+  const basis = m.machine_type ? basisFor(deps.data.bases, m.machine_type, m.symptom ?? null) : undefined;
   const h: Handoff = {
     id: `hof_${q.id}`, from: TOM, to: DISPATCH, correlation_id: c.id, kind: "accepted_job",
     payload: {
       case_id: c.id, quote_id: q.id, branch: m.branch, machine_type: m.machine_type,
-      labour_hours: profile?.labour_hours ?? null, value_cents: q.value_cents,
+      labour_hours: basis?.labour_hours ?? profile?.labour_hours ?? null, value_cents: q.value_cents,
       technician_hint: profile?.top_technician?.id ?? null, sent_simulated: Boolean(q.sent_simulated),
     },
     created_at: now().toISOString(), consumed_at: null, session_id: c.session_id,
