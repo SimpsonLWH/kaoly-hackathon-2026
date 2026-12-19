@@ -1,0 +1,137 @@
+[
+  {
+    "file": "clip-01-team-overview.mp4",
+    "startURL": "https://kaoly-brevane.vercel.app/",
+    "typedText": "",
+    "clicks": [],
+    "duration": 9.56,
+    "zoomTargets": [
+      "Tom / Billing chaser / Dispatch / Parts coordinator",
+      "ACROSS ALL VISITORS / Quotes approved / Missed invoices found"
+    ]
+  },
+  {
+    "file": "clip-02-org-gaps.mp4",
+    "startURL": "https://kaoly-brevane.vercel.app/team/org",
+    "typedText": "",
+    "clicks": [],
+    "duration": 11.32,
+    "zoomTargets": [
+      "150 people",
+      "Billing chaser / Julien + Dispatch / Sebastien",
+      "Tom / Rachid Masson",
+      "Gap found: renewals / warranty claims / parts"
+    ]
+  },
+  {
+    "file": "clip-03-tom-quote.mp4",
+    "startURL": "https://kaoly-brevane.vercel.app/home",
+    "typedText": "Our walk-in cold room is leaking water on the floor",
+    "clicks": [
+      "textarea",
+      "Approve the quote"
+    ],
+    "duration": 28.32,
+    "zoomTargets": [
+      "textarea",
+      "Quote / Line / Qty / Unit",
+      "Tom / Internal question / walk-in cold room",
+      "Travel / Labour / Unit / Source",
+      "Quote / excl. VAT",
+      "Approval / Approve the quote",
+      "Quote / sent / Approval: approved",
+      "Approval: approved / You approved a quote"
+    ]
+  },
+  {
+    "file": "clip-04-email.mp4",
+    "startURL": "https://kaoly-brevane.vercel.app/home",
+    "typedText": "",
+    "clicks": [
+      "Ice machine: no ice production",
+      "Open the quote PDF"
+    ],
+    "duration": 11.92,
+    "zoomTargets": [
+      "Recents / Ice machine: no ice production",
+      "Customer / email to Tom",
+      "Tom to Customer / Sent by email",
+      "Open the quote PDF"
+    ]
+  },
+  {
+    "file": "clip-05-billing.mp4",
+    "startURL": "https://kaoly-brevane.vercel.app/team/employee/emp_billing_01",
+    "typedText": "How much do restaurant chains owe us?",
+    "clicks": [
+      "textarea"
+    ],
+    "duration": 12.72,
+    "zoomTargets": [
+      "textarea",
+      "overdue invoices",
+      "top customers"
+    ]
+  },
+  {
+    "file": "clip-06-dispatch.mp4",
+    "startURL": "https://kaoly-brevane.vercel.app/team/employee/emp_dispatch_01",
+    "typedText": "Who is free Thursday morning in Lyon?",
+    "clicks": [
+      "textarea"
+    ],
+    "duration": 11.24,
+    "zoomTargets": [
+      "textarea",
+      "technicians free"
+    ]
+  },
+  {
+    "file": "clip-07-hire.mp4",
+    "startURL": "https://kaoly-brevane.vercel.app/home",
+    "typedText": "What's slowing us down?",
+    "clicks": [
+      "textarea",
+      "Hire for this",
+      "Warranty claims to file now"
+    ],
+    "duration": 24.04,
+    "zoomTargets": [
+      "textarea",
+      "Parts coordinator / Warranty claims assistant / Renewals assistant",
+      "Warranty credit / Hire for this",
+      "Warranty claims assistant / Warranty claims to file now",
+      "Warranty claims to file now / table",
+      "Draft claim"
+    ]
+  },
+  {
+    "file": "clip-08-dead-quotes.mp4",
+    "startURL": "https://kaoly-brevane.vercel.app/quotes/waiting",
+    "typedText": "",
+    "clicks": [
+      "Let Tom work this one"
+    ],
+    "duration": 13.72,
+    "zoomTargets": [
+      "quotes were drafted and never sent / face value",
+      "8,242.09 / Let Tom work this one",
+      "A quote drafted on 2 Oct 2026 was never sent. It has waited 78 days. Work: Replace a refrigerated cabinet. Branch: Paris area. Drafted price: €8,242.09 excl. VAT.",
+      "Quote / ready for your OK / excl. VAT"
+    ]
+  },
+  {
+    "file": "clip-09-contradictions.mp4",
+    "startURL": "https://kaoly-brevane.vercel.app/wiki/contradictions",
+    "typedText": "",
+    "clicks": [
+      "I'm sure we bill everything we do."
+    ],
+    "duration": 10.08,
+    "zoomTargets": [
+      "I'm sure we bill everything we do.",
+      "Are we billing everything? / Verdict",
+      "Everything billed / visits with no invoice / excl. VAT"
+    ]
+  }
+]
