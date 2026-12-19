@@ -203,7 +203,7 @@
 .sub-item.on, .sub-item.on:hover { background: var(--sub-on); color: var(--sub-text-on); }
 .sub-item.indent { padding-left: 32px; }
 .sub-divider { border: 0; width: 188px; height: 1px; margin: 6px 8px 8px; background: var(--sub-rule); }
-.section-main { position: relative; overflow-y: auto; height: 100%; padding: 36px 32px 120px; min-width: 0; }
+.section-main { position: relative; overflow-y: auto; scrollbar-gutter: stable; height: 100%; padding: 36px 32px 120px; min-width: 0; }
 .section-main > * { max-width: 1000px; margin-left: auto; margin-right: auto; }
 .section-right { position: absolute; top: 11px; right: 10px; display: flex; align-items: center; gap: 8px; }
 .section-right > * { max-width: none; }

@@ -22,6 +22,7 @@ type Person = {
   status: string;
   source_id?: string;
   manager_id?: string;
+  service?: string;
   site?: string;
   origin_story?: string;
   /** Hired by the vote: role title of the manager this employee sits next to. */
@@ -355,7 +356,11 @@ export function ChartListSwitch(props: { value: "org" | "members" }) {
           { value: "org", label: "Chart" },
           { value: "members", label: "List" },
         ]}
-        onChange={(v) => go({ name: "team", tab: v })}
+        onChange={(v) => {
+          document.querySelector(".section-main")?.scrollTo({ top: 0 });
+          window.scrollTo({ top: 0 });
+          go({ name: "team", tab: v });
+        }}
       />
     </div>
   );
@@ -447,9 +452,15 @@ export function TeamChart() {
   const shown = (n: TNode): TNode[] => (expanded.has(n.id) ? n.kids : n.kids.filter((k) => k.pinned));
   const layout = useMemo(() => (tree.root ? layoutTree(tree.root, shown) : null), [tree, expanded]);
 
-  // Fit: scale the tree down a little when it is slightly too wide; past that, show it as an indented list.
+  // Responsive fit: scale down to a readable minimum, then allow horizontal pan/scroll.
+  // Never switch to a vertical list — the org chart always stays a top-down tree.
+  const MIN_SCALE = 0.72;
   const wrap = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState(0);
+  const [zoom, setZoom] = useState<number | "fit" | "all">("fit");
+  const [dragging, setDragging] = useState(false);
+  const dragRef = useRef<{ x: number; left: number } | null>(null);
+  const centeredRef = useRef(false);
   useLayoutEffect(() => {
     const el = wrap.current;
     if (!el) return;
@@ -458,8 +469,63 @@ export function TeamChart() {
     setRoom(el.clientWidth);
     return () => ro.disconnect();
   }, [people]);
-  const scale = layout && room ? Math.min(1, room / layout.width) : 1;
-  const listMode = !!layout && room > 0 && (scale < 0.78 || room < 600);
+  const fitScale = layout && room ? Math.min(1, room / layout.width) : 1;
+  const minZoom = Math.min(0.5, Math.max(0.15, fitScale));
+  const scale = zoom === "fit" ? Math.max(MIN_SCALE, fitScale) : zoom === "all" ? Math.max(0.15, fitScale) : zoom;
+  const scaledW = layout ? layout.width * scale : 0;
+  const canPan = !!layout && room > 0 && scaledW > room + 1;
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el || !layout || room <= 0 || centeredRef.current) return;
+    if (scaledW > room) {
+      el.scrollLeft = Math.round((scaledW - room) / 2);
+    }
+    centeredRef.current = true;
+  }, [layout, room, scaledW]);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el || !openId) return;
+    const raf = requestAnimationFrame(() => {
+      const panel = el.querySelector<HTMLElement>(".chart-panel");
+      if (!panel) return;
+      const wRect = el.getBoundingClientRect();
+      const pRect = panel.getBoundingClientRect();
+      const pad = 12;
+      if (pRect.right > wRect.right - pad) {
+        el.scrollLeft += Math.ceil(pRect.right - wRect.right + pad);
+      } else if (pRect.left < wRect.left + pad) {
+        el.scrollLeft -= Math.ceil(wRect.left + pad - pRect.left);
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [openId, layout, scale]);
+  const stepZoom = (delta: number) => {
+    const cur = scale;
+    const next = Math.round(Math.min(1.25, Math.max(minZoom, cur + delta)) * 20) / 20;
+    setZoom(next);
+  };
+  const onWrapPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!canPan || e.button !== 0) return;
+    const t = e.target as HTMLElement;
+    if (t.closest("button, a, input, .chart-card, .chart-panel")) return;
+    const el = wrap.current;
+    if (!el) return;
+    dragRef.current = { x: e.clientX, left: el.scrollLeft };
+    setDragging(true);
+    el.setPointerCapture(e.pointerId);
+  };
+  const onWrapPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    const el = wrap.current;
+    if (!d || !el) return;
+    el.scrollLeft = d.left - (e.clientX - d.x);
+  };
+  const onWrapPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragRef.current) return;
+    dragRef.current = null;
+    setDragging(false);
+    wrap.current?.releasePointerCapture(e.pointerId);
+  };
 
   const toggle = (n: TNode) =>
     setExpanded((prev) => {
@@ -552,6 +618,12 @@ export function TeamChart() {
   const order = layout ? [...layout.boxes].sort((a, b) => a.depth - b.depth || a.x - b.x || a.y - b.y) : [];
   const onKey = (e: ReactKeyboardEvent) => {
     if (!layout || !tree.root) return;
+    if (e.key === "Escape") {
+      setOpenId(null);
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    if (target?.closest(".chart-panel, button:not(.chart-card)")) return;
     const cur = tree.byId.get(cursor ?? tree.root.id) ?? tree.root;
     const box = order.find((b) => b.node.id === cur.id);
     let next: TNode | undefined;
@@ -567,9 +639,6 @@ export function TeamChart() {
       e.preventDefault();
       ctx.setOpen(cur.id);
       return;
-    } else if (e.key === "Escape") {
-      setOpenId(null);
-      return;
     } else return;
     e.preventDefault();
     if (next) {
@@ -579,6 +648,8 @@ export function TeamChart() {
   };
 
   const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const openBox = openId && layout ? layout.boxes.find((b) => b.node.id === openId) : null;
+  const neededH = layout ? Math.max(layout.height, openBox ? openBox.y + H + 480 : 0) : 0;
 
   return (
     <div className="chart">
@@ -606,16 +677,62 @@ export function TeamChart() {
       <div className="sr-only" aria-live="polite">
         {escs.map((e) => `${e.agent.name} asks ${e.owner.name}: ${askOf(e.approvals[0] as Approval)}`).join(". ")}
       </div>
-      <div ref={wrap} className="chart-wrap">
-        {layout && tree.root && !listMode && (
-          <div className="chart-fit" style={{ height: layout.height * scale + 400 * (openId ? 1 : 0) }}>
+      {layout && (canPan || zoom !== "fit") && (
+        <div className="chart-zoom-bar" role="group" aria-label="Chart zoom">
+          <button type="button" className="chart-zoom-btn" aria-label="Zoom out" onClick={() => stepZoom(-0.1)} disabled={scale <= minZoom + 0.005}>
+            −
+          </button>
+          <button
+            type="button"
+            className="chart-zoom-btn chart-zoom-pct"
+            aria-label="Reset zoom to fit"
+            onClick={() => {
+              centeredRef.current = false;
+              setZoom("fit");
+              const el = wrap.current;
+              if (el && layout && room > 0) {
+                const nextW = layout.width * Math.max(MIN_SCALE, fitScale);
+                el.scrollLeft = nextW > room ? Math.round((nextW - room) / 2) : 0;
+              }
+            }}
+            title="Reset zoom"
+          >
+            {Math.round(scale * 100)}%
+          </button>
+          <button type="button" className="chart-zoom-btn" aria-label="Zoom in" onClick={() => stepZoom(0.1)} disabled={scale >= 1.25}>
+            +
+          </button>
+          {fitScale < MIN_SCALE && (
+            <button
+              type="button"
+              className={`chart-zoom-btn${zoom === "all" ? " on" : ""}`}
+              onClick={() => {
+                setZoom("all");
+                if (wrap.current) wrap.current.scrollLeft = 0;
+              }}
+            >
+              Fit all
+            </button>
+          )}
+        </div>
+      )}
+      <div
+        ref={wrap}
+        className={`chart-wrap${canPan ? " chart-wrap-pan" : ""}${dragging ? " chart-wrap-dragging" : ""}`}
+        onPointerDown={onWrapPointerDown}
+        onPointerMove={onWrapPointerMove}
+        onPointerUp={onWrapPointerUp}
+        onPointerCancel={onWrapPointerUp}
+      >
+        {layout && tree.root && (
+          <div className="chart-fit" style={{ width: Math.max(room, scaledW), height: neededH * scale + 24 }}>
             <div
               className="chart-canvas"
               role="tree"
               aria-label="Org chart"
               tabIndex={-1}
               onKeyDown={onKey}
-              style={{ width: layout.width, height: layout.height, transform: `scale(${scale})`, left: (room - layout.width * scale) / 2 }}
+              style={{ width: layout.width, height: layout.height, transform: `scale(${scale})`, left: Math.max(0, (room - scaledW) / 2) }}
             >
               <svg className="chart-lines" width={layout.width} height={layout.height + 8} aria-hidden="true">
                 <defs>
@@ -664,23 +781,25 @@ export function TeamChart() {
                 <div
                   key={b.node.id}
                   className={`chart-slot${active && !chain.has(b.node.id) ? " chart-faded" : ""}`}
-                  style={{ left: b.x, top: b.y, animationDelay: `${Math.min(i, 20) * 40}ms` }}
+                  style={{ left: b.x, top: b.y, animationDelay: `${Math.min(i, 12) * 15}ms` }}
                   onPointerEnter={() => setHover(b.node.id)}
                   onPointerLeave={() => setHover(null)}
                 >
                   <Card node={b.node} ctx={ctx} level={b.depth + 1} tabbable={(cursor ?? tree.root?.id) === b.node.id} onFocus={(el) => el.matches(":focus-visible") && setCursor(b.node.id)} />
                   {openId === b.node.id && (
-                    <Panel node={b.node} ctx={ctx} onApprove={doApprove} onReply={doReply} onClose={() => setOpenId(null)} />
+                    <Panel
+                      node={b.node}
+                      ctx={ctx}
+                      alignRight={b.x + 352 > layout.width && b.x + W - 352 >= 0}
+                      onApprove={doApprove}
+                      onReply={doReply}
+                      onClose={() => setOpenId(null)}
+                    />
                   )}
                 </div>
               ))}
             </div>
           </div>
-        )}
-        {layout && tree.root && listMode && (
-          <ul className="chart-list" role="tree" aria-label="Org chart">
-            <ListRows node={tree.root} depth={0} ctx={ctx} onApprove={doApprove} onReply={doReply} close={() => setOpenId(null)} />
-          </ul>
         )}
       </div>
     </div>
@@ -703,33 +822,6 @@ type CardCtx = {
   hiredToday: (n: TNode) => boolean;
   gaps: Bottleneck[];
 };
-
-function ListRows(props: {
-  node: TNode;
-  depth: number;
-  ctx: CardCtx;
-  onApprove: (a: Approval) => void;
-  onReply: (id: string) => void;
-  close: () => void;
-}) {
-  const { node, ctx } = props;
-  const kids = ctx.shown(node);
-  return (
-    <li className="chart-list-item" style={{ marginLeft: props.depth > 0 ? 18 : 0 }}>
-      <Card node={node} ctx={ctx} level={props.depth + 1} tabbable={props.depth === 0} />
-      {ctx.open === node.id && (
-        <Panel node={node} ctx={ctx} onApprove={props.onApprove} onReply={props.onReply} onClose={props.close} inline />
-      )}
-      {kids.length > 0 && (
-        <ul className="chart-list-kids">
-          {kids.map((k) => (
-            <ListRows key={k.id} {...props} node={k} depth={props.depth + 1} />
-          ))}
-        </ul>
-      )}
-    </li>
-  );
-}
 
 function Mark(props: { node: TNode; size: number; live?: boolean }) {
   const key = faceKeyOf(props.node.id);
@@ -767,7 +859,7 @@ function GapCard(props: { node: TNode; ctx: CardCtx; level: number; tabbable: bo
   const key = gapOf(node.id) ?? "parts";
   const nums = gapNumbers(ctx, key);
   return (
-    <div className="chart-card chart-card-gap">
+    <div className="chart-card chart-card-gap" data-card-id={node.id}>
       <button
         type="button"
         id={`card-${node.id}`}
@@ -824,7 +916,7 @@ function Card(props: { node: TNode; ctx: CardCtx; level: number; tabbable: boole
     .filter(Boolean)
     .join(" ");
   return (
-    <div className={cls} style={key ? ({ "--accent": faceColor(key) } as React.CSSProperties) : undefined}>
+    <div className={cls} data-card-id={node.id} style={key ? ({ "--accent": faceColor(key) } as React.CSSProperties) : undefined}>
       <button
         type="button"
         id={`card-${node.id}`}
@@ -846,7 +938,7 @@ function Card(props: { node: TNode; ctx: CardCtx; level: number; tabbable: boole
           <span className="chart-name">{node.name}</span>
           <span className="chart-sub">
             {node.kind === "person" && node.person && <span className={`chart-branch chart-branch-${branchOf(node.person).toLowerCase()}`}>{branchOf(node.person)}</span>}
-            {node.sub}
+            <span className="chart-role-text">{node.sub}</span>
           </span>
         </span>
       </button>
@@ -898,10 +990,10 @@ function Card(props: { node: TNode; ctx: CardCtx; level: number; tabbable: boole
 function Panel(props: {
   node: TNode;
   ctx: CardCtx;
+  alignRight?: boolean;
   onApprove: (a: Approval) => void;
   onReply: (id: string) => void;
   onClose: () => void;
-  inline?: boolean;
 }) {
   const { node, ctx, onClose } = props;
   const ref = useRef<HTMLDivElement>(null);
@@ -916,7 +1008,7 @@ function Panel(props: {
     };
     const onDown = (e: PointerEvent) => {
       const t = e.target as HTMLElement;
-      if (!ref.current?.contains(t) && !t.closest(`#card-${CSS.escape(node.id)}`)) onClose();
+      if (!ref.current?.contains(t) && !t.closest(`[data-card-id="${CSS.escape(node.id)}"]`)) onClose();
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointerdown", onDown);
@@ -925,8 +1017,15 @@ function Panel(props: {
       window.removeEventListener("pointerdown", onDown);
     };
   }, [node.id, onClose]);
-  const asks = ctx.ownerOf.get(node.id) ?? [];
+  const asks =
+    node.kind === "agent"
+      ? ctx.escs.filter((e) => e.agent.id === node.id)
+      : (ctx.ownerOf.get(node.id) ?? []);
   const p = node.person;
+  const count = headcount(node);
+  const canOpen = node.kind === "person" && node.kids.some((k) => !k.pinned);
+  const isOpen = ctx.expanded.has(node.id);
+  const panelCls = props.alignRight ? "chart-panel chart-panel-right" : "chart-panel";
   const gapKey = node.kind === "agent" && ctx.statusOf(node) === "next" ? gapOf(node.id) : null;
   if (gapKey) {
     const spec = GAPS[gapKey];
@@ -934,7 +1033,7 @@ function Panel(props: {
     const g = ctx.gaps.find((x) => x.key === gapKey);
     const owner = node.parent;
     return (
-      <div ref={ref} className={`chart-panel chart-panel-gap${props.inline ? " chart-panel-inline" : ""}`} role="dialog" aria-label={`Gap found in ${spec.dept}`}>
+      <div ref={ref} className={`${panelCls} chart-panel-gap`} role="dialog" aria-label={`Gap found in ${spec.dept}`}>
         <div className="chart-panel-head">
           <span className="chart-gap-mark" aria-hidden="true">
             !
@@ -971,7 +1070,7 @@ function Panel(props: {
     );
   }
   return (
-    <div ref={ref} className={`chart-panel${props.inline ? " chart-panel-inline" : ""}`} role="dialog" aria-label={node.name}>
+    <div ref={ref} className={panelCls} role="dialog" aria-label={node.name}>
       <div className="chart-panel-head">
         <Mark node={node} size={node.kind === "agent" ? 40 : 36} />
         <span className="chart-text">
@@ -1005,10 +1104,24 @@ function Panel(props: {
           <>
             <dt>Title</dt>
             <dd lang="fr">{p.role}</dd>
+            {p.service && (
+              <>
+                <dt>Department</dt>
+                <dd>{p.service}</dd>
+              </>
+            )}
             <dt>Branch</dt>
             <dd>
               {branchOf(p)} · {p.site}
             </dd>
+            {count > 0 && (
+              <>
+                <dt>Team</dt>
+                <dd>
+                  Leads {count} {count === 1 ? "person" : "people"}
+                </dd>
+              </>
+            )}
           </>
         )}
         {node.parent && (
@@ -1066,6 +1179,13 @@ function Panel(props: {
             </li>
           ))}
         </ul>
+      )}
+      {canOpen && (
+        <span className="chart-ask-buttons">
+          <Button kind="secondary" className="team-small" onClick={() => ctx.toggle(node)}>
+            {isOpen ? "Hide team" : `Show team (${count})`}
+          </Button>
+        </span>
       )}
       {node.kind === "agent" && (
         <span className="chart-ask-buttons">

@@ -59,14 +59,11 @@ function TeamFrame(props: { teams: MyTeam[]; team: MyTeam; pick: (id: string) =>
         ) : props.tab === "org" ? (
           <TeamChart key={team.teamId} />
         ) : props.tab === "members" ? (
-          <>
-          <ChartListSwitch value="members" />
-          {team.teamId === everyone ? (
-            <OrgMembers key={team.teamId} team={team} />
+          team.teamId === everyone ? (
+            <OrgMembers key={team.teamId} team={team} headerAction={<ChartListSwitch value="members" />} />
           ) : (
-            <TeamMembers key={team.teamId} team={team} />
-          )}
-          </>
+            <TeamMembers key={team.teamId} team={team} headerAction={<ChartListSwitch value="members" />} />
+          )
         ) : props.tab === "chats" ? (
           <TeamThreads key={team.teamId} team={team} />
         ) : props.tab === "files" ? (
