@@ -15,6 +15,7 @@ export const maxDuration = 60;
 //   lang (optional): "fr" | "en" hint for typed text.
 //   speak (optional): "0" to skip text to speech.
 //   route (optional): the home composer's routing pick (tom | billing | dispatch | parts | bottleneck | ask).
+//   request_id (optional): one id per composer send; a breakdown described with a new id opens a new case.
 // Returns { ok, transcript, language, reply, say, card, ai_label, action, case_id, view, audio_base64, audio_mime, audio_error }.
 export async function POST(req: Request) {
   const existing = readSession(req);
@@ -56,7 +57,8 @@ export async function POST(req: Request) {
   }
 
   const route = typeof form.get("route") === "string" ? String(form.get("route")) : null;
-  const turn = await runTurn(deps, sid, text, lang, route);
+  const requestId = typeof form.get("request_id") === "string" ? String(form.get("request_id")).slice(0, 64) : null;
+  const turn = await runTurn(deps, sid, text, lang, route, requestId);
   if (turn.action === "accepted") await runDispatch().catch(() => []);
 
   let audio_base64: string | null = null;

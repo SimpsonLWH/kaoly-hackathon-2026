@@ -51,7 +51,7 @@ const PROBLEM = /(panne|broke|broken|died|dead|freezer|fridge|congélateur|conge
 const WHO: Who[] = ["tom", "billing", "dispatch", "parts", "bottleneck", "ask"];
 
 /** `route` is the home composer's pick (routeRequest in the UI) when the browser sends one; else the same rules run here. */
-export async function runTurn(deps: TomDeps, sessionId: string, rawText: string, lang: Lang, route?: string | null): Promise<TurnResult> {
+export async function runTurn(deps: TomDeps, sessionId: string, rawText: string, lang: Lang, route?: string | null, requestId?: string | null): Promise<TurnResult> {
   const transcript = rawText.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, MAX_TRANSCRIPT_CHARS);
   const base = (employee: Member) => ({ transcript, language: lang, employee, employee_name: TEAM[employee].name, employee_role: TEAM[employee].role[lang] });
   const done = (action: SpokenAction, intent: TurnResult["intent"], view: CaseView | null): TurnResult => {
@@ -98,8 +98,14 @@ export async function runTurn(deps: TomDeps, sessionId: string, rawText: string,
   const extracted = deps.llm ? await deps.llm.extractIntent("Speech transcript", transcript) : ruleIntent("", transcript);
   const intent = extracted.intent;
 
+  const newProblem = intent === "new_request" || PROBLEM.test(transcript) || !!extracted.machine_hint;
+  // A send from the composer (with its own request id) that describes a breakdown is always a new case.
+  if (requestId && newProblem) {
+    const r = await intakeBakery(deps, sessionId, requestId);
+    return done(r.ok ? "opened" : "need_more", intent, r.ok ? r.view : null);
+  }
   if (!existing) {
-    if (intent === "new_request" || PROBLEM.test(transcript) || extracted.machine_hint) {
+    if (newProblem) {
       // The demo scenario: the bakery freezer case, built by Tom's real pipeline.
       const r = await intakeBakery(deps, sessionId);
       return done(r.ok ? "opened" : "need_more", intent, r.ok ? r.view : null);

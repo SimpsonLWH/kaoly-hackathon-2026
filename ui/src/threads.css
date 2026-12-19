@@ -227,3 +227,5 @@
 /* The bell with the notifications panel open: a round tint, the bell in the accent colour. */
 .t-icon-btn.t-bell.on { border-radius: 50%; background: var(--alpha-accent-slate-12); color: var(--text-accent); }
 .t-icon-btn.t-bell .t-unread { top: 3px; right: 3px; }
+.t-emp-row { border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.t-emp-row .agent-still { flex: none; }

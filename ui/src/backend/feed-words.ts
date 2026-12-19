@@ -76,6 +76,7 @@ const RULES: Rule[] = [
   [/replied on the email thread/i, () => ({ line: "Replied to the customer", chip: "sent" })],
   [/drafted quote \S+: (€[\d.,]+)/i, (m) => ({ line: "Drafted a quote, ready for your OK", chip: "drafted", amount: m[1] })],
   [/opened case/i, () => ({ line: "Opened a new repair case", chip: "new" })],
+  [/received a bakery request/i, () => ({ line: "Got a new repair request: a freezer is down", chip: "new" })],
   [/received a (quote|repair) request/i, () => ({ line: "Got a new repair request by email", chip: "new" })],
   [/was copied on a quote request/i, () => ({ line: "Picked up a quote request", chip: "new" })],
   [/checked the 2026 rate card and (\d+) past/i, (m) => ({ line: `Checked the price list and ${m[1]} past visits`, chip: "found" })],
