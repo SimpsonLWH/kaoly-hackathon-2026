@@ -386,18 +386,13 @@ async function billingMessages(threadId: string): Promise<Msg[]> {
   return [liveMessage(threadId, "live_billing", "assistant", text, Date.now() - 1000, "Billing chaser")];
 }
 
-// The planning on file is one week (1 to 5 Dec 2026). A booking shows on the next same weekday from today,
-// because that is the week the planning repeats into.
-const DAY_MS = 86_400_000;
-function nextSameWeekday(date: string, today = new Date()): Date {
-  const d = new Date(`${date}T12:00:00Z`);
-  if (Number.isNaN(d.getTime())) return today;
-  const start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + 1, 12));
-  const ahead = (d.getUTCDay() - start.getUTCDay() + 7) % 7;
-  return d.getTime() >= start.getTime() ? d : new Date(start.getTime() + ahead * DAY_MS);
+// The server stores the real booked day (web/lib/dispatch/consume.ts realDay). Show it exactly as stored.
+function plainDay(date: string): string {
+  const booked = new Date(`${date}T12:00:00Z`);
+  return Number.isNaN(booked.getTime())
+    ? "a day still to confirm"
+    : booked.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
-const plainDay = (date: string) =>
-  nextSameWeekday(date).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const SLOT: Record<string, string> = { matin: "morning", "apres-midi": "afternoon", "après-midi": "afternoon", am: "morning", pm: "afternoon" };
 const plainSlot = (slot: string) => SLOT[String(slot).toLowerCase()] ?? String(slot);
 

@@ -84,7 +84,6 @@ export const ENABLED = [
   "agent-identity",
   "approvals",
   "archived-threads",
-  "attachments",
   "branch",
   "briefings",
   "can-do",

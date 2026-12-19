@@ -398,20 +398,20 @@ async function caseMessages(id: string): Promise<Any[]> {
       state === "pending" || q.state === "ready_for_review"
         ? `[Approve the quote](${actionLink(`case-approve:${id}`)}) · [Reject it](${actionLink(`case-reject:${id}`)})`
         : q.state === "approved" || q.state === "sent"
-          ? `Quote approved. When the customer says yes: [record the customer's yes](${actionLink(`case-accept:${id}`)})`
+          ? `When the customer says yes: [Record the customer's yes](${actionLink(`case-accept:${id}`)})`
           : q.state === "accepted" || q.state === "booked"
             ? `The customer said yes. Dispatch has the job: [see Dispatch](${appLink("/job/thread_dispatch")})`
             : "";
     const text = [
       `**Quote** · ${String(q.state).replace(/_/g, " ")} · ${eur(q.value_cents)} excl. VAT`,
       "",
+      `Approval: ${state}. ${next}`,
+      "",
       "Historical median: 6 days from request to send.",
       "",
       "| Line | Qty | Unit | Source |",
       "| --- | --- | --- | --- |",
       rows,
-      "",
-      `Approval: ${state}. ${next}`,
       "",
       q.pdf_url ? `[Open the quote PDF](${appLink(q.pdf_url)})` : "",
     ].join("\n");
