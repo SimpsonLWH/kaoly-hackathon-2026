@@ -17,7 +17,7 @@ import { Button } from "./ui";
 // Team overview: the team's routines, quick actions, the people on it, and what has happened lately.
 
 export function TeamOverview(props: { team: MyTeam }) {
-  const { members, canInvite } = useTeamView(props.team.teamId);
+  const { members } = useTeamView(props.team.teamId);
   const hire = useQuery(api.kaoly.partsHire, {}) as { hired: boolean; at: number | null } | null | undefined;
   const hireParts = useMutation(api.kaoly.hireParts);
   const [hiring, setHiring] = useState<"idle" | "busy" | string>("idle");
@@ -28,19 +28,14 @@ export function TeamOverview(props: { team: MyTeam }) {
         <div className="team-overview-main">
           {/* The setup checklist and health panel are ours alone; they stay with the extra screens. */}
           {!extrasHidden() && <TeamAdminPanels team={props.team} />}
-          <section aria-labelledby="team-routines-h">
-            <h2 id="team-routines-h" className="team-section-title">
-              Team routines
-            </h2>
-            <p className="team-empty">No installable routines yet.</p>
-          </section>
           <div className="team-quick" role="group" aria-label="Quick actions">
             <span className="team-quick-label">Quick actions</span>
-            {canInvite && (
-              <Button kind="secondary" className="team-small" onClick={() => go({ name: "team", tab: "members" })}>
-                Add members
-              </Button>
-            )}
+            <Button kind="secondary" className="team-small" onClick={() => go({ name: "home" })}>
+              Open approvals
+            </Button>
+            <Button kind="secondary" className="team-small" onClick={() => go({ name: "wiki" })}>
+              Ask the company
+            </Button>
             {/* Hiring is per visitor (POST /api/hire): the hire and its handoff to Dispatch then show in Activities. */}
             {hire && (
               <Button
@@ -61,7 +56,7 @@ export function TeamOverview(props: { team: MyTeam }) {
                   ? `Parts coordinator hired${hire.at ? ` ${dayOf(hire.at)}` : ""}`
                   : hiring === "busy"
                     ? "Hiring the parts coordinator…"
-                    : "Hire the parts coordinator"}
+                    : "Hire Parts coordinator"}
               </Button>
             )}
           </div>
@@ -91,7 +86,10 @@ export function TeamOverview(props: { team: MyTeam }) {
                     {/* Their AI employee's name, as the chat sidebar's header shows yours. */}
                     <span className="team-person-pemble">{m.pemble?.name || AGENT_NAME}</span>
                   </span>
-                  <PembleFace character={m.pemble?.character} face={faceKeyOf(m.userId)} className="team-person-face" size={104} />
+                  {/* Only AI employees have a face; a person shows their initials alone. */}
+                  {faceKeyOf(m.userId) && (
+                    <PembleFace character={m.pemble?.character} face={faceKeyOf(m.userId)} className="team-person-face" size={104} />
+                  )}
                   <span className="team-person-mark" aria-hidden="true">
                     {initialsOf(m.name ?? m.email)}
                   </span>
@@ -138,7 +136,7 @@ function Lately(props: { teamId: Id<"teams"> }) {
       <h2 id="team-lately-h" className="team-section-title">
         Activities
       </h2>
-      {items && items.length === 0 && <p className="team-empty">Nothing yet.</p>}
+      {items && items.length === 0 && <p className="team-empty">Nothing yet. Approvals, hires and handoffs show up here.</p>}
       <ul className="team-lately">
         {items?.map((i) => (
           <li key={i.id} className={i.kind === "pemble_updated" ? "team-lately-pemble" : undefined}>
