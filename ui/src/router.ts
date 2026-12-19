@@ -105,7 +105,9 @@ export function parse(path: string): Route {
   if (/^\/quotes\/waiting\/?$/.test(path)) return { name: "quotes-waiting" };
   if (/^\/billing\/check\/?$/.test(path)) return { name: "billing-check" };
   // The bare address opens the app's home, as /home does. The old front door and sign-in addresses land there too.
-  if (/^\/?$/.test(path) || /^\/(welcome|sign-in)\/?$/.test(path)) return { name: "home" };
+  // The bare address is the team overview (the app's home); /home is the chat home with the threads list.
+  if (/^\/?$/.test(path)) return { name: "team" };
+  if (/^\/(welcome|sign-in)\/?$/.test(path)) return { name: "team" };
   if (/^\/home\/?$/.test(path)) return { name: "home" };
   if (/^\/onboarding\/?$/.test(path)) return { name: "onboarding" };
   if (/^\/team\/?$/.test(path)) return { name: "team" };
@@ -151,7 +153,7 @@ export function href(route: Route): string {
   if (route.name === "work-doc") return `/docs/${route.id}`;
   if (route.name === "wiki") return route.slug ? `/wiki/${route.slug}` : "/wiki";
   if (route.name === "settings") return route.section ? `/settings/${route.section}` : "/settings";
-  if (route.name === "team") return route.tab ? `/team/${route.tab}` : "/team";
+  if (route.name === "team") return route.tab ? `/team/${route.tab}` : "/";
   if (route.name === "team-account") return `/team/accounts/${route.id}`;
   if (route.name === "team-activity") return `/team/activity/${route.id}`;
   if (route.name === "team-employee") return `/team/employee/${route.id}`;
