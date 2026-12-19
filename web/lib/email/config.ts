@@ -4,7 +4,7 @@
 //   CF_EMAIL_SEND_URL       Worker send endpoint, e.g. "https://brevane-email.<sub>.workers.dev/send" (cloudflare mode)
 //   CF_EMAIL_SEND_TOKEN     Bearer token for the Worker send endpoint (cloudflare mode)
 //   EMAIL_OPERATOR_CC       Fixed operator address copied on every thread reply (e.g. the owner). Optional
-//   EMAIL_OUTBOUND_ALLOWLIST Comma-separated recipients that outbound may reach. Unset = any verified thread sender
+//   EMAIL_OUTBOUND_ALLOWLIST Comma-separated recipients that outbound may reach. Unset or "*" = thread participants only
 //   RESEND_API_KEY          Resend API key (resend mode, or outbound when EMAIL_PROVIDER_OUTBOUND=resend)
 //   EMAIL_PROVIDER_OUTBOUND "resend" to send through Resend while inbound stays on EMAIL_PROVIDER. Unset = EMAIL_PROVIDER
 //   RESEND_WEBHOOK_SECRET   "whsec_..." signing secret of the Resend webhook (resend mode)
@@ -35,7 +35,8 @@ export function outboundConfig(env: Env): OutboundConfig {
     fromName: env.EMAIL_FROM_NAME ?? "Tom at Brévane (demo)",
     domain: (env.EMAIL_DOMAIN ?? from.split("@")[1] ?? "").toLowerCase(),
     operatorCc: env.EMAIL_OPERATOR_CC?.trim().toLowerCase() || undefined,
-    allowlist: env.EMAIL_OUTBOUND_ALLOWLIST?.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean),
+    // "*" = no global fence: the per-thread participant list is the only recipient control.
+    allowlist: env.EMAIL_OUTBOUND_ALLOWLIST?.split(",").map((s) => s.trim().toLowerCase()).filter((s) => s && s !== "*"),
   };
 }
 
