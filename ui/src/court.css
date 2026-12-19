@@ -222,6 +222,7 @@
 }
 .court-lapse-date {
   font-size: clamp(36px, 7vw, 84px);
+  line-height: 1.15;
   color: #ffd9a0;
   font-variant-numeric: tabular-nums;
 }
