@@ -31,7 +31,7 @@ export const HELPER_ROWS: HelperRow[] = [
     parentRunId: "p",
     status: "running",
     statusLine: "Reading",
-    topic: "The study group thread with Hana",
+    topic: "The study group thread with Léa",
     helperThreadId: null,
     startedAt: NOW - 2 * 60_000,
     endedAt: null,
@@ -75,20 +75,20 @@ function draftCard(
 export const MORNING_CARDS: ApprovalCardData[] = [
   draftCard(
     "dmitri",
-    "Reply to Dmitri about the shift swap",
-    "Dmitri <dmitri@spokeandsprocket.example>",
-    "Hi Dmitri, yes, I can take your Thursday 6 to 10pm shift.",
+    "Reply to Karim about the shift swap",
+    "Karim <dmitri@spokeandsprocket.example>",
+    "Hi Karim, yes, I can take your Thursday 6 to 10pm shift.",
     {
       kind: "reading",
-      context: "Dmitri asked on Sunday night. He needs an answer by noon.",
+      context: "Karim asked on Sunday night. He needs an answer by noon.",
       suspicious: false,
     } as ApprovalCardData["why"],
   ),
   draftCard(
     "pathak",
-    "Reply to Mrs Pathak about the boiler",
-    "Mrs Pathak <gwen.pathak@cobblers-row.example>",
-    "Hi Mrs Pathak, could the engineer come between 8 and 12 on Friday? I'll be in.",
+    "Reply to Mrs Moreau about the boiler",
+    "Mrs Moreau <gwen.pathak@cobblers-row.example>",
+    "Hi Mrs Moreau, could the engineer come between 8 and 12 on Friday? I'll be in.",
     {
       kind: "reading",
       context: "Your landlord wrote that the engineer is coming sometime Friday morning.",
@@ -97,12 +97,12 @@ export const MORNING_CARDS: ApprovalCardData[] = [
   ),
   draftCard(
     "hana",
-    "Reply to Hana about the study group",
-    "Hana <hana@library-room-three.example>",
-    "Hi Hana, I can come to the study group on Thursday at 6.",
+    "Reply to Léa about the study group",
+    "Léa <hana@library-room-three.example>",
+    "Hi Léa, I can come to the study group on Thursday at 6.",
     {
       kind: "reading",
-      context: "Clash: Dmitri's shift is 6 to 10pm the same evening, so you can't do both.",
+      context: "Clash: Karim's shift is 6 to 10pm the same evening, so you can't do both.",
       suspicious: false,
     } as ApprovalCardData["why"],
   ),
@@ -111,9 +111,9 @@ export const MORNING_CARDS: ApprovalCardData[] = [
 /** The sidebar: Ash's threads, as the app lists them. */
 export const THREADS = [
   { label: "Morning brief", on: true },
-  { label: "Shift swap, Dmitri", on: false },
-  { label: "Boiler, Mrs Pathak", on: false },
-  { label: "Study group, Hana", on: false },
+  { label: "Shift swap, Karim", on: false },
+  { label: "Boiler, Mrs Moreau", on: false },
+  { label: "Study group, Léa", on: false },
   { label: "Lab report, due Thursday", on: false },
   { label: "Mum's voice note", on: false },
 ];

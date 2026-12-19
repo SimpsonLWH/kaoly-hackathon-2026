@@ -78,7 +78,7 @@ const MEMBERS: Member[] = [
           <Logo path={siGmail.path} hex={siGmail.hex} label="Gmail" />
           <span>New message</span>
         </div>
-        <div className="lpc-field">To: Hana</div>
+        <div className="lpc-field">To: Léa</div>
         <div className="lpc-field">Subject: Study group</div>
         <PipTyping />
       </div>
@@ -96,7 +96,7 @@ const MEMBERS: Member[] = [
           <Logo path={siGooglechrome.path} hex={siGooglechrome.hex} label="Browser" />
           <span className="lpc-url">google.com/travel/flights</span>
         </div>
-        <div className="lpc-route">London → Lisbon · Thu 12 Nov</div>
+        <div className="lpc-route">London → Lille · Thu 12 Nov</div>
         <div className="lpc-row">06:15 · £162</div>
         <div className="lpc-row lpc-row-hit">07:10 · £138</div>
         <div className="lpc-row">09:40 · £151</div>
@@ -163,7 +163,7 @@ const MEMBERS: Member[] = [
         </div>
         <div className="lpc-card">
           <p className="lpc-amount">£138.00</p>
-          <p className="lpc-merchant">Aerolume · London ⇄ Lisbon</p>
+          <p className="lpc-merchant">Aerolume · London ⇄ Lille</p>
           <p className="lpc-merchant">Visa •••• 4242</p>
           <span className="lpc-stamp">Approve</span>
         </div>

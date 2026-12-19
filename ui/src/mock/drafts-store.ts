@@ -18,22 +18,22 @@ const HOUR = 3_600_000;
 const WAITING: ApprovalCardData[] = [
   card(
     "dr-pathak",
-    "Reply to Mrs Pathak about the boiler",
+    "Reply to Mrs Moreau about the boiler",
     "Your landlord wrote that the engineer is coming sometime Friday morning.",
     [
-      field("to", "Mrs Pathak <gwen.pathak@cobblers-row.example>"),
+      field("to", "Mrs Moreau <gwen.pathak@cobblers-row.example>"),
       field("subject", "Boiler visit on Friday"),
-      field("body", "Hi Mrs Pathak, could the engineer come between 8 and 12 on Friday? I'll be in."),
+      field("body", "Hi Mrs Moreau, could the engineer come between 8 and 12 on Friday? I'll be in."),
     ],
     { tool: "send" },
   ),
   card(
     "dr-aerolume",
     "Pay £138 to Aerolume",
-    "London to Lisbon, 12 to 15 Nov. You asked Kaoly to book it and pay with the saved card.",
+    "London to Lille, 12 to 15 Nov. You asked Kaoly to book it and pay with the saved card.",
     [
       field("merchant", "Aerolume"),
-      field("route", "London ⇄ Lisbon, 12–15 Nov"),
+      field("route", "London ⇄ Lille, 12–15 Nov"),
       field("amount", "£138.00"),
       field("card", "Visa •••• 4242 · Link"),
     ],
@@ -41,19 +41,19 @@ const WAITING: ApprovalCardData[] = [
   ),
   card(
     "dr-rubric",
-    "Ask Hana's Mac for the genetics rubric",
-    "The rubric is only on Hana's Mac. She is asked once, and nothing else is opened.",
-    [field("file", "Genetics practical rubric.pdf"), field("from", "Hana's Mac"), field("allow", "Allow once")],
+    "Ask Léa's Mac for the genetics rubric",
+    "The rubric is only on Léa's Mac. She is asked once, and nothing else is opened.",
+    [field("file", "Genetics practical rubric.pdf"), field("from", "Léa's Mac"), field("allow", "Allow once")],
     { tool: "mac" },
   ),
   card(
     "dr-dmitri",
-    "Reply to Dmitri about the shift swap",
-    "Dmitri asked on Sunday night. He needs an answer by noon.",
+    "Reply to Karim about the shift swap",
+    "Karim asked on Sunday night. He needs an answer by noon.",
     [
-      field("to", "Dmitri <dmitri@spokeandsprocket.example>"),
+      field("to", "Karim <dmitri@spokeandsprocket.example>"),
       field("subject", "Thursday shift"),
-      field("body", "Hi Dmitri, yes, I can take your Thursday 6 to 10pm shift."),
+      field("body", "Hi Karim, yes, I can take your Thursday 6 to 10pm shift."),
     ],
     { tool: "send" },
   ),
@@ -76,8 +76,8 @@ const NOTICES: InboxRow[] = [
   {
     id: "notice-lisbon",
     kind: "brief",
-    title: "Booked Lisbon flights",
-    body: "London to Lisbon, 12 to 15 Nov. Waiting for your go on the payment.",
+    title: "Booked Lille flights",
+    body: "London to Lille, 12 to 15 Nov. Waiting for your go on the payment.",
     trigger: "While you were out",
     status: "unread",
     at: NOW - 25 * 60_000,
@@ -85,7 +85,7 @@ const NOTICES: InboxRow[] = [
   {
     id: "notice-rubric",
     kind: "mail",
-    title: "Hana sent the rubric",
+    title: "Léa sent the rubric",
     body: "It is on her Mac. Asking to share it once is waiting for your go.",
     trigger: "This morning",
     status: "unread",
@@ -102,7 +102,7 @@ export function draftKind(c: ApprovalCardData): DraftKind {
 const RESULT: Record<DraftKind, string> = {
   email: "Sent",
   pay: "Paid · ref AL7Q2K",
-  mac: "Asked Hana",
+  mac: "Asked Léa",
 };
 
 export type Answered = { card: ApprovalCardData; index: number; approve: boolean };

@@ -1,5 +1,5 @@
 // The landing page's demo, for the hero window only: Ash's dashboard in the store, and the greeting's clock pinned to her
-// morning, so the demo says "Good morning, Ash" whatever the visitor's time is. Mock data only; idempotent.
+// morning, so the demo says "Good morning" whatever the visitor's time is. Mock data only; idempotent.
 
 import { ApiError, NOT_YET, serveMockCalls } from "../api";
 import { switchOffHere, switchOnHere } from "../features";

@@ -1,5 +1,5 @@
-// Mac to Mac: three AI employees, each at their owner's MacBook, passing requests between the Macs. Pip on Ash's Mac asks Hana's Mac
-// for the rubric, Hana allows it once, the file comes back, and Dash on Lisa's Mac sends over the lab report example. The cards
+// Mac to Mac: three AI employees, each at their owner's MacBook, passing requests between the Macs. Pip on Ash's Mac asks Léa's Mac
+// for the rubric, Léa allows it once, the file comes back, and Dash on Lisa's Mac sends over the lab report example. The cards
 // fly between the Macs on one CSS loop that runs only while the scene is on screen. Reduced motion shows the end state, no cards.
 // It draws the laptops with the crew's MacBook styles, so both scenes share one look.
 
@@ -18,7 +18,7 @@ const STATIONS: Station[] = [
     screen: (
       <div className="lr-app">
         <p className="lr-app-h">Pip</p>
-        <p className="lr-msg">Asking Hana's Mac for the rubric.</p>
+        <p className="lr-msg">Asking Léa's Mac for the rubric.</p>
         <p className="lr-msg lr-got">
           <span className="lr-file" aria-hidden="true" />
           Rubric.pdf
@@ -31,7 +31,7 @@ const STATIONS: Station[] = [
     ),
   },
   {
-    owner: "Hana's Mac",
+    owner: "Léa's Mac",
     pose: "/landing/pose-juno-calendar.webp",
     side: "left",
     screen: (
@@ -69,13 +69,13 @@ export function MacRelay({ reduce }: { reduce: boolean }) {
       ref={ref}
       className={`lr${on && !reduce ? " is-on" : ""}${reduce ? " is-still" : ""}`}
       role="img"
-      aria-label="Pip on Ash's Mac asks Hana's Mac for a file, Hana allows it once and it comes back, and Dash on Lisa's Mac sends Ash the lab report example."
+      aria-label="Pip on Ash's Mac asks Léa's Mac for a file, Léa allows it once and it comes back, and Dash on Lisa's Mac sends Ash the lab report example."
     >
       <div className="lr-sky" aria-hidden="true">
         <span className="lr-card lr-c1">
           <b>Pip</b> Can I get Rubric.pdf?
         </span>
-        <span className="lr-card lr-c2 is-yes">Hana allowed it once</span>
+        <span className="lr-card lr-c2 is-yes">Léa allowed it once</span>
         <span className="lr-card lr-c3 is-file">
           <span className="lr-file" /> Rubric.pdf
         </span>

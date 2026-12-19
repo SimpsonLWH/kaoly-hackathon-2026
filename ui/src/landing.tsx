@@ -366,7 +366,7 @@ const DEMO_SENT_MS = DEMO_SENT_HOLD_MS;
 const REQUEST_TYPE_MS = LANDING_TYPE_MS;
 const REPLY_TYPE_MS = LANDING_REPLY_TYPE_MS;
 const TYPE_PAUSE_MS = LANDING_PAUSE_MS;
-const REQUEST_TEXT = "Sort out Dmitri's shift swap and the boiler visit on Friday";
+const REQUEST_TEXT = "Sort out Karim's shift swap and the boiler visit on Friday";
 
 /** When each character of a line appears, in ms from the start. Seeded, so a line types the same way on every run. */
 function typeSchedule(text: string, seed: number, [min, max]: readonly [number, number]) {
@@ -798,7 +798,7 @@ const OVERNIGHT: OvernightRow[] = [
   {
     app: "gmail",
     source: "Gmail",
-    line: "Sent your replies to Dmitri and Mrs Pathak.",
+    line: "Sent your replies to Karim and Mrs Moreau.",
     chip: "2 sent",
     tone: "done",
   },
@@ -948,7 +948,7 @@ function OvernightRowView({
   );
 }
 
-// Once every row is in, the replies to what Pip already sent come in on their own: Priya on Slack, then Dmitri and Mrs Pathak
+// Once every row is in, the replies to what Pip already sent come in on their own: Priya on Slack, then Karim and Mrs Moreau
 // by email. The one thing that spends money waits: the cursor opens the train and presses Approve, and it books. It plays again
 // if the reader scrolls back up. Reduced motion shows the end state.
 const OV_ALL_IN = 0.62;
@@ -968,9 +968,9 @@ function useOvernightScript(progress: MotionValue<number>, reduce: boolean, wrap
     if (!(await wait(600))) return;
     setAct(1); // Priya replies
     if (!(await wait(1300))) return;
-    setAct(2); // Dmitri replies
+    setAct(2); // Karim replies
     if (!(await wait(900))) return;
-    setAct(3); // Mrs Pathak replies
+    setAct(3); // Mrs Moreau replies
     if (!(await wait(1100))) return;
     setAct(4); // the train opens for a yes
     if (!(await wait(600))) return;
@@ -1047,8 +1047,8 @@ function OvernightCard({ progress, reduce }: { progress: MotionValue<number>; re
   const gmailPanel =
     act === 2 || act === 3 ? (
       <div className="lp-ov-ins">
-        <Reply who="Dmitri" text="Legend, the swap's on." />
-        {act === 3 && <Reply who="Mrs Pathak" text="Friday at 10 it is." />}
+        <Reply who="Karim" text="Legend, the swap's on." />
+        {act === 3 && <Reply who="Mrs Moreau" text="Friday at 10 it is." />}
       </div>
     ) : undefined;
   const browserPanel =

@@ -79,7 +79,7 @@ export const demoActions = {
 };
 
 /** The reply Pip writes to the request. */
-export const DEMO_REPLY = "On it. Three drafts for Dmitri, Mrs Pathak and Hana, nothing sent yet.";
+export const DEMO_REPLY = "On it. Three drafts for Karim, Mrs Moreau and Léa, nothing sent yet.";
 
 /** The drafts the thread asks Ash to approve, in the order they appear. */
 export const DEMO_CARDS: ApprovalCardData[] = CARDS.slice(0, 3) as ApprovalCardData[];
@@ -92,7 +92,7 @@ export function demoSession(s: DemoState): Session {
       id: "d-req",
       author: "ash",
       kind: "said",
-      text: "Sort out Dmitri's shift swap and the boiler visit on Friday.",
+      text: "Sort out Karim's shift swap and the boiler visit on Friday.",
       at: START,
     });
   }
@@ -136,7 +136,7 @@ export function demoHelpers(s: DemoState): HelperRow[] | null {
       parentRunId: null,
       status: s.helper === "done" ? "done" : "running",
       statusLine: line[s.helper],
-      topic: "The shift swap, the boiler visit and Hana's reply",
+      topic: "The shift swap, the boiler visit and Léa's reply",
       helperThreadId: null,
       startedAt: s.helperAt,
       endedAt: s.helper === "done" ? s.helperEnd : null,

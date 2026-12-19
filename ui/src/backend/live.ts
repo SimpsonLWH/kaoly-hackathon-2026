@@ -8,6 +8,7 @@ import { hireParts, partsHire, teamActivity, teamAudit } from "./live-team";
 
 import { confirmed, faceKeyOf, notePending, noteQuote, track } from "../agent-mood";
 import { onItsOwn } from "./live-voice";
+import { feedSentence } from "./feed-words";
 import { plainText, sourceLabel } from "./plain";
 
 type Args = Record<string, unknown>;
@@ -236,7 +237,7 @@ async function inboxRows(): Promise<Any[]> {
     .map((e) => ({
       id: e.id,
       family: "other",
-      title: plainText(e.label),
+      title: feedSentence(e.label, actorName(list, e.actor)),
       body: actorName(list, e.actor),
       trigger: e.kind.replace(/_/g, " "),
       status: "unread",
@@ -325,6 +326,24 @@ async function caseThreads(): Promise<Any[]> {
   return [...localThreadDocs(), ...views.map(caseThread).sort((a, b) => b.updatedAt - a.updatedAt)];
 }
 
+/** This visitor's case threads whose record mentions `text` (a quote number, a customer, a machine), for search. */
+export async function searchCases(text: string): Promise<{ id: string; title: string; snippet: string }[]> {
+  const q = text.trim().toLowerCase();
+  if (!q) return [];
+  const events = await feed().catch(() => [] as FeedEvent[]);
+  const ids = new Set<string>(rememberedCases());
+  for (const e of events) if (e.ref?.case_id) ids.add(e.ref.case_id);
+  for (const id of goneCases) ids.delete(id);
+  const views = (await Promise.all([...ids].map(caseView))).filter(Boolean);
+  return views
+    .filter((v) => JSON.stringify(v).toLowerCase().includes(q))
+    .map((v) => {
+      const t = caseThread(v);
+      const total = v.quote?.value_cents;
+      return { id: t._id, title: t.title, snippet: typeof total === "number" ? `Quote ${eur(total)} excl. VAT` : "Repair case" };
+    });
+}
+
 function message(threadId: string, id: string, role: "user" | "assistant", text: string, when: number) {
   return { _id: id, _creationTime: when, threadId, role, status: "final", text, createdAt: when, finalAt: when };
 }
@@ -361,6 +380,8 @@ async function caseMessages(id: string): Promise<Any[]> {
     const text = [
       `**Quote** · ${String(q.state).replace(/_/g, " ")} · ${eur(q.value_cents)} excl. VAT`,
       "",
+      "Historical median: 6 days from request to send.",
+      "",
       "| Line | Qty | Unit | Source |",
       "| --- | --- | --- | --- |",
       rows,
@@ -375,7 +396,7 @@ async function caseMessages(id: string): Promise<Any[]> {
   if (events.length) {
     const lines = events.map(
       (e) =>
-        `- ${new Date(at(e.ts)).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} ${plainText(e.label)}`,
+        `- ${new Date(at(e.ts)).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} ${feedSentence(e.label, actorName(list, e.actor))}`,
     );
     const last = Math.max(...events.map((e) => at(e.ts)));
     out.push(message(id, `timeline_${id}`, "assistant", `**Timeline**\n\n${lines.join("\n")}`, last + 2));
