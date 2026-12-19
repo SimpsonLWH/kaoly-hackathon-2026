@@ -172,8 +172,8 @@ export function billingAnswer(question: string, fr: boolean): NicheAnswer {
     "",
     f.act
       ? fr
-        ? `J'ai préparé ${top.length} relances. Chacune attend votre accord dans la [file d'approbation](/approvals). Aucun e-mail ne part sans vous.`
-        : `I drafted ${top.length} reminders. Each waits for your approval in the [approval queue](/approvals). No email goes out without you.`
+        ? `${top.length} relances prêtes en brouillon. Approuvez-en une ci-dessus pour l'enregistrer pour la compta. Aucun e-mail ne part.`
+        : `${top.length} draft reminders are ready. Approve one above to save it for finance. No email goes out.`
       : fr
         ? "Ces montants sont déjà facturés. Le travail non facturé est une catégorie séparée."
         : "These amounts are already billed. Unbilled work is a separate category.",
