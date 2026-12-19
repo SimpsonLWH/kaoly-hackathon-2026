@@ -44,7 +44,7 @@ interface ReplyFacts { kind: ReplyKind; lang: Lang; total?: string; quote_id: st
 /** Deterministic reply text. Also the fallback when the model is off or its output fails the guard. */
 export function templateReply(f: ReplyFacts): string {
   const fr = f.lang === "fr";
-  const sign = fr ? "Tom, Brévane Froid & Cuisine (assistant IA, démo)" : "Tom, Brévane Froid & Cuisine (AI assistant, demo)";
+  const sign = fr ? "Tom, Brévane Froid & Cuisine (assistant IA)" : "Tom, Brévane Froid & Cuisine (AI assistant)";
   const branch = f.branch === "lyon" ? "Lyon" : fr ? "Paris / Île-de-France" : "Paris / Île-de-France";
   const body: Record<ReplyKind, [string, string]> = {
     ack_missing_machine: [
@@ -72,8 +72,8 @@ export function templateReply(f: ReplyFacts): string {
         : "Je comprends. Nos prix viennent de la grille tarifaire 2026 (déplacement, main d'œuvre par demi-heure, prix catalogue de la pièce), ils ne se négocient pas. Le devis est en relecture et arrivera sur ce fil.",
     ],
     accepted: [
-      `Thank you, quote ${f.quote_id} is accepted. I have passed the job to our dispatcher, who will propose a slot on this thread (demo: sandbox booking, nobody is sent for real).`,
-      `Merci, le devis ${f.quote_id} est accepté. J'ai transmis l'intervention à notre planification, qui proposera un créneau sur ce fil (démo : réservation sandbox, personne ne se déplace réellement).`,
+      `Thank you, quote ${f.quote_id} is accepted. I have passed the job to our dispatcher, who will propose a slot on this thread.`,
+      `Merci, le devis ${f.quote_id} est accepté. J'ai transmis l'intervention à notre planification, qui proposera un créneau sur ce fil.`,
     ],
     accept_blocked: [
       "Thank you. The quote is still in review, so I cannot record an acceptance yet. It will come on this thread first.",
@@ -117,7 +117,7 @@ const POINTS: Record<ReplyKind, string> = {
   machine_received: "Thank them for naming the machine. The quote is drafted, a colleague reviews it, it will come on this thread.",
   when: "After acceptance the dispatcher books the first free slot with a technician from the branch team and confirms it on this thread. Nothing is booked before acceptance.",
   price: "Prices come from the rate card (travel, labour per half-hour, catalogue part) and do not change by negotiation. Repeat the total if given. Less work on site means a lower bill.",
-  accepted: "The quote is accepted. The job went to the dispatcher, who proposes a slot on this thread. Demo: sandbox booking, nobody travels for real.",
+  accepted: "The quote is accepted. The job went to the dispatcher, who proposes a slot on this thread.",
   accept_blocked: "The quote is still in review, so no acceptance can be recorded yet. It will come on this thread first.",
   status: "Noted. If a total is given, repeat it and say to reply I accept on this thread. Else say the quote is in review.",
 };
@@ -125,7 +125,7 @@ const POINTS: Record<ReplyKind, string> = {
 async function phraseReply(deps: TomDeps, f: ReplyFacts): Promise<string> {
   const fallback = templateReply(f);
   if (!deps.llm) return fallback;
-  const facts: Record<string, string> = { language: f.lang === "fr" ? "French" : "English", points: POINTS[f.kind], case_ref: f.case_code, signature: "Tom, Brévane Froid & Cuisine (AI assistant, demo)" };
+  const facts: Record<string, string> = { language: f.lang === "fr" ? "French" : "English", points: POINTS[f.kind], case_ref: f.case_code, signature: "Tom, Brévane Froid & Cuisine (AI assistant)" };
   if (f.total) { facts.total_excl_vat = f.total; facts.quote_ref = f.quote_id; }
   if (f.machine) facts.machine = f.machine;
   if (f.technician) facts.technician_first_name = f.technician;

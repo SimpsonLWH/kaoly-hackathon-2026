@@ -14,7 +14,7 @@ export function candidateToItem(c: BillingCandidate): ApprovalItem {
     amount_cents: c.amount_cents,
     evidence: c.evidence,
     on_approve:
-      "Records an internal invoice draft in the sandbox and one billable_candidate ledger event. No invoice is issued, no email is sent, nothing counts as cash collected.",
+      "Saves an internal invoice draft for finance and one billable_candidate ledger event. No invoice is issued, no email is sent, nothing counts as cash collected.",
     state: "pending",
     session_id: null,
     ref: { candidate_id: c.id },

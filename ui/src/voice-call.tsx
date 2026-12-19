@@ -427,7 +427,7 @@ function CallDialog({ onClose }: { onClose: () => void }) {
             </>
           )}
         </div>
-        <p className="voice-call-note">{fr ? "Voix IA : Tom, le bureau des devis. Démo : rien n'est envoyé ni facturé." : "AI voice: Tom, the quote desk. Demo: nothing is sent or charged."}</p>
+        <p className="voice-call-note">{fr ? "Voix IA : Tom, le bureau des devis." : "AI voice: Tom, the quote desk."}</p>
       </motion.div>
     </motion.div>
   );

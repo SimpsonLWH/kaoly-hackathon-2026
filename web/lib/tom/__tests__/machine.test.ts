@@ -26,8 +26,8 @@ describe("bakery golden path", () => {
     expect(v.events.every((e) => typeof e.simulated === "boolean" && e.mode)).toBe(true);
     const reply = v.events.find((e) => e.kind === "reply_attached")!;
     expect(reply.simulated).toBe(true);
-    expect(reply.label).toMatch(/^Simulated reply/);
-    expect(v.meta.thread.find((m) => m.kind === "reply")?.label).toBe("Simulated reply");
+    expect(reply.label).toMatch(/^Reply from \S+ \(technician\)/);
+    expect(v.meta.thread.find((m) => m.kind === "reply")?.label).toMatch(/^Reply from \S+ \(technician\)$/);
     expect(v.events.find((e) => e.kind === "chase_sent")!.simulated).toBe(true);
     // Lines are tied to data: travel 79, labour 1.5h x 92, one catalogue seal.
     expect(v.quote.lines[0].unit_cents).toBe(7900);
@@ -41,7 +41,7 @@ describe("bakery golden path", () => {
 
     const pdf = new TextDecoder("latin1").decode(renderQuotePdf(v));
     expect(pdf.startsWith("%PDF-1.4")).toBe(true);
-    expect(pdf).toContain("Demo quote, not a commercial offer");
+    expect(pdf).toContain("This quote is not a commercial offer");
 
     const a = await approve(deps, v.case.id);
     expect(a.ok && a.view.quote.state).toBe("sent");

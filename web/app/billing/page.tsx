@@ -30,7 +30,7 @@ export default function BillingPage() {
       {data && (
         <section>
           <p>Snapshot {data.snapshot_date}. Candidates {data.counts.candidates} ({eur(data.totals.candidate_cents)} HT, older {eur(data.totals.candidate_older_cents)}). Offsets {data.counts.offset}. Overdue {data.counts.overdue} ({eur(data.totals.overdue_ttc_cents)} TTC).</p>
-          <p>Demo ledger: billable_candidate {eur(data.ledger.billable_candidate)}, overdue_cash {eur(data.ledger.overdue_cash)}, cash collected {eur(data.ledger.cash_collected_cents)}.</p>
+          <p>Ledger: billable_candidate {eur(data.ledger.billable_candidate)}, overdue_cash {eur(data.ledger.overdue_cash)}, cash collected {eur(data.ledger.cash_collected_cents)}.</p>
           {last && <pre>{last}</pre>}
           <ol>
             {data.items.map(({ item, row }: { item: any; row: any }) => (

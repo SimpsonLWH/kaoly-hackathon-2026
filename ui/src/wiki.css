@@ -236,3 +236,13 @@
 .wiki-related-row li > .wiki-link { flex: 0 1 auto; width: auto; display: block; padding: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wiki-hub { margin: 16px 0 12px; padding: 0 0 0 20px; display: grid; gap: 6px; font: calc(405 + var(--w-lift)) 14px/22.75px var(--font); letter-spacing: 0.28px; color: var(--t-text); }
 .wiki-hub .wiki-link:focus-visible, .wiki-article .wiki-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 2px; }
+
+/* An answer in the panel: the employee's face in the avatar slot beside it, as in a thread. */
+.wiki-chat-answer { justify-self: stretch; align-items: flex-start; gap: 10px; }
+.wiki-chat-answer .agent-mark { display: grid; place-items: center; width: 32px; height: 32px; flex: none; }
+.wiki-chat-answer .wiki-chat-link { text-align: left; }
+.wiki-chat-answer .wiki-prose.wiki-stream > p:last-child::after {
+  content: ""; display: inline-block; width: 2px; height: 1.1em; margin-left: 3px; vertical-align: -0.2em;
+  background: var(--t-text-3); animation: caret 1.1s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) { .wiki-chat-answer .wiki-prose.wiki-stream > p:last-child::after { animation: none; } }

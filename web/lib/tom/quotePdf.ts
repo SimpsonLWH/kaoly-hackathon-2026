@@ -7,8 +7,8 @@ const eur = (cents: number) => `${(cents / 100).toFixed(2)} EUR`;
 export function quotePdfLines(v: CaseView): PdfLine[] {
   const q = v.quote;
   const out: PdfLine[] = [
-    { text: "DEMO QUOTE, NOT A COMMERCIAL OFFER", size: 16, bold: true },
-    { text: "Prepared by Tom (AI employee, repair quotes) on synthetic challenge data. No work is booked and no payment is taken.", size: 9 },
+    { text: "QUOTE, NOT A COMMERCIAL OFFER", size: 16, bold: true },
+    { text: "Prepared by Tom (AI employee, repair quotes). No work is booked and no payment is taken.", size: 9 },
     { text: `Quote ${q.id}   Reference ${v.meta.case_code}`, size: 12, bold: true, gap: 10 },
     { text: `For: ${v.case.customer_label}` },
     { text: `Machine: ${v.meta.machine_type ?? "not stated"}   Branch rates: ${v.meta.branch === "paris" ? "Île-de-France" : "Lyon"}` },
@@ -32,10 +32,10 @@ export function quotePdfLines(v: CaseView): PdfLine[] {
     }
   }
   out.push({ text: "Labour hours come from the median on-site time of past breakdown visits on the same machine type. Parts use the catalogue selling price. Rates come from the 2026 rate card.", size: 8, gap: 10 });
-  out.push({ text: "Demo quote, not a commercial offer.", bold: true, gap: 6 });
+  out.push({ text: "This quote is not a commercial offer.", bold: true, gap: 6 });
   return out;
 }
 
 export function renderQuotePdf(v: CaseView): Uint8Array {
-  return renderPdf(quotePdfLines(v), { title: `Demo quote ${v.quote.id}` });
+  return renderPdf(quotePdfLines(v), { title: `Quote ${v.quote.id}` });
 }

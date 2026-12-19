@@ -1,7 +1,7 @@
 // Minimal PDF 1.4 writer for the demo quote attachment. One or more A4 pages, Helvetica, WinAnsi text.
 // The caller passes the lines. This module adds the fixed banner "Demo quote, not a commercial offer" on every page.
 
-export const PDF_BANNER = "Demo quote, not a commercial offer";
+export const PDF_BANNER = "Quote, not a commercial offer";
 
 const PAGE_W = 595;
 const PAGE_H = 842;
@@ -100,7 +100,7 @@ export function formatEur(cents: number): string {
 export function buildDemoQuotePdf(q: { quote_id: string; case_code?: string; lines: PdfQuoteLine[]; missing: string[]; date: string }): Uint8Array {
   const body: string[] = [
     `Reference: ${q.quote_id}${q.case_code ? `  Case code: KAO-${q.case_code}` : ""}  Date: ${q.date}`,
-    "Prepared by Tom (AI employee, repair quotes) for a hackathon demo. Brévane is a fictional company. No work is booked and no payment is taken.",
+    "Prepared by Tom (AI employee, repair quotes). No work is booked and no payment is taken.",
     "",
     "Lines (amounts excl. VAT):",
   ];
@@ -116,5 +116,5 @@ export function buildDemoQuotePdf(q: { quote_id: string; case_code?: string; lin
     body.push("Missing information (the quote can change when it arrives):");
     for (const m of q.missing) body.push(`- ${m}`);
   } else body.push("Missing information: none.");
-  return buildPdf(`Demo quote ${q.quote_id}`, body);
+  return buildPdf(`Quote ${q.quote_id}`, body);
 }

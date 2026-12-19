@@ -15,7 +15,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   return new Response(pdf as unknown as BodyInit, {
     headers: {
       "content-type": "application/pdf",
-      "content-disposition": `inline; filename="demo-quote-${view.quote.id}.pdf"`,
+      "content-disposition": `inline; filename="quote-${view.quote.id}.pdf"`,
       "cache-control": "private, no-store",
     },
   });

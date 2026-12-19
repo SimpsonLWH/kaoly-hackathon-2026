@@ -7,7 +7,9 @@
 // Words typed in this browser are kept in memory for the session only. The API keeps the real records.
 
 type Any = any;
-import { partsHire } from "./live-team"; // biome-ignore lint/suspicious/noExplicitAny: API answers are read field by field.
+import { partsHire } from "./live-team";
+import { faceKeyOf, setTalking, track } from "../agent-mood";
+import { streamBrain, tidyAnswer } from "../data/answer-stream"; // biome-ignore lint/suspicious/noExplicitAny: API answers are read field by field.
 type Args = Record<string, unknown>;
 
 async function getJson(path: string): Promise<Any> {
@@ -89,7 +91,7 @@ export function routeRequest(text: string): Employee {
 
 // ---- Words typed in this browser ----
 
-type Msg = { _id: string; _creationTime: number; threadId: string; role: "user" | "assistant"; status: "final"; text: string; createdAt: number; finalAt: number; agentLabel?: string };
+type Msg = { _id: string; _creationTime: number; threadId: string; role: "user" | "assistant"; status: "final" | "streaming"; text: string; createdAt: number; finalAt: number; agentLabel?: string };
 
 const local = new Map<string, Msg[]>();
 const localThreads = new Map<string, { _id: string; title: string; createdAt: number; updatedAt: number }>();
@@ -99,13 +101,44 @@ export function liveMessage(threadId: string, id: string, role: "user" | "assist
   return { _id: id, _creationTime: when, threadId, role, status: "final", text, createdAt: when, finalAt: when, ...(agentLabel ? { agentLabel } : {}) };
 }
 
-function say(threadId: string, role: "user" | "assistant", text: string, agentLabel?: string): void {
+function say(threadId: string, role: "user" | "assistant", text: string, agentLabel?: string): Msg {
   const list = local.get(threadId) ?? [];
   seq += 1;
-  list.push(liveMessage(threadId, `local_${threadId}_${seq}`, role, text, Date.now() + seq, agentLabel));
+  const m = liveMessage(threadId, `local_${threadId}_${seq}`, role, text, Date.now() + seq, agentLabel);
+  list.push(m);
   local.set(threadId, list);
   const t = localThreads.get(threadId);
   if (t) t.updatedAt = Date.now();
+  changedLocal(threadId);
+  return m;
+}
+
+// Whoever shows a thread's messages (the store) hears when a reply in it grows.
+const localListeners = new Set<(threadId: string) => void>();
+export function onLocalChange(fn: (threadId: string) => void): () => void {
+  localListeners.add(fn);
+  return () => localListeners.delete(fn);
+}
+const changedLocal = (threadId: string) => {
+  for (const fn of localListeners) fn(threadId);
+};
+
+/** A reply that is still being written: empty at first, its text replaced as it grows, then final. */
+function sayLive(threadId: string, agentLabel: string) {
+  const m = say(threadId, "assistant", "", agentLabel);
+  m.status = "streaming";
+  return {
+    write(text: string) {
+      m.text = text;
+      changedLocal(threadId);
+    },
+    end(text: string) {
+      m.text = text;
+      m.status = "final";
+      m.finalAt = Date.now();
+      changedLocal(threadId);
+    },
+  };
 }
 
 export const localMessages = (threadId: string): Msg[] => local.get(threadId) ?? [];
@@ -131,24 +164,17 @@ const short = (text: string) => (text.length > 48 ? `${text.slice(0, 47)}…` : 
 
 // ---- Answers ----
 
-/** A wiki answer with its sources listed under it. */
-async function askCompany(question: string, employee?: string): Promise<string> {
-  const r = await postJson("/api/wiki/ask", { question, ...(employee ? { employee } : {}) });
-  const cites: Any[] = r.citations ?? [];
-  const seen = new Set<string>();
-  const sources = cites
-    .filter((c) => (seen.has(c.slug) ? false : (seen.add(c.slug), true)))
-    .map((c) => {
-      const files = (c.sources ?? []).map((s: Any) => `${s.file}${s.key ? ` (${s.key})` : ""}`).join("; ");
-      return `${[...seen].indexOf(c.slug) + 1}. [${c.title}](${appLink(`/wiki/${c.slug}`)})${files ? `: ${files}` : ""}`;
-    });
-  // "[slug#fact]" markers become [n], the number of the source in the list.
-  const order = [...seen];
-  const answer = String(r.answer ?? "No answer.").replace(/\s?\[([a-z0-9-]+)#[^\]]*\]/g, (all, slug: string) => {
-    const n = order.indexOf(slug);
-    return n < 0 ? "" : ` [${n + 1}]`;
-  });
-  return sources.length ? `${answer}\n\n**Sources**\n\n${sources.join("\n")}` : answer;
+const cite = (n: number, title: string) => `[${n}](cite:${n}${title ? ` "${title.replace(/"/g, "'")}"` : ""})`;
+
+/** A wiki answer, written as it arrives (`onText`), with the pages it cites listed under it by title. Each page's
+ * source files are its link's hover text, not words on the page. */
+async function askCompany(question: string, employee: string | undefined, onText: (text: string) => void): Promise<string> {
+  const r = await streamBrain(question, employee, (raw) => onText(tidyAnswer(raw, [], cite).text));
+  const { text, sources } = tidyAnswer(String(r.answer ?? "No answer."), r.citations ?? [], cite);
+  const list = sources.map(
+    (s) => `- [${s.title}](${appLink(`/wiki/${s.slug}`)}${s.files.length ? ` "${s.files.join(" · ").replace(/"/g, "'")}"` : ""})`,
+  );
+  return list.length ? `${text}\n\n**Sources**\n\n${list.join("\n")}` : text;
 }
 
 /** Tom, as a typed turn. The case id when the words opened or continued a case. */
@@ -178,24 +204,37 @@ export async function startRouted(text: string, rememberCase: (id: string) => vo
     say(id, "assistant", turn.reply || "Tom needs a few more words about the repair.", "Tom");
     return { threadId: id };
   }
+  // The thread opens at once; the answer streams into it.
   const guide = GUIDE_THREAD[who];
   if (guide) {
     say(guide, "user", text);
-    await answerIn(guide, who, text);
+    void answerIn(guide, who, text);
     return { threadId: guide };
   }
   const id = openLocalThread("ask", `Ask the company: ${short(text)}`);
   say(id, "user", text);
-  await answerIn(id, "ask", text);
+  void answerIn(id, "ask", text);
   return { threadId: id };
 }
 
 async function answerIn(threadId: string, who: Employee, text: string): Promise<void> {
+  // The employee's face thinks until the first words, talks while they arrive.
+  const face = faceKeyOf(EMPLOYEE_ID[who]) ?? "tom";
+  const reply = sayLive(threadId, EMPLOYEE_NAME[who]);
+  let first: () => void = () => {};
+  void track(face, new Promise<void>((done) => { first = done; }));
   try {
-    const reply = await askCompany(text, EMPLOYEE_ID[who]);
-    say(threadId, "assistant", reply, EMPLOYEE_NAME[who]);
+    const answer = await askCompany(text, EMPLOYEE_ID[who], (t) => {
+      first();
+      setTalking(face, true);
+      reply.write(t);
+    });
+    reply.end(answer);
   } catch (e) {
-    say(threadId, "assistant", `The company wiki did not answer (${(e as Error).message}). Try again in a moment.`, EMPLOYEE_NAME[who]);
+    reply.end(`The company wiki did not answer (${(e as Error).message}). Try again in a moment.`);
+  } finally {
+    first();
+    setTalking(face, false);
   }
 }
 
@@ -203,21 +242,23 @@ async function answerIn(threadId: string, who: Employee, text: string): Promise<
 export async function sendInThread(threadId: string, text: string, rememberCase: (id: string) => void): Promise<unknown> {
   if (threadId.startsWith("case_") || threadId.startsWith("tom_")) {
     say(threadId, "user", text);
+    // Tom's face thinks while the turn runs; his reply then shows at a reading pace.
+    const reply = sayLive(threadId, "Tom");
     try {
-      const turn = await tomTurn(text);
-      say(threadId, "assistant", turn.reply || "Tom has no reply.", "Tom");
+      const turn = await track("tom", tomTurn(text));
+      reply.end(turn.reply || "Tom has no reply.");
       if (turn.case_id && turn.case_id !== threadId) {
         rememberCase(turn.case_id);
         say(threadId, "assistant", `This opened a case: [open its thread](${appLink(`/job/${turn.case_id}`)}).`, "Tom");
       }
     } catch (e) {
-      say(threadId, "assistant", `Tom did not answer: ${(e as Error).message}.`, "Tom");
+      reply.end(`Tom did not answer: ${(e as Error).message}.`);
     }
     return { ok: true };
   }
   const who = (Object.entries(GUIDE_THREAD).find(([, id]) => id === threadId)?.[0] as Employee | undefined) ?? "ask";
   say(threadId, "user", text);
-  await answerIn(threadId, who, text);
+  void answerIn(threadId, who, text);
   return { ok: true };
 }
 
@@ -251,7 +292,7 @@ async function billingMessages(threadId: string): Promise<Msg[]> {
     "| --- | --- | --- | --- | --- |",
     ...rows,
     "",
-    "Approve saves a draft invoice in test mode: no real invoice or email is sent. Amounts are estimates to check, not cash in the bank.",
+    "On approve: invoice draft is saved for finance. No invoice or email goes to the customer. Amounts are estimates to check, not cash in the bank.",
   ].join("\n");
   return [liveMessage(threadId, "live_billing", "assistant", text, Date.now() - 1000, "Billing chaser")];
 }
@@ -265,20 +306,20 @@ async function dispatchMessages(threadId: string): Promise<Msg[]> {
         .map((h) => {
           const p = h.payload ?? {};
           const slot = calendar.find((c) => c.created_from_handoff === h.id);
-          const where = slot ? `test booking ${slot.date} ${slot.slot}, technician ${slot.technician_id}` : h.consumed_at ? "handled" : "waiting for a slot";
+          const where = slot ? `booking ${slot.date} ${slot.slot}, technician ${slot.technician_id}` : h.consumed_at ? "handled" : "waiting for a slot";
           return `- ${tableCell(p.quote_id ?? p.case_id ?? h.correlation_id)}: ${where}`;
         })
         .join("\n")
-    : "No accepted job yet in this session. When a customer accepts a quote (in a Tom case thread), the job lands here with a test booking.";
+    : "No accepted job yet in this session. When a customer accepts a quote (in a Tom case thread), the job lands here with a booking.";
   const d = r.double_bookings ?? {};
   const text = [
-    "**Accepted jobs and their test bookings**",
+    "**Accepted jobs and their bookings**",
     "",
     jobs,
     "",
     `In the current planning, ${d.jobs ?? 0} jobs are double-booked (${d.groups ?? 0} clashes).`,
     "",
-    "Test mode: no technician is really booked and no message is sent.",
+    "Bookings stay in the Kaoly planning. No message goes to a technician.",
   ].join("\n");
   return [liveMessage(threadId, "live_dispatch", "assistant", text, Date.now() - 1000, "Dispatch")];
 }
@@ -313,12 +354,24 @@ const GUIDE_DATA: Record<string, (id: string) => Promise<Msg[]>> = {
   thread_parts: partsMessages,
 };
 
+// A streaming reply asks for the thread's messages many times a second; the employee's live data is read again at
+// most every 5 seconds.
+const guideCache = new Map<string, { at: number; p: Promise<Msg[]> }>();
+function cachedGuide(threadId: string, data: (id: string) => Promise<Msg[]>): Promise<Msg[]> {
+  const hit = guideCache.get(threadId);
+  if (hit && Date.now() - hit.at < 5000) return hit.p;
+  const p = data(threadId);
+  guideCache.set(threadId, { at: Date.now(), p });
+  p.catch(() => guideCache.delete(threadId));
+  return p;
+}
+
 /** An AI employee thread or a local thread: its messages, newest first. Null for any other thread. */
 export function guideMessages(threadId: string, intro: () => Msg[]): Promise<Msg[]> | null {
   const data = GUIDE_DATA[threadId];
   if (!data && !isLocalThread(threadId)) return null;
   return (async () => {
-    const live = data ? await data(threadId).catch((e) => [liveMessage(threadId, "live_err", "assistant", `The API did not answer: ${(e as Error).message}.`, Date.now() - 1000)]) : [];
+    const live = data ? await cachedGuide(threadId, data).catch((e) => [liveMessage(threadId, "live_err", "assistant", `The API did not answer: ${(e as Error).message}.`, Date.now() - 1000)]) : [];
     // Typed words come after the live data.
     const typed = localMessages(threadId).map((m, i) => ({ ...m, createdAt: Date.now() + i, _creationTime: Date.now() + i }));
     return [...intro(), ...live, ...typed].sort((a, b) => b.createdAt - a.createdAt);
@@ -335,7 +388,7 @@ export async function runAction(action: string): Promise<string> {
   switch (verb) {
     case "approve":
       await postJson(`/api/approvals/${id}/approve`, {});
-      return "Approved. Saved in test mode; nothing was sent.";
+      return "Approved. The draft is saved for finance.";
     case "reject":
       await postJson(`/api/approvals/${id}/reject`, { reason: "Rejected in thread" });
       return "Rejected.";

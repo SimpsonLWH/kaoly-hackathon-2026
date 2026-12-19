@@ -64,7 +64,7 @@ export interface TeamResult {
   demo_notice: string;
 }
 
-const DEMO = "Demo: nothing is sent, booked, hired or charged for real.";
+const DEMO = "Nothing is sent to a technician and nothing is charged.";
 
 export function teamResult(employee: Member, say: string, lang: Lang, ok = true): TeamResult {
   return { ok, say, employee, employee_name: TEAM[employee].name, employee_role: TEAM[employee].role[lang], demo_notice: DEMO };
@@ -118,8 +118,8 @@ export async function dispatchStatus(sessionId: string | null, lang: Lang): Prom
   const first = doubles[0];
   const fr = lang === "fr";
   const say = fr
-    ? `${booked} visite${booked === 1 ? "" : "s"} test dans le calendrier. Le planning exporté a ${doubles.length} doubles réservations, ${jobs} interventions en tout.${first ? ` Par exemple ${first.technician_id} le ${first.date}, créneau ${first.slot}.` : ""}`
-    : `${booked} test booking${booked === 1 ? "" : "s"} in the calendar. The planning export has ${doubles.length} double bookings covering ${jobs} jobs.${first ? ` For example ${first.technician_id} on ${first.date}, ${first.slot} slot.` : ""}`;
+    ? `${booked} visite${booked === 1 ? "" : "s"} dans le calendrier. Le planning exporté a ${doubles.length} doubles réservations, ${jobs} interventions en tout.${first ? ` Par exemple ${first.technician_id} le ${first.date}, créneau ${first.slot}.` : ""}`
+    : `${booked} booking${booked === 1 ? "" : "s"} in the calendar. The planning export has ${doubles.length} double bookings covering ${jobs} jobs.${first ? ` For example ${first.technician_id} on ${first.date}, ${first.slot} slot.` : ""}`;
   return teamResult("dispatch", say, lang);
 }
 
@@ -148,7 +148,7 @@ export async function hirePartsCoordinator(sessionId: string | null, confirmed: 
   const r = await hireParts(s, { tables: t, now, session_id: sessionId });
   await consumePending(s, t, now).catch(() => []);
   const say = r.created
-    ? fr ? "C'est fait : le coordinateur pièces est embauché et passe les pièces bloquées à Dispatch. C'est une démo." : "Done: the Parts coordinator is hired and hands the blocked parts to Dispatch. This is a demo."
+    ? fr ? "C'est fait : le coordinateur pièces est embauché et passe les pièces bloquées à Dispatch." : "Done: the Parts coordinator is hired and hands the blocked parts to Dispatch."
     : fr ? "Le coordinateur pièces est déjà embauché." : "The Parts coordinator is already hired.";
   return { ...teamResult("parts", say, lang), hired: true };
 }

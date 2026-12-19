@@ -76,7 +76,7 @@ export function statusText(v: CaseView, lang: Lang): string {
         : `Case ${code}. Your quote for ${total} is sent. Say "I accept" to accept it.`;
     case "accepted":
     case "booked":
-      return fr ? `Dossier ${code}. Devis accepté. Le planning prépare l'intervention. C'est une démo, rien n'est réservé pour de vrai.` : `Case ${code}. Quote accepted. Dispatch is preparing the visit. This is a demo, nothing is booked for real.`;
+      return fr ? `Dossier ${code}. Devis accepté. Le planning prépare l'intervention.` : `Case ${code}. Quote accepted. Dispatch is preparing the visit.`;
     case "rejected":
       return fr ? `Dossier ${code}. Le devis n'a pas été validé. Une personne de Brevane vous recontacte.` : `Case ${code}. The quote was not approved. A person at Brevane will get back to you.`;
   }

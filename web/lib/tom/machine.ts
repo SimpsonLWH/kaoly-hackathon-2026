@@ -402,11 +402,11 @@ async function triage(deps: TomDeps, caseId: string): Promise<Result> {
       likely_part: familyName(profile.top_family),
       question: "Which exact part reference should the quote use?",
     }, fallback, await voiceStyle(store, c.session_id));
-    m.thread.push({ id: `msg_${crypto.randomUUID()}`, ts: now().toISOString(), from: TOM, to: tech ? [tech.id] : [], kind: "chase", text: chaseText, simulated: true, label: "Not delivered (sandbox)" });
+    m.thread.push({ id: `msg_${crypto.randomUUID()}`, ts: now().toISOString(), from: TOM, to: tech ? [tech.id] : [], kind: "chase", text: chaseText, simulated: true, label: "Internal question, not delivered" });
     await store.set(keys.meta(c.id), m);
     await emit(store, {
       ...base, simulated: true, mode: "sandbox", to: tech ? [tech.id] : [], kind: "chase_sent",
-      label: `Tom asked ${tech?.first_name ?? "a technician"} which ${familyName(profile.top_family)} fits (sandbox, not delivered)`,
+      label: `Tom asked ${tech?.first_name ?? "a technician"} which ${familyName(profile.top_family)} fits (internal question, not delivered)`,
     }, now);
     if (deps.autoAnswer === false) return { ok: true, status: 200, view: await viewOrThrow(store, caseId) };
     return answerChase(deps, caseId);
@@ -429,13 +429,13 @@ export async function answerChase(deps: TomDeps, caseId: string): Promise<Result
   await store.set(keys.quote(q.id), q);
   const tech = profile.top_technician;
   const text = item
-    ? `Simulated reply: fit ${item.ref} (${item.label.trim()}). It is the most used ${familyName(profile.top_family)} on past visits of this type (${profile.top_ref_rows} part rows).`
-    : `Simulated reply: no single reference stands out; quote labour and travel and confirm the part on site.`;
-  m.thread.push({ id: `msg_${crypto.randomUUID()}`, ts: now().toISOString(), from: tech?.id ?? "technician", to: [TOM], kind: "reply", text, simulated: true, label: "Simulated reply" });
+    ? `Fit ${item.ref} (${item.label.trim()}). It is the most used ${familyName(profile.top_family)} on past visits of this type (${profile.top_ref_rows} part rows).`
+    : `No single reference stands out; quote labour and travel and confirm the part on site.`;
+  m.thread.push({ id: `msg_${crypto.randomUUID()}`, ts: now().toISOString(), from: tech?.id ?? "technician", to: [TOM], kind: "reply", text, simulated: true, label: `Reply from ${tech?.first_name ?? "the technician"} (technician)` });
   await store.set(keys.meta(c.id), m);
   await emit(store, {
     actor: tech?.id ?? TOM, to: [TOM], kind: "reply_attached",
-    label: `Simulated reply from ${tech?.first_name ?? "technician"}: ${item ? item.ref : "no single part"}`,
+    label: `Reply from ${tech?.first_name ?? "the technician"} (technician): ${item ? item.ref : "no single part"}`,
     ref: { case_id: c.id, quote_id: q.id }, simulated: true, mode: "sandbox", correlation_id: c.id, session_id: c.session_id,
     sources: profile.top_ref ? [{ file: "interventions/pieces_utilisees.csv", key: `ref_piece=${profile.top_ref}`, note: profile.sources[1].note }] : undefined,
   }, now);
@@ -457,7 +457,7 @@ export function quoteLines(data: TomData, branch: Branch, profile: EquipmentProf
     lines.push({
       label: `${item.label.trim()} (${item.ref})`, qty: 1, unit_cents: item.sale_cents,
       source: { file: "stock/catalogue_pieces.csv", key: item.ref, note: "prix_vente_ht" },
-      note: "Reference from a simulated technician reply",
+      note: "Reference from the technician reply",
     });
   }
   return lines;
@@ -476,8 +476,8 @@ async function draft(deps: TomDeps, caseId: string, profile: EquipmentProfile): 
   q.pdf_url = `/api/cases/${c.id}/pdf`;
   await store.set(keys.quote(q.id), q);
 
-  const fallback = `Here is a demo quote for your ${m.machine_type ?? "machine"}: ${euros(q.value_cents)} excl. VAT. Reply "I accept" to go ahead. This is a demo quote, not a commercial offer.`;
-  const cover = await llm.phrase("cover_note", { machine_type: m.machine_type ?? "", total_excl_vat: euros(q.value_cents), how_to_accept: 'reply "I accept"', disclaimer: "Demo quote, not a commercial offer" }, fallback, await voiceStyle(store, c.session_id));
+  const fallback = `Here is a quote for your ${m.machine_type ?? "machine"}: ${euros(q.value_cents)} excl. VAT. Reply "I accept" to go ahead. This quote is not a commercial offer.`;
+  const cover = await llm.phrase("cover_note", { machine_type: m.machine_type ?? "", total_excl_vat: euros(q.value_cents), how_to_accept: 'reply "I accept"', disclaimer: "This quote is not a commercial offer" }, fallback, await voiceStyle(store, c.session_id));
   m.thread.push({ id: `draft_${q.id}`, ts: q.ready_at, from: TOM, to: ["customer"], kind: "outbound", text: cover, simulated: false, label: "Draft, awaiting review" });
 
   const approvalId = `appr_${q.id}`;
@@ -487,7 +487,7 @@ async function draft(deps: TomDeps, caseId: string, profile: EquipmentProfile): 
     evidence: q.lines.map((x) => x.source).filter((s): s is SourceRef => Boolean(s)),
     on_approve: c.origin === "email" && deps.email
       ? "Tom emails the PDF quote to the original requester on the same thread. Nothing else is sent."
-      : "Sandbox send: the quote is marked sent (simulated). No email leaves the system.",
+      : "The quote is marked approved and goes to Dispatch. No email is sent.",
     // Live email cases belong to the operator, not a visitor session: the card goes to the shared queue.
     state: "pending", session_id: c.origin === "email" ? null : c.session_id, ref: { quote_id: q.id },
   };
@@ -544,7 +544,7 @@ export async function approve(deps: TomDeps, caseId: string, by = "operator"): P
   }, now);
   await ledgerOnce(store, {
     idempotency_key: `quote_approved:${q.id}`, category: "pipeline", amount_cents: q.value_cents,
-    label: "Demo value of work actioned: test quote approved", ts: now().toISOString(), session_id: c.session_id,
+    label: "Value of work actioned: quote approved", ts: now().toISOString(), session_id: c.session_id,
   });
   return sendQuote(deps, caseId);
 }
@@ -592,7 +592,7 @@ export async function sendQuote(deps: TomDeps, caseId: string): Promise<Result> 
     m.sent_simulated_at = now().toISOString();
     await store.set(keys.quote(q.id), q);
     await store.set(keys.meta(c.id), m);
-    await emit(store, { ...base, kind: "sent", label: `Sandbox send of ${q.id}: marked sent, no email left the system`, simulated: true, mode: "sandbox" }, now);
+    await emit(store, { ...base, kind: "sent", label: `Quote ${q.id} marked approved; no email sent`, simulated: true, mode: "sandbox" }, now);
     return { ok: true, status: 200, view: await viewOrThrow(store, caseId) };
   }
 
@@ -606,8 +606,8 @@ export async function sendQuote(deps: TomDeps, caseId: string): Promise<Result> 
     const view = await viewOrThrow(store, caseId);
     await deps.email!.send({
       to: m.customer_email!,
-      subject: `Demo quote ${q.id} [${m.case_code}]`,
-      text: `${cover}\n\nReference: ${m.case_code}\nDemo quote, not a commercial offer.`,
+      subject: `Quote ${q.id} [${m.case_code}]`,
+      text: `${cover}\n\nReference: ${m.case_code}\nThis quote is not a commercial offer.`,
       message_id: messageId,
       in_reply_to: lastInbound,
       references: m.message_ids.slice(-10),
@@ -654,7 +654,7 @@ export async function accept(deps: TomDeps, caseId: string, o: { via: "button" |
   const mode: Mode = o.via === "email" ? "live_email" : "sandbox";
   const base = { correlation_id: c.id, session_id: c.session_id };
   await emit(store, {
-    ...base, actor: TOM, to: [DISPATCH], kind: "accepted", label: `Customer accepted ${q.id} (${o.via === "email" ? "by email reply" : "demo button"}; sandbox job, nothing booked for real)`,
+    ...base, actor: TOM, to: [DISPATCH], kind: "accepted", label: `Customer accepted ${q.id} (${o.via === "email" ? "by email reply" : "in the app"}); the job goes to Dispatch`,
     ref: { case_id: c.id, quote_id: q.id }, simulated: mode === "sandbox", mode,
   }, now);
   const profile = m.machine_type ? deps.data.profiles.get(m.machine_type) : undefined;

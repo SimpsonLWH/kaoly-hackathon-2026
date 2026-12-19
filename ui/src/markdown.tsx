@@ -16,6 +16,24 @@ import { citationOf, sourceCard, wikiMarkup, wikiSlugOf } from "./wiki-markup";
 const PARTS: Components = {
   // Links and images follow the reply rules (message-render): http or https only, the host shown, no image loaded.
   ...MESSAGE_PARTS,
+  // A company brain answer's "[n](cite:n "Page title")": a small superscript number naming its page on hover. A link
+  // with a title keeps it as its hover text.
+  a: ({ href, title, children }) => {
+    const n = citationOf(href);
+    if (n !== null)
+      return (
+        <sup className="wiki-cite" title={title}>
+          <span className="wiki-cite-mark">{n}</span>
+        </sup>
+      );
+    return title ? (
+      <span title={title}>
+        <SafeLink href={href}>{children}</SafeLink>
+      </span>
+    ) : (
+      <SafeLink href={href}>{children}</SafeLink>
+    );
+  },
   pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
   // A wide table scrolls sideways inside its own box instead of pushing the page.
   table: ({ children }) => (
@@ -73,7 +91,7 @@ const PLUGINS = [remarkGfm, remarkNoBidi];
 export function Prose({ text, wiki, pictures }: { text: string; wiki?: WikiLinks; pictures?: PictureSource }) {
   if (!wiki) {
     return (
-      <ReactMarkdown remarkPlugins={PLUGINS} components={pictures ? pictureParts(pictures) : PARTS}>
+      <ReactMarkdown remarkPlugins={PLUGINS} components={pictures ? pictureParts(pictures) : PARTS} urlTransform={wikiUrl}>
         {tabTables(text)}
       </ReactMarkdown>
     );

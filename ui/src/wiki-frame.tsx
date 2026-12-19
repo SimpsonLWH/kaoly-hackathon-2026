@@ -1,7 +1,12 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { pageGroups } from "./agent-helpers";
-import { appSlugOf, askBrain, type BrainAnswer, employeeOf, useWikiPages } from "./data/wiki";
+import { mascotUrl } from "./agent-accent";
+import { AgentFace } from "./agent-face";
+import { type FaceKey, faceKeyOf, setTalking, track } from "./agent-mood";
+import { streamBrain, tidyAnswer } from "./data/answer-stream";
+import { appSlugOf, type BrainAnswer, employeeOf, useWikiPages } from "./data/wiki";
+import { useReveal } from "./use-reveal";
 import { TIcon } from "./glyphs";
 import { Prose } from "./markdown";
 import { POP_TRANSITION } from "./motion";
@@ -163,8 +168,8 @@ function WikiChat({
 }: { scope: WikiChatScope | null; current: string; onClose: () => void }) {
   const reduced = useReducedMotion();
   const [text, setText] = useState("");
-  // answer: undefined while asking, null when the ask failed.
-  const [sent, setSent] = useState<{ text: string; answer: BrainAnswer | null | undefined }[]>([]);
+  // answer: undefined while asking, null when the ask failed; live: the answer so far while it streams.
+  const [sent, setSent] = useState<{ text: string; face: FaceKey; live: string; answer: BrainAnswer | null | undefined }[]>([]);
   const [busy, setBusy] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
 
@@ -182,11 +187,22 @@ function WikiChat({
     if (!words || busy) return;
     setBusy(true);
     setText("");
-    // On an AI employee's page, the answer keeps to what that employee knows.
+    // On an AI employee's page, the answer keeps to what that employee knows, in that employee's face; else Tom's.
     const employee = (await employeeOf(current).catch(() => null)) ?? undefined;
-    setSent((list) => [...list, { text: words, answer: undefined }]);
-    const answer = await askBrain(words, employee).catch(() => null);
-    setSent((list) => list.map((m, i) => (i === list.length - 1 ? { ...m, answer } : m)));
+    const face = faceKeyOf(employee) ?? "tom";
+    setSent((list) => [...list, { text: words, face, live: "", answer: undefined }]);
+    const update = (change: (m: (typeof sent)[number]) => Partial<(typeof sent)[number]>) =>
+      setSent((list) => list.map((m, i) => (i === list.length - 1 ? { ...m, ...change(m) } : m)));
+    let first: () => void = () => {};
+    void track(face, new Promise<void>((done) => { first = done; }));
+    const answer = await streamBrain(words, employee, (live) => {
+      first();
+      setTalking(face, true);
+      update(() => ({ live }));
+    }).catch(() => null);
+    first();
+    setTalking(face, false);
+    update(() => ({ answer }));
     setBusy(false);
   }
 
@@ -211,25 +227,7 @@ function WikiChat({
           // biome-ignore lint/suspicious/noArrayIndexKey: chat sends are append-only; a new send's id is not set yet, so position is the identity
           <div key={i} className="wiki-chat-sent">
             <p className="wiki-chat-bubble">{m.text}</p>
-            {m.answer ? (
-              <>
-                <div className="wiki-prose">
-                  <Prose {...answerProse(m.answer)} />
-                </div>
-                {uniqueCitations(m.answer).map((c) => (
-                  <div key={c.slug}>
-                    <button type="button" className="wiki-chat-link" onClick={() => go(openRoute(appSlugOf(c.slug)))}>
-                      {c.title} →
-                    </button>
-                    <p className="row-detail">{c.files.join(" · ")}</p>
-                  </div>
-                ))}
-              </>
-            ) : m.answer === undefined ? (
-              <p className="t-empty">Looking it up…</p>
-            ) : (
-              <p className="wiki-chat-fail">The company brain did not answer. Try again.</p>
-            )}
+            <ChatAnswer face={m.face} live={m.live} answer={m.answer} />
           </div>
         ))}
       </div>
@@ -271,37 +269,51 @@ function WikiChat({
   );
 }
 
-/** The pages an answer cites, once each, with the source files and keys behind them. */
-function uniqueCitations(a: BrainAnswer): { slug: string; title: string; files: string[] }[] {
-  const out = new Map<string, { slug: string; title: string; files: string[] }>();
-  for (const c of a.citations) {
-    const row = out.get(c.slug) ?? { slug: c.slug, title: c.title, files: [] };
-    for (const s of c.sources) {
-      const f = `${s.file} (${s.key})`;
-      if (!row.files.includes(f) && row.files.length < 4) row.files.push(f);
-    }
-    out.set(c.slug, row);
-  }
-  return [...out.values()].slice(0, 6);
-}
-
-const FACT_MARK = /\[([a-z0-9_-]+#\d+)\]/g;
-
-/** An answer as wiki Markdown: each [page#fact] mark becomes a numbered citation whose card names the page and its
- * source files. */
-function answerProse(a: BrainAnswer): { text: string; wiki: { titles: Map<string, string>; sources: WikiSource[]; onOpen: (slug: string) => void } } {
-  const sources: WikiSource[] = [];
-  const seen = new Map<string, number>();
-  const text = a.answer.replace(FACT_MARK, (_whole, id: string) => {
-    let n = seen.get(id);
-    if (n === undefined) {
-      const c = a.citations.find((x) => x.fact_id === id) ?? a.citations.find((x) => id.startsWith(`${x.slug}#`));
-      const files = (c?.sources ?? []).map((s) => `${s.file} (${s.key})`).join(" · ");
-      sources.push({ label: c?.title ?? id, ref: id, kind: "file", subject: c?.title ?? id, sender: files });
-      n = sources.length;
-      seen.set(id, n);
-    }
-    return `[${n}]`;
-  });
-  return { text, wiki: { titles: new Map(), sources, onOpen: (slug) => go(openRoute(slug)) } };
+/** One answer in the panel: the employee's face in the avatar slot, "Thinking" until the first words, the words at a
+ * reading pace as they stream, then the answer with small numbered citations and the pages it used by title (their
+ * source files are the hover text). */
+function ChatAnswer({ face, live, answer }: { face: FaceKey; live: string; answer: BrainAnswer | null | undefined }) {
+  const done = answer !== undefined;
+  const { text, sources } = answer ? tidyAnswer(answer.answer, answer.citations) : tidyAnswer(live);
+  const shown = useReveal(text, !done);
+  const thinking = !done && !live;
+  return (
+    <div className="bubble-row agent-row wiki-chat-answer">
+      <span className="agent-mark">
+        <AgentFace face={face} size={32} fallback={<img src={mascotUrl("robot")} alt="" width={28} height={28} />} />
+      </span>
+      <div className="bubble-stack">
+        {answer === null ? (
+          <p className="wiki-chat-fail">The company brain did not answer. Try again.</p>
+        ) : thinking ? (
+          <p className="shimmer-text" role="status">
+            Thinking…
+          </p>
+        ) : (
+          <div className={`wiki-prose${done ? "" : " wiki-stream"}`}>
+            <Prose
+              text={shown}
+              wiki={{
+                titles: new Map(),
+                sources: sources.map((s) => ({ label: s.title, ref: s.slug, kind: "file", subject: s.title, sender: s.files.join(" · ") })),
+                onOpen: (slug) => go(openRoute(slug)),
+              }}
+            />
+          </div>
+        )}
+        {done &&
+          sources.map((s) => (
+            <button
+              key={s.slug}
+              type="button"
+              className="wiki-chat-link"
+              title={s.files.join(" · ")}
+              onClick={() => go(openRoute(appSlugOf(s.slug)))}
+            >
+              {s.title} →
+            </button>
+          ))}
+      </div>
+    </div>
+  );
 }
