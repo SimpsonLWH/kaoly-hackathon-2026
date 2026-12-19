@@ -90,7 +90,7 @@ export function extraRedirect(route: Route): Route | null {
     case "team":
       return route.tab === "chats" || route.tab === "files" ? { name: "team" } : null;
     case "team-account":
-      return { name: "team", tab: "integrations" };
+      return { name: "team" };
     case "team-activity":
       return { name: "team", tab: "logs" };
     // The reference's record of what was done, and its notifications, are both the approvals page (our Inbox).

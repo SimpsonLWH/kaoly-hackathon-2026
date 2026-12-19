@@ -8,9 +8,7 @@ import { LoadBoundary } from "./load-boundary";
 import { go, type TeamTab } from "./router";
 import { Settings } from "./settings";
 import { Section } from "./shell";
-import { TeamBilling } from "./team-billing";
 import { DEFAULT_COLOR } from "./team-general";
-import { TeamIntegrations } from "./team-integrations";
 import { TeamLogs } from "./team-logs";
 import { initialsOf, TeamMembers } from "./team-members";
 import { OrgMembers, useEveryoneTeamId } from "./team-org";
@@ -45,7 +43,6 @@ function TeamAreaBody(props: { tab?: TeamTab }) {
 function TeamFrame(props: { teams: MyTeam[]; team: MyTeam; pick: (id: string) => void; tab?: TeamTab }) {
   const { team, teams } = props;
   const { details } = useTeamView(team.teamId);
-  const billing = details?.abilities.includes("billing.manage") ?? false;
   const logs = details?.abilities.includes("audit_log.read") ?? false;
   const everyone = useEveryoneTeamId();
   return (
@@ -53,15 +50,11 @@ function TeamFrame(props: { teams: MyTeam[]; team: MyTeam; pick: (id: string) =>
       title={team.name}
       subClass="sub-team"
       header={<TeamSwitcher teams={teams} team={team} pick={props.pick} everyone={everyone} />}
-      nav={navFor(props.tab, billing, logs)}
+      nav={navFor(props.tab, logs)}
     >
       <div className="team-page">
-        {props.tab === "integrations" ? (
-          <TeamIntegrations key={team.teamId} team={team} />
-        ) : props.tab === "logs" ? (
+        {props.tab === "logs" ? (
           <TeamLogs key={team.teamId} team={team} />
-        ) : props.tab === "billing" ? (
-          <TeamBilling key={team.teamId} team={team} />
         ) : props.tab === "members" ? (
           team.teamId === everyone ? (
             <OrgMembers key={team.teamId} team={team} />
@@ -85,7 +78,7 @@ function TeamFrame(props: { teams: MyTeam[]; team: MyTeam; pick: (id: string) =>
   );
 }
 
-function navFor(tab: TeamTab | undefined, billing: boolean, logs: boolean) {
+function navFor(tab: TeamTab | undefined, logs: boolean) {
   const page = (label: string, to: TeamTab | undefined, divider = false, icon?: GlyphName) => ({
     label,
     icon,
@@ -95,13 +88,11 @@ function navFor(tab: TeamTab | undefined, billing: boolean, logs: boolean) {
   });
   return [
     page("Team overview", undefined),
-    page("Integrations", "integrations", false, "plug"),
     page("Members", "members"),
     // The reference's team pages have no Chats or Files; they stay with the extra screens.
     ...(extrasHidden() ? [] : [page("Chats", "chats"), page("Files", "files")]),
     ...(logs ? [page("Logs", "logs")] : []),
-    ...(billing ? [page("Billing", "billing", true)] : []),
-    page("Settings", "settings", !billing),
+    page("Settings", "settings", true),
   ];
 }
 

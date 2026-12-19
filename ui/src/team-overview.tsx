@@ -33,11 +33,6 @@ export function TeamOverview(props: { team: MyTeam }) {
                 Add members
               </Button>
             )}
-            {canInvite && (
-              <Button kind="secondary" className="team-small" onClick={() => go({ name: "team", tab: "integrations" })}>
-                Add integration
-              </Button>
-            )}
           </div>
           <section aria-labelledby="team-people-h">
             <div className="team-section-head">

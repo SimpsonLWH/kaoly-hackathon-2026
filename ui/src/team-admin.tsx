@@ -18,7 +18,7 @@ const STEPS: Record<SetupStep, { label: string; tab: TeamTab }> = {
   profile: { label: "Add a team photo", tab: "settings" },
   invite: { label: "Invite your people", tab: "members" },
   join_policy: { label: "Choose how people join", tab: "settings" },
-  account: { label: "Connect a team account", tab: "integrations" },
+  account: { label: "Connect a team account", tab: "settings" },
   access: { label: "Review who can do what", tab: "settings" },
 };
 

@@ -43,7 +43,7 @@ export const SETTINGS_SECTIONS = [
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
 /** The pages inside the Team area; the overview is the area's own address. */
-export type TeamTab = "integrations" | "members" | "chats" | "files" | "logs" | "billing" | "settings";
+export type TeamTab = "members" | "chats" | "files" | "logs" | "settings";
 
 export type Route =
   | { name: "home" }
@@ -107,7 +107,7 @@ export function parse(path: string): Route {
   // Everything that happened on one team: /team/activity/<team id>.
   const teamActivity = /^\/team\/activity\/([A-Za-z0-9_-]{1,64})\/?$/.exec(path);
   if (teamActivity?.[1]) return { name: "team-activity", id: teamActivity[1] };
-  const teamTab = /^\/team\/(integrations|members|chats|files|logs|billing|settings)\/?$/.exec(path);
+  const teamTab = /^\/team\/(members|chats|files|logs|settings)\/?$/.exec(path);
   if (teamTab?.[1]) return { name: "team", tab: teamTab[1] as TeamTab };
   if (/^\/inbox\/?$/.test(path)) return { name: "inbox" };
   const content = /^\/(docs|decks|recordings|notifications|logs)(?:\/([A-Za-z0-9_-]{1,64}))?\/?$/.exec(
