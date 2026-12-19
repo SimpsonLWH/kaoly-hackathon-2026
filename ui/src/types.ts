@@ -195,6 +195,8 @@ export interface WikiSection {
   markdown: string;
   sources: WikiSource[];
   manual: boolean;
+  /** Folded under its heading until opened (the wiki's Technical details). */
+  collapsed?: boolean;
 }
 
 export interface WikiPageSummary {

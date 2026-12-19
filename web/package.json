@@ -8,6 +8,7 @@
     "start": "next start",
     "test": "vitest run",
     "build-index": "tsx scripts/build-index.ts",
+    "wiki-prose": "tsx scripts/wiki/prose.ts",
     "typecheck": "tsc --noEmit"
   },
   "engines": {
