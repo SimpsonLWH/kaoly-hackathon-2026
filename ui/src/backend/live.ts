@@ -1,3 +1,5 @@
+import { hireParts, partsHire, teamActivity, teamAudit } from "./live-team";
+
 // Live answers from the Brévane API (web/app/api), served from the same origin. Every call sends the visitor's
 // session cookie (kaoly_sid), so the feed, the counters and the cases are this visitor's own.
 //
@@ -305,8 +307,8 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
     return {
       teamId: "team_northgate",
       name: "Brévane",
-      role: "owner",
-      abilities: [],
+      role: "member",
+      abilities: ["audit_log.read"],
       memberCount: n,
       maxMembers: n,
       autoConnect: true,
@@ -316,6 +318,9 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
     };
   },
   "teams:pendingInvites": async () => [],
+  "teamsJoin:activity": () => teamActivity(),
+  "teamsAudit:audit": (args) => teamAudit(args),
+  "kaoly:partsHire": () => partsHire(),
   "teamsJoin:listRequestsAwaitingMyReview": () => approvalCards(),
   "inbox:list": () => inboxRows(),
   "inbox:unreadCount": async () => ({ count: (await feed()).length }),
@@ -373,6 +378,7 @@ export const LIVE_WRITES: Record<string, (args: Args) => Promise<unknown>> = {
   "forYou:act": (args) => (String(args.id).startsWith("home_") ? homeAct(String(args.id)) : Promise.resolve(run("forYou:act", args))),
   "home:claim": async () => ({ ok: true }),
   "messages:send": (args) => sendInThread(String(args.threadId), String(args.text ?? ""), rememberCase),
+  "kaoly:hireParts": () => hireParts(),
 };
 
 /** "Your bakery freezer died. Ask Tom.": opens (or returns) this visitor's case and hands back its id. */

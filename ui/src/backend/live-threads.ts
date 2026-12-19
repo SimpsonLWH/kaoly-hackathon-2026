@@ -6,7 +6,8 @@
 //
 // Words typed in this browser are kept in memory for the session only. The API keeps the real records.
 
-type Any = any; // biome-ignore lint/suspicious/noExplicitAny: API answers are read field by field.
+type Any = any;
+import { partsHire } from "./live-team"; // biome-ignore lint/suspicious/noExplicitAny: API answers are read field by field.
 type Args = Record<string, unknown>;
 
 async function getJson(path: string): Promise<Any> {
@@ -283,12 +284,10 @@ async function dispatchMessages(threadId: string): Promise<Msg[]> {
 }
 
 async function partsMessages(threadId: string): Promise<Msg[]> {
-  const [parts, staff] = await Promise.all([getJson("/api/parts"), getJson("/api/employees").catch(() => ({ employees: [] }))]);
-  const me = (staff.employees ?? []).find((e: Any) => e.id === "emp_parts_01");
-  const hired = Boolean(me?.hired_at) || me?.status === "active";
-  const hire = hired
-    ? `Hired${me?.hired_at ? ` on ${String(me.hired_at).slice(0, 10)}` : ""}. The hire and its handoff to Dispatch are in the team activity.`
-    : `Not hired yet. [Hire the parts coordinator](${actionLink("hire:emp_parts_01")})`;
+  const [parts, hire0] = await Promise.all([getJson("/api/parts"), partsHire().catch(() => ({ hired: false, at: null }))]);
+  const hire = hire0.hired
+    ? `Hired${hire0.at ? ` on ${new Date(hire0.at).toISOString().slice(0, 10)}` : ""}. The hire and its handoff to Dispatch are in the [team activity](${appLink("/team")}).`
+    : `Not hired yet in this session. [Hire the parts coordinator](${actionLink("hire:emp_parts_01")})`;
   const rows = (parts.matches ?? []).slice(0, 8).map(
     (m: Any) => `| ${tableCell(m.planif_id)} | ${tableCell(m.date)} | ${tableCell(m.agence)} | ${tableCell(m.part_label ?? m.part_ref)} | ${tableCell(m.label)} |`,
   );

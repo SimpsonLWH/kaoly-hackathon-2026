@@ -1,4 +1,7 @@
+import { useState } from "react";
+import { api } from "./backend/api";
 import type { Id } from "./backend/data-model";
+import { useMutation, useQuery } from "./backend/react";
 import { castFor, mascotUrl } from "./agent-accent";
 import { type MyTeam, useTeamActivity, useTeamView } from "./data/teams";
 import { extrasHidden } from "./features";
@@ -13,6 +16,9 @@ import { Button } from "./ui";
 
 export function TeamOverview(props: { team: MyTeam }) {
   const { members, canInvite } = useTeamView(props.team.teamId);
+  const hire = useQuery(api.kaoly.partsHire, {}) as { hired: boolean; at: number | null } | null | undefined;
+  const hireParts = useMutation(api.kaoly.hireParts);
+  const [hiring, setHiring] = useState<"idle" | "busy" | string>("idle");
   return (
     <>
       <h1 className="team-page-title">Team overview</h1>
@@ -33,7 +39,35 @@ export function TeamOverview(props: { team: MyTeam }) {
                 Add members
               </Button>
             )}
+            {/* Hiring is per visitor (POST /api/hire): the hire and its handoff to Dispatch then show in Activities. */}
+            {hire && (
+              <Button
+                kind="secondary"
+                className="team-small"
+                disabled={hire.hired || hiring === "busy"}
+                onClick={async () => {
+                  setHiring("busy");
+                  try {
+                    await hireParts({});
+                    setHiring("idle");
+                  } catch (err) {
+                    setHiring(err instanceof Error ? err.message : "The hire did not go through.");
+                  }
+                }}
+              >
+                {hire.hired
+                  ? `Parts coordinator hired${hire.at ? ` ${dayOf(hire.at)}` : ""}`
+                  : hiring === "busy"
+                    ? "Hiring the parts coordinator…"
+                    : "Hire the parts coordinator"}
+              </Button>
+            )}
           </div>
+          {hiring !== "idle" && hiring !== "busy" && (
+            <p className="problem" role="alert">
+              {hiring}
+            </p>
+          )}
           <section aria-labelledby="team-people-h">
             <div className="team-section-head">
               <h2 id="team-people-h" className="team-section-title">
