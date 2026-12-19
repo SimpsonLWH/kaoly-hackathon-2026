@@ -10,7 +10,7 @@ export const CASES: CourtCase[] = [
     steps: [
       { label: "Log a customer call", click: "Log a customer call", note: "Tom opens a case and prices a walk-in freezer (5–15 s)" },
       approve, accept,
-      { label: "Show today's approvals", route: "/home", note: "Home · Today: €… in quotes approved" },
+      { label: "Show today's approvals", route: "/home", click: "need your OK", note: "Home · Today: €… in quotes approved · the cards waiting for your OK" },
     ],
   },
   {
