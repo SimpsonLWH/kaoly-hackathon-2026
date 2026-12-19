@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import {
   type MyTeam,
   mayRemove,
@@ -35,7 +35,7 @@ export function parseEmails(text: string): string[] {
   ];
 }
 
-export function TeamMembers(props: { team: MyTeam }) {
+export function TeamMembers(props: { team: MyTeam; headerAction?: ReactNode }) {
   const { team } = props;
   const { details, members, invites, canInvite } = useTeamView(team.teamId);
   const me = useMyUserId();
@@ -116,10 +116,15 @@ export function TeamMembers(props: { team: MyTeam }) {
             {details ? ` ${details.memberCount} of ${details.maxMembers}.` : ""}
           </p>
         </div>
-        {canInvite && (
-          <Button kind="primary" onClick={() => setOpen(true)}>
-            <TIcon name="userPlus" size={16} /> Invite
-          </Button>
+        {(canInvite || props.headerAction) && (
+          <div className="team-members-actions">
+            {canInvite && (
+              <Button kind="primary" onClick={() => setOpen(true)}>
+                <TIcon name="userPlus" size={16} /> Invite
+              </Button>
+            )}
+            {props.headerAction}
+          </div>
         )}
       </div>
       {open && (

@@ -399,7 +399,26 @@ async function answerIn(threadId: string, asked: Employee, text: string): Promis
 /** The thread composer. A case goes to Tom; an AI employee thread to that employee; any other live thread to Ask the company. */
 export async function sendInThread(given: string, text: string, rememberCase: (id: string) => void): Promise<unknown> {
   const threadId = caseOf.get(given) ?? given;
-  if (threadId.startsWith("case_") || threadId.startsWith("tom_")) {
+  // A case thread: the words go to Tom for THIS case (new fault detail re-prices the quote; a timing question goes to
+  // Dispatch). Never to the company wiki.
+  if (threadId.startsWith("case_")) {
+    say(threadId, "user", text);
+    const reply = sayLive(threadId, "Tom");
+    try {
+      const r = await track("tom", postJson(`/api/cases/${encodeURIComponent(threadId)}/reply`, { text }));
+      const ready = r?.view?.quote?.state === "ready_for_review" && r?.kind !== "dispatch";
+      const email = r?.view?.case?.origin === "email";
+      const act = ready
+        ? `\n\n[${email ? "Approve and email the quote" : "Approve the quote"}](${actionLink(`case-approve:${threadId}`)}) · [Reject it](${actionLink(`case-reject:${threadId}`)})`
+        : "";
+      reply.end(`${String(r?.reply ?? "Noted for this case.")}${act}`);
+    } catch (e) {
+      reply.end(`Tom did not answer: ${(e as Error).message}. Try again in a moment.`);
+    }
+    void import("./store").then((m) => m.refreshLive());
+    return { ok: true };
+  }
+  if (threadId.startsWith("tom_")) {
     say(threadId, "user", text);
     // Tom's face thinks while the turn runs; his reply then shows at a reading pace.
     const reply = sayLive(threadId, "Tom");

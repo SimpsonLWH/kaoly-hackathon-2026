@@ -187,7 +187,8 @@ export function buildBases(input: { interventions: Row[]; parc: Row[]; pieces: R
     const min = Number(r.duree_sur_site_min);
     if (!t || !Number.isFinite(min)) continue;
     const sym = CODE_SYMPTOM[r.code_panne] ?? detectSymptom(r.symptome_client ?? "");
-    const ks = [`${t}|`, ...(sym ? [`${t}|${sym}`] : [])];
+    // `*|symptom` pools every machine type: the fallback when one machine type has too few visits for that fault.
+    const ks = [`${t}|`, ...(sym ? [`${t}|${sym}`, `*|${sym}`] : [])];
     for (const k of ks) add(k, r.intervention_id, min);
     visitKeys.set(r.intervention_id, ks);
   }
@@ -213,7 +214,7 @@ export function buildBases(input: { interventions: Row[]; parc: Row[]; pieces: R
       machine_type: t, symptom: (sym || null) as Symptom | null, sample_visits: g.minutes.length, median_onsite_min: med,
       labour_hours: billable(med), top_ref: top?.[0] ?? null, top_ref_visits: top?.[1] ?? 0,
       sources: [
-        { file: "interventions/interventions_idf.csv", key: `type=depannage,statut=terminee,machine=${t}${sym ? `,symptom=${sym}` : ""}`, note: `${g.minutes.length} visits; median duree_sur_site_min=${med}` },
+        { file: "interventions/interventions_idf.csv", key: `type=depannage,statut=terminee,machine=${t === "*" ? "any" : t}${sym ? `,symptom=${sym}` : ""}`, note: `${g.minutes.length} visits; median duree_sur_site_min=${med}` },
         { file: "interventions/pieces_utilisees.csv", key: `visits above, top ref ${top?.[0] ?? "none"}`, note: `used on ${top?.[1] ?? 0} of ${g.minutes.length} visits` },
       ],
     });
