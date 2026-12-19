@@ -913,7 +913,7 @@ contradiction("lyon-profitability", "'Lyon is more profitable than Paris'", {
 
 // ---------- employee knowledge pages ----------
 const EMP: { id: string; name: string; role: string; focus: string }[] = [
-  { id: TOM, name: "Tom", role: "Quote Desk", focus: "quotes, rates, price list, quote delays, lost quote requests" },
+  { id: TOM, name: "Tom", role: "Repair quotes", focus: "quotes, rates, price list, quote delays, lost quote requests" },
   { id: BILL, name: "Billing chaser", role: "Billing", focus: "invoices, contracts, unbilled work, overdue receivables" },
   { id: DISP, name: "Dispatch", role: "Dispatch", focus: "planning, technicians, double bookings, first-visit fix, calls" },
   { id: PARTS, name: "Parts coordinator", role: "Parts", focus: "stock, van kit, parts aliases, blocked jobs, warranties" },

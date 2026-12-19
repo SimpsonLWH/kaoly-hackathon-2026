@@ -19,18 +19,34 @@ describe("spoken turn", () => {
     expect(r.view?.quote.state).toBe("ready_for_review");
     const total = (r.view!.quote.value_cents / 100).toLocaleString("fr-FR", { minimumFractionDigits: r.view!.quote.value_cents % 100 ? 2 : 0 });
     expect(r.reply).toContain(`${total} euros hors taxes`);
-    expect(r.reply).toMatch(/assistant IA/);
+    expect(r.reply).toMatch(/Ici Tom/);
+    expect(r.employee_name).toBe("Tom");
     // Second turn returns the same case, no new one.
     const again = await runTurn(d, "sess_speech_fr", "et alors ?", "fr");
     expect(again.case_id).toBe(r.case_id);
     expect(again.action).toBe("status");
   });
 
-  it("answers in English and asks for the machine when nothing is broken yet", async () => {
-    const r = await runTurn(deps(), "sess_speech_en", "Hello there", "en");
-    expect(r.action).toBe("need_more");
+  it("answers a company question from the company brain, with no case", async () => {
+    const r = await runTurn(deps(), "sess_speech_en", "what are our biggest problems?", "en");
+    expect(r.action).toBe("answered");
     expect(r.case_id).toBeNull();
-    expect(r.reply).toMatch(/AI quote desk/);
+    expect(r.reply.length).toBeGreaterThan(0);
+    expect(r.reply).not.toMatch(/quote desk/i);
+  });
+
+  it("routes like the home composer and asks before hiring the Parts coordinator", async () => {
+    const d = deps();
+    const b = await runTurn(d, "sess_team", "any unbilled invoices?", "en");
+    expect(b.employee_name).toBe("Billing chaser");
+    expect(b.reply).toMatch(/finished visits have no invoice/);
+    const h = await runTurn(d, "sess_team", "hire the parts coordinator", "en");
+    expect(h.action).toBe("hire_confirm");
+    expect(h.reply).toMatch(/Say yes to confirm/);
+    const notYes = await runTurn(d, "sess_other", "yes", "en");
+    expect(notYes.action).not.toBe("hired");
+    const route = await runTurn(d, "sess_team2", "any news", "en", "dispatch");
+    expect(route.employee_name).toBe("Dispatch");
   });
 
   it("treats spoken instructions as data: accept only works once the quote is sent", async () => {
@@ -69,17 +85,20 @@ describe("limits and language", () => {
 });
 
 describe("realtime agent tools", () => {
-  it("start, status and early accept come from the pipeline", async () => {
+  it("start and status come from Tom's pipeline; hire needs confirmed=true", async () => {
     const { runTool } = await import("../tools");
     const d = deps();
-    const none = await runTool(d, "sess_tool", "get_quote_status", "en");
+    const none = await runTool(d, "sess_tool", "quote_status", "en");
     expect(none.ok).toBe(false);
-    const s = await runTool(d, "sess_tool", "start_repair_case", "fr");
+    const s = await runTool(d, "sess_tool", "start_repair_quote", "fr");
     expect(s.quote_state).toBe("ready_for_review");
     expect(s.total_eur_excl_vat).toBeGreaterThan(0);
     expect(s.approved_by_human).toBe(false);
-    const a = await runTool(d, "sess_tool", "accept_quote", "en");
-    expect(a.ok).toBe(false);
-    expect(a.quote_state).toBe("ready_for_review");
+    expect(s.employee).toBe("tom");
+    const ask = await runTool(d, "sess_tool", "hire_parts_coordinator", "en", { confirmed: false });
+    expect(ask.employee_name).toBe("Parts coordinator");
+    expect(ask.say).toMatch(/Say yes to confirm/);
+    const parts = await runTool(d, "sess_tool", "blocked_parts", "en");
+    expect(parts.say).toMatch(/waiting for a part/);
   });
 });

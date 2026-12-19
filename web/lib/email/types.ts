@@ -1,4 +1,4 @@
-// Email rail types for Tom (Quote Desk). Provider-agnostic.
+// Email rail types for Tom (repair quotes). Provider-agnostic.
 // Email bodies, quoted mail and attachments are untrusted data. Nothing here treats them as instructions.
 
 /** One inbound email after MIME normalisation. This is the only shape the Tom pipeline reads. */

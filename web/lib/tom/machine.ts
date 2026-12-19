@@ -1,4 +1,4 @@
-// Tom's quote desk state machine.
+// Tom's repair quote state machine.
 // One pipeline for both intakes (bakery button and inbound email):
 //   new -> triaging -> blocked_chasing -> ready_for_review -> approved -> sent -> accepted (-> booked by Dispatch)
 //                                                          \-> rejected

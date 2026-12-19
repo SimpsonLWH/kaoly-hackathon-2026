@@ -14,6 +14,7 @@ export const maxDuration = 60;
 //   audio: recorded speech (webm/ogg/mp4/wav/mp3), or text: typed fallback when there is no microphone.
 //   lang (optional): "fr" | "en" hint for typed text.
 //   speak (optional): "0" to skip text to speech.
+//   route (optional): the home composer's routing pick (tom | billing | dispatch | parts | ask).
 // Returns { ok, transcript, language, reply, ai_label, action, case_id, view, audio_base64, audio_mime, audio_error }.
 export async function POST(req: Request) {
   const existing = readSession(req);
@@ -54,7 +55,8 @@ export async function POST(req: Request) {
     return fail(400, "send an audio file or a text field");
   }
 
-  const turn = await runTurn(deps, sid, text, lang);
+  const route = typeof form.get("route") === "string" ? String(form.get("route")) : null;
+  const turn = await runTurn(deps, sid, text, lang, route);
   if (turn.action === "accepted") await runDispatch().catch(() => []);
 
   let audio_base64: string | null = null;
@@ -83,6 +85,9 @@ export async function POST(req: Request) {
     action: turn.action,
     intent: turn.intent,
     case_id: turn.case_id,
+    employee: turn.employee,
+    employee_name: turn.employee_name,
+    employee_role: turn.employee_role,
     view: turn.view,
     audio_base64,
     audio_mime: audio_base64 ? "audio/mpeg" : null,

@@ -6,7 +6,7 @@ import type { WikiIndex, WikiPage, WikiPageType, WikiSearchHit } from "./types";
 export type { WikiFact, WikiIndex, WikiPage, WikiPageType, WikiSearchHit, WikiContradiction } from "./types";
 
 export const AI_EMPLOYEES = {
-  emp_tom_01: { name: "Tom", role: "Quote Desk" },
+  emp_tom_01: { name: "Tom", role: "Repair quotes" },
   emp_billing_01: { name: "Billing chaser", role: "Billing" },
   emp_dispatch_01: { name: "Dispatch", role: "Dispatch" },
   emp_parts_01: { name: "Parts coordinator", role: "Parts" },

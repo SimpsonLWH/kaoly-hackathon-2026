@@ -5,15 +5,16 @@
 // so Tom's real pipeline answers for this visitor's own case. No secret reaches the browser.
 import { useCallback, useEffect, useRef, useState, type PropsWithChildren } from "react";
 import { ConversationProvider, useConversation } from "@elevenlabs/react";
+import { TOOL_NAMES } from "./agent";
 
 export type Lang = "fr" | "en";
 export interface Line { role: "user" | "agent"; text: string; ts: number }
 export interface ToolEvent { name: string; result: Record<string, unknown> }
 
-export const TOM_AI_LABEL = { fr: "Voix IA : Tom, le bureau des devis", en: "AI voice: Tom, the quote desk" } as const;
+export const TOM_AI_LABEL = { fr: "Voix IA.", en: "AI voices." } as const;
 const FIRST = {
-  en: "Hi, I am Tom, Brevane's AI quote desk. What has broken down?",
-  fr: "Bonjour, je suis Tom, l'assistant IA des devis de Brevane. Quelle machine est en panne ?",
+  en: "Hi, this is your AI team. What needs doing?",
+  fr: "Bonjour, ici votre équipe IA. Qu'y a-t-il à faire ?",
 };
 
 export function TomVoiceProvider({ children }: PropsWithChildren) {
@@ -30,13 +31,13 @@ async function callTool(name: string, params: Record<string, unknown>, onTool?: 
       method: "POST",
       credentials: "same-origin",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name, language: params.language }),
+      body: JSON.stringify({ ...params, name }),
     });
     const j = await res.json();
     onTool?.({ name, result: j });
     return JSON.stringify(j);
   } catch {
-    return JSON.stringify({ ok: false, say: "The quote system did not answer. Ask the visitor to try again." });
+    return JSON.stringify({ ok: false, say: "The AI team did not answer. Ask the person to try again." });
   }
 }
 
@@ -51,9 +52,10 @@ export function useTomConversation(opts: { onTool?: (e: ToolEvent) => void } = {
 
   const conv = useConversation({
     clientTools: {
-      start_repair_case: (p) => callTool("start_repair_case", p, onTool.current),
-      get_quote_status: (p) => callTool("get_quote_status", p, onTool.current),
-      accept_quote: (p) => callTool("accept_quote", p, onTool.current),
+      ...Object.fromEntries(
+        TOOL_NAMES.map((n) => [n, (p: Record<string, unknown>) => callTool(n, p, onTool.current)]),
+      ),
+      open_in_app: () => "Open the app to see it.",
     },
     onMessage: (m) => {
       if (!m.message) return;

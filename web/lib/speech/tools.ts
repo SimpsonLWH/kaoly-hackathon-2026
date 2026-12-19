@@ -1,54 +1,59 @@
-// Results for the realtime agent's tools. Each one runs Tom's real pipeline for the caller's session.
-// The agent model only rephrases "say"; numbers come from here.
-import { accept, getCaseView, intakeBakery, keys, type CaseView, type TomDeps } from "../tom/machine";
+// Results for the realtime agent's tools. Each one runs the real pipeline of the AI employee who owns it, for the
+// caller's session. The agent model only rephrases "say"; numbers come from here. "employee" names who answered,
+// so the call dialog shows that employee's face and name.
+import { getCaseView, intakeBakery, keys, type CaseView, type TomDeps } from "../tom/machine";
 import { statusText, type Lang } from "./reply";
 import type { ToolName } from "./agent";
+import { askCompany, blockedParts, dispatchStatus, hirePartsCoordinator, teamResult, unbilledVisits, type TeamResult } from "./team";
 
-export interface ToolResult {
-  ok: boolean;
-  say: string;
+export interface ToolResult extends TeamResult {
   case_id: string | null;
   case_code: string | null;
   quote_state: string | null;
   total_eur_excl_vat: number | null;
   approved_by_human: boolean;
-  demo_notice: string;
 }
 
-const DEMO = "Demo: nothing is sent, booked or charged for real.";
+export interface ToolArgs {
+  question?: string;
+  description?: string;
+  confirmed?: boolean;
+}
 
-function result(v: CaseView | null, say: string, ok = true): ToolResult {
+function withCase(r: TeamResult, v: CaseView | null): ToolResult {
   return {
-    ok,
-    say,
+    ...r,
     case_id: v?.case.id ?? null,
     case_code: v?.meta.case_code ?? null,
     quote_state: v?.quote.state ?? null,
     total_eur_excl_vat: v && v.quote.lines.length ? v.quote.value_cents / 100 : null,
     approved_by_human: Boolean(v && ["approved", "sent", "accepted", "booked"].includes(v.quote.state)),
-    demo_notice: DEMO,
   };
 }
 
-export async function runTool(deps: TomDeps, sessionId: string, name: ToolName, lang: Lang): Promise<ToolResult> {
-  const caseId = await deps.store.get<string>(keys.sessionCase(sessionId));
-  const v = caseId ? await getCaseView(deps.store, caseId) : null;
+export async function runTool(deps: TomDeps, sessionId: string, name: ToolName, lang: Lang, args: ToolArgs = {}): Promise<ToolResult> {
   const fr = lang === "fr";
   switch (name) {
-    case "start_repair_case": {
+    case "start_repair_quote": {
       const r = await intakeBakery(deps, sessionId);
-      if (!r.ok) return result(null, fr ? "Je n'ai pas pu ouvrir le dossier." : "I could not open the case.", false);
-      return result(r.view, statusText(r.view, lang));
+      if (!r.ok) return withCase(teamResult("tom", fr ? "Je n'ai pas pu ouvrir le dossier." : "I could not open the case.", lang, false), null);
+      return withCase(teamResult("tom", statusText(r.view, lang), lang), r.view);
     }
-    case "get_quote_status":
-      if (!v) return result(null, fr ? "Aucun dossier pour l'instant. Dites-moi ce qui est en panne." : "No case yet. Tell me what has broken down.", false);
-      return result(v, statusText(v, lang));
-    case "accept_quote": {
-      if (!v) return result(null, fr ? "Aucun devis à accepter." : "There is no quote to accept.", false);
-      const r = await accept(deps, v.case.id, { via: "button" });
-      if (r.ok) return result(r.view, statusText(r.view, lang));
-      const now = r.view ?? v;
-      return result(now, (fr ? "Le devis n'est pas encore envoyé, il ne peut pas être accepté. " : "The quote is not sent yet, so it cannot be accepted. ") + statusText(now, lang), false);
+    case "quote_status": {
+      const caseId = await deps.store.get<string>(keys.sessionCase(sessionId));
+      const v = caseId ? await getCaseView(deps.store, caseId) : null;
+      if (!v) return withCase(teamResult("tom", fr ? "Aucun devis pour l'instant. Dites-moi ce qui est en panne." : "No quote yet. Tell me what has broken down.", lang, false), null);
+      return withCase(teamResult("tom", statusText(v, lang), lang), v);
     }
+    case "ask_company":
+      return withCase(await askCompany(String(args.question ?? args.description ?? ""), lang), null);
+    case "unbilled_visits":
+      return withCase(await unbilledVisits(sessionId, lang), null);
+    case "dispatch_status":
+      return withCase(await dispatchStatus(sessionId, lang), null);
+    case "blocked_parts":
+      return withCase(await blockedParts(lang), null);
+    case "hire_parts_coordinator":
+      return withCase(await hirePartsCoordinator(sessionId, args.confirmed === true, lang), null);
   }
 }

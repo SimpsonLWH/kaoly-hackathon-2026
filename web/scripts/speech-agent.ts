@@ -1,7 +1,7 @@
-// Create or update Tom's ElevenLabs voice agent and its client tools.
+// Create or update the AI team ElevenLabs voice agent and its client tools.
 // Usage: ELEVENLABS_API_KEY=... [ELEVENLABS_AGENT_ID=...] [TOM_VOICE_ID=...] npx tsx scripts/speech-agent.ts
 // Prints the agent id (not a secret). Store it as ELEVENLABS_AGENT_ID on Vercel.
-import { DEFAULT_TOM_VOICE_ID, TOOL_CONFIGS, TOOL_NAMES, agentBody } from "../lib/speech/agent";
+import { ALL_TOOL_NAMES, DEFAULT_TOM_VOICE_ID, TOOL_CONFIGS, agentBody } from "../lib/speech/agent";
 
 const API = "https://api.elevenlabs.io/v1/convai";
 const key = process.env.ELEVENLABS_API_KEY;
@@ -24,7 +24,7 @@ async function main() {
     if (t?.tool_config?.name) byName.set(t.tool_config.name, id);
   }
   const ids: string[] = [];
-  for (const name of TOOL_NAMES) {
+  for (const name of ALL_TOOL_NAMES) {
     const id = byName.get(name);
     if (id) {
       await call("PATCH", `/tools/${id}`, { tool_config: TOOL_CONFIGS[name] });

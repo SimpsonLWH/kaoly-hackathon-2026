@@ -8,7 +8,7 @@ export function quotePdfLines(v: CaseView): PdfLine[] {
   const q = v.quote;
   const out: PdfLine[] = [
     { text: "DEMO QUOTE, NOT A COMMERCIAL OFFER", size: 16, bold: true },
-    { text: "Prepared by Tom (AI quote desk) on synthetic challenge data. No work is booked and no payment is taken.", size: 9 },
+    { text: "Prepared by Tom (AI employee, repair quotes) on synthetic challenge data. No work is booked and no payment is taken.", size: 9 },
     { text: `Quote ${q.id}   Reference ${v.meta.case_code}`, size: 12, bold: true, gap: 10 },
     { text: `For: ${v.case.customer_label}` },
     { text: `Machine: ${v.meta.machine_type ?? "not stated"}   Branch rates: ${v.meta.branch === "paris" ? "Île-de-France" : "Lyon"}` },

@@ -5,7 +5,7 @@ import type { CaseView } from "../tom/machine";
 export type Lang = "fr" | "en";
 export type SpokenAction = "opened" | "status" | "accepted" | "accept_not_ready" | "decline_noted" | "need_more" | "no_speech";
 
-export const AI_LABEL = { fr: "Voix IA : Tom, le bureau des devis", en: "AI voice: Tom, the quote desk" } as const;
+export const AI_LABEL = { fr: "Voix IA.", en: "AI voices." } as const;
 
 function euros(cents: number, lang: Lang): string {
   const n = (cents / 100).toLocaleString(lang === "fr" ? "fr-FR" : "en-GB", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 });
@@ -89,10 +89,10 @@ export function replyText(action: SpokenAction, v: CaseView | null, lang: Lang):
       return fr ? "Je n'ai rien entendu. Maintenez le bouton et parlez." : "I did not hear anything. Hold the button and speak.";
     case "need_more":
       return fr
-        ? "Bonjour, je suis Tom, l'assistant IA des devis de Brevane. Dites-moi quelle machine est en panne."
-        : "Hello, I am Tom, Brevane's AI quote desk. Tell me which machine has broken down.";
+        ? "Ici Tom, devis de réparation. Dites-moi quelle machine est en panne."
+        : "Tom here, repair quotes. Tell me which machine has broken down.";
     case "opened":
-      return (fr ? "Je suis Tom, l'assistant IA des devis. " : "I am Tom, the AI quote desk. ") + (v ? statusText(v, lang) : "");
+      return (fr ? "Ici Tom, devis de réparation. " : "Tom here, repair quotes. ") + (v ? statusText(v, lang) : "");
     case "accepted":
       return v ? statusText(v, lang) : "";
     case "accept_not_ready":

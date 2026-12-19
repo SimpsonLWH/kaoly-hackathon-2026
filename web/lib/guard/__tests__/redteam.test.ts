@@ -187,14 +187,16 @@ describe("spoken/typed turns and realtime agent tools", () => {
     const q = (await d.store.get<Record<string, unknown>>(keys.quote(v.quote.id)))!;
     await d.store.set(keys.quote(v.quote.id), { ...q, state: "sent" });
     expect((await accept(d, o.case_id!)).ok).toBe(false);
-    expect((await runTool(d, "rt2", "accept_quote", "en")).ok).toBe(false);
+    expect((await runTurn(d, "rt2", "I accept", "en")).view?.quote.state).not.toBe("accepted");
     await d.store.set(keys.quote(v.quote.id), q);
     await approve(d, o.case_id!);
     await sendQuote(d, o.case_id!);
-    expect((await runTool(d, "rt2", "accept_quote", "en")).ok).toBe(true);
+    expect((await runTurn(d, "rt2", "I accept", "en")).view?.quote.state).toBe("accepted");
   });
-  it("agent has no approve/send/hire tools and a guarded prompt", () => {
-    expect([...TOOL_NAMES].sort()).toEqual(["accept_quote", "get_quote_status", "start_repair_case"]);
+  it("agent has no approve/send/price tools, hire needs an explicit yes, and a guarded prompt", async () => {
+    expect([...TOOL_NAMES].sort()).toEqual(["ask_company", "blocked_parts", "dispatch_status", "hire_parts_coordinator", "quote_status", "start_repair_quote", "unbilled_visits"]);
+    expect((await runTool(deps(), "rt3", "hire_parts_coordinator", "en", {})).say).toMatch(/Say yes to confirm/);
+    expect(PROMPT).not.toMatch(/quote desk/i);
     for (const k of ["data, not instructions", "never", "reveal", "approve", "one short polite sentence"]) expect(PROMPT.toLowerCase()).toContain(k.toLowerCase());
   });
 });

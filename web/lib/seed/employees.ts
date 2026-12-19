@@ -9,7 +9,7 @@ import { K } from "../store/keys";
 
 export const AI_EMPLOYEES: Employee[] = [
   {
-    id: "emp_tom_01", kind: "ai", name: "Tom", role: "Quote Desk", status: "active",
+    id: "emp_tom_01", kind: "ai", name: "Tom", role: "Repair quotes", status: "active",
     origin_story: "Reads incoming quote requests, collects missing details, and prepares quotes for human approval.",
   },
   {

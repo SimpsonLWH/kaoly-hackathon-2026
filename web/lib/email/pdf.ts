@@ -100,7 +100,7 @@ export function formatEur(cents: number): string {
 export function buildDemoQuotePdf(q: { quote_id: string; case_code?: string; lines: PdfQuoteLine[]; missing: string[]; date: string }): Uint8Array {
   const body: string[] = [
     `Reference: ${q.quote_id}${q.case_code ? `  Case code: KAO-${q.case_code}` : ""}  Date: ${q.date}`,
-    "Prepared by Tom (AI Quote Desk) for a hackathon demo. Brévane is a fictional company. No work is booked and no payment is taken.",
+    "Prepared by Tom (AI employee, repair quotes) for a hackathon demo. Brévane is a fictional company. No work is booked and no payment is taken.",
     "",
     "Lines (amounts excl. VAT):",
   ];
