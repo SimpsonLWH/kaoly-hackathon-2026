@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "../backend/react";
 import { ConvexError } from "../backend/values";
 import { useEffect, useMemo, useState } from "react";
 import type { WikiFact, WikiPage, WikiPageSummary, WikiSection, WikiSource, WikiUpdate } from "../types";
+import type { GlyphName } from "../glyphs";
 import type { RawEdit } from "../wiki-raw-edit";
 import { api, convexClient } from "./backend";
 
@@ -749,4 +750,24 @@ export function useWikiGroup(slug: string): { view: GroupView | null | undefined
 export function useContradictionCards(): GroupCard[] | null {
   const { view } = useWikiGroup("contradictions");
   return view ? view.cards : null;
+}
+
+/** The sidebar icon for a wiki page: each group its own, each page under a group the icon its card shows. */
+const GROUP_NAV_ICON: Record<string, GlyphName> = {
+  overview: "house",
+  "recent-updates": "clock",
+  branches: "pin",
+  departments: "briefcase",
+  "data-sources": "folder",
+  memos: "book",
+  interviews: "mic",
+  topics: "bulb",
+  contradictions: "alert",
+  "ai-employees": "smile",
+};
+export function navIconOf(slug: string, parent: string | null): GlyphName | undefined {
+  if (!parent) return GROUP_NAV_ICON[slug];
+  const g = BRAIN_GROUPS.find((x) => x.slug === parent);
+  if (!g) return undefined;
+  return iconOf({ slug, type: g.type }) as GlyphName;
 }

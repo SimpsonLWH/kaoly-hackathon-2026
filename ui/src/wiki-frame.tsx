@@ -5,7 +5,7 @@ import { mascotUrl } from "./agent-accent";
 import { AgentFace } from "./agent-face";
 import { type FaceKey, faceKeyOf, setTalking, track } from "./agent-mood";
 import { streamBrain, tidyAnswer } from "./data/answer-stream";
-import { appSlugOf, type BrainAnswer, employeeOf, useWikiPages } from "./data/wiki";
+import { appSlugOf, type BrainAnswer, employeeOf, navIconOf, useWikiPages } from "./data/wiki";
 import { useReveal } from "./use-reveal";
 import { TIcon } from "./glyphs";
 import { Prose } from "./markdown";
@@ -71,13 +71,21 @@ export function WikiFrame({
   const nav: SubNavItem[] = [];
   if (groups && !bare) {
     for (const p of groups.main.filter((q) => q.slug !== PEOPLE)) {
-      nav.push({ id: p.slug, label: navLabel(p.title), on: p.slug === current, onClick: () => open(p.slug) });
+      const groupIcon = navIconOf(p.slug, null);
+      nav.push({
+        id: p.slug,
+        label: navLabel(p.title),
+        on: p.slug === current,
+        onClick: () => open(p.slug),
+        ...(groupIcon ? { icon: groupIcon } : {}),
+      });
       // Recent updates sits under Overview, indented.
       if (p.slug === "overview")
         nav.push({
           id: RECENT,
           label: "Recent updates",
           indent: true,
+          icon: "clock",
           on: current === RECENT,
           onClick: () => open(RECENT),
         });
@@ -85,15 +93,18 @@ export function WikiFrame({
       const children = pages?.filter((q) => q.parent === p.slug) ?? [];
       const expanded = p.slug === current || children.some((q) => q.slug === current);
       if (expanded)
-        for (const q of children)
+        for (const q of children) {
+          const childIcon = navIconOf(q.slug, p.slug);
           nav.push({
             id: q.slug,
             label: q.title,
             indent: true,
+            ...(childIcon ? { icon: childIcon } : {}),
             ...(p.slug === "ai-employees" ? { mark: personMark(q.title.replace(/^What\s+/, "")) } : {}),
             on: q.slug === current,
             onClick: () => open(q.slug),
           });
+        }
     }
     for (const p of groups.profile)
       nav.push({
@@ -122,6 +133,7 @@ export function WikiFrame({
     <WikiChatContext.Provider value={openChat}>
       <Section
         title="Company brain"
+        subClass="sub-wiki"
         nav={nav}
         right={
           <>
