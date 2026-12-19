@@ -42,6 +42,20 @@ export function forgetShared(): void {
   shared = new Map();
 }
 
+import { MESSAGES as FIXTURE_MESSAGES } from "./fixtures/threads";
+import { run } from "./mock-data";
+import {
+  actionLink,
+  appLink,
+  guideMessages,
+  isLocalThread,
+  localMessages,
+  localThreadDoc,
+  localThreadDocs,
+  sendInThread,
+  startRouted,
+} from "./live-threads";
+
 // ---- Formatting ----
 
 export const eur = (cents: number | null | undefined) =>
@@ -213,7 +227,7 @@ async function caseThreads(): Promise<Any[]> {
   const ids = new Set<string>(rememberedCases());
   for (const e of events) if (e.ref?.case_id) ids.add(e.ref.case_id);
   const views = (await Promise.all([...ids].map(caseView))).filter(Boolean);
-  return views.map(caseThread).sort((a, b) => b.updatedAt - a.updatedAt);
+  return [...localThreadDocs(), ...views.map(caseThread).sort((a, b) => b.updatedAt - a.updatedAt)];
 }
 
 function message(threadId: string, id: string, role: "user" | "assistant", text: string, when: number) {
@@ -230,7 +244,10 @@ async function caseMessages(id: string): Promise<Any[]> {
     const to = (m.to ?? []).map((t: string) => nameOf(list, t)).join(", ");
     const tag = m.label ?? (m.simulated ? "Simulated" : "");
     const head = `**${from} to ${to}**${tag ? ` · ${tag}` : ""}`;
-    out.push(message(id, m.id, m.from === "customer" ? "user" : "assistant", `${head}\n\n${m.text}`, at(m.ts)));
+    out.push({
+      ...message(id, m.id, m.from === "customer" ? "user" : "assistant", `${head}\n\n${m.text}`, at(m.ts)),
+      ...(m.from === "customer" ? {} : { agentLabel: from }),
+    });
   }
   const q = view.quote;
   if (q) {
@@ -238,6 +255,14 @@ async function caseMessages(id: string): Promise<Any[]> {
       .map((l: Any) => `| ${l.label} | ${l.qty} | ${eur(l.unit_cents)} | ${l.source?.file ?? "n/a"} |`)
       .join("\n");
     const state = view.approval?.state ?? q.state;
+    const next =
+      state === "pending" || q.state === "ready_for_review"
+        ? `[Approve the quote](${actionLink(`case-approve:${id}`)}) · [Reject it](${actionLink(`case-reject:${id}`)})`
+        : q.state === "approved" || q.state === "sent"
+          ? `Sent to the customer. When the customer says yes: [record the customer's acceptance](${actionLink(`case-accept:${id}`)})`
+          : q.state === "accepted" || q.state === "booked"
+            ? `Accepted by the customer. Dispatch has the job: [see Dispatch](${appLink("/job/thread_dispatch")})`
+            : "";
     const text = [
       `**Quote ${q.id}** · ${String(q.state).replace(/_/g, " ")} · ${eur(q.value_cents)} excl. VAT`,
       "",
@@ -245,11 +270,11 @@ async function caseMessages(id: string): Promise<Any[]> {
       "| --- | --- | --- | --- |",
       rows,
       "",
-      `Approval: ${state}. ${state === "pending" ? "Approve or reject it on Home." : ""}`,
+      `Approval: ${state}. ${next}`,
       "",
-      q.pdf_url ? `[Open the quote PDF](${q.pdf_url})` : "",
+      q.pdf_url ? `[Open the quote PDF](${appLink(q.pdf_url)})` : "",
     ].join("\n");
-    out.push(message(id, `quote_${q.id}`, "assistant", text, at(q.ready_at ?? q.requested_at) + 1));
+    out.push({ ...message(id, `quote_${q.id}`, "assistant", text, at(q.ready_at ?? q.requested_at) + 1), agentLabel: "Tom" });
   }
   const events: Any[] = view.events ?? [];
   if (events.length) {
@@ -260,7 +285,9 @@ async function caseMessages(id: string): Promise<Any[]> {
     const last = Math.max(...events.map((e) => at(e.ts)));
     out.push(message(id, `timeline_${id}`, "assistant", `**Timeline**\n\n${lines.join("\n")}`, last + 2));
   }
-  return out.sort((a, b) => b.createdAt - a.createdAt);
+  // Words typed in this thread come after the case record.
+  const typed = localMessages(id).map((m, i) => ({ ...m, createdAt: Date.now() + i }));
+  return [...out, ...typed].sort((a, b) => b.createdAt - a.createdAt);
 }
 
 const isCase = (args: Args) => typeof args.threadId === "string" && args.threadId.startsWith("case_");
@@ -293,10 +320,43 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
   "inbox:list": () => inboxRows(),
   "inbox:unreadCount": async () => ({ count: (await feed()).length }),
   "kaoly:counter": () => once("/api/counter"),
-  "threads:get": (args) => (isCase(args) ? caseView(String(args.threadId)).then((v) => (v ? caseThread(v) : null)) : null),
-  "messages:list": (args) => (isCase(args) ? caseMessages(String(args.threadId)) : null),
-  "runs:latest": (args) => (isCase(args) ? Promise.resolve(null) : null),
+  // Home's "What I can take off your plate today" card: one row per AI employee, the bakery demo first.
+  "home:today": async () => ({
+    briefOn: true,
+    claimedAt: Date.now(),
+    rows: HOME_ROWS.map(([id, title, reason]) => ({ id, kind: "task", title, reason })),
+  }),
+  "threads:get": (args) =>
+    isCase(args)
+      ? caseView(String(args.threadId)).then((v) => (v ? caseThread(v) : null))
+      : isLocalThread(String(args.threadId))
+        ? Promise.resolve(localThreadDoc(String(args.threadId)))
+        : null,
+  "messages:list": (args) => {
+    const id = String(args.threadId ?? "");
+    if (isCase(args)) return caseMessages(id);
+    // The AI employee threads keep their guide words (the fixture) above the live data.
+    const label = { thread_billing: "Billing chaser", thread_dispatch: "Dispatch", thread_parts: "Parts coordinator" }[id];
+    return guideMessages(id, () =>
+      (FIXTURE_MESSAGES[id] ?? []).map((m) => (m.role === "assistant" && label ? { ...m, agentLabel: label } : m)) as Any,
+    );
+  },
+  "runs:latest": (args) => (isCase(args) || isLocalThread(String(args.threadId)) ? Promise.resolve(null) : null),
 };
+
+const HOME_ROWS: [id: string, title: string, reason: string][] = [
+  ["home_bakery", "Your bakery freezer died. Ask Tom for a repair quote.", "Tom opens a repair case, prices it from the 2026 rate card and asks you to approve the quote."],
+  ["home_billing", "Billing chaser: review finished visits with no invoice", ""],
+  ["home_dispatch", "Dispatch: see accepted jobs and sandbox calendar slots", ""],
+  ["home_parts", "Parts coordinator: check jobs blocked waiting for a part", ""],
+];
+
+/** A home card row: the bakery row opens Tom's case, the others open their AI employee's thread. */
+async function homeAct(id: string): Promise<unknown> {
+  if (id === "home_bakery") return { type: "chat", threadId: await askTom() };
+  const thread = { home_billing: "thread_billing", home_dispatch: "thread_dispatch", home_parts: "thread_parts" }[id];
+  return { type: "chat", threadId: thread };
+}
 
 /** Live list queries that add to the fixture list rather than replace it. */
 export const LIVE_PREPEND: Record<string, () => Promise<unknown[]>> = {
@@ -309,23 +369,11 @@ export const LIVE_WRITES: Record<string, (args: Args) => Promise<unknown>> = {
   "teamsJoin:approveRequest": (args) => post(`/api/approvals/${encodeURIComponent(String(args.requestId))}/approve`, {}),
   "teamsJoin:ignoreRequest": (args) =>
     post(`/api/approvals/${encodeURIComponent(String(args.requestId))}/reject`, { reason: "Rejected on Home" }),
-  "messages:startThread": (args) => tellTom(args),
+  "messages:startThread": (args) => startRouted(String(args.text ?? ""), rememberCase),
+  "forYou:act": (args) => (String(args.id).startsWith("home_") ? homeAct(String(args.id)) : Promise.resolve(run("forYou:act", args))),
+  "home:claim": async () => ({ ok: true }),
+  "messages:send": (args) => sendInThread(String(args.threadId), String(args.text ?? ""), rememberCase),
 };
-
-/** The home composer's words, sent to Tom as a typed turn (POST /api/speech/turn, no voice). A repair request opens this
- * visitor's case, and the app opens its thread. Any other words get Tom's reply as the problem line, and the composer
- * keeps them. */
-async function tellTom(args: Args): Promise<{ threadId: string }> {
-  const form = new FormData();
-  form.append("text", String(args.text ?? ""));
-  form.append("speak", "0");
-  const res = await fetch("/api/speech/turn", { method: "POST", credentials: "include", body: form });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok || json?.ok === false) throw new Error(json?.error ?? `/api/speech/turn: ${res.status}`);
-  if (!json.case_id) throw new Error(json.reply ?? "Tom needs a few more words about the repair.");
-  rememberCase(String(json.case_id));
-  return { threadId: String(json.case_id) };
-}
 
 /** "Your bakery freezer died. Ask Tom.": opens (or returns) this visitor's case and hands back its id. */
 export async function askTom(): Promise<string> {

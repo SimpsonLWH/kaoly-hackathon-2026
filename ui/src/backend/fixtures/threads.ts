@@ -21,8 +21,7 @@ type Seed = {
   said: [role: "user" | "assistant", text: string][];
 };
 
-// Static guide threads. They explain what each AI employee does and claim no action: the live case threads
-// (src/backend/live.ts) sit above them.
+// The AI employee threads: these guide words, then live data from the API (src/backend/live-threads.ts).
 const SEEDS: Seed[] = [
   {
     id: "thread_billing",
@@ -33,7 +32,7 @@ const SEEDS: Seed[] = [
       ["user", "Which finished visits have no invoice yet?"],
       [
         "assistant",
-        "I compare finished visits with issued invoices in the synthetic Brévane data. Each draft invoice waits on Home for your approval. Approving records a sandbox draft only: no invoice is issued and no email is sent.",
+        "I compare finished visits with issued invoices in the synthetic Brévane data. The current list is below. Approve or reject each draft here or on Home. Approving records a sandbox draft only: no invoice is issued and no email is sent. Ask me a question in the box below.",
       ],
     ],
   },
@@ -45,19 +44,19 @@ const SEEDS: Seed[] = [
       ["user", "What happens when a customer accepts a quote?"],
       [
         "assistant",
-        "I propose a sandbox calendar slot for the right technician. No technician is booked and no message is sent. This guide thread is static text.",
+        "When a customer accepts a quote, I propose a sandbox calendar slot for the right technician. No technician is booked and no message is sent. The accepted jobs and calendar records are below.",
       ],
     ],
   },
   {
     id: "thread_parts",
-    title: "Parts coordinator: not hired yet",
+    title: "Parts coordinator: jobs waiting for parts",
     ago: 5 * HOUR,
     said: [
       ["user", "Do we need someone to check parts stock?"],
       [
         "assistant",
-        "The parts coordinator is not hired yet. Brévane hires it only when the data shows a need. This guide thread is static text.",
+        "Brévane hires the parts coordinator only when the data shows a need. Its hire status and the planned jobs that wait for a part are below.",
       ],
     ],
   },
