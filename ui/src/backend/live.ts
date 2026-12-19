@@ -49,12 +49,15 @@ export function forgetShared(): void {
   shared = new Map();
 }
 
-import { MESSAGES as FIXTURE_MESSAGES } from "./fixtures/threads";
+import { MESSAGES as FIXTURE_MESSAGES, LIVE as FIXTURE_THREADS } from "./fixtures/threads";
 import { run } from "./mock-data";
 import {
   actionLink,
   appLink,
+  caseWords,
   guideMessages,
+  pingThread,
+  revealStart,
   isLocalThread,
   localMessages,
   localThreadDoc,
@@ -333,12 +336,38 @@ function caseThread(view: Any) {
   return {
     _id: view.case.id,
     _creationTime: created,
-    title: view.case.origin === "email" ? "Repair quote by email" : view.case.origin === "manual" ? `Quote never sent: ${view.case.customer_label}` : "Freezer repair quote",
+    title: view.case.origin === "email" ? "Repair quote by email" : view.case.origin === "manual" ? `Quote never sent: ${view.case.customer_label}` : `Freezer repair · ${new Date(created).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" })}`,
     archived: false,
-    pinned: true,
+    pinned: false,
     updatedAt: last,
     lastReadAt: Date.now(),
   };
+}
+
+// The employee threads this visitor opened, with when: Recents lists them beside the visitor's cases.
+const VISITED_KEY = "kaoly-visited";
+function visited(): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem(VISITED_KEY) ?? "{}") as Record<string, number>;
+  } catch {
+    return {};
+  }
+}
+function markVisited(id: string): void {
+  const now = visited();
+  if (now[id]) return;
+  try {
+    localStorage.setItem(VISITED_KEY, JSON.stringify({ ...now, [id]: Date.now() }));
+  } catch {
+    // Storage refused: the thread just stays out of Recents.
+  }
+}
+
+/** Recents: this visitor's own threads only (cases, threads typed in this browser, employee threads opened), newest first. */
+async function recentThreads(): Promise<Any[]> {
+  const seen = visited();
+  const opened = FIXTURE_THREADS.filter((t) => seen[t._id]).map((t) => ({ ...t, pinned: false, updatedAt: seen[t._id] }));
+  return [...(await caseThreads()), ...opened].sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
 /** This visitor's case threads, newest first: the cases the feed names, and the ones opened from this browser. */
@@ -378,6 +407,9 @@ async function caseMessages(id: string): Promise<Any[]> {
   const [view, list] = await Promise.all([caseView(id), employeesSoon(800)]);
   if (!view) return [];
   const out: Any[] = [];
+  // The visitor's own words open the thread, above Tom's steps.
+  const words = caseWords(id);
+  if (words) out.push(message(id, `words_${id}`, "user", words, at(view.case.created_at) - 1));
   for (const m of view.meta?.thread ?? []) {
     const from = nameOf(list, m.from);
     const to = (m.to ?? []).map((t: string) => nameOf(list, t)).join(", ");
@@ -388,7 +420,17 @@ async function caseMessages(id: string): Promise<Any[]> {
       ...(m.from === "customer" ? {} : { agentLabel: from }),
     });
   }
-  const q = view.quote;
+  // A case this tab just opened shows its steps one at a time (about one a second), then the quote card.
+  const STEP_MS = 1100;
+  const allEvents: Any[] = (view.events ?? []).filter(
+    (e: Any, _i: number, list: Any[]) =>
+      !(/marked approved; no email sent/i.test(e.label) && list.some((x: Any) => /approved for sending/i.test(x.label))),
+  );
+  const started = revealStart(id);
+  const shownSteps = started === null ? allEvents.length : Math.min(allEvents.length, Math.floor((Date.now() - started) / STEP_MS) + 1);
+  const revealing = shownSteps < allEvents.length;
+  if (revealing) setTimeout(() => pingThread(id), STEP_MS);
+  const q = revealing ? null : view.quote;
   if (q) {
     const rows = (q.lines ?? [])
       .map((l: Any) => `| ${plainText(l.label)} | ${l.qty} | ${eur(l.unit_cents)} | ${l.source_label ?? sourceLabel(l.source?.file)} |`)
@@ -417,7 +459,7 @@ async function caseMessages(id: string): Promise<Any[]> {
     ].join("\n");
     out.push({ ...message(id, `quote_${q.id}`, "assistant", text, at(q.ready_at ?? q.requested_at) + 1), agentLabel: "Tom" });
   }
-  const events: Any[] = view.events ?? [];
+  const events: Any[] = allEvents.slice(0, shownSteps);
   if (events.length) {
     const lines = events.map(
       (e) =>
@@ -439,6 +481,8 @@ const isCase = (args: Args) => typeof args.threadId === "string" && args.threadI
 export type LiveFetch = (args: Args) => Promise<unknown> | null;
 
 export const LIVE_QUERIES: Record<string, LiveFetch> = {
+  "threads:list": () => recentThreads(),
+  "threads:listPaginated": () => recentThreads(),
   "teams:members": () => members(),
   "teams:membersPage": () => members(),
   "teams:details": async () => {
@@ -481,6 +525,7 @@ export const LIVE_QUERIES: Record<string, LiveFetch> = {
         : null,
   "messages:list": (args) => {
     const id = String(args.threadId ?? "");
+    if (FIXTURE_THREADS.some((t) => t._id === id)) markVisited(id);
     if (isCase(args)) return caseMessages(id);
     // The AI employee threads keep their guide words (the fixture) above the live data.
     const label = { thread_billing: "Billing chaser", thread_dispatch: "Dispatch", thread_parts: "Parts coordinator" }[id];
@@ -507,10 +552,7 @@ async function homeAct(id: string): Promise<unknown> {
 }
 
 /** Live list queries that add to the fixture list rather than replace it. */
-export const LIVE_PREPEND: Record<string, () => Promise<unknown[]>> = {
-  "threads:list": caseThreads,
-  "threads:listPaginated": caseThreads,
-};
+export const LIVE_PREPEND: Record<string, () => Promise<unknown[]>> = {};
 
 /** Live writes. Each answers once the API has, and the caller then refreshes every live query. */
 export const LIVE_WRITES: Record<string, (args: Args) => Promise<unknown>> = {
